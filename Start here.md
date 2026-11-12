@@ -36,7 +36,8 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
 | 14 | `Sources/` | PAR-Q+, the WHO guidelines and summary paper, the free-exercise-db dataset, `Sources.md` (where each piece of content came from), and `Research and data sources.md` (what to download next, datasets, and animation tools) |
 | 14b | `Exercise library/Library expansion candidates.md` | The shortlist for growing the library: 316 home and 335 gym exercises from free-exercise-db, by muscle |
 | — | `Older versions (before 9 Nov merge)/` and `Older versions (before 11 Nov merge)/` | The docs, code and screens as they were before each merge, in case you need to compare. The 11 Nov one also holds the v4 picker tests, the other chat's backend drafts and the removed "Your equipment" screens |
-| — | `HANDOVER PROCESS.md` | How to continue in a new chat (the opening message to paste), and the steps for making the next handover. The latest handover is `Workout-App-Handoff-2026-11-09-v6.zip`, in the `Workout App` folder |
+| — | `HANDOVER PROCESS.md` | How to continue in a new chat (the opening message to paste), and the steps for making the next handover. **Since 12 Nov 2026 the project is on GitHub** (private): https://github.com/mabeeb/workout-app. The latest zip handover is `Workout-App-Handoff-2026-11-09-v6.zip`, in the `Workout App` folder |
+| — | `AI_HANDOFF.txt` and `README.md` | A one-page summary for any AI or person picking the project up, and the GitHub front page |
 
 ## Coming up
 

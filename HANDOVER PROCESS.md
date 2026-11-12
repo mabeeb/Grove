@@ -1,12 +1,30 @@
 # Handover Process
 
-Workout App · how to continue in a new chat, and how to make the next handover · updated 9 Nov 2026 (v6), and 11 Nov 2026 (your review requirement, and the 11 Nov merge)
+Workout App · how to continue in a new chat, and how to make the next handover · updated 9 Nov 2026 (v6), 11 Nov 2026 (your review requirement, and the 11 Nov merge), and 12 Nov 2026 (GitHub)
 
 A handover packs the project so a new chat, or a new person, can pick up exactly where the last one stopped. v5 (8 Nov) came from your other chat; v6 (9 Nov) came from the Claude desktop app. Keep the same steps and names each time so nothing gets lost.
 
+**Since 12 Nov 2026 the project is on GitHub**, in a private repository: https://github.com/mabeeb/workout-app
+- It's now the main way to share the project: give a chat the link instead of uploading files.
+- Git saves every version, so nothing is lost between chats.
+- Zip handovers are still useful as archives, and for chats that can't reach GitHub.
+- **Not in GitHub:**
+  - the two `Older versions` folders: they're on your computer, and every file in them is also in the v6 and 11 Nov v2 handover zips;
+  - the screens zip: rebuild it with `Design source/tools/refresh_download.ps1`.
+
 ## Part 1: Continue in a new chat
 
-### Option A: Claude desktop app, Code tab (recommended)
+### Option 0: GitHub (recommended since 12 Nov 2026)
+
+1. **Claude desktop app:** open the Code tab with the folder `C:\Users\HP\Downloads\Workout App\Workout App Project`. It's already a Git repository linked to GitHub. Ask the chat to run `git pull` first, so it starts from the newest version.
+2. **Gemini or another AI:**
+   - The repository is private, so the AI needs access first. Use its option to import code from GitHub and connect your GitHub account once.
+   - Then give it the link, and the opening message below.
+   - If it can't connect, paste `AI_HANDOFF.txt` into the chat instead.
+3. **Ending a session:** save everything to GitHub (`git add -A`, `git commit -m "what changed"`, `git push`), so the next chat sees it.
+4. **Checking code another AI helped with:** push it (best on a branch, with a pull request), then ask Claude to review the latest commits or the pull request against `Plan engine.md` and the tests.
+
+### Option A: Claude desktop app, Code tab, without GitHub
 
 1. Open the Code tab and choose the folder `C:\Users\HP\Downloads\Workout App` as the working folder. The chat can then read and change the files directly, so nothing needs uploading.
 2. Paste the opening message below.
@@ -24,17 +42,31 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 
 ### Opening message (copy and paste)
 
-> This is my workout app project. Read `README_HANDOFF.md` first, then `Docs/Work log 7-9 Nov 2026.md`, then `Workout App Project/Start here.md`. I write all the code myself; your job is to design, guide, check, and keep the documents up to date. Don't change project files or the design canvas without telling me what you'll change first. The newest rules are in `Home equipment and new features (9 Nov 2026).md`; the open questions are in `Start here.md`. When you've read them, tell me where we stopped and what you'd do next.
+> This is my workout app project (GitHub: https://github.com/mabeeb/workout-app). Read `AI_HANDOFF.txt` first, then `README.md`, then `Start here.md`. I write all the code myself; your job is to design, guide, check, and keep the documents up to date. Don't change project files or the design canvas without telling me what you'll change first. The newest decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`; the open questions are in `Start here.md`. When you've read them, tell me where we stopped and what you'd do next.
+
+For a zip handover instead of GitHub, change the first sentence to: "Read `README_HANDOFF.md` first, then the work log in `Docs/`, then `Workout App Project/Start here.md`."
 
 ### What the new chat should check first
 
-- The 60 unit tests and `Decision Model/model_test_report.py` still pass, or give the known results: 3 open bugs.
-- `Start here.md` "Open questions" still lists what's open. Anything decided since should be marked decided, with the date.
-- The design canvas version: the last one published on 9 Nov was 76. If the canvas is newer, someone changed it, so read it before publishing over it.
+- **The newest version:** `git pull`, then `git log --oneline -5`. This shows what changed last.
+- **The tests:** the 35 tests in `Plan templates` and the 38 in `Decision Model` pass (12 Nov 2026), and `Decision Model/model_test_report.py` gives the known results. Its known problems are listed in `AI_HANDOFF.txt` under "Broken".
+- **Open questions:** `Start here.md` still lists what's open. Anything decided since should be marked decided, with the date.
+- **The design canvas:** the last version published on 12 Nov was 80. If the canvas is newer, someone changed it, so read it before publishing over it.
 
 ## Part 2: Make the next handover
 
 Do these in order. Name the package `Workout-App-Handoff-YYYY-MM-DD-vN` (next: v7).
+
+**With GitHub (since 12 Nov 2026):**
+1. Commit and push everything first.
+2. Mark the handover with a tag, so it can always be found:
+   ```
+   git tag handover-v7
+   git push --tags
+   ```
+3. Put the GitHub link and the tag name in `README_HANDOFF.md`.
+
+The zip is still made as below: it holds what GitHub doesn't, such as the Older versions folders, the screens zip, the transcript and the downloaded canvas.
 
 **Required in every handover (your rule from 11 Nov 2026; see `Decisions and pre-build (11 Nov 2026)/Handover review requirement.md`):**
 - **Where it stopped:** exactly where work stopped, including the last open question and what you have or haven't confirmed.
@@ -77,9 +109,15 @@ Workout-App-Handoff-YYYY-MM-DD-vN/
 
 **Two lines of work:** your other chat and this desktop app both made handovers (v5 and "11 Nov v2" from the other chat; v6 from here). Before starting work in either place, bring in the other side's newest handover first, so neither works from an old copy. The 11 Nov one never saw v6, and had to be merged by hand.
 
+**With GitHub, this is simpler:** every chat, and every AI, starts with `git pull` and ends with `git push`. If two of them changed the same file, Git says so instead of one silently overwriting the other.
+
 ### Rules
 
 - **Never edit an old handoff.** Make a new version and keep the old zip inside it.
 - **Keep the old files:** the project's `Older versions` folder holds files that a merge replaced.
 - **Health data:** the made-up test people aren't real. Never put real users' answers in a handover.
 - **Status line:** every README says what's not approved yet. Until the trainer review, that means everything that gives health or exercise advice.
+- **GitHub:**
+  - Never commit passwords, keys or `.env` files (`.gitignore` blocks the usual ones).
+  - Never force-push to `main`.
+  - Keep the repository private unless you decide otherwise.
