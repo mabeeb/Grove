@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Find your load on a laptop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 100%; min-height: 860px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column"><div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px clamp(20px, 4vw, 48px); border-bottom: 1px solid var(--line)"><a href="LaptopWorkout.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 4px; border-radius: 12px; font-size: 15px; text-decoration: none; color: var(--text); flex-shrink: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>Close</a><div style="font-size: 13px; color: var(--text3)">Exercise 3 of 6</div></div><div style="flex-grow: 1; box-sizing: border-box; padding: 36px clamp(20px, 4vw, 48px)"><div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px"><div style="display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start"><div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px"><div style="height: 380px; border-radius: 20px; background: var(--line); display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; box-sizing: border-box; font-size: 14px; color: var(--text3); flex-shrink: 0">Animation: backpack row</div></div><div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 16px"><h1 style="margin: 0; font-size: 32px; line-height: 1.25; font-weight: 600">Find your load</h1><p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--text2)">Backpack row · 2 sets of 10</p><div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: var(--fill)"><p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--text2)">Do one set with 2 or 3 books in your backpack. Stop when you could still do about 4 more good reps.</p></div><fieldset style="border: 0; margin: 0; padding: 0"><legend style="font-size: 15px; font-weight: 500; line-height: 1.4; padding: 0; margin-bottom: 10px">How did that feel?</legend><div style="display: flex; flex-wrap: wrap; gap: 8px"><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 22px; font-size: 14px"><input type="radio" name="lwfeel"> Too light</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 22px; font-size: 14px"><input type="radio" name="lwfeel" defaultChecked="{{yes}}"> About right</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 22px; font-size: 14px"><input type="radio" name="lwfeel"> Too heavy</label></div></fieldset><div style="font-size: 14px; line-height: 1.45; color: var(--text3)">Too light: add a book next time. Too heavy: take one out. Never lift until you can't do another rep.</div></div></div></div></div></div><div style="padding: 16px clamp(20px, 4vw, 48px); border-top: 1px solid var(--line); display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px"><a href="LaptopWorkout.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none; padding: 0 40px">Next set</a></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return { yes: true };
+}
+}
+</script>
+</body>
+</html>

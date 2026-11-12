@@ -1,0 +1,954 @@
+{
+ "dirs": {
+  "A": {
+   "name": "Fresh green",
+   "mood": "Growth and health. Calm, steady, outdoors.",
+   "light": {
+    "bg": "#F7F8F6",
+    "surface": "#FFFFFF",
+    "fill": "#EEF2EF",
+    "line": "#E1E6E2",
+    "line_strong": "#7F8B84",
+    "text": "#17201B",
+    "text2": "#45514A",
+    "text3": "#58645D",
+    "primary": "#1E6B4A",
+    "on_primary": "#FFFFFF",
+    "primary_text": "#1E6B4A",
+    "primary_soft": "#E2F1E8",
+    "accent": "#B7791F",
+    "success": "#1E7A45",
+    "warning": "#8A5A00",
+    "danger": "#B3261E"
+   },
+   "dark": {
+    "bg": "#0F1412",
+    "surface": "#171E1A",
+    "fill": "#1F2823",
+    "line": "#2B352F",
+    "line_strong": "#76837C",
+    "text": "#E7EEEA",
+    "text2": "#B7C3BC",
+    "text3": "#9AA79F",
+    "primary": "#6FD3A0",
+    "on_primary": "#08150F",
+    "primary_text": "#7FDAAC",
+    "primary_soft": "#1D3529",
+    "accent": "#F2C25B",
+    "success": "#6FD39A",
+    "warning": "#F0B65A",
+    "danger": "#F28B82"
+   }
+  },
+  "B": {
+   "name": "Calm teal and coral",
+   "mood": "Cool and calm, with a warm coral for wins and points.",
+   "light": {
+    "bg": "#F6F8F9",
+    "surface": "#FFFFFF",
+    "fill": "#EDF3F4",
+    "line": "#DFE7EA",
+    "line_strong": "#7B8B92",
+    "text": "#14212A",
+    "text2": "#43525C",
+    "text3": "#56656E",
+    "primary": "#0E6A75",
+    "on_primary": "#FFFFFF",
+    "primary_text": "#0E6A75",
+    "primary_soft": "#DDF0F2",
+    "accent": "#C4553C",
+    "success": "#1E7A45",
+    "warning": "#8A5A00",
+    "danger": "#B3261E"
+   },
+   "dark": {
+    "bg": "#0E1416",
+    "surface": "#162024",
+    "fill": "#1D2A2F",
+    "line": "#29373D",
+    "line_strong": "#73848B",
+    "text": "#E5EEF1",
+    "text2": "#B5C4CA",
+    "text3": "#98A8AE",
+    "primary": "#62C8D3",
+    "on_primary": "#061417",
+    "primary_text": "#74D0DA",
+    "primary_soft": "#173840",
+    "accent": "#F2907A",
+    "success": "#6FD39A",
+    "warning": "#F0B65A",
+    "danger": "#F28B82"
+   }
+  },
+  "C": {
+   "name": "Warm sunrise",
+   "mood": "Warm and encouraging, like early-morning light.",
+   "light": {
+    "bg": "#FBF8F4",
+    "surface": "#FFFFFF",
+    "fill": "#F6EFE7",
+    "line": "#EBE1D6",
+    "line_strong": "#8F8173",
+    "text": "#241A13",
+    "text2": "#574A40",
+    "text3": "#66584D",
+    "primary": "#A9441C",
+    "on_primary": "#FFFFFF",
+    "primary_text": "#A9441C",
+    "primary_soft": "#FBE6DA",
+    "accent": "#2E7D6B",
+    "success": "#1E7A45",
+    "warning": "#8A5A00",
+    "danger": "#9F1B1B"
+   },
+   "dark": {
+    "bg": "#15110E",
+    "surface": "#1F1915",
+    "fill": "#29211B",
+    "line": "#372D25",
+    "line_strong": "#84766A",
+    "text": "#F3EBE4",
+    "text2": "#C9BBAF",
+    "text3": "#AC9E92",
+    "primary": "#F0915F",
+    "on_primary": "#1E0E06",
+    "primary_text": "#F4A178",
+    "primary_soft": "#3D2519",
+    "accent": "#6CC4AE",
+    "success": "#6FD39A",
+    "warning": "#F0B65A",
+    "danger": "#FF8A80"
+   }
+  }
+ },
+ "results": {
+  "A-light": [
+   [
+    "body text",
+    "text",
+    "bg",
+    15.66,
+    7,
+    true
+   ],
+   [
+    "body text on cards",
+    "text",
+    "surface",
+    16.68,
+    7,
+    true
+   ],
+   [
+    "text on soft fill",
+    "text",
+    "fill",
+    14.76,
+    4.5,
+    true
+   ],
+   [
+    "secondary text",
+    "text2",
+    "surface",
+    8.3,
+    4.5,
+    true
+   ],
+   [
+    "secondary text on fill",
+    "text2",
+    "fill",
+    7.35,
+    4.5,
+    true
+   ],
+   [
+    "hints and notes",
+    "text3",
+    "surface",
+    6.18,
+    4.5,
+    true
+   ],
+   [
+    "notes on page",
+    "text3",
+    "bg",
+    5.8,
+    4.5,
+    true
+   ],
+   [
+    "button text",
+    "on_primary",
+    "primary",
+    6.45,
+    4.5,
+    true
+   ],
+   [
+    "links",
+    "primary_text",
+    "surface",
+    6.45,
+    4.5,
+    true
+   ],
+   [
+    "links on page",
+    "primary_text",
+    "bg",
+    6.05,
+    4.5,
+    true
+   ],
+   [
+    "selected option text",
+    "text",
+    "primary_soft",
+    14.28,
+    4.5,
+    true
+   ],
+   [
+    "input borders",
+    "line_strong",
+    "surface",
+    3.54,
+    3,
+    true
+   ],
+   [
+    "selected outline",
+    "primary",
+    "surface",
+    6.45,
+    3,
+    true
+   ],
+   [
+    "stop and warning text",
+    "danger",
+    "surface",
+    6.54,
+    4.5,
+    true
+   ],
+   [
+    "success icons",
+    "success",
+    "surface",
+    5.35,
+    3,
+    true
+   ],
+   [
+    "warning text",
+    "warning",
+    "surface",
+    5.93,
+    4.5,
+    true
+   ],
+   [
+    "points and trophy icons",
+    "accent",
+    "surface",
+    3.64,
+    3,
+    true
+   ]
+  ],
+  "A-dark": [
+   [
+    "body text",
+    "text",
+    "bg",
+    15.78,
+    7,
+    true
+   ],
+   [
+    "body text on cards",
+    "text",
+    "surface",
+    14.4,
+    7,
+    true
+   ],
+   [
+    "text on soft fill",
+    "text",
+    "fill",
+    12.85,
+    4.5,
+    true
+   ],
+   [
+    "secondary text",
+    "text2",
+    "surface",
+    9.33,
+    4.5,
+    true
+   ],
+   [
+    "secondary text on fill",
+    "text2",
+    "fill",
+    8.33,
+    4.5,
+    true
+   ],
+   [
+    "hints and notes",
+    "text3",
+    "surface",
+    6.79,
+    4.5,
+    true
+   ],
+   [
+    "notes on page",
+    "text3",
+    "bg",
+    7.44,
+    4.5,
+    true
+   ],
+   [
+    "button text",
+    "on_primary",
+    "primary",
+    10.23,
+    4.5,
+    true
+   ],
+   [
+    "links",
+    "primary_text",
+    "surface",
+    10.13,
+    4.5,
+    true
+   ],
+   [
+    "links on page",
+    "primary_text",
+    "bg",
+    11.09,
+    4.5,
+    true
+   ],
+   [
+    "selected option text",
+    "text",
+    "primary_soft",
+    11.18,
+    4.5,
+    true
+   ],
+   [
+    "input borders",
+    "line_strong",
+    "surface",
+    4.29,
+    3,
+    true
+   ],
+   [
+    "selected outline",
+    "primary",
+    "surface",
+    9.3,
+    3,
+    true
+   ],
+   [
+    "stop and warning text",
+    "danger",
+    "surface",
+    7.11,
+    4.5,
+    true
+   ],
+   [
+    "success icons",
+    "success",
+    "surface",
+    9.26,
+    3,
+    true
+   ],
+   [
+    "warning text",
+    "warning",
+    "surface",
+    9.33,
+    4.5,
+    true
+   ],
+   [
+    "points and trophy icons",
+    "accent",
+    "surface",
+    10.22,
+    3,
+    true
+   ]
+  ],
+  "B-light": [
+   [
+    "body text",
+    "text",
+    "bg",
+    15.39,
+    7,
+    true
+   ],
+   [
+    "body text on cards",
+    "text",
+    "surface",
+    16.4,
+    7,
+    true
+   ],
+   [
+    "text on soft fill",
+    "text",
+    "fill",
+    14.62,
+    4.5,
+    true
+   ],
+   [
+    "secondary text",
+    "text2",
+    "surface",
+    8.08,
+    4.5,
+    true
+   ],
+   [
+    "secondary text on fill",
+    "text2",
+    "fill",
+    7.2,
+    4.5,
+    true
+   ],
+   [
+    "hints and notes",
+    "text3",
+    "surface",
+    6.03,
+    4.5,
+    true
+   ],
+   [
+    "notes on page",
+    "text3",
+    "bg",
+    5.66,
+    4.5,
+    true
+   ],
+   [
+    "button text",
+    "on_primary",
+    "primary",
+    6.29,
+    4.5,
+    true
+   ],
+   [
+    "links",
+    "primary_text",
+    "surface",
+    6.29,
+    4.5,
+    true
+   ],
+   [
+    "links on page",
+    "primary_text",
+    "bg",
+    5.91,
+    4.5,
+    true
+   ],
+   [
+    "selected option text",
+    "text",
+    "primary_soft",
+    13.91,
+    4.5,
+    true
+   ],
+   [
+    "input borders",
+    "line_strong",
+    "surface",
+    3.53,
+    3,
+    true
+   ],
+   [
+    "selected outline",
+    "primary",
+    "surface",
+    6.29,
+    3,
+    true
+   ],
+   [
+    "stop and warning text",
+    "danger",
+    "surface",
+    6.54,
+    4.5,
+    true
+   ],
+   [
+    "success icons",
+    "success",
+    "surface",
+    5.35,
+    3,
+    true
+   ],
+   [
+    "warning text",
+    "warning",
+    "surface",
+    5.93,
+    4.5,
+    true
+   ],
+   [
+    "points and trophy icons",
+    "accent",
+    "surface",
+    4.46,
+    3,
+    true
+   ]
+  ],
+  "B-dark": [
+   [
+    "body text",
+    "text",
+    "bg",
+    15.78,
+    7,
+    true
+   ],
+   [
+    "body text on cards",
+    "text",
+    "surface",
+    14.08,
+    7,
+    true
+   ],
+   [
+    "text on soft fill",
+    "text",
+    "fill",
+    12.52,
+    4.5,
+    true
+   ],
+   [
+    "secondary text",
+    "text2",
+    "surface",
+    9.25,
+    4.5,
+    true
+   ],
+   [
+    "secondary text on fill",
+    "text2",
+    "fill",
+    8.22,
+    4.5,
+    true
+   ],
+   [
+    "hints and notes",
+    "text3",
+    "surface",
+    6.75,
+    4.5,
+    true
+   ],
+   [
+    "notes on page",
+    "text3",
+    "bg",
+    7.56,
+    4.5,
+    true
+   ],
+   [
+    "button text",
+    "on_primary",
+    "primary",
+    9.57,
+    4.5,
+    true
+   ],
+   [
+    "links",
+    "primary_text",
+    "surface",
+    9.3,
+    4.5,
+    true
+   ],
+   [
+    "links on page",
+    "primary_text",
+    "bg",
+    10.42,
+    4.5,
+    true
+   ],
+   [
+    "selected option text",
+    "text",
+    "primary_soft",
+    10.64,
+    4.5,
+    true
+   ],
+   [
+    "input borders",
+    "line_strong",
+    "surface",
+    4.27,
+    3,
+    true
+   ],
+   [
+    "selected outline",
+    "primary",
+    "surface",
+    8.47,
+    3,
+    true
+   ],
+   [
+    "stop and warning text",
+    "danger",
+    "surface",
+    6.94,
+    4.5,
+    true
+   ],
+   [
+    "success icons",
+    "success",
+    "surface",
+    9.05,
+    3,
+    true
+   ],
+   [
+    "warning text",
+    "warning",
+    "surface",
+    9.12,
+    4.5,
+    true
+   ],
+   [
+    "points and trophy icons",
+    "accent",
+    "surface",
+    7.14,
+    3,
+    true
+   ]
+  ],
+  "C-light": [
+   [
+    "body text",
+    "text",
+    "bg",
+    16.1,
+    7,
+    true
+   ],
+   [
+    "body text on cards",
+    "text",
+    "surface",
+    17.04,
+    7,
+    true
+   ],
+   [
+    "text on soft fill",
+    "text",
+    "fill",
+    14.95,
+    4.5,
+    true
+   ],
+   [
+    "secondary text",
+    "text2",
+    "surface",
+    8.54,
+    4.5,
+    true
+   ],
+   [
+    "secondary text on fill",
+    "text2",
+    "fill",
+    7.49,
+    4.5,
+    true
+   ],
+   [
+    "hints and notes",
+    "text3",
+    "surface",
+    6.84,
+    4.5,
+    true
+   ],
+   [
+    "notes on page",
+    "text3",
+    "bg",
+    6.47,
+    4.5,
+    true
+   ],
+   [
+    "button text",
+    "on_primary",
+    "primary",
+    5.95,
+    4.5,
+    true
+   ],
+   [
+    "links",
+    "primary_text",
+    "surface",
+    5.95,
+    4.5,
+    true
+   ],
+   [
+    "links on page",
+    "primary_text",
+    "bg",
+    5.62,
+    4.5,
+    true
+   ],
+   [
+    "selected option text",
+    "text",
+    "primary_soft",
+    14.15,
+    4.5,
+    true
+   ],
+   [
+    "input borders",
+    "line_strong",
+    "surface",
+    3.78,
+    3,
+    true
+   ],
+   [
+    "selected outline",
+    "primary",
+    "surface",
+    5.95,
+    3,
+    true
+   ],
+   [
+    "stop and warning text",
+    "danger",
+    "surface",
+    7.93,
+    4.5,
+    true
+   ],
+   [
+    "success icons",
+    "success",
+    "surface",
+    5.35,
+    3,
+    true
+   ],
+   [
+    "warning text",
+    "warning",
+    "surface",
+    5.93,
+    4.5,
+    true
+   ],
+   [
+    "points and trophy icons",
+    "accent",
+    "surface",
+    4.93,
+    3,
+    true
+   ]
+  ],
+  "C-dark": [
+   [
+    "body text",
+    "text",
+    "bg",
+    15.93,
+    7,
+    true
+   ],
+   [
+    "body text on cards",
+    "text",
+    "surface",
+    14.75,
+    7,
+    true
+   ],
+   [
+    "text on soft fill",
+    "text",
+    "fill",
+    13.42,
+    4.5,
+    true
+   ],
+   [
+    "secondary text",
+    "text2",
+    "surface",
+    9.28,
+    4.5,
+    true
+   ],
+   [
+    "secondary text on fill",
+    "text2",
+    "fill",
+    8.44,
+    4.5,
+    true
+   ],
+   [
+    "hints and notes",
+    "text3",
+    "surface",
+    6.67,
+    4.5,
+    true
+   ],
+   [
+    "notes on page",
+    "text3",
+    "bg",
+    7.21,
+    4.5,
+    true
+   ],
+   [
+    "button text",
+    "on_primary",
+    "primary",
+    7.96,
+    4.5,
+    true
+   ],
+   [
+    "links",
+    "primary_text",
+    "surface",
+    8.46,
+    4.5,
+    true
+   ],
+   [
+    "links on page",
+    "primary_text",
+    "bg",
+    9.13,
+    4.5,
+    true
+   ],
+   [
+    "selected option text",
+    "text",
+    "primary_soft",
+    12.06,
+    4.5,
+    true
+   ],
+   [
+    "input borders",
+    "line_strong",
+    "surface",
+    3.96,
+    3,
+    true
+   ],
+   [
+    "selected outline",
+    "primary",
+    "surface",
+    7.38,
+    3,
+    true
+   ],
+   [
+    "stop and warning text",
+    "danger",
+    "surface",
+    7.61,
+    4.5,
+    true
+   ],
+   [
+    "success icons",
+    "success",
+    "surface",
+    9.49,
+    3,
+    true
+   ],
+   [
+    "warning text",
+    "warning",
+    "surface",
+    9.56,
+    4.5,
+    true
+   ],
+   [
+    "points and trophy icons",
+    "accent",
+    "surface",
+    8.4,
+    3,
+    true
+   ]
+  ]
+ }
+}

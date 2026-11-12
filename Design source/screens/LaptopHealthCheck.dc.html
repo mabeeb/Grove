@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Health check on a laptop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 100%; min-height: 860px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-wrap: wrap">
+<aside style="flex: 1 1 360px; min-width: 0; box-sizing: border-box; padding: 40px; background: var(--fill); display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 16px; font-weight: 600; color: var(--text3)">Workout App</div>
+<div style="flex-grow: 1"></div>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Why we ask</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: var(--text2); max-width: 420px">These answers show whether exercise is safe for you right now. If one needs a doctor's OK first, we'll say so, and the library and lessons stay open while you wait.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--text3); max-width: 420px">Saved only as yes or no, never as details.</p>
+<div style="font-size: 14px; color: var(--text3)">Answers save as you go. You can stop and come back.</div>
+</aside>
+<div style="flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 40px clamp(24px, 6vw, 96px); display: flex; flex-direction: column; justify-content: center">
+<div style="width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 14px; color: var(--text3)">Step 2 of 6</div><div style="height: 6px; border-radius: 3px; background: var(--line)"><div style="width: 33%; height: 6px; border-radius: 3px; background: var(--primary)"></div></div></div>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">A quick health check</h1>
+<div style="display: flex; flex-direction: column; border-top: 1px solid var(--line)">
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Do you ever feel chest pain, at rest or when you're active?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">Chest pain, at rest or when active?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h1"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="h1" defaultChecked="{{yes}}"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">In the last year, have you fainted, or felt dizzy enough to lose your balance?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">Fainted or very dizzy in the last year?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h2"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="h2" defaultChecked="{{yes}}"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Has a doctor ever told you that you have a heart problem or high blood pressure?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">Heart problem or high blood pressure?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h3"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="h3" defaultChecked="{{yes}}"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Has a doctor ever told you to limit exercise, or to exercise only with supervision?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">Told by a doctor to limit exercise?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h4"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="h4" defaultChecked="{{yes}}"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Do you have another ongoing health condition, or take regular medication for one?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">Another ongoing condition, or regular medication?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h5"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="h5" defaultChecked="{{yes}}"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Do you have a joint, bone or muscle problem, or an injury in the last 3 months, that exercise could make worse?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">A joint, bone or muscle problem, or a recent injury?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h6"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="h6" defaultChecked="{{yes}}"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Are you unwell right now, for example with a fever?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">Unwell right now, for example with a fever?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h7"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="h7" defaultChecked="{{yes}}"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Are you pregnant, or have you given birth in the last 12 months?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">Pregnant, or gave birth in the last 12 months?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h8"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="h8" defaultChecked="{{yes}}"> No</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="h8"> Prefer not to say</label></fieldset>
+<div style="font-size: 13px; line-height: 1.45; color: var(--text3); padding: 6px 0 0">Asked only if you chose Female or Prefer not to say. “Prefer not to say” keeps your personal plan locked; the library and lessons stay open.</div>
+</div>
+<div style="display: flex; gap: 12px">
+<a href="LaptopConsent.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; border: 1px solid var(--line-strong); border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none">Back</a>
+<a href="LaptopStartingPoint.dc.html" style="flex-grow: 1; display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">Next</a>
+</div>
+<a href="LaptopRedFlag.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 13px; color: var(--text3); text-decoration: none">Prototype only: the screen a risky "yes" leads to</a>
+<a href="LaptopPregnancy.dc.html" style="display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 6px 12px; box-sizing: border-box; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 13px; color: var(--text3); text-decoration: none">Prototype only: the pregnancy questions (after a "yes" to the last question)</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return { yes: true };
+}
+}
+</script>
+</body>
+</html>

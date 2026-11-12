@@ -1,0 +1,2013 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "LookA.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1760,
+      "h": 1260,
+      "title": "Direction A: Fresh green (light and dark)",
+      "is_interactive": false
+    },
+    "LookB.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 1760,
+      "h": 1260,
+      "title": "Direction B: Calm teal and coral (light and dark)",
+      "is_interactive": false
+    },
+    "LookC.dc.html": {
+      "x": 3840,
+      "y": 0,
+      "w": 1760,
+      "h": 1260,
+      "title": "Direction C: Warm sunrise (light and dark)",
+      "is_interactive": false
+    },
+    "LookType.dc.html": {
+      "x": 5760,
+      "y": 0,
+      "w": 1500,
+      "h": 1260,
+      "title": "Type and the basics (all directions)",
+      "is_interactive": false
+    },
+    "MainDark.dc.html": {
+      "x": 0,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Welcome",
+      "is_interactive": true
+    },
+    "AboutYouDark.dc.html": {
+      "x": 470,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Screen 1: About you",
+      "is_interactive": true
+    },
+    "HealthCheckDark.dc.html": {
+      "x": 940,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Screen 2: Health check",
+      "is_interactive": true
+    },
+    "YourPlanDark.dc.html": {
+      "x": 1410,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Your plan is ready",
+      "is_interactive": true
+    },
+    "TodayDark.dc.html": {
+      "x": 1880,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Today",
+      "is_interactive": true
+    },
+    "CheckInDark.dc.html": {
+      "x": 2350,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Check-in",
+      "is_interactive": true
+    },
+    "WorkoutDark.dc.html": {
+      "x": 2820,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Workout in progress",
+      "is_interactive": true
+    },
+    "RestDark.dc.html": {
+      "x": 3290,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Resting between sets",
+      "is_interactive": true
+    },
+    "SessionDoneDark.dc.html": {
+      "x": 3760,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Workout done",
+      "is_interactive": true
+    },
+    "MyPlanDark.dc.html": {
+      "x": 4230,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: My plan",
+      "is_interactive": true
+    },
+    "LibraryDark.dc.html": {
+      "x": 4700,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Library",
+      "is_interactive": true
+    },
+    "ExerciseDark.dc.html": {
+      "x": 5170,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Exercise page",
+      "is_interactive": true
+    },
+    "LessonsListDark.dc.html": {
+      "x": 5640,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Lessons",
+      "is_interactive": true
+    },
+    "ProfileDark.dc.html": {
+      "x": 6110,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Me: profile",
+      "is_interactive": true
+    },
+    "LeaderboardDark.dc.html": {
+      "x": 6580,
+      "y": 1760,
+      "w": 390,
+      "h": 844,
+      "title": "Dark: Leaderboard: my group",
+      "is_interactive": true
+    },
+    "LaptopTodayDark.dc.html": {
+      "x": 0,
+      "y": 3060,
+      "w": 1280,
+      "h": 860,
+      "title": "Dark: Laptop: Today",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopWorkoutDark.dc.html": {
+      "x": 1360,
+      "y": 3060,
+      "w": 1280,
+      "h": 860,
+      "title": "Dark: Laptop: workout",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopRestDark.dc.html": {
+      "x": 2720,
+      "y": 3060,
+      "w": 1280,
+      "h": 860,
+      "title": "Dark: Laptop: resting between sets",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopPlanDark.dc.html": {
+      "x": 4080,
+      "y": 3060,
+      "w": 1280,
+      "h": 860,
+      "title": "Dark: Laptop: My plan",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopProfileDark.dc.html": {
+      "x": 5440,
+      "y": 3060,
+      "w": 1280,
+      "h": 860,
+      "title": "Dark: Laptop: profile",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminOverviewDark.dc.html": {
+      "x": 6800,
+      "y": 3060,
+      "w": 1280,
+      "h": 860,
+      "title": "Dark: Admin: overview of everything",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Main.dc.html": {
+      "x": 0,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Welcome",
+      "is_interactive": true
+    },
+    "AboutYou.dc.html": {
+      "x": 470,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Screen 1: About you",
+      "is_interactive": true
+    },
+    "Under13.dc.html": {
+      "x": 940,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "If under 13: use with a parent",
+      "is_interactive": true
+    },
+    "Consent.dc.html": {
+      "x": 1410,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Consent before the health check",
+      "is_interactive": true
+    },
+    "HealthCheck.dc.html": {
+      "x": 1880,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Screen 2: Health check",
+      "is_interactive": true
+    },
+    "Pregnancy.dc.html": {
+      "x": 2350,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "If pregnant: follow-up questions",
+      "is_interactive": true
+    },
+    "AfterBirth.dc.html": {
+      "x": 2820,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "If gave birth: follow-up questions",
+      "is_interactive": true
+    },
+    "WaitClearance.dc.html": {
+      "x": 3290,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "If not cleared: wait for the OK",
+      "is_interactive": true
+    },
+    "RedFlag.dc.html": {
+      "x": 3760,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "If a red flag: see a doctor first",
+      "is_interactive": true
+    },
+    "StartingPoint.dc.html": {
+      "x": 4230,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Screen 3: Your starting point",
+      "is_interactive": true
+    },
+    "Goal.dc.html": {
+      "x": 4700,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Screen 4: Your goal",
+      "is_interactive": true
+    },
+    "WhereWhen.dc.html": {
+      "x": 5170,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Screen 5: Where and when",
+      "is_interactive": true
+    },
+    "Habits.dc.html": {
+      "x": 5640,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Screen 6: Daily habits",
+      "is_interactive": true
+    },
+    "Building.dc.html": {
+      "x": 6110,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Building your plan",
+      "is_interactive": true
+    },
+    "YourPlan.dc.html": {
+      "x": 6580,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Your plan is ready",
+      "is_interactive": true
+    },
+    "Reminders.dc.html": {
+      "x": 7050,
+      "y": 4560,
+      "w": 390,
+      "h": 844,
+      "title": "Turning on reminders",
+      "is_interactive": true
+    },
+    "SavePlan.dc.html": {
+      "x": 0,
+      "y": 5860,
+      "w": 390,
+      "h": 844,
+      "title": "Save your plan (account offer)",
+      "is_interactive": true
+    },
+    "CreateAccount.dc.html": {
+      "x": 470,
+      "y": 5860,
+      "w": 390,
+      "h": 844,
+      "title": "Create an account with email",
+      "is_interactive": true
+    },
+    "VerifyEmail.dc.html": {
+      "x": 940,
+      "y": 5860,
+      "w": 390,
+      "h": 844,
+      "title": "Verify the email (6-digit code)",
+      "is_interactive": true
+    },
+    "ParentConsent.dc.html": {
+      "x": 1410,
+      "y": 5860,
+      "w": 390,
+      "h": 844,
+      "title": "Saving your plan: parent or guardian OK (ages 13 to 17)",
+      "is_interactive": true
+    },
+    "SignIn.dc.html": {
+      "x": 1880,
+      "y": 5860,
+      "w": 390,
+      "h": 844,
+      "title": "Sign in",
+      "is_interactive": true
+    },
+    "ForgotPassword.dc.html": {
+      "x": 2350,
+      "y": 5860,
+      "w": 390,
+      "h": 844,
+      "title": "Forgot password: send a code",
+      "is_interactive": true
+    },
+    "ResetPassword.dc.html": {
+      "x": 2820,
+      "y": 5860,
+      "w": 390,
+      "h": 844,
+      "title": "Forgot password: code and new password",
+      "is_interactive": true
+    },
+    "RecoverAccount.dc.html": {
+      "x": 3290,
+      "y": 5860,
+      "w": 390,
+      "h": 844,
+      "title": "Account recovery",
+      "is_interactive": true
+    },
+    "Today.dc.html": {
+      "x": 0,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Today",
+      "is_interactive": true
+    },
+    "TodayPrompt.dc.html": {
+      "x": 470,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Today: missed session and monthly check",
+      "is_interactive": true
+    },
+    "CheckIn.dc.html": {
+      "x": 940,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Check-in",
+      "is_interactive": true
+    },
+    "CheckInResult.dc.html": {
+      "x": 1410,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Check-in result: changes, go lighter, advice",
+      "is_interactive": true
+    },
+    "NoWorkoutToday.dc.html": {
+      "x": 1880,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Check-in: something else feels wrong",
+      "is_interactive": true
+    },
+    "Unwell.dc.html": {
+      "x": 2350,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Check-in: unwell, so rest",
+      "is_interactive": true
+    },
+    "WarmUp.dc.html": {
+      "x": 2820,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Warm-up and timed moves",
+      "is_interactive": true
+    },
+    "Workout.dc.html": {
+      "x": 3290,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Workout in progress",
+      "is_interactive": true
+    },
+    "SomethingHurts.dc.html": {
+      "x": 3760,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Workout: Something hurts, where?",
+      "is_interactive": true
+    },
+    "Rest.dc.html": {
+      "x": 4230,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Resting between sets",
+      "is_interactive": true
+    },
+    "SessionDone.dc.html": {
+      "x": 4700,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Workout done",
+      "is_interactive": true
+    },
+    "WeeklyReview.dc.html": {
+      "x": 5170,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Weekly review",
+      "is_interactive": true
+    },
+    "WeekResult.dc.html": {
+      "x": 5640,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Weekly review result",
+      "is_interactive": true
+    },
+    "RestDay.dc.html": {
+      "x": 6110,
+      "y": 7160,
+      "w": 390,
+      "h": 844,
+      "title": "Today on a rest day",
+      "is_interactive": true
+    },
+    "MyPlan.dc.html": {
+      "x": 0,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "My plan",
+      "is_interactive": true
+    },
+    "Library.dc.html": {
+      "x": 470,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Library",
+      "is_interactive": true
+    },
+    "Exercise.dc.html": {
+      "x": 940,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Exercise page",
+      "is_interactive": true
+    },
+    "LessonsList.dc.html": {
+      "x": 1410,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Lessons",
+      "is_interactive": true
+    },
+    "Lesson.dc.html": {
+      "x": 1880,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Lesson page",
+      "is_interactive": true
+    },
+    "Quiz.dc.html": {
+      "x": 2350,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Lesson quiz",
+      "is_interactive": true
+    },
+    "QuizResult.dc.html": {
+      "x": 2820,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Quiz result",
+      "is_interactive": true
+    },
+    "Profile.dc.html": {
+      "x": 3290,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Me: profile",
+      "is_interactive": true
+    },
+    "ProfileEdit.dc.html": {
+      "x": 3760,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Editing a profile section",
+      "is_interactive": true
+    },
+    "WhatChanged.dc.html": {
+      "x": 4230,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "After an edit: what changed",
+      "is_interactive": true
+    },
+    "StartOver.dc.html": {
+      "x": 4700,
+      "y": 8460,
+      "w": 390,
+      "h": 844,
+      "title": "Start my plan over: confirm",
+      "is_interactive": true
+    },
+    "Leaderboard.dc.html": {
+      "x": 0,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Leaderboard: my group",
+      "is_interactive": true
+    },
+    "LeaderboardState.dc.html": {
+      "x": 470,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Leaderboard: my state (Everyone works the same way)",
+      "is_interactive": true
+    },
+    "JoinLeaderboard.dc.html": {
+      "x": 940,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Leaderboard: join (opt-in, location)",
+      "is_interactive": true
+    },
+    "Account.dc.html": {
+      "x": 1410,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Me: account",
+      "is_interactive": true
+    },
+    "Privacy.dc.html": {
+      "x": 1880,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Me: privacy",
+      "is_interactive": true
+    },
+    "DeleteAccount.dc.html": {
+      "x": 2350,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Privacy: delete account",
+      "is_interactive": true
+    },
+    "RemindersSettings.dc.html": {
+      "x": 2820,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Me: reminders",
+      "is_interactive": true
+    },
+    "History.dc.html": {
+      "x": 3290,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Me: history",
+      "is_interactive": true
+    },
+    "Shortcuts.dc.html": {
+      "x": 3760,
+      "y": 9760,
+      "w": 390,
+      "h": 844,
+      "title": "Prototype only: screens the app opens on its own",
+      "is_interactive": true
+    },
+    "LaptopOnboarding.dc.html": {
+      "x": 0,
+      "y": 11260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: welcome and about you",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopUnder13.dc.html": {
+      "x": 1360,
+      "y": 11260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: if under 13",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopConsent.dc.html": {
+      "x": 2720,
+      "y": 11260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: consent before the health check",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopHealthCheck.dc.html": {
+      "x": 4080,
+      "y": 11260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: health check",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopPregnancy.dc.html": {
+      "x": 5440,
+      "y": 11260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: if pregnant, follow-up questions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopAfterBirth.dc.html": {
+      "x": 6800,
+      "y": 11260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: if gave birth, follow-up questions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopWaitClearance.dc.html": {
+      "x": 0,
+      "y": 12240,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: if not cleared, wait for the OK",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopRedFlag.dc.html": {
+      "x": 1360,
+      "y": 12240,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: see a doctor first",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopStartingPoint.dc.html": {
+      "x": 2720,
+      "y": 12240,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: starting point",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopGoal.dc.html": {
+      "x": 4080,
+      "y": 12240,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: goal",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopWhereWhen.dc.html": {
+      "x": 5440,
+      "y": 12240,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: where and when",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopHabits.dc.html": {
+      "x": 6800,
+      "y": 12240,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: daily habits",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopBuilding.dc.html": {
+      "x": 0,
+      "y": 13220,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: building your plan",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopYourPlan.dc.html": {
+      "x": 1360,
+      "y": 13220,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: your plan is ready",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopReminders.dc.html": {
+      "x": 2720,
+      "y": 13220,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: reminders and install",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopSavePlan.dc.html": {
+      "x": 0,
+      "y": 14500,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: save your plan (account offer)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopCreateAccount.dc.html": {
+      "x": 1360,
+      "y": 14500,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: create an account with email",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopVerifyEmail.dc.html": {
+      "x": 2720,
+      "y": 14500,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: verify the email (6-digit code)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopParentConsent.dc.html": {
+      "x": 4080,
+      "y": 14500,
+      "w": 1280,
+      "h": 860,
+      "title": "Saving your plan: parent or guardian OK (ages 13 to 17)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopSignIn.dc.html": {
+      "x": 5440,
+      "y": 14500,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: sign in",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopForgotPassword.dc.html": {
+      "x": 6800,
+      "y": 14500,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: forgot password, send a code",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopResetPassword.dc.html": {
+      "x": 0,
+      "y": 15480,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: forgot password, code and new password",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopRecoverAccount.dc.html": {
+      "x": 1360,
+      "y": 15480,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: account recovery",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopToday.dc.html": {
+      "x": 0,
+      "y": 16760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: Today",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopTodayPrompt.dc.html": {
+      "x": 1360,
+      "y": 16760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: missed session and monthly check",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopCheckIn.dc.html": {
+      "x": 2720,
+      "y": 16760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: check-in",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopCheckInResult.dc.html": {
+      "x": 4080,
+      "y": 16760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: check-in result",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopNoWorkoutToday.dc.html": {
+      "x": 5440,
+      "y": 16760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: check-in, something else feels wrong",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopUnwell.dc.html": {
+      "x": 6800,
+      "y": 16760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: check-in, unwell so rest",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopWarmUp.dc.html": {
+      "x": 0,
+      "y": 17740,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: warm-up and timed moves",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopWorkout.dc.html": {
+      "x": 1360,
+      "y": 17740,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: workout",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopSomethingHurts.dc.html": {
+      "x": 2720,
+      "y": 17740,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: workout, something hurts",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopRest.dc.html": {
+      "x": 4080,
+      "y": 17740,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: resting between sets",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopSessionDone.dc.html": {
+      "x": 5440,
+      "y": 17740,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: workout done",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopWeeklyReview.dc.html": {
+      "x": 6800,
+      "y": 17740,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: weekly review",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopWeekResult.dc.html": {
+      "x": 0,
+      "y": 18720,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: weekly review result",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopRestDay.dc.html": {
+      "x": 1360,
+      "y": 18720,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: rest day",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopPlan.dc.html": {
+      "x": 0,
+      "y": 20000,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: My plan",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopLibrary.dc.html": {
+      "x": 1360,
+      "y": 20000,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: Library",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopExercise.dc.html": {
+      "x": 2720,
+      "y": 20000,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: exercise page",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopLessons.dc.html": {
+      "x": 4080,
+      "y": 20000,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: Lessons",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopLesson.dc.html": {
+      "x": 5440,
+      "y": 20000,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: lesson page",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopQuiz.dc.html": {
+      "x": 6800,
+      "y": 20000,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: lesson quiz",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopQuizResult.dc.html": {
+      "x": 0,
+      "y": 20980,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: quiz result",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopProfile.dc.html": {
+      "x": 1360,
+      "y": 20980,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: profile",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopProfileEdit.dc.html": {
+      "x": 2720,
+      "y": 20980,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: editing a profile section",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopWhatChanged.dc.html": {
+      "x": 4080,
+      "y": 20980,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: after an edit, what changed",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopStartOver.dc.html": {
+      "x": 5440,
+      "y": 20980,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: start my plan over",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopLeaderboard.dc.html": {
+      "x": 0,
+      "y": 22260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: leaderboard, my group",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopLeaderboardState.dc.html": {
+      "x": 1360,
+      "y": 22260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: leaderboard, my state (Everyone works the same way)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopJoinLeaderboard.dc.html": {
+      "x": 2720,
+      "y": 22260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: leaderboard, join (opt-in)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopAccount.dc.html": {
+      "x": 4080,
+      "y": 22260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: Me, account",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopPrivacy.dc.html": {
+      "x": 5440,
+      "y": 22260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: Me, privacy",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopDeleteAccount.dc.html": {
+      "x": 6800,
+      "y": 22260,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: privacy, delete account",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopRemindersSettings.dc.html": {
+      "x": 0,
+      "y": 23240,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: Me, reminders",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopHistory.dc.html": {
+      "x": 1360,
+      "y": 23240,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop: Me, history",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LaptopShortcuts.dc.html": {
+      "x": 2720,
+      "y": 23240,
+      "w": 1280,
+      "h": 860,
+      "title": "Prototype only: laptop pages the app opens on its own",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminOverview.dc.html": {
+      "x": 0,
+      "y": 24520,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: overview of everything",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminPeople.dc.html": {
+      "x": 1360,
+      "y": 24520,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: people overview and search",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminTraining.dc.html": {
+      "x": 2720,
+      "y": 24520,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: training overview",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminLeaderboard.dc.html": {
+      "x": 4080,
+      "y": 24520,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: leaderboard overview (states, Nigeria, world)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminExercises.dc.html": {
+      "x": 5440,
+      "y": 24520,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: exercise library",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminExerciseEdit.dc.html": {
+      "x": 6800,
+      "y": 24520,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: exercise editor",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminMedia.dc.html": {
+      "x": 0,
+      "y": 25500,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: media library",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminLessons.dc.html": {
+      "x": 1360,
+      "y": 25500,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: lessons and quizzes overview",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminLessonEdit.dc.html": {
+      "x": 2720,
+      "y": 25500,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: lesson and quiz editor",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminFeedback.dc.html": {
+      "x": 0,
+      "y": 26780,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: feedback and safety inbox",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminAnnouncements.dc.html": {
+      "x": 1360,
+      "y": 26780,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: announcements",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminRequests.dc.html": {
+      "x": 2720,
+      "y": 26780,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: recovery, reports and data requests",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminTeam.dc.html": {
+      "x": 4080,
+      "y": 26780,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: team (staff and their roles)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminRoles.dc.html": {
+      "x": 5440,
+      "y": 26780,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: roles and permissions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminRoleEdit.dc.html": {
+      "x": 6800,
+      "y": 26780,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: create or edit a custom role",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminSettings.dc.html": {
+      "x": 0,
+      "y": 27760,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: settings and switches",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminSystem.dc.html": {
+      "x": 1360,
+      "y": 27760,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: system health",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminAudit.dc.html": {
+      "x": 2720,
+      "y": 27760,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: audit log",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminProfile.dc.html": {
+      "x": 4080,
+      "y": 27760,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: my admin profile (super admin)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminEditorView.dc.html": {
+      "x": 5440,
+      "y": 27760,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: what a content editor sees (overview)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AdminEditorProfile.dc.html": {
+      "x": 6800,
+      "y": 27760,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: my admin profile (content editor)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MakeHarder.dc.html": {
+      "x": 0,
+      "y": 29360,
+      "w": 390,
+      "h": 844,
+      "title": "My plan: make it harder (from week 4 on a step)",
+      "is_interactive": true
+    },
+    "ChangePlan.dc.html": {
+      "x": 470,
+      "y": 29360,
+      "w": 390,
+      "h": 844,
+      "title": "My plan: change my plan",
+      "is_interactive": true
+    },
+    "QuickWorkout.dc.html": {
+      "x": 940,
+      "y": 29360,
+      "w": 390,
+      "h": 844,
+      "title": "Today: quick workout (a short session outside your plan)",
+      "is_interactive": true
+    },
+    "QuickSession.dc.html": {
+      "x": 1410,
+      "y": 29360,
+      "w": 390,
+      "h": 844,
+      "title": "Today: your quick session",
+      "is_interactive": true
+    },
+    "BeginnerCourse.dc.html": {
+      "x": 1880,
+      "y": 29360,
+      "w": 390,
+      "h": 844,
+      "title": "Lessons: beginner course (offered in week 1)",
+      "is_interactive": true
+    },
+    "WeightCheck.dc.html": {
+      "x": 2350,
+      "y": 29360,
+      "w": 390,
+      "h": 844,
+      "title": "A training day: find your load (first session with a loaded backpack)",
+      "is_interactive": true
+    },
+    "EquipmentPage.dc.html": {
+      "x": 2820,
+      "y": 29360,
+      "w": 390,
+      "h": 844,
+      "title": "Library: equipment guide (backpack)",
+      "is_interactive": true
+    },
+    "ImproveConsent.dc.html": {
+      "x": 3290,
+      "y": 29360,
+      "w": 390,
+      "h": 844,
+      "title": "After week 1: help improve the app (optional)",
+      "is_interactive": true
+    },
+    "LaptopMakeHarder.dc.html": {
+      "x": 0,
+      "y": 30804,
+      "w": 1280,
+      "h": 860,
+      "title": "My plan: make it harder (from week 4 on a step)",
+      "is_interactive": true
+    },
+    "LaptopChangePlan.dc.html": {
+      "x": 1360,
+      "y": 30804,
+      "w": 1280,
+      "h": 860,
+      "title": "My plan: change my plan",
+      "is_interactive": true
+    },
+    "LaptopQuickWorkout.dc.html": {
+      "x": 2720,
+      "y": 30804,
+      "w": 1280,
+      "h": 860,
+      "title": "Today: quick workout (a short session outside your plan)",
+      "is_interactive": true
+    },
+    "LaptopQuickSession.dc.html": {
+      "x": 4080,
+      "y": 30804,
+      "w": 1280,
+      "h": 860,
+      "title": "Today: your quick session",
+      "is_interactive": true
+    },
+    "LaptopBeginnerCourse.dc.html": {
+      "x": 5440,
+      "y": 30804,
+      "w": 1280,
+      "h": 860,
+      "title": "Lessons: beginner course (offered in week 1)",
+      "is_interactive": true
+    },
+    "LaptopWeightCheck.dc.html": {
+      "x": 0,
+      "y": 31784,
+      "w": 1280,
+      "h": 860,
+      "title": "A training day: find your load (first session with a loaded backpack)",
+      "is_interactive": true
+    },
+    "LaptopEquipmentPage.dc.html": {
+      "x": 1360,
+      "y": 31784,
+      "w": 1280,
+      "h": 860,
+      "title": "Library: equipment guide (backpack)",
+      "is_interactive": true
+    },
+    "LaptopImproveConsent.dc.html": {
+      "x": 2720,
+      "y": 31784,
+      "w": 1280,
+      "h": 860,
+      "title": "After week 1: help improve the app (optional)",
+      "is_interactive": true
+    },
+    "JoinCommunity.dc.html": {
+      "x": 0,
+      "y": 33384,
+      "w": 390,
+      "h": 844,
+      "title": "Me: join the community (first visit, adults only)",
+      "is_interactive": true
+    },
+    "Community.dc.html": {
+      "x": 470,
+      "y": 33384,
+      "w": 390,
+      "h": 844,
+      "title": "Me: community (Everyone)",
+      "is_interactive": true
+    },
+    "CommunityGroup.dc.html": {
+      "x": 940,
+      "y": 33384,
+      "w": 390,
+      "h": 844,
+      "title": "Me: community (My group)",
+      "is_interactive": true
+    },
+    "NewPost.dc.html": {
+      "x": 1410,
+      "y": 33384,
+      "w": 390,
+      "h": 844,
+      "title": "Community: new post (a progress card and up to 280 characters)",
+      "is_interactive": true
+    },
+    "PostDetail.dc.html": {
+      "x": 1880,
+      "y": 33384,
+      "w": 390,
+      "h": 844,
+      "title": "Community: a post and its comments",
+      "is_interactive": true
+    },
+    "ReportPost.dc.html": {
+      "x": 2350,
+      "y": 33384,
+      "w": 390,
+      "h": 844,
+      "title": "Community: report a post (and block)",
+      "is_interactive": true
+    },
+    "CommunitySettings.dc.html": {
+      "x": 2820,
+      "y": 33384,
+      "w": 390,
+      "h": 844,
+      "title": "Community: settings (nickname, blocked people, leave)",
+      "is_interactive": true
+    },
+    "PostRemoved.dc.html": {
+      "x": 3290,
+      "y": 33384,
+      "w": 390,
+      "h": 844,
+      "title": "Community: your post was removed (a notice, with one appeal)",
+      "is_interactive": true
+    },
+    "LaptopJoinCommunity.dc.html": {
+      "x": 0,
+      "y": 34828,
+      "w": 1280,
+      "h": 860,
+      "title": "Me: join the community (first visit, adults only)",
+      "is_interactive": true
+    },
+    "LaptopCommunity.dc.html": {
+      "x": 1360,
+      "y": 34828,
+      "w": 1280,
+      "h": 860,
+      "title": "Me: community (Everyone)",
+      "is_interactive": true
+    },
+    "LaptopCommunityGroup.dc.html": {
+      "x": 2720,
+      "y": 34828,
+      "w": 1280,
+      "h": 860,
+      "title": "Me: community (My group)",
+      "is_interactive": true
+    },
+    "LaptopNewPost.dc.html": {
+      "x": 4080,
+      "y": 34828,
+      "w": 1280,
+      "h": 860,
+      "title": "Community: new post (a progress card and up to 280 characters)",
+      "is_interactive": true
+    },
+    "LaptopPostDetail.dc.html": {
+      "x": 5440,
+      "y": 34828,
+      "w": 1280,
+      "h": 860,
+      "title": "Community: a post and its comments",
+      "is_interactive": true
+    },
+    "LaptopReportPost.dc.html": {
+      "x": 0,
+      "y": 35808,
+      "w": 1280,
+      "h": 860,
+      "title": "Community: report a post (and block)",
+      "is_interactive": true
+    },
+    "LaptopCommunitySettings.dc.html": {
+      "x": 1360,
+      "y": 35808,
+      "w": 1280,
+      "h": 860,
+      "title": "Community: settings (nickname, blocked people, leave)",
+      "is_interactive": true
+    },
+    "LaptopPostRemoved.dc.html": {
+      "x": 2720,
+      "y": 35808,
+      "w": 1280,
+      "h": 860,
+      "title": "Community: your post was removed (a notice, with one appeal)",
+      "is_interactive": true
+    },
+    "AdminCommunity.dc.html": {
+      "x": 4080,
+      "y": 35808,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin: community posts (reports, appeals and moderation)",
+      "is_interactive": true
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-07T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "look",
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "l1",
+    "l2",
+    "l3",
+    "l4",
+    "l5",
+    "l6",
+    "l7",
+    "dark",
+    "p6",
+    "l8",
+    "p7",
+    "l9"
+  ],
+  "notes": {
+    "look": {
+      "x": 0,
+      "y": -300,
+      "text": "Look and feel: Direction A, Fresh green, chosen 8 Nov 2026 (B and C kept for reference)",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "dark": {
+      "x": 0,
+      "y": 1460,
+      "text": "Dark mode: the main screens (Me › Appearance › Dark, or Match my phone)",
+      "kind": "title1",
+      "maxW": 8000
+    },
+    "p1": {
+      "x": 0,
+      "y": 4260,
+      "text": "Phone: onboarding",
+      "kind": "title1",
+      "maxW": 7440,
+      "w": 240
+    },
+    "p2": {
+      "x": 0,
+      "y": 5560,
+      "text": "Phone: saving your plan and signing in",
+      "kind": "title1",
+      "maxW": 3680,
+      "w": 240
+    },
+    "p3": {
+      "x": 0,
+      "y": 6860,
+      "text": "Phone: a training day",
+      "kind": "title1",
+      "maxW": 6500,
+      "w": 240
+    },
+    "p4": {
+      "x": 0,
+      "y": 8160,
+      "text": "Phone: the tabs",
+      "kind": "title1",
+      "maxW": 5090,
+      "w": 240
+    },
+    "p5": {
+      "x": 0,
+      "y": 9460,
+      "text": "Phone: Me, leaderboard and privacy",
+      "kind": "title1",
+      "maxW": 4150,
+      "w": 240
+    },
+    "l1": {
+      "x": 0,
+      "y": 10960,
+      "text": "Laptop: onboarding",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "l2": {
+      "x": 0,
+      "y": 14200,
+      "text": "Laptop: saving your plan and signing in",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "l3": {
+      "x": 0,
+      "y": 16460,
+      "text": "Laptop: a training day",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "l4": {
+      "x": 0,
+      "y": 19700,
+      "text": "Laptop: the tabs",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "l5": {
+      "x": 0,
+      "y": 21960,
+      "text": "Laptop: Me, leaderboard and privacy",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "l6": {
+      "x": 0,
+      "y": 24220,
+      "text": "Admin site: insights and content (laptop, staff only)",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "l7": {
+      "x": 0,
+      "y": 26480,
+      "text": "Admin site: community, team, settings, and what each role sees",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "p6": {
+      "x": 0,
+      "y": 29060,
+      "text": "Phone: new for 9 Nov 2026, updated 11 Nov (harder versions, changing your plan, quick workouts, beginner course)",
+      "kind": "title1",
+      "maxW": 4150,
+      "w": 240
+    },
+    "l8": {
+      "x": 0,
+      "y": 30504,
+      "text": "Laptop: new for 9 Nov 2026, updated 11 Nov",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    },
+    "p7": {
+      "x": 0,
+      "y": 33084,
+      "text": "Phone: Community (12 Nov 2026) · adults only · see “Community (12 Nov 2026).md”",
+      "kind": "title1",
+      "maxW": 4150,
+      "w": 240
+    },
+    "l9": {
+      "x": 0,
+      "y": 34528,
+      "text": "Laptop and admin: Community (12 Nov 2026)",
+      "kind": "title1",
+      "maxW": 8000,
+      "w": 240
+    }
+  },
+  "order": [
+    "LookA.dc.html",
+    "LookB.dc.html",
+    "LookC.dc.html",
+    "LookType.dc.html",
+    "MainDark.dc.html",
+    "AboutYouDark.dc.html",
+    "HealthCheckDark.dc.html",
+    "YourPlanDark.dc.html",
+    "TodayDark.dc.html",
+    "CheckInDark.dc.html",
+    "WorkoutDark.dc.html",
+    "RestDark.dc.html",
+    "SessionDoneDark.dc.html",
+    "MyPlanDark.dc.html",
+    "LibraryDark.dc.html",
+    "ExerciseDark.dc.html",
+    "LessonsListDark.dc.html",
+    "ProfileDark.dc.html",
+    "LeaderboardDark.dc.html",
+    "LaptopTodayDark.dc.html",
+    "LaptopWorkoutDark.dc.html",
+    "LaptopRestDark.dc.html",
+    "LaptopPlanDark.dc.html",
+    "LaptopProfileDark.dc.html",
+    "AdminOverviewDark.dc.html",
+    "Main.dc.html",
+    "AboutYou.dc.html",
+    "Under13.dc.html",
+    "Consent.dc.html",
+    "HealthCheck.dc.html",
+    "Pregnancy.dc.html",
+    "AfterBirth.dc.html",
+    "WaitClearance.dc.html",
+    "RedFlag.dc.html",
+    "StartingPoint.dc.html",
+    "Goal.dc.html",
+    "WhereWhen.dc.html",
+    "Habits.dc.html",
+    "Building.dc.html",
+    "YourPlan.dc.html",
+    "Reminders.dc.html",
+    "SavePlan.dc.html",
+    "CreateAccount.dc.html",
+    "VerifyEmail.dc.html",
+    "ParentConsent.dc.html",
+    "SignIn.dc.html",
+    "ForgotPassword.dc.html",
+    "ResetPassword.dc.html",
+    "RecoverAccount.dc.html",
+    "Today.dc.html",
+    "TodayPrompt.dc.html",
+    "CheckIn.dc.html",
+    "CheckInResult.dc.html",
+    "NoWorkoutToday.dc.html",
+    "Unwell.dc.html",
+    "WarmUp.dc.html",
+    "Workout.dc.html",
+    "SomethingHurts.dc.html",
+    "Rest.dc.html",
+    "SessionDone.dc.html",
+    "WeeklyReview.dc.html",
+    "WeekResult.dc.html",
+    "RestDay.dc.html",
+    "MyPlan.dc.html",
+    "Library.dc.html",
+    "Exercise.dc.html",
+    "LessonsList.dc.html",
+    "Lesson.dc.html",
+    "Quiz.dc.html",
+    "QuizResult.dc.html",
+    "Profile.dc.html",
+    "ProfileEdit.dc.html",
+    "WhatChanged.dc.html",
+    "StartOver.dc.html",
+    "Leaderboard.dc.html",
+    "LeaderboardState.dc.html",
+    "JoinLeaderboard.dc.html",
+    "Account.dc.html",
+    "Privacy.dc.html",
+    "DeleteAccount.dc.html",
+    "RemindersSettings.dc.html",
+    "History.dc.html",
+    "Shortcuts.dc.html",
+    "LaptopOnboarding.dc.html",
+    "LaptopUnder13.dc.html",
+    "LaptopConsent.dc.html",
+    "LaptopHealthCheck.dc.html",
+    "LaptopPregnancy.dc.html",
+    "LaptopAfterBirth.dc.html",
+    "LaptopWaitClearance.dc.html",
+    "LaptopRedFlag.dc.html",
+    "LaptopStartingPoint.dc.html",
+    "LaptopGoal.dc.html",
+    "LaptopWhereWhen.dc.html",
+    "LaptopHabits.dc.html",
+    "LaptopBuilding.dc.html",
+    "LaptopYourPlan.dc.html",
+    "LaptopReminders.dc.html",
+    "LaptopSavePlan.dc.html",
+    "LaptopCreateAccount.dc.html",
+    "LaptopVerifyEmail.dc.html",
+    "LaptopParentConsent.dc.html",
+    "LaptopSignIn.dc.html",
+    "LaptopForgotPassword.dc.html",
+    "LaptopResetPassword.dc.html",
+    "LaptopRecoverAccount.dc.html",
+    "LaptopToday.dc.html",
+    "LaptopTodayPrompt.dc.html",
+    "LaptopCheckIn.dc.html",
+    "LaptopCheckInResult.dc.html",
+    "LaptopNoWorkoutToday.dc.html",
+    "LaptopUnwell.dc.html",
+    "LaptopWarmUp.dc.html",
+    "LaptopWorkout.dc.html",
+    "LaptopSomethingHurts.dc.html",
+    "LaptopRest.dc.html",
+    "LaptopSessionDone.dc.html",
+    "LaptopWeeklyReview.dc.html",
+    "LaptopWeekResult.dc.html",
+    "LaptopRestDay.dc.html",
+    "LaptopPlan.dc.html",
+    "LaptopLibrary.dc.html",
+    "LaptopExercise.dc.html",
+    "LaptopLessons.dc.html",
+    "LaptopLesson.dc.html",
+    "LaptopQuiz.dc.html",
+    "LaptopQuizResult.dc.html",
+    "LaptopProfile.dc.html",
+    "LaptopProfileEdit.dc.html",
+    "LaptopWhatChanged.dc.html",
+    "LaptopStartOver.dc.html",
+    "LaptopLeaderboard.dc.html",
+    "LaptopLeaderboardState.dc.html",
+    "LaptopJoinLeaderboard.dc.html",
+    "LaptopAccount.dc.html",
+    "LaptopPrivacy.dc.html",
+    "LaptopDeleteAccount.dc.html",
+    "LaptopRemindersSettings.dc.html",
+    "LaptopHistory.dc.html",
+    "LaptopShortcuts.dc.html",
+    "AdminOverview.dc.html",
+    "AdminPeople.dc.html",
+    "AdminTraining.dc.html",
+    "AdminLeaderboard.dc.html",
+    "AdminExercises.dc.html",
+    "AdminExerciseEdit.dc.html",
+    "AdminMedia.dc.html",
+    "AdminLessons.dc.html",
+    "AdminLessonEdit.dc.html",
+    "AdminFeedback.dc.html",
+    "AdminAnnouncements.dc.html",
+    "AdminRequests.dc.html",
+    "AdminTeam.dc.html",
+    "AdminRoles.dc.html",
+    "AdminRoleEdit.dc.html",
+    "AdminSettings.dc.html",
+    "AdminSystem.dc.html",
+    "AdminAudit.dc.html",
+    "AdminProfile.dc.html",
+    "AdminEditorView.dc.html",
+    "AdminEditorProfile.dc.html",
+    "MakeHarder.dc.html",
+    "ChangePlan.dc.html",
+    "QuickWorkout.dc.html",
+    "QuickSession.dc.html",
+    "BeginnerCourse.dc.html",
+    "WeightCheck.dc.html",
+    "EquipmentPage.dc.html",
+    "ImproveConsent.dc.html",
+    "LaptopMakeHarder.dc.html",
+    "LaptopChangePlan.dc.html",
+    "LaptopQuickWorkout.dc.html",
+    "LaptopQuickSession.dc.html",
+    "LaptopBeginnerCourse.dc.html",
+    "LaptopWeightCheck.dc.html",
+    "LaptopEquipmentPage.dc.html",
+    "LaptopImproveConsent.dc.html",
+    "JoinCommunity.dc.html",
+    "Community.dc.html",
+    "CommunityGroup.dc.html",
+    "NewPost.dc.html",
+    "PostDetail.dc.html",
+    "ReportPost.dc.html",
+    "CommunitySettings.dc.html",
+    "PostRemoved.dc.html",
+    "LaptopJoinCommunity.dc.html",
+    "LaptopCommunity.dc.html",
+    "LaptopCommunityGroup.dc.html",
+    "LaptopNewPost.dc.html",
+    "LaptopPostDetail.dc.html",
+    "LaptopReportPost.dc.html",
+    "LaptopCommunitySettings.dc.html",
+    "LaptopPostRemoved.dc.html",
+    "AdminCommunity.dc.html"
+  ],
+  "pages": [],
+  "title": "Workout App Wireframes"
+}

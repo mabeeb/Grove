@@ -1,0 +1,34 @@
+# Kept on the owner's computer, not in GitHub (decided 12 Nov 2026).
+# Every file in these folders is also in the v6 and 11 Nov v2 handover zips. From now on Git keeps the history.
+Older versions (before 9 Nov merge)/
+Older versions (before 11 Nov merge)/
+
+# Built from Design source/screens by Design source/tools/refresh_download.ps1 (about 20 MB each time)
+Workout App UI UX (*).zip
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# JavaScript and React Native (for the app code later)
+node_modules/
+.expo/
+dist/
+build/
+
+# Secrets: never commit these
+.env
+.env.*
+*.key
+*.pem
+
+# Windows, Mac and editors
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+~$*

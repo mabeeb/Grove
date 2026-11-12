@@ -1,0 +1,160 @@
+                           Daily Check-in & Adjustment Spec
+                                Workout App 1.0 · Updated 8 Nov 2026 · Draft for build and trainer review
+
+
+ 1. Principles
+ • The weekly plan is fixed. A daily check-in may adjust today’s session only; tomorrow returns to the plan.
+
+ • Safety and body-area filters always run before goal preference or an optional low-energy adjustment.
+
+ • The app does not diagnose. It asks, adjusts within approved rules, and recommends professional advice when needed.
+
+ • Soreness and pain are different: mild/moderate soreness may reduce loading; strong soreness and pain block all
+ moves that load the flagged area.
+
+ • Apply an area-based adjustment only to an exercise, warm-up, or cardio item that loads that area. Unaffected items
+ stay as planned.
+
+ • Sleep is recorded for the user’s personal history only. It never changes the day’s workout, routine, level, or progression.
+ • All exercise tags, thresholds, examples, and doses are starting values. A qualified trainer or physiotherapist must
+ review them before launch.
+
+
+ 2. Required safety answers and data use
+ • Onboarding safety questions must be answered to receive a personalized plan. A skipped answer is not treated as
+ “No.” If required answers are missing, do not generate a personalized workout; keep the Library and Lessons available.
+
+ • Use answered safety data on the device to filter the plan whether or not the user allows server sync.
+
+ • Server sync of health answers/check-ins is a separate opt-in. If declined, health data stays on the device; non-health
+ account data may still sync. If consent is withdrawn, delete synced health answers from the server.
+
+ • Users can view their own health history. Staff/admins see aggregate-only information, not named users’ health answers
+ or soreness. Store flags/choices only; never free-text health descriptions.
+
+
+ 3. Daily check-in
+ Show when the user opens today’s workout or taps its reminder. The daily check-in may be skipped; skipping means
+ show today’s plan as written. This does not waive required onboarding safety answers.
+
+  Prompt                         Choices / behavior
+
+  Energy today?                  1 (very low) to 5 (great). Energy alone never changes the plan. Scores 1–2 offer an optional “Go lighter
+                                 today” choice after safety/body-area rules; choosing it is not a weekly “Too hard” rating and does not
+                                 count toward progression.
+
+  Sleep?                         Poor · OK · Good. Store for personal history only; no routine or progression effect.
+
+  How does your body             Fine · Sore muscles · Pain · Unwell · Something else feels wrong.
+  feel?
+
+  Where?                         Show only for sore muscles or pain. Multi-select: neck, shoulders, upper back, lower back, chest,
+                                 arms/elbows, wrists, core, hips, glutes, thighs, knees, calves/shins, ankles/feet.
+
+  How sore?                      For sore muscles only: Mild · Moderate · Strong. Pain does not need a soreness rating.
+
+
+ “Something else feels wrong” includes symptoms such as chest pain, dizziness, trouble breathing, feeling faint, or
+ swelling. For pregnant users, show the reviewer-approved pregnancy warning signs. This is a stop: no workout today;
+ advise medical help.
+
+
+
+
+Workout App 1.0 · Draft for trainer / physiotherapist review                                                                            Page 1
+ “Unwell” is a separate answer. Suggest taking the day off and log it as a check-in rest day.
+
+
+
+
+Workout App 1.0 · Draft for trainer / physiotherapist review                                    Page 2
+ 4. Adjustment rules (apply in this order)
+  Rule                             App behavior
+
+  1 · Safety stop                  “Something else feels wrong”: stop; no workout today; show advice to rest and seek medical help; log
+                                   the stop.
+
+  2 · Unwell                       Suggest rest / taking the day off. Do not treat the day as a failed planned workout.
+
+  3 · Pain in area X               Replace every exercise that loads X, as a main mover or helper. Exercises that do not load X stay as
+                                   planned.
+
+  4 · Sore muscles in area X       Mild: replace X as a main mover. Moderate: also replace X as a heavy helper. Strong: treat like pain and
+                                   replace every exercise that loads X.
+
+  5 · Multiple answers             Judge each exercise separately. It changes only if it loads a flagged area at the relevant level. Warm-up
+                                   and cardio items follow the same rule.
+
+  6 · Low energy (1–2)             After safety and area adjustments, offer “Go lighter today” (fewer sets and/or easier versions). User
+                                   chooses. This affects today only; it is not a weekly “Too hard” rating and does not count toward
+                                   progression. Energy alone never changes future workouts or level.
+
+  7 · Sore goal area               Use the same area rules; do not spare the goal area. Show a short note that work returns when
+                                   soreness fades. When mostly fine, return at about half the usual sets for the first session.
+
+  8 · Persistent/worsening         If pain in the same area lasts about a week or is getting worse, advise seeing a doctor or
+  pain                             physiotherapist. This advice alone does not force rest days or change the plan.
+
+  9 · No suitable swap             Use only reviewed alternatives that pass every safety, age/ability, injury, pregnancy, space, noise, and
+                                   equipment filter. If no safe replacement/fallback exists, shorten the session; if it is not suitable,
+                                   recommend rest or skipping today. Never add unreviewed/disallowed filler.
+
+  10 · During workout              A “Something hurts” control asks where, skips the remaining exercises that load the area, logs the
+                                   event, and carries the area forward to the next check-in.
+
+
+ 5. Exercise data required
+ • Every exercise, warm-up, and cardio item must have primary areas, secondary/helper areas and helper weights
+ (light/medium/heavy), format and dose, easier version, impact, noise, replacement group, and review status.
+
+ • Area tags are mandatory. Without them, the app cannot apply pain/soreness rules safely.
+
+ • Every body area and session type needs a reviewed safe alternative or a fallback-to-shortened-session/rest path.
+
+
+ 6. Wording
+ Keep the tone warm and short: “Thanks for telling us. We’ve adjusted today so you can train safely.”
+
+ On adjusted days, show: “This app can’t diagnose. If pain is sharp, getting worse, or lasts several days, please see a
+ professional.”
+
+
+ 7. Weekly progression (separate from today’s check-in)
+ • The daily check-in never changes future plan level or progression; only the weekly review does.
+
+ • Counts accumulate within the current step: two Too-easy ratings qualify for a scheduled step-up; two Too-hard ratings
+ qualify for a one-step reduction; three Just-right ratings qualify for a scheduled step-up. Just right does not erase
+ Too-easy/Too-hard counts. Too hard wins if both directions are pending.
+
+ • Hold each step for three regular weeks; week 4 is easier with no increase; a qualified step-up starts no earlier than
+ week 5. Reset counts after a step change.
+
+
+
+
+Workout App 1.0 · Draft for trainer / physiotherapist review                                                                               Page 3
+ • Sleep never affects progression.
+
+
+ 8. Tests and professional review
+ • Every exercise has primary and secondary area tags and helper weights.
+
+ • Each flagged body area is tested for soreness (mild/moderate/strong), pain, warm-up/cardio, multiple simultaneous
+ flags, and no-safe-alternative fallback.
+
+ • Test that skip leaves today’s plan unchanged, low energy offers but does not force “Go lighter,” and “Something else
+ feels wrong” always stops the workout.
+
+ • Test that sleep does not change today’s plan, level, or progression; it is visible only in the user’s personal history and
+ aggregate-only reporting.
+
+ • Trainer/physiotherapist review required: body-area list, soreness thresholds, severity definitions, alternatives, fallback,
+ stop wording, persistence threshold, and all exercise doses.
+
+ • Legal review required for health-data storage/consent and teen data handling before launch.
+
+
+
+
+Workout App 1.0 · Draft for trainer / physiotherapist review                                                              Page 4
+

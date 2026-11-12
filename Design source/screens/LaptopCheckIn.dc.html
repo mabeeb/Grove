@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check-in on a laptop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 100%; min-height: 860px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(20px, 4vw, 48px); border-bottom: 1px solid var(--line)">
+<a href="LaptopToday.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 4px; border-radius: 12px; font-size: 15px; text-decoration: none; color: var(--text)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>Close</a>
+<span style="font-size: 14px; color: var(--text3)">About 20 seconds</span>
+</div>
+<div style="flex-grow: 1; box-sizing: border-box; padding: 36px clamp(20px, 4vw, 48px)">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 600">Quick check-in</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 16px; font-weight: 500; padding: 0; margin-bottom: 10px">Energy today</legend>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px"><input type="radio" name="energy"> 1</label>
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px"><input type="radio" name="energy"> 2</label>
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px"><input type="radio" name="energy"> 3</label>
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 12px; font-size: 16px"><input type="radio" name="energy" defaultChecked="{{yes}}"> 4</label>
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px"><input type="radio" name="energy"> 5</label>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text3); margin-top: 6px"><span>Very low</span><span>Great</span></div>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 16px; font-weight: 500; padding: 0; margin-bottom: 10px">How did you sleep? <span style="font-weight: 400; color: var(--text3)">(for your history only)</span></legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px"><input type="radio" name="sleep"> Poor</label>
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 12px; font-size: 16px"><input type="radio" name="sleep" defaultChecked="{{yes}}"> OK</label>
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px"><input type="radio" name="sleep"> Good</label>
+</div>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 16px; font-weight: 500; padding: 0; margin-bottom: 10px">How does your body feel?</legend>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px"><input type="radio" name="body"> Fine</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 12px; font-size: 15px"><input type="radio" name="body" defaultChecked="{{yes}}"> Sore muscles</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px"><input type="radio" name="body"> Pain</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px"><input type="radio" name="body"> I'm unwell (fever, flu)</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px; grid-column: 1 / -1"><input type="radio" name="body"> Something else feels wrong</label>
+</div>
+</fieldset>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 20px; background: var(--fill)">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Where, and how sore?</h2>
+<p style="margin: 0; font-size: 14px; color: var(--text3)">Click each sore area. This is for today only.</p>
+</div>
+<div style="display: flex; gap: 20px; flex-wrap: wrap">
+<div style="flex: 0 0 150px; height: 260px; border-radius: 14px; background: var(--line); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: var(--text3); padding: 12px; box-sizing: border-box">Body picker (front and back)</div>
+<div style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; font-weight: 500">Picked</div>
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--surface); font-size: 15px"><span>Arms and elbows</span><span aria-label="Remove" style="color: var(--text3)">×</span></div>
+<div style="font-size: 14px; color: var(--text3); line-height: 1.45">Or pick from a list: neck, shoulders, chest, back, arms and elbows, wrists, hips, knees, ankles.</div>
+</div>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 15px; font-weight: 500; padding: 0; margin-bottom: 10px">Arms and elbows</legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font-size: 15px"><input type="radio" name="sore"> Mild</label>
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font-size: 15px"><input type="radio" name="sore"> Moderate</label>
+<label style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border: 2px solid var(--primary); border-radius: 12px; background: var(--surface); font-size: 15px"><input type="radio" name="sore" defaultChecked="{{yes}}"> Strong</label>
+</div>
+</fieldset>
+<div style="font-size: 14px; line-height: 1.5; color: var(--text2)">Strong soreness swaps out the exercises that use this area today.</div>
+</div>
+</div>
+</div>
+</div>
+<div style="padding: 16px clamp(20px, 4vw, 48px); border-top: 1px solid var(--line); display: flex; justify-content: flex-end">
+<a href="LaptopCheckInResult.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 40px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">See today's workout</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return { yes: true };
+}
+}
+</script>
+</body>
+</html>

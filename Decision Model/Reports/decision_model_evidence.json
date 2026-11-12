@@ -1,0 +1,59 @@
+{
+  "candidate": "Workout App Library Pack v4",
+  "review_date": "2026-11-08",
+  "analysis_question": "What software behavior is implemented and tested, and what evidence is still missing to claim safety or effectiveness?",
+  "release_status": "engineering_reference_only",
+  "package_validation": {
+    "exercise_records": 58,
+    "unique_exercise_ids": 58,
+    "exercise_records_approved": 0,
+    "exercise_content_ids_match_library": true,
+    "template_designs": 8,
+    "expanded_plans": 24,
+    "lesson_records": 25,
+    "lesson_subtopics": 86,
+    "quiz_questions": 75,
+    "lesson_review_flags": 46
+  },
+  "software_tests": {
+    "exercise_library_tag_problems": 0,
+    "template_plan_issues": 0,
+    "template_swap_gaps": 0,
+    "template_trimming_problems": 0,
+    "synthetic_picker_profiles": 9,
+    "synthetic_picker_problems_development_mode": 0,
+    "initial_picker_regression_tests": 23,
+    "daily_weekly_reference_tests": 37,
+    "total_tests": 60,
+    "python_compile": "passed"
+  },
+  "release_guard": {
+    "default_release_mode": true,
+    "unapproved_exercises_block_personalized_plan": true,
+    "current_package_all_exercises_draft": true,
+    "current_production_plan_available": false
+  },
+  "user_decisions_recorded": {
+    "too_hard_downshift": "Two Too-hard weekly reviews may downshift at the next review, even during the hold.",
+    "step_one_downshift": "At Step 1, a downshift moves to Step 1 of the next lower level."
+  },
+  "explicit_interpretation_pending_professional_review": {
+    "easier_week": "Repeat an easier week every fourth week if the user remains on the same step."
+  },
+  "not_established": [
+    "clinical or real-world safety",
+    "effectiveness or health benefit",
+    "fairness across user groups",
+    "medical or legal approval",
+    "production readiness"
+  ],
+  "unresolved_gates": [
+    "professional review and approval of all exercises, doses, tags, substitutions, and lessons",
+    "pregnancy-question routing and missing/declined-answer behavior",
+    "65+ opt-in exercise-tag allowlist",
+    "mobile app integration and end-to-end tests",
+    "combined-filter/property tests",
+    "jurisdictional legal/privacy review and source/licensing review",
+    "prospective governed evidence for any effectiveness claim"
+  ]
+}

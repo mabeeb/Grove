@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reminders and install on a laptop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 100%; min-height: 860px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 48px clamp(20px, 5vw, 64px)">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a href="LaptopYourPlan.dc.html" style="font-size: 15px; color: var(--text2)">Back to your plan</a>
+<h1 style="margin: 0; font-size: 34px; font-weight: 600">Reminders</h1>
+<p style="margin: 0; font-size: 17px; color: var(--text3)">Mon, Wed and Fri, in the morning</p>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+<li style="display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface)">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 15px; background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">1</span><span style="font-size: 17px; font-weight: 600">Install the app</span></div>
+<div style="font-size: 15px; line-height: 1.5; color: var(--text2)">It opens in its own window and can send reminders. Use the button, or the install icon in your browser's address bar.</div>
+<div style="flex-grow: 1"></div>
+<button type="button" style="height: 48px; border: 0; border-radius: 12px; background: var(--primary); color: var(--on-primary); font-size: 15px; font-weight: 600; font-family: inherit">Install app</button>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface)">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 15px; background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">2</span><span style="font-size: 17px; font-weight: 600">Allow notifications</span></div>
+<div style="font-size: 15px; line-height: 1.5; color: var(--text2)">Your browser asks once. We only remind you on training days, and you can turn reminders off any time in Me › Reminders.</div>
+<div style="flex-grow: 1"></div>
+<button type="button" style="height: 48px; border: 0; border-radius: 12px; background: var(--primary); color: var(--on-primary); font-size: 15px; font-weight: 600; font-family: inherit">Allow notifications</button>
+</li>
+<li style="display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface)">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 30px; height: 30px; border-radius: 15px; border: 2px solid var(--primary); box-sizing: border-box; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">3</span><span style="font-size: 17px; font-weight: 600">Add to your calendar <span style="font-weight: 400; color: var(--text3)">(optional)</span></span></div>
+<div style="font-size: 15px; line-height: 1.5; color: var(--text2)">A repeating "Workout time" event, so it stays right even when your plan changes.</div>
+<div style="flex-grow: 1"></div>
+<button type="button" style="height: 48px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 15px; font-weight: 500; font-family: inherit">Add to calendar</button>
+</li>
+</ol>
+<a href="LaptopSavePlan.dc.html" style="align-self: flex-start; display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 40px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">Done</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

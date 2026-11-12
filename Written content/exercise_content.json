@@ -1,0 +1,3056 @@
+{
+  "schema_version": "1.0-content-draft",
+  "title": "Workout App Exercise Content",
+  "record_count": 58,
+  "status": "separate learner-facing copy keyed to exercises.json IDs; review before release",
+  "records": [
+    {
+      "id": "arm-swings",
+      "app_name": "Arm swings",
+      "source_title": "Arm swings",
+      "content": {
+        "about": "Arm swings help warm up your shoulders. They get your upper body ready for movement.",
+        "muscles_worked_text": "Main muscles: shoulders. Helpers: upper back (light), chest (light).",
+        "how_to": [
+          "Stand tall with feet hip-width apart.",
+          "Extend your arms to the sides.",
+          "Start with small circles forward.",
+          "Make the circles slowly bigger, staying comfortable.",
+          "Switch to backward circles."
+        ],
+        "breathing": "Breathe in and out smoothly as you move.",
+        "common_mistakes": [
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Keep it slow and controlled."
+          },
+          {
+            "mistake": "Circles too big at first.",
+            "fix": "Start small, then grow the size."
+          },
+          {
+            "mistake": "Shoulders rising up.",
+            "fix": "Keep your shoulders relaxed."
+          }
+        ],
+        "make_it_easier": "Use smaller circles or move slower.",
+        "make_it_harder": "Pause at the biggest part of the circle.",
+        "with_support_or_seated": "You can do this move seated.",
+        "safety_notes": "Start with small circles, then make them bigger. Stop if anything turns into sharp pain.",
+        "for_beginners": "Begin with slow, small circles.",
+        "for_advanced_users": "Focus on smooth, even circles at your biggest comfortable range."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Arm_Circles (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1,
+          "last_source_line": 33
+        }
+      }
+    },
+    {
+      "id": "leg-swings",
+      "app_name": "Leg swings",
+      "source_title": "Leg swings",
+      "content": {
+        "about": "Leg swings gently wake up your hips and legs. They get your lower body ready to move.",
+        "muscles_worked_text": "Main muscles: hips. Helpers: thighs (light), glutes (light).",
+        "how_to": [
+          "Stand near a wall or chair.",
+          "Hold the wall or chair for balance.",
+          "Swing one leg forward and back, slow and controlled.",
+          "Don’t kick—let your leg swing gently.",
+          "Switch legs after each set."
+        ],
+        "breathing": "Breathe out as you swing forward, in as you return.",
+        "common_mistakes": [
+          {
+            "mistake": "Kicking too high.",
+            "fix": "Swing only as far as feels good."
+          },
+          {
+            "mistake": "No support if unsteady.",
+            "fix": "Always hold a wall or chair for balance."
+          },
+          {
+            "mistake": "Fast, jerky swings.",
+            "fix": "Move slowly and control the motion."
+          }
+        ],
+        "make_it_easier": "Swing in a smaller range.",
+        "make_it_harder": "Pause for a second at the top of each swing.",
+        "with_support_or_seated": "Hold a wall or chair back for support.",
+        "safety_notes": "Hold a wall or chair back. Control the swing, not a kick. If you feel unsteady, use support. Support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with gentle, small swings and always use support.",
+        "for_advanced_users": "Make the swing slow and steady, pause at the highest point."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Front_Leg_Raises (similar exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 34,
+          "last_source_line": 66
+        }
+      }
+    },
+    {
+      "id": "march-in-place",
+      "app_name": "March in place",
+      "source_title": "March in place",
+      "content": {
+        "about": "March in place gets your body moving and raises your heart rate. You can do it in a small, quiet space.",
+        "muscles_worked_text": "Main muscles: hips. Helpers: thighs (light), calves and shins (light), ankles and feet (light), knees (light).",
+        "how_to": [
+          "Stand tall with feet hip-width apart.",
+          "Lift one knee, then the other, like marching.",
+          "Swing your arms gently at your sides.",
+          "Land softly each time to keep it quiet."
+        ],
+        "breathing": "Breathe evenly in rhythm with your steps.",
+        "common_mistakes": [
+          {
+            "mistake": "Stomping feet.",
+            "fix": "Land softly."
+          },
+          {
+            "mistake": "Leaning back or forward.",
+            "fix": "Stand tall."
+          },
+          {
+            "mistake": "Forgetting to breathe.",
+            "fix": "Breathe naturally as you move."
+          }
+        ],
+        "make_it_easier": "Try the seated version, Seated march.",
+        "make_it_harder": "Lift your knees higher or swing your arms more.",
+        "with_support_or_seated": "Seated version: Seated march.",
+        "safety_notes": "Land softly to keep it quiet. Stop if anything turns into sharp pain.",
+        "for_beginners": "Keep the steps low and go at a pace that feels good.",
+        "for_advanced_users": "Raise your knees higher or go faster while staying in control."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 67,
+          "last_source_line": 98
+        }
+      }
+    },
+    {
+      "id": "seated-march",
+      "app_name": "Seated march",
+      "source_title": "Seated march",
+      "content": {
+        "about": "Seated march is a gentle way to move your legs and hips. It works well for quiet, low-impact movement.",
+        "muscles_worked_text": "Main muscles: hips. Helpers: thighs (light), core (light).",
+        "how_to": [
+          "Sit near the front of a sturdy chair.",
+          "Keep your back straight and feet flat.",
+          "Lift one knee, then the other, as if marching.",
+          "Keep going at a steady pace."
+        ],
+        "breathing": "Breathe normally as you march.",
+        "common_mistakes": [
+          {
+            "mistake": "Leaning back in the chair.",
+            "fix": "Sit tall near the front."
+          },
+          {
+            "mistake": "Lifting legs too quickly.",
+            "fix": "Move with control."
+          },
+          {
+            "mistake": "Slouching.",
+            "fix": "Keep your back straight."
+          }
+        ],
+        "make_it_easier": "Lift your knees less or move slower.",
+        "make_it_harder": "Try standing march in place.",
+        "with_support_or_seated": "This is the seated version.",
+        "safety_notes": "Sit tall near the front of the chair. Stop if anything turns into sharp pain.",
+        "for_beginners": "Lift your knees just a little.",
+        "for_advanced_users": "Lift your knees higher or move a bit faster while sitting tall."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 99,
+          "last_source_line": 130
+        }
+      }
+    },
+    {
+      "id": "step-touch",
+      "app_name": "Step touch",
+      "source_title": "Step touch",
+      "content": {
+        "about": "Step touch is a quiet move that gets your heart rate up. It works your hips and thighs with gentle side steps.",
+        "muscles_worked_text": "Main muscles: hips, thighs. Helpers: glutes (light), calves and shins (light), ankles and feet (light), knees (light).",
+        "how_to": [
+          "Stand tall with feet together.",
+          "Step one foot out to the side.",
+          "Bring your other foot to meet it.",
+          "Repeat, stepping side to side.",
+          "Swing your arms gently for more movement."
+        ],
+        "breathing": "Breathe evenly as you step side to side.",
+        "common_mistakes": [
+          {
+            "mistake": "Jumping or bouncing.",
+            "fix": "Keep one foot on the floor the whole time."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Go at a steady, controlled pace."
+          },
+          {
+            "mistake": "Not using your arms.",
+            "fix": "Add gentle arm swings for extra movement."
+          }
+        ],
+        "make_it_easier": "Take smaller steps or move slower.",
+        "make_it_harder": "Swing your arms higher or pause with each step.",
+        "with_support_or_seated": "Seated version: Seated march.",
+        "safety_notes": "Always keep one foot on the floor. Add arm swings to raise the effort. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with slow, small steps.",
+        "for_advanced_users": "Widen your step or swing your arms more, while staying balanced."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 131,
+          "last_source_line": 162
+        }
+      }
+    },
+    {
+      "id": "shadow-boxing",
+      "app_name": "Shadow boxing",
+      "source_title": "Shadow boxing",
+      "content": {
+        "about": "Shadow boxing is a way to move your whole upper body without equipment. It helps you get warm and brings up your heart rate.",
+        "muscles_worked_text": "Main muscles: shoulders. Helpers: arms and elbows (medium), core (medium), upper back (light), hips (light).",
+        "how_to": [
+          "Stand with feet hip-width apart, knees soft.",
+          "Make gentle fists and hold your hands up.",
+          "Punch forward, across, or upward, keeping arms loose.",
+          "Alternate arms, moving smoothly and staying light on your feet."
+        ],
+        "breathing": "Breathe out as you punch, in as you reset.",
+        "common_mistakes": [
+          {
+            "mistake": "Locking elbows at the end.",
+            "fix": "Keep a slight bend."
+          },
+          {
+            "mistake": "Standing stiff.",
+            "fix": "Stay relaxed and keep knees soft."
+          },
+          {
+            "mistake": "Holding your breath.",
+            "fix": "Breathe with each punch."
+          }
+        ],
+        "make_it_easier": "Move slower and use smaller punches.",
+        "make_it_harder": "Add a pause at the end of each punch.",
+        "with_support_or_seated": "You can do the same move seated.",
+        "safety_notes": "Never lock your elbows at full reach. Keep knees soft, feet light, and no jumping. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start slow and focus on smooth punches.",
+        "for_advanced_users": "Add more punch directions or slow down and pause at the end of each punch."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 163,
+          "last_source_line": 194
+        }
+      }
+    },
+    {
+      "id": "brisk-walk",
+      "app_name": "Brisk walk",
+      "source_title": "Brisk walk",
+      "content": {
+        "about": "Brisk walk means walking faster than usual. It boosts your heart rate in a safe way.",
+        "muscles_worked_text": "Main muscles: thighs, calves and shins. Helpers: glutes (light), hips (light), knees (medium), ankles and feet (medium).",
+        "how_to": [
+          "Walk in your outdoor space at a steady, faster pace.",
+          "Keep your arms relaxed and swinging naturally.",
+          "Land softly with each step.",
+          "Walk for the set time or distance."
+        ],
+        "breathing": "Breathe in rhythm with your steps. You should be able to talk in short sentences.",
+        "common_mistakes": [
+          {
+            "mistake": "Walking in the heat.",
+            "fix": "Go early morning or evening."
+          },
+          {
+            "mistake": "Tensing shoulders.",
+            "fix": "Keep arms and shoulders relaxed."
+          },
+          {
+            "mistake": "Stomping.",
+            "fix": "Land softly."
+          }
+        ],
+        "make_it_easier": "Slow your pace.",
+        "make_it_harder": "Try walk-jog intervals.",
+        "with_support_or_seated": "Seated version: Seated march.",
+        "safety_notes": "If outdoors in heat, walk early morning or evening. Drink water before and after. Stop if anything turns into sharp pain.",
+        "for_beginners": "Walk at a pace that feels comfortable.",
+        "for_advanced_users": "Increase your pace or walk for longer if safe."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 195,
+          "last_source_line": 226
+        }
+      }
+    },
+    {
+      "id": "walk-jog-intervals",
+      "app_name": "Walk-jog intervals",
+      "source_title": "Walk-jog intervals",
+      "content": {
+        "about": "Walk-jog intervals mix walking and easy jogging. This lets you challenge your body without running the whole time.",
+        "muscles_worked_text": "Main muscles: thighs, calves and shins. Helpers: glutes (medium), hips (light), knees (heavy), ankles and feet (heavy).",
+        "how_to": [
+          "Walk at a brisk pace for a set time.",
+          "Jog lightly for a short time or distance.",
+          "Repeat, switching between walking and jogging.",
+          "Use a backyard loop or jog in place for privacy."
+        ],
+        "breathing": "Breathe so you can talk in short sentences.",
+        "common_mistakes": [
+          {
+            "mistake": "Jogging on uneven ground.",
+            "fix": "Use flat, even surfaces."
+          },
+          {
+            "mistake": "Wearing unsupportive shoes.",
+            "fix": "Use supportive shoes."
+          },
+          {
+            "mistake": "Training in high heat.",
+            "fix": "Go early or late, drink water."
+          }
+        ],
+        "make_it_easier": "Do brisk walk only.",
+        "make_it_harder": "Increase jog time or shorten walk breaks.",
+        "with_support_or_seated": "Seated version: Seated march.",
+        "safety_notes": "Jog in a backyard loop or in place for privacy. Wear supportive shoes. Use flat, even ground. For heat, walk or jog early morning or evening, and drink water before and after. This is high impact and not in quiet plans or by default after age 65. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with longer walk times and short jogs.",
+        "for_advanced_users": "Shorten the walk breaks or jog a bit faster, if safe."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 227,
+          "last_source_line": 258
+        }
+      }
+    },
+    {
+      "id": "wall-push-up",
+      "app_name": "Wall push-up",
+      "source_title": "Wall push-up",
+      "content": {
+        "about": "Wall push-ups work your chest and arms using a wall instead of the floor. It's a good way to build strength without equipment.",
+        "muscles_worked_text": "Main muscles: chest. Helpers: shoulders (medium), arms and elbows (medium), core (light), wrists (light).",
+        "how_to": [
+          "Stand facing a wall, arms outstretched, hands at chest height.",
+          "Place your palms on the wall, fingers up.",
+          "Step your feet back so you lean into the wall.",
+          "Bend your elbows and bring your chest toward the wall.",
+          "Push back to the start."
+        ],
+        "breathing": "Breathe in as you lower to the wall, out as you push away.",
+        "common_mistakes": [
+          {
+            "mistake": "Feet too close.",
+            "fix": "Step back so you lean into the wall."
+          },
+          {
+            "mistake": "Hands too high or low.",
+            "fix": "Keep hands at chest height."
+          },
+          {
+            "mistake": "Elbows flaring out.",
+            "fix": "Keep elbows at a slight angle from your sides."
+          }
+        ],
+        "make_it_easier": "Move your feet closer to the wall.",
+        "make_it_harder": "Try an incline push-up.",
+        "with_support_or_seated": null,
+        "safety_notes": "Feet far enough back to lean, but not so far they slip. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start slow and focus on control.",
+        "for_advanced_users": "Pause at the bottom for extra challenge."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 259,
+          "last_source_line": 291
+        }
+      }
+    },
+    {
+      "id": "incline-push-up",
+      "app_name": "Incline push-up",
+      "source_title": "Incline push-up",
+      "content": {
+        "about": "Incline push-ups use a sturdy table or counter. You push up from an angle, which is harder than the wall but easier than the floor.",
+        "muscles_worked_text": "Main muscles: chest. Helpers: shoulders (medium), arms and elbows (medium), core (medium), wrists (medium).",
+        "how_to": [
+          "Stand facing a sturdy table or counter.",
+          "Place your hands on the edge, shoulder-width apart.",
+          "Step your feet back until your body is straight.",
+          "Bend your elbows and lower your chest toward the surface.",
+          "Push back up to the start."
+        ],
+        "breathing": "Breathe in as you lower, out as you push up.",
+        "common_mistakes": [
+          {
+            "mistake": "Surface slides or tips.",
+            "fix": "Use only sturdy, stable surfaces. If using a chair, it must go against the wall."
+          },
+          {
+            "mistake": "Hips sagging.",
+            "fix": "Keep your body in a straight line."
+          },
+          {
+            "mistake": "Elbows flaring wide.",
+            "fix": "Keep elbows at a slight angle."
+          }
+        ],
+        "make_it_easier": "Try wall push-ups.",
+        "make_it_harder": "Try knee push-ups.",
+        "with_support_or_seated": null,
+        "safety_notes": "The surface must be sturdy and must not slide; a chair goes against a wall. Stop if anything turns into sharp pain.",
+        "for_beginners": "Practice with slow, steady movement.",
+        "for_advanced_users": "Slow down the lowering phase for more challenge."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Incline_Push-Up (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 292,
+          "last_source_line": 324
+        }
+      }
+    },
+    {
+      "id": "knee-push-up",
+      "app_name": "Knee push-up",
+      "source_title": "Knee push-up",
+      "content": {
+        "about": "Knee push-ups are a floor push-up with your knees down. They help you build chest and arm strength in a way that's easier than a full push-up.",
+        "muscles_worked_text": "Main muscles: chest. Helpers: shoulders (medium), arms and elbows (medium), core (medium), wrists (heavy), knees (light).",
+        "how_to": [
+          "Start on your hands and knees on the floor.",
+          "Walk your hands forward until your body forms a straight line from head to knees.",
+          "Keep your core tight and lower your chest toward the floor by bending your elbows.",
+          "Push back up to the starting position."
+        ],
+        "breathing": "Breathe in as you lower, out as you push up.",
+        "common_mistakes": [
+          {
+            "mistake": "Hips sagging.",
+            "fix": "Keep your body straight from head to knees."
+          },
+          {
+            "mistake": "Elbows flaring out too wide.",
+            "fix": "Keep elbows at a slight angle from your sides."
+          },
+          {
+            "mistake": "Rushing the movement.",
+            "fix": "Move slowly and with control."
+          }
+        ],
+        "make_it_easier": "Try incline push-ups.",
+        "make_it_harder": "Try push-ups on your toes.",
+        "with_support_or_seated": null,
+        "safety_notes": "Fold a towel under your knees if you need extra padding. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+        "for_beginners": "Focus on keeping your body in a straight line.",
+        "for_advanced_users": "Pause at the bottom of each rep or slow down the lowering phase."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 325,
+          "last_source_line": 356
+        }
+      }
+    },
+    {
+      "id": "push-up",
+      "app_name": "Push-up",
+      "source_title": "Push-up",
+      "content": {
+        "about": "Push-ups are a classic strength move for your chest, arms, and shoulders. You use your own body weight for resistance.",
+        "muscles_worked_text": "Main muscles: chest. Helpers: shoulders (heavy), arms and elbows (heavy), core (medium), wrists (heavy).",
+        "how_to": [
+          "Start in a plank position on the floor, hands under your shoulders.",
+          "Keep your body in a straight line from head to heels.",
+          "Lower your chest toward the floor by bending your elbows.",
+          "Push back up to the starting position."
+        ],
+        "breathing": "Breathe in as you lower, out as you push up.",
+        "common_mistakes": [
+          {
+            "mistake": "Hips sagging or piked.",
+            "fix": "Keep your body straight."
+          },
+          {
+            "mistake": "Elbows flaring out.",
+            "fix": "Keep elbows at a slight angle."
+          },
+          {
+            "mistake": "Sore wrists.",
+            "fix": "Make fists or use the incline version."
+          }
+        ],
+        "make_it_easier": "Try knee push-ups.",
+        "make_it_harder": "Move slower or pause at the bottom.",
+        "with_support_or_seated": null,
+        "safety_notes": "If your wrists get sore, make fists or use the incline version. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+        "for_beginners": "Do fewer reps and keep your form.",
+        "for_advanced_users": "Add a slow lowering or extra pause at the bottom."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Pushups (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 357,
+          "last_source_line": 388
+        }
+      }
+    },
+    {
+      "id": "pike-push-up",
+      "app_name": "Pike push-up",
+      "source_title": "Pike push-up",
+      "content": {
+        "about": "Pike push-ups are a shoulder-focused push-up with your hips high. This move helps build upper-body strength.",
+        "muscles_worked_text": "Main muscles: shoulders. Helpers: arms and elbows (heavy), upper back (light), core (medium), wrists (heavy).",
+        "how_to": [
+          "Start in a plank on the floor.",
+          "Lift your hips up, forming an upside-down V shape.",
+          "Bend your elbows to lower your head toward the floor.",
+          "Push back up, keeping your hips high."
+        ],
+        "breathing": "Breathe in as you lower, out as you push up.",
+        "common_mistakes": [
+          {
+            "mistake": "Lowering straight down, not forward.",
+            "fix": "Lower your head toward the floor between your hands."
+          },
+          {
+            "mistake": "Letting elbows flare out.",
+            "fix": "Keep elbows at a slight angle backward."
+          },
+          {
+            "mistake": "Too much pressure on wrists.",
+            "fix": "Spread your fingers and grip the floor."
+          }
+        ],
+        "make_it_easier": "Try backpack overhead press.",
+        "make_it_harder": "Pause at the lowest point.",
+        "with_support_or_seated": null,
+        "safety_notes": "Your head goes below your hips; this move is not for pregnancy plans until reviewed. Not for those with high blood pressure. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+        "for_beginners": "Practice the position before doing full reps.",
+        "for_advanced_users": "Slow down the lowering or add a pause at the bottom."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 389,
+          "last_source_line": 420
+        }
+      }
+    },
+    {
+      "id": "chair-dip",
+      "app_name": "Chair dip",
+      "source_title": "Chair dip",
+      "content": {
+        "about": "Chair dips build strength in your arms and shoulders. You use a sturdy chair for support.",
+        "muscles_worked_text": "Main muscles: arms and elbows. Helpers: shoulders (heavy), chest (medium), wrists (medium).",
+        "how_to": [
+          "Sit on the edge of a sturdy chair against a wall.",
+          "Place your hands next to your hips, fingers forward.",
+          "Slide forward off the chair, supporting your body with your arms.",
+          "Bend your elbows to lower your body.",
+          "Push back up to the start."
+        ],
+        "breathing": "Breathe in as you lower, out as you push up.",
+        "common_mistakes": [
+          {
+            "mistake": "Using a chair that slides.",
+            "fix": "Chair must be against a wall."
+          },
+          {
+            "mistake": "Shoulders rising toward ears.",
+            "fix": "Keep shoulders down."
+          },
+          {
+            "mistake": "Elbows flaring out.",
+            "fix": "Point elbows straight back."
+          }
+        ],
+        "make_it_easier": "Lower yourself less.",
+        "make_it_harder": "Pause at the bottom or move slower.",
+        "with_support_or_seated": null,
+        "safety_notes": "Heavy shoulder load: incline push-ups are the default, dips are the option. Chair must be against a wall so it can't slide. Not for anyone with a shoulder problem. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with a short range of motion.",
+        "for_advanced_users": "Pause at the lowest point or slow down your reps."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Bench_Dips (similar exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 421,
+          "last_source_line": 453
+        }
+      }
+    },
+    {
+      "id": "backpack-overhead-press",
+      "app_name": "Backpack overhead press",
+      "source_title": "Backpack overhead press",
+      "content": {
+        "about": "The backpack overhead press builds shoulder and arm strength using a loaded backpack or bottles. You press the weight overhead while standing or sitting.",
+        "muscles_worked_text": "Main muscles: shoulders. Helpers: arms and elbows (heavy), upper back (light), core (medium).",
+        "how_to": [
+          "Stand or sit tall, holding a light backpack or bottles at shoulder height.",
+          "Keep your ribs down and back straight.",
+          "Press the weight straight up overhead.",
+          "Lower it back to shoulder height with control."
+        ],
+        "breathing": "Breathe out as you press up, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Leaning back.",
+            "fix": "Keep your ribs down and back straight."
+          },
+          {
+            "mistake": "Using too much weight.",
+            "fix": "Start with a light load."
+          },
+          {
+            "mistake": "Shrugging shoulders.",
+            "fix": "Keep shoulders down as you press."
+          }
+        ],
+        "make_it_easier": "Use a lighter backpack.",
+        "make_it_harder": "Try pike push-ups.",
+        "with_support_or_seated": "You can do the same move seated.",
+        "safety_notes": "Keep ribs down, do not lean back. Not for anyone with shoulder pain when lifting the arm overhead. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use a very light backpack to start.",
+        "for_advanced_users": "Pause at the top of the press or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 454,
+          "last_source_line": 485
+        }
+      }
+    },
+    {
+      "id": "bottle-side-raise",
+      "app_name": "Bottle side raise",
+      "source_title": "Bottle side raise",
+      "content": {
+        "about": "Bottle side raises work your shoulders using bottles or a light backpack. You lift the weight to the side, keeping the move slow and steady.",
+        "muscles_worked_text": "Main muscles: shoulders. Helpers: upper back (light), neck (light).",
+        "how_to": [
+          "Stand or sit tall, arms at your sides holding bottles or a backpack.",
+          "With a slight bend in your elbows, raise your arms out to shoulder height.",
+          "Lower the weight back down slowly."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Raising arms above shoulders.",
+            "fix": "Lift to shoulder height only."
+          },
+          {
+            "mistake": "Shrugging.",
+            "fix": "Keep shoulders away from ears."
+          },
+          {
+            "mistake": "Using heavy weights.",
+            "fix": "Use light bottles or backpack."
+          }
+        ],
+        "make_it_easier": "Use lighter bottles.",
+        "make_it_harder": "Move slower or pause at the top.",
+        "with_support_or_seated": "You can do the same move seated.",
+        "safety_notes": "Lift to shoulder height only. Use light bottles. Do not shrug. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with light weight and a small range.",
+        "for_advanced_users": "Pause at the top or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 3,
+        "meets_outline_4_to_6_step_target": false,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 486,
+          "last_source_line": 515
+        }
+      }
+    },
+    {
+      "id": "wall-angel",
+      "app_name": "Wall angel",
+      "source_title": "Wall angel",
+      "content": {
+        "about": "Wall angels help improve shoulder and upper back movement. You perform them standing against a wall, moving your arms in a controlled way.",
+        "muscles_worked_text": "Main muscles: upper back, shoulders. Helpers: neck (light), lower back (light).",
+        "how_to": [
+          "Stand with your back, head, and arms against a wall.",
+          "Keep elbows and wrists touching the wall if you can.",
+          "Slowly slide your arms up as high as you can, keeping them on the wall.",
+          "Lower your arms back down with control."
+        ],
+        "breathing": "Breathe steadily throughout the movement.",
+        "common_mistakes": [
+          {
+            "mistake": "Arms coming off the wall.",
+            "fix": "Only go as high as you can keep arms touching."
+          },
+          {
+            "mistake": "Arching your lower back.",
+            "fix": "Keep your back flat to the wall."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Move slowly and with control."
+          }
+        ],
+        "make_it_easier": "Move in a smaller range.",
+        "make_it_harder": "Pause at the top of the movement.",
+        "with_support_or_seated": null,
+        "safety_notes": "Only go as high as the arms can stay on the wall. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with a small range of movement.",
+        "for_advanced_users": "Focus on squeezing your shoulder blades as you move."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 516,
+          "last_source_line": 547
+        }
+      }
+    },
+    {
+      "id": "backpack-row",
+      "app_name": "Backpack row",
+      "source_title": "Backpack row",
+      "content": {
+        "about": "Backpack rows work your upper back and arms by pulling a loaded backpack towards you. This exercise can be done standing, using a chair for support.",
+        "muscles_worked_text": "Main muscles: upper back. Helpers: arms and elbows (medium), shoulders (medium), lower back (medium), core (light).",
+        "how_to": [
+          "Stand, holding a light backpack in one hand.",
+          "Place your other hand on a chair for support.",
+          "Bend forward with a flat back.",
+          "Pull the backpack up toward your hip, keeping your elbow close.",
+          "Lower it back down with control. Switch sides."
+        ],
+        "breathing": "Breathe out as you pull up, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Using a heavy bag.",
+            "fix": "Start with a light load."
+          },
+          {
+            "mistake": "Rounded back.",
+            "fix": "Keep your back flat."
+          },
+          {
+            "mistake": "Pulling with your arms only.",
+            "fix": "Squeeze your shoulder blades."
+          }
+        ],
+        "make_it_easier": "Use a lighter backpack.",
+        "make_it_harder": "Move slower or pause at the top.",
+        "with_support_or_seated": null,
+        "safety_notes": "Load with books or bottles and start light. Keep your back flat. One hand on a chair takes load off your lower back. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with a light load and focus on form.",
+        "for_advanced_users": "Pause at the top or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 548,
+          "last_source_line": 580
+        }
+      }
+    },
+    {
+      "id": "reverse-snow-angel",
+      "app_name": "Reverse snow angel",
+      "source_title": "Reverse snow angel",
+      "content": {
+        "about": "Reverse snow angels strengthen your upper and lower back while lying face down. You move your arms in a sweeping arc.",
+        "muscles_worked_text": "Main muscles: upper back. Helpers: shoulders (medium), lower back (medium), neck (light).",
+        "how_to": [
+          "Lie face down on the floor, arms at your sides.",
+          "Keep your head in line with your body, eyes on the floor.",
+          "Lift your arms and move them in a wide arc overhead, then back.",
+          "Lower your arms and repeat."
+        ],
+        "breathing": "Breathe in as you move arms forward, out as you return.",
+        "common_mistakes": [
+          {
+            "mistake": "Lifting head up.",
+            "fix": "Keep your head in line, eyes down."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Move slowly and with control."
+          },
+          {
+            "mistake": "Using only arms.",
+            "fix": "Squeeze upper back as you move."
+          }
+        ],
+        "make_it_easier": "Use a smaller range of motion.",
+        "make_it_harder": "Pause with arms overhead.",
+        "with_support_or_seated": null,
+        "safety_notes": "Head stays in line, eyes on floor. You must be able to get down to and up from the floor. Not offered from age 65 by default, or after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with a small arc and keep your head down.",
+        "for_advanced_users": "Slow down the movement or pause at the top."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 581,
+          "last_source_line": 612
+        }
+      }
+    },
+    {
+      "id": "reverse-fly",
+      "app_name": "Bent-over reverse fly",
+      "source_title": "Reverse fly",
+      "content": {
+        "about": "The bent-over reverse fly works your upper back and shoulders using bottles or a backpack. You bend forward and raise your arms out to the sides.",
+        "muscles_worked_text": "Main muscles: upper back. Helpers: shoulders (medium), lower back (light).",
+        "how_to": [
+          "Stand or sit, holding bottles or a backpack.",
+          "Lean forward with a flat back.",
+          "With elbows slightly bent, raise arms out to the sides.",
+          "Lower arms back down with control."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Arching or rounding back.",
+            "fix": "Keep your back flat."
+          },
+          {
+            "mistake": "Swinging weights.",
+            "fix": "Move slowly and with control."
+          },
+          {
+            "mistake": "Lifting too high.",
+            "fix": "Arms should be level with shoulders."
+          }
+        ],
+        "make_it_easier": "Use lighter weights or a smaller range.",
+        "make_it_harder": "Slow down or pause at the top.",
+        "with_support_or_seated": "You can do the same move seated and leaning forward.",
+        "safety_notes": "Keep your back flat; seated and leaning forward is easier on the lower back. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with light weights and a small movement.",
+        "for_advanced_users": "Pause at the top or slow the lowering phase."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 613,
+          "last_source_line": 644
+        }
+      }
+    },
+    {
+      "id": "standing-ytw-raise",
+      "app_name": "Standing Y-T-W raise",
+      "source_title": "Standing Y-T-W raise",
+      "content": {
+        "about": "Standing Y-T-W raises help your shoulders and upper back. You move your arms in three shapes: a Y, a T, and a W.",
+        "muscles_worked_text": "Main muscles: shoulders, upper back. Helpers: lower back (light), neck (light).",
+        "how_to": [
+          "Stand or sit with arms at your sides.",
+          "Lean slightly forward with a flat back.",
+          "Raise your arms overhead in a Y shape, then out to the sides for a T.",
+          "Bend elbows and pull back for a W shape.",
+          "Repeat the sequence."
+        ],
+        "breathing": "Breathe normally through the movement.",
+        "common_mistakes": [
+          {
+            "mistake": "Rounding your back.",
+            "fix": "Keep a flat back."
+          },
+          {
+            "mistake": "Using weights.",
+            "fix": "This move uses no weight."
+          },
+          {
+            "mistake": "Shrugging shoulders.",
+            "fix": "Squeeze your shoulder blades instead."
+          }
+        ],
+        "make_it_easier": "Move in a smaller range.",
+        "make_it_harder": "Pause at each position.",
+        "with_support_or_seated": "You can do the same move seated.",
+        "safety_notes": "Lean forward with a flat back. Arms trace a Y, then a T, then a W. No weight used. Squeeze shoulder blades, don't shrug. Stop if anything turns into sharp pain.",
+        "for_beginners": "Learn the arm paths slowly and focus on squeezing your shoulder blades.",
+        "for_advanced_users": "Move slower, holding each letter for a second."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 645,
+          "last_source_line": 677
+        }
+      }
+    },
+    {
+      "id": "backpack-curl",
+      "app_name": "Backpack curl",
+      "source_title": "Backpack curl",
+      "content": {
+        "about": "Backpack curls build arm strength using a backpack or bottles. You curl the weight up and down, keeping elbows at your sides.",
+        "muscles_worked_text": "Main muscles: arms and elbows. Helpers: wrists (medium), shoulders (light), core (light).",
+        "how_to": [
+          "Stand or sit tall, holding a backpack or bottles at your sides.",
+          "Keep elbows close to your body.",
+          "Curl the weight up toward your shoulders.",
+          "Lower it back down with control."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Swinging the weight.",
+            "fix": "Move slow and steady, elbows at your sides."
+          },
+          {
+            "mistake": "Elbows drifting forward.",
+            "fix": "Keep elbows close to your body."
+          },
+          {
+            "mistake": "Using heavy weight.",
+            "fix": "Start light."
+          }
+        ],
+        "make_it_easier": "Use a lighter backpack or smaller bottles.",
+        "make_it_harder": "Move slower or pause at the top.",
+        "with_support_or_seated": "You can do the same move seated.",
+        "safety_notes": "Elbows stay at the sides with no swinging. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with very light weight.",
+        "for_advanced_users": "Pause at the top or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 678,
+          "last_source_line": 709
+        }
+      }
+    },
+    {
+      "id": "close-grip-incline-push-up",
+      "app_name": "Close-grip incline push-up",
+      "source_title": "Close-grip incline push-up",
+      "content": {
+        "about": "Close-grip incline push-ups are done on a stable surface with hands close together. They target your arms and chest.",
+        "muscles_worked_text": "Main muscles: arms and elbows. Helpers: chest (heavy), shoulders (medium), core (medium), wrists (medium).",
+        "how_to": [
+          "Place your hands close together on a sturdy table or counter.",
+          "Step back so your body forms a straight line.",
+          "Lower your chest toward your hands, keeping elbows close to your body.",
+          "Push back up to the start."
+        ],
+        "breathing": "Breathe in as you lower, out as you push up.",
+        "common_mistakes": [
+          {
+            "mistake": "Surface slides.",
+            "fix": "Use only sturdy, stable surfaces."
+          },
+          {
+            "mistake": "Elbows flaring out.",
+            "fix": "Keep elbows close to your sides."
+          },
+          {
+            "mistake": "Hips sagging.",
+            "fix": "Keep your body straight."
+          }
+        ],
+        "make_it_easier": "Use a higher surface.",
+        "make_it_harder": "Pause at the bottom or slow down.",
+        "with_support_or_seated": null,
+        "safety_notes": "Elbows close to the body. Use a sturdy surface that won't slide. Stop if anything turns into sharp pain.",
+        "for_beginners": "Practice keeping elbows close and use a high surface.",
+        "for_advanced_users": "Slow down the lowering or pause at the bottom."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Incline_Push-Up_Close-Grip (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 710,
+          "last_source_line": 741
+        }
+      }
+    },
+    {
+      "id": "overhead-triceps-extension",
+      "app_name": "Overhead triceps extension",
+      "source_title": "Overhead triceps extension",
+      "content": {
+        "about": "The overhead triceps extension strengthens your arms using bottles or a light backpack. You press the weight overhead with both hands.",
+        "muscles_worked_text": "Main muscles: arms and elbows. Helpers: shoulders (medium), core (light).",
+        "how_to": [
+          "Stand or sit tall, holding a light backpack or bottle with both hands overhead.",
+          "Keep elbows close to your head, pointing forward.",
+          "Lower the weight behind your head by bending your elbows.",
+          "Press the weight back up overhead."
+        ],
+        "breathing": "Breathe in as you lower, out as you press up.",
+        "common_mistakes": [
+          {
+            "mistake": "Elbows drifting out to the sides.",
+            "fix": "Keep elbows close to your head."
+          },
+          {
+            "mistake": "Using heavy weight.",
+            "fix": "Start very light."
+          },
+          {
+            "mistake": "Leaning back.",
+            "fix": "Stand or sit tall with your ribs down."
+          }
+        ],
+        "make_it_easier": "Use lighter weight or a smaller range.",
+        "make_it_harder": "Pause at the top or bottom.",
+        "with_support_or_seated": "You can do the same move seated.",
+        "safety_notes": "Elbows point forward and stay close to the head. Start very light. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use a very light load and a short range.",
+        "for_advanced_users": "Pause at the bottom or slow down the movement."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 742,
+          "last_source_line": 773
+        }
+      }
+    },
+    {
+      "id": "close-grip-wall-push-up",
+      "app_name": "Close-grip wall push-up",
+      "source_title": "Close-grip wall push-up",
+      "content": {
+        "about": "Close-grip wall push-ups focus on your arms and chest using a wall. Hands are close together to work your triceps.",
+        "muscles_worked_text": "Main muscles: arms and elbows. Helpers: chest (heavy), shoulders (medium), wrists (light).",
+        "how_to": [
+          "Stand facing a wall, hands close together at chest height.",
+          "Step back until you lean into the wall.",
+          "Lower your chest toward your hands, elbows brushing your sides.",
+          "Push back to the start."
+        ],
+        "breathing": "Breathe in as you lower, out as you push up.",
+        "common_mistakes": [
+          {
+            "mistake": "Hands too high or low.",
+            "fix": "Keep hands at chest height."
+          },
+          {
+            "mistake": "Elbows not close.",
+            "fix": "Keep elbows brushing your sides."
+          },
+          {
+            "mistake": "Using a wide grip.",
+            "fix": "Hands stay close together."
+          }
+        ],
+        "make_it_easier": "Move closer to the wall.",
+        "make_it_harder": "Pause at the bottom or slow down.",
+        "with_support_or_seated": null,
+        "safety_notes": "Hands close together at chest height, elbows brushing the sides. This is a no-equipment arm exercise. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start close to the wall and focus on form.",
+        "for_advanced_users": "Pause at the bottom or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 774,
+          "last_source_line": 804
+        }
+      }
+    },
+    {
+      "id": "superman-hold",
+      "app_name": "Superman hold",
+      "source_title": "Superman hold",
+      "content": {
+        "about": "The superman hold strengthens your lower back and glutes. You lift your arms and legs off the floor while lying face down.",
+        "muscles_worked_text": "Main muscles: lower back. Helpers: glutes (medium), upper back (medium), shoulders (light), neck (light).",
+        "how_to": [
+          "Lie face down on the floor, arms stretched out in front.",
+          "Keep your head in line with your body, eyes on the floor.",
+          "Lift your arms, chest, and legs a few centimetres off the floor.",
+          "Hold the position for the set time.",
+          "Lower back down with control."
+        ],
+        "breathing": "Breathe steadily throughout the hold.",
+        "common_mistakes": [
+          {
+            "mistake": "Lifting too high.",
+            "fix": "Lift only a few centimetres."
+          },
+          {
+            "mistake": "Cranking the neck.",
+            "fix": "Keep your head in line, eyes down."
+          },
+          {
+            "mistake": "Holding your breath.",
+            "fix": "Breathe normally."
+          }
+        ],
+        "make_it_easier": "Lift only arms or only legs.",
+        "make_it_harder": "Hold for longer or pause at the top.",
+        "with_support_or_seated": null,
+        "safety_notes": "Lift only a few centimetres; don’t crank the neck. You need to be able to get down to the floor and back up. Not offered from age 65 by default, or after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with short holds or try lifting just your arms.",
+        "for_advanced_users": "Hold for longer or squeeze glutes harder at the top."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Superman (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 805,
+          "last_source_line": 837
+        }
+      }
+    },
+    {
+      "id": "standing-hip-hinge",
+      "app_name": "Standing hip hinge (good morning)",
+      "source_title": "Standing hip hinge",
+      "content": {
+        "about": "The standing hip hinge helps your lower back and glutes. You bend at your hips with a flat back, not at your waist.",
+        "muscles_worked_text": "Main muscles: lower back, glutes. Helpers: thighs (medium), core (light).",
+        "how_to": [
+          "Stand tall with feet hip-width apart.",
+          "Place your hands on your hips or crossed on your chest.",
+          "Bend forward by pushing your hips back, keeping your back flat.",
+          "Go only as far as comfortable, then return to standing."
+        ],
+        "breathing": "Breathe in as you hinge forward, out as you return.",
+        "common_mistakes": [
+          {
+            "mistake": "Rounding the back.",
+            "fix": "Keep your back flat."
+          },
+          {
+            "mistake": "Bending at the waist, not hips.",
+            "fix": "Push your hips back."
+          },
+          {
+            "mistake": "Going too low at first.",
+            "fix": "Use a small range until you feel ready."
+          }
+        ],
+        "make_it_easier": "Use a smaller range of motion.",
+        "make_it_harder": "Pause at the bottom or slow down.",
+        "with_support_or_seated": null,
+        "safety_notes": "Flat back; bend at the hips, not the waist. Use a small range first; reviewer to confirm for back problems. Stop if anything turns into sharp pain.",
+        "for_beginners": "Practice with a very small bend and mirror your form.",
+        "for_advanced_users": "Pause at the bottom or increase the range if comfortable."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 838,
+          "last_source_line": 869
+        }
+      }
+    },
+    {
+      "id": "sit-to-stand",
+      "app_name": "Sit to stand (chair squat)",
+      "source_title": "Sit to stand",
+      "content": {
+        "about": "Sit to stand, also called chair squat, works your thighs and glutes. You stand up from and sit back down on a sturdy chair.",
+        "muscles_worked_text": "Main muscles: thighs. Helpers: glutes (heavy), knees (heavy), hips (medium), core (light), ankles and feet (light).",
+        "how_to": [
+          "Sit near the front of a sturdy chair placed against a wall.",
+          "Place feet flat and hip-width apart.",
+          "Lean forward slightly and push through your feet to stand up.",
+          "Sit back down with control."
+        ],
+        "breathing": "Breathe out as you stand up, in as you sit down.",
+        "common_mistakes": [
+          {
+            "mistake": "Chair not secure.",
+            "fix": "Always use a chair against a wall."
+          },
+          {
+            "mistake": "Knees collapsing inward.",
+            "fix": "Keep knees in line with your toes."
+          },
+          {
+            "mistake": "Dropping into the chair.",
+            "fix": "Sit down slowly and with control."
+          }
+        ],
+        "make_it_easier": "Use your hands on thighs or chair arms.",
+        "make_it_harder": "Try a bodyweight squat.",
+        "with_support_or_seated": null,
+        "safety_notes": "Chair against a wall. Hands on the thighs or chair arms if needed. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use your hands for support if needed.",
+        "for_advanced_users": "Slow down the lowering or pause before sitting."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 870,
+          "last_source_line": 901
+        }
+      }
+    },
+    {
+      "id": "squat",
+      "app_name": "Bodyweight squat",
+      "source_title": "Bodyweight squat",
+      "content": {
+        "about": "Bodyweight squats work your thighs and glutes. You lower your body as if sitting in a chair, then stand up again.",
+        "muscles_worked_text": "Main muscles: thighs. Helpers: glutes (heavy), knees (heavy), hips (medium), ankles and feet (medium), lower back (light), core (light).",
+        "how_to": [
+          "Stand with feet shoulder-width apart, toes slightly out.",
+          "Keep your chest up and back straight.",
+          "Bend your knees and hips, lowering as if sitting down.",
+          "Go as low as is comfortable, keeping knees over toes.",
+          "Push through your feet to stand up."
+        ],
+        "breathing": "Breathe in as you lower, out as you stand.",
+        "common_mistakes": [
+          {
+            "mistake": "Knees falling inward.",
+            "fix": "Keep knees in line with toes."
+          },
+          {
+            "mistake": "Rounding your back.",
+            "fix": "Keep your back straight."
+          },
+          {
+            "mistake": "Lifting heels.",
+            "fix": "Keep feet flat on the floor."
+          }
+        ],
+        "make_it_easier": "Try sit to stand (chair squat).",
+        "make_it_harder": "Move slower or pause at the bottom.",
+        "with_support_or_seated": null,
+        "safety_notes": "Knees follow the line of the toes. Stop if anything turns into sharp pain.",
+        "for_beginners": "Go as low as feels good and use a chair if needed.",
+        "for_advanced_users": "Pause at the bottom or slow down the movement."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Bodyweight_Squat (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 902,
+          "last_source_line": 934
+        }
+      }
+    },
+    {
+      "id": "reverse-lunge",
+      "app_name": "Reverse lunge",
+      "source_title": "Reverse lunge",
+      "content": {
+        "about": "Reverse lunges work your thighs and glutes. You step backward, lowering your knee toward the floor, then return to standing.",
+        "muscles_worked_text": "Main muscles: thighs. Helpers: glutes (heavy), knees (heavy), hips (medium), ankles and feet (medium), calves and shins (light), core (light).",
+        "how_to": [
+          "Stand tall, holding a chair or wall for support if needed.",
+          "Step one foot back, lowering your knee toward the floor.",
+          "Keep your front knee in line with your toes.",
+          "Push through your front foot to stand up.",
+          "Switch legs after each set."
+        ],
+        "breathing": "Breathe in as you lower, out as you stand.",
+        "common_mistakes": [
+          {
+            "mistake": "Wobbly balance.",
+            "fix": "Hold a chair or wall for support."
+          },
+          {
+            "mistake": "Knees moving inward.",
+            "fix": "Keep knees in line with toes."
+          },
+          {
+            "mistake": "Bending forward at the waist.",
+            "fix": "Keep your chest up."
+          }
+        ],
+        "make_it_easier": "Use support and a small range.",
+        "make_it_harder": "Pause at the bottom or slow down.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Reverse lunges fill the 'Lunges' slot in the plan. Stepping back is usually easier on the knees than forward (reviewer to confirm). Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use support and keep the range small.",
+        "for_advanced_users": "Pause at the lowest point or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Bodyweight_Walking_Lunge (similar exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 935,
+          "last_source_line": 967
+        }
+      }
+    },
+    {
+      "id": "step-up",
+      "app_name": "Step-up",
+      "source_title": "Step-up",
+      "content": {
+        "about": "Step-ups work your thighs and glutes using a stable step. You step up with one foot, then step back down.",
+        "muscles_worked_text": "Main muscles: thighs. Helpers: glutes (heavy), knees (heavy), calves and shins (medium), ankles and feet (medium), hips (light).",
+        "how_to": [
+          "Stand facing a stable step or bottom stair.",
+          "Hold a chair or wall for support if needed.",
+          "Step one foot up onto the step, then bring the other foot up.",
+          "Step down carefully, one foot at a time.",
+          "Switch legs after each set."
+        ],
+        "breathing": "Breathe out as you step up, in as you step down.",
+        "common_mistakes": [
+          {
+            "mistake": "Using a chair as a step.",
+            "fix": "Only use a stable step or bottom stair."
+          },
+          {
+            "mistake": "Wobbly balance.",
+            "fix": "Hold a chair or wall for support."
+          },
+          {
+            "mistake": "Rushing.",
+            "fix": "Step up and down with control."
+          }
+        ],
+        "make_it_easier": "Use a lower step or hold support.",
+        "make_it_harder": "Pause at the top or slow down.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Use a stable step or bottom stair, never a chair that can tip. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use a low, stable step and take your time.",
+        "for_advanced_users": "Pause at the top or slow down the step."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Step-up_with_Knee_Raise (similar exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 968,
+          "last_source_line": 999
+        }
+      }
+    },
+    {
+      "id": "glute-bridge",
+      "app_name": "Glute bridge",
+      "source_title": "Glute bridge",
+      "content": {
+        "about": "Glute bridges strengthen your glutes and thighs. You lift your hips while lying on your back.",
+        "muscles_worked_text": "Main muscles: glutes. Helpers: thighs (medium), lower back (light), core (light).",
+        "how_to": [
+          "Lie on your back with knees bent, feet flat on the floor.",
+          "Place arms at your sides, palms down.",
+          "Press through your feet to lift your hips until your body forms a straight line from knees to shoulders.",
+          "Squeeze your glutes at the top, then lower with control."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Arching the lower back at the top.",
+            "fix": "Squeeze glutes and keep your ribs down."
+          },
+          {
+            "mistake": "Feet too far from your body.",
+            "fix": "Keep feet under your knees."
+          },
+          {
+            "mistake": "Lifting heels.",
+            "fix": "Keep feet flat on the floor."
+          }
+        ],
+        "make_it_easier": "Use a smaller range or pause at the bottom.",
+        "make_it_harder": "Try the single-leg glute bridge.",
+        "with_support_or_seated": null,
+        "safety_notes": "Squeeze the glutes; don't arch your lower back at the top. You need to be able to get down to the floor and back up. Not offered after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with short holds and focus on squeezing your glutes.",
+        "for_advanced_users": "Pause at the top or try single-leg versions."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Butt_Lift_Bridge (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1000,
+          "last_source_line": 1031
+        }
+      }
+    },
+    {
+      "id": "standing-hip-extension",
+      "app_name": "Standing hip extension",
+      "source_title": "Standing hip extension",
+      "content": {
+        "about": "Standing hip extensions build strength in your glutes and hips. You stand and move one leg straight back.",
+        "muscles_worked_text": "Main muscles: glutes. Helpers: lower back (light), hips (light).",
+        "how_to": [
+          "Stand tall, holding a chair back or wall for support.",
+          "Keep your upper body still and knee straight.",
+          "Lift one leg straight back, squeezing your glute.",
+          "Lower with control. Switch sides after each set."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Leaning forward.",
+            "fix": "Keep your upper body upright."
+          },
+          {
+            "mistake": "Swinging the leg.",
+            "fix": "Move slowly and with control."
+          },
+          {
+            "mistake": "Toes turning out.",
+            "fix": "Keep toes pointing forward."
+          }
+        ],
+        "make_it_easier": "Use a smaller range.",
+        "make_it_harder": "Pause at the top of the lift.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "This is a standing alternative to the glute bridge. Hold a chair back; do not lean forward. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Keep the movement small and always use support.",
+        "for_advanced_users": "Pause at the top or move slower."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Leg_Lift (similar exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1032,
+          "last_source_line": 1063
+        }
+      }
+    },
+    {
+      "id": "side-lying-leg-lift",
+      "app_name": "Side-lying leg lift",
+      "source_title": "Side-lying leg lift",
+      "content": {
+        "about": "Side-lying leg lifts strengthen your hips and glutes. You lie on your side and lift your top leg.",
+        "muscles_worked_text": "Main muscles: hips. Helpers: glutes (medium), core (light).",
+        "how_to": [
+          "Lie on your side, legs straight, head supported.",
+          "Place your hand on the floor for balance.",
+          "Keep your top hip stacked over the bottom.",
+          "Lift your top leg up, then lower with control."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Rolling back.",
+            "fix": "Keep top hip stacked over bottom."
+          },
+          {
+            "mistake": "Lifting leg too high.",
+            "fix": "Lift only as far as feels good."
+          },
+          {
+            "mistake": "Swinging the leg.",
+            "fix": "Move slowly and with control."
+          }
+        ],
+        "make_it_easier": "Use a smaller range.",
+        "make_it_harder": "Pause at the top of each lift.",
+        "with_support_or_seated": null,
+        "safety_notes": "Top hip stays stacked; don’t roll back. You must be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+        "for_beginners": "Keep the movement small and focus on balance.",
+        "for_advanced_users": "Pause at the top or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1064,
+          "last_source_line": 1095
+        }
+      }
+    },
+    {
+      "id": "seated-heel-raise",
+      "app_name": "Seated heel raise",
+      "source_title": "Seated heel raise",
+      "content": {
+        "about": "Seated heel raises work your calves and feet. You lift your heels while sitting in a sturdy chair.",
+        "muscles_worked_text": "Main muscles: calves and shins. Helpers: ankles and feet (light).",
+        "how_to": [
+          "Sit tall near the front of a sturdy chair, feet flat.",
+          "Keep hands on your thighs or chair arms.",
+          "Lift your heels as high as you can, keeping toes on the floor.",
+          "Lower heels back down with control."
+        ],
+        "breathing": "Breathe out as you lift heels, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Leaning back.",
+            "fix": "Sit tall."
+          },
+          {
+            "mistake": "Lifting heels too fast.",
+            "fix": "Move slowly."
+          },
+          {
+            "mistake": "Lifting toes.",
+            "fix": "Keep toes on the floor."
+          }
+        ],
+        "make_it_easier": "Use a smaller range or lift heels one at a time.",
+        "make_it_harder": "Try the calf raise or add a light backpack on your knees.",
+        "with_support_or_seated": "This is the seated version.",
+        "safety_notes": "A backpack on the knees adds load. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with both feet and a small lift.",
+        "for_advanced_users": "Add a backpack or pause at the top."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1096,
+          "last_source_line": 1127
+        }
+      }
+    },
+    {
+      "id": "calf-raise",
+      "app_name": "Calf raise",
+      "source_title": "Calf raise",
+      "content": {
+        "about": "Calf raises strengthen your calves and feet. You rise up onto your toes while standing.",
+        "muscles_worked_text": "Main muscles: calves and shins. Helpers: ankles and feet (medium).",
+        "how_to": [
+          "Stand tall, holding a chair or wall for support.",
+          "Keep feet hip-width apart and toes forward.",
+          "Raise your heels as high as you can.",
+          "Lower your heels back down with control."
+        ],
+        "breathing": "Breathe out as you rise, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Letting ankles roll out.",
+            "fix": "Keep weight even on both feet."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Lift and lower slowly."
+          },
+          {
+            "mistake": "Not using support.",
+            "fix": "Hold a chair or wall for balance."
+          }
+        ],
+        "make_it_easier": "Do seated heel raises.",
+        "make_it_harder": "Try single-leg calf raises.",
+        "with_support_or_seated": "Hold a chair or wall for support. Seated version: Seated heel raise.",
+        "safety_notes": "Holding a chair or wall makes this common for older adults. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with both feet and hold support.",
+        "for_advanced_users": "Pause at the top or try single-leg version."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1128,
+          "last_source_line": 1159
+        }
+      }
+    },
+    {
+      "id": "single-leg-glute-bridge",
+      "app_name": "Single-leg glute bridge",
+      "source_title": "Single-leg glute bridge",
+      "content": {
+        "about": "Single-leg glute bridges target your glutes and thighs. You lift your hips with one foot on the floor.",
+        "muscles_worked_text": "Main muscles: glutes. Helpers: thighs (medium), lower back (light), core (medium).",
+        "how_to": [
+          "Lie on your back, knees bent, feet flat.",
+          "Lift one leg so your knee points up.",
+          "Press through your other foot to lift your hips until your body is straight from knee to shoulders.",
+          "Lower with control. Switch sides after each set."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Hips dropping to one side.",
+            "fix": "Keep hips level."
+          },
+          {
+            "mistake": "Lifting heels.",
+            "fix": "Keep your foot flat."
+          },
+          {
+            "mistake": "Arching your back.",
+            "fix": "Squeeze your glutes at the top."
+          }
+        ],
+        "make_it_easier": "Do glute bridges with both feet down.",
+        "make_it_harder": "Pause at the top or slow down.",
+        "with_support_or_seated": null,
+        "safety_notes": "Hips stay level. You must be able to get down to the floor and back up. Not offered after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+        "for_beginners": "Keep the range small and switch sides often.",
+        "for_advanced_users": "Pause at the top or move slower through each rep."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Single_Leg_Glute_Bridge (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1160,
+          "last_source_line": 1191
+        }
+      }
+    },
+    {
+      "id": "standing-side-leg-raise",
+      "app_name": "Standing side leg raise",
+      "source_title": "Standing side leg raise",
+      "content": {
+        "about": "Standing side leg raises strengthen your glutes and hips. You stand and lift one leg out to the side.",
+        "muscles_worked_text": "Main muscles: glutes, hips. Helpers: core (light).",
+        "how_to": [
+          "Stand tall, holding a chair or wall for support.",
+          "Keep toes and hips facing forward.",
+          "Lift one leg out to the side, small and slow.",
+          "Lower with control. Switch sides after each set."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Leaning sideways.",
+            "fix": "Keep your body upright."
+          },
+          {
+            "mistake": "Turning toes out.",
+            "fix": "Toes point forward."
+          },
+          {
+            "mistake": "Swinging the leg.",
+            "fix": "Move slowly and with control."
+          }
+        ],
+        "make_it_easier": "Use a smaller range.",
+        "make_it_harder": "Pause at the top or move slower.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Hold a chair back; toes point forward. Small, slow lift with no leaning. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use support and keep the lift small.",
+        "for_advanced_users": "Pause at the top or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Side_Leg_Raises (similar exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1192,
+          "last_source_line": 1223
+        }
+      }
+    },
+    {
+      "id": "seated-knee-extension",
+      "app_name": "Seated knee extension",
+      "source_title": "Seated knee extension",
+      "content": {
+        "about": "Seated knee extensions work your thighs. You straighten your leg while sitting in a sturdy chair.",
+        "muscles_worked_text": "Main muscles: thighs. Helpers: knees (medium).",
+        "how_to": [
+          "Sit near the front of a sturdy chair, feet flat on the floor.",
+          "Hold the sides of the chair for support.",
+          "Slowly straighten one knee until your leg is out.",
+          "Pause, then lower your foot back down.",
+          "Switch legs after each set."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Kicking the leg up fast.",
+            "fix": "Straighten and lower slowly."
+          },
+          {
+            "mistake": "Slouching.",
+            "fix": "Sit tall."
+          },
+          {
+            "mistake": "Locking the knee.",
+            "fix": "Stop with a slight bend."
+          }
+        ],
+        "make_it_easier": "Use a smaller range or a shorter pause.",
+        "make_it_harder": "Pause longer with your leg straight.",
+        "with_support_or_seated": "This is the seated version.",
+        "safety_notes": "Slow straightening, short pause, slow lowering. Knee-friendly option; reviewer to confirm for knee problems. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with a small range and short hold.",
+        "for_advanced_users": "Pause longer or slow down the movement."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1224,
+          "last_source_line": 1256
+        }
+      }
+    },
+    {
+      "id": "toe-raise",
+      "app_name": "Toe raise",
+      "source_title": "Toe raise",
+      "content": {
+        "about": "Toe raises work your shins and feet. You lift your toes while standing.",
+        "muscles_worked_text": "Main muscles: calves and shins. Helpers: ankles and feet (light).",
+        "how_to": [
+          "Stand tall, holding a chair or wall for support.",
+          "Keep your heels on the floor.",
+          "Lift your toes as high as you can.",
+          "Lower toes back to the floor with control."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Lifting toes too quickly.",
+            "fix": "Move slowly and with control."
+          },
+          {
+            "mistake": "Not using support.",
+            "fix": "Hold a chair or wall for balance."
+          },
+          {
+            "mistake": "Leaning back.",
+            "fix": "Stand tall."
+          }
+        ],
+        "make_it_easier": "Use a smaller range or do one foot at a time.",
+        "make_it_harder": "Pause at the top or do the move slower.",
+        "with_support_or_seated": "Hold a chair or wall for support; the same move can be done seated.",
+        "safety_notes": "Works the shins; hold a counter. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with both feet and a small lift.",
+        "for_advanced_users": "Pause at the top or try the move standing on one foot."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1257,
+          "last_source_line": 1288
+        }
+      }
+    },
+    {
+      "id": "wall-sit",
+      "app_name": "Wall sit",
+      "source_title": "Wall sit",
+      "content": {
+        "about": "Wall sits strengthen your thighs and glutes. You hold a sitting position against a wall.",
+        "muscles_worked_text": "Main muscles: thighs. Helpers: glutes (medium), knees (heavy), core (light).",
+        "how_to": [
+          "Stand with your back against a wall.",
+          "Slide down until your knees are bent, as if sitting in a chair.",
+          "Keep your feet flat and knees over your ankles.",
+          "Hold the position for the set time."
+        ],
+        "breathing": "Breathe steadily throughout the hold.",
+        "common_mistakes": [
+          {
+            "mistake": "Going too low.",
+            "fix": "Only go as low as feels comfortable for your knees."
+          },
+          {
+            "mistake": "Knees past toes.",
+            "fix": "Keep knees over ankles."
+          },
+          {
+            "mistake": "Holding your breath.",
+            "fix": "Breathe smoothly."
+          }
+        ],
+        "make_it_easier": "Slide down just a little.",
+        "make_it_harder": "Hold for longer or pause lower.",
+        "with_support_or_seated": null,
+        "safety_notes": "Only as low as feels comfortable for the knees; knees over the ankles. Stand up if the knees hurt (not just burn). Stop if anything turns into sharp pain.",
+        "for_beginners": "Hold for a short time, and keep the position higher.",
+        "for_advanced_users": "Hold lower or for longer, if safe."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1289,
+          "last_source_line": 1320
+        }
+      }
+    },
+    {
+      "id": "single-leg-calf-raise",
+      "app_name": "Single-leg calf raise",
+      "source_title": "Single-leg calf raise",
+      "content": {
+        "about": "Single-leg calf raises build strength in one calf at a time. You rise up on your toes while standing on one leg.",
+        "muscles_worked_text": "Main muscles: calves and shins. Helpers: ankles and feet (medium).",
+        "how_to": [
+          "Stand tall, holding a chair or wall for support.",
+          "Lift one foot off the floor.",
+          "Rise up on the toes of your standing foot.",
+          "Lower back down with control.",
+          "Switch legs after each set."
+        ],
+        "breathing": "Breathe out as you rise, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Not using support.",
+            "fix": "Hold fingertips on a wall for balance."
+          },
+          {
+            "mistake": "Rolling ankle out.",
+            "fix": "Keep weight even on toes."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Lift and lower slowly."
+          }
+        ],
+        "make_it_easier": "Do calf raises on both feet.",
+        "make_it_harder": "Pause at the top or move even slower.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Fingertips on a wall for balance. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Hold on to support and use a small range.",
+        "for_advanced_users": "Pause at the top or try without using your hands for balance."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1321,
+          "last_source_line": 1353
+        }
+      }
+    },
+    {
+      "id": "incline-plank",
+      "app_name": "Incline plank",
+      "source_title": "Incline plank",
+      "content": {
+        "about": "Incline planks strengthen your core and shoulders. You hold a straight line from head to heels while leaning on a table or counter.",
+        "muscles_worked_text": "Main muscles: core. Helpers: shoulders (medium), glutes (light).",
+        "how_to": [
+          "Place your forearms on a sturdy table or counter.",
+          "Step your feet back until your body forms a straight line.",
+          "Hold the position for the set time."
+        ],
+        "breathing": "Breathe steadily throughout the hold.",
+        "common_mistakes": [
+          {
+            "mistake": "Sagging hips.",
+            "fix": "Keep your body straight."
+          },
+          {
+            "mistake": "Surface not stable.",
+            "fix": "Use a sturdy, stable surface."
+          },
+          {
+            "mistake": "Holding your breath.",
+            "fix": "Keep breathing."
+          }
+        ],
+        "make_it_easier": "Use a higher surface.",
+        "make_it_harder": "Try a floor plank.",
+        "with_support_or_seated": null,
+        "safety_notes": "Forearms on a sturdy table or counter. Stop if anything turns into sharp pain.",
+        "for_beginners": "Hold for a short time and focus on form.",
+        "for_advanced_users": "Hold longer or lower your surface."
+      },
+      "content_qc": {
+        "how_to_steps_count": 3,
+        "meets_outline_4_to_6_step_target": false,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1354,
+          "last_source_line": 1384
+        }
+      }
+    },
+    {
+      "id": "plank",
+      "app_name": "Plank",
+      "source_title": "Plank",
+      "content": {
+        "about": "Planks build core strength. You hold a straight line from head to heels while on your forearms and toes.",
+        "muscles_worked_text": "Main muscles: core. Helpers: shoulders (medium), lower back (light), glutes (light).",
+        "how_to": [
+          "Lie face down, then prop up on your forearms and toes.",
+          "Keep elbows under shoulders.",
+          "Form a straight line from head to heels.",
+          "Hold the position for the set time."
+        ],
+        "breathing": "Breathe steadily throughout the hold.",
+        "common_mistakes": [
+          {
+            "mistake": "Hips sagging or piked.",
+            "fix": "Keep hips level."
+          },
+          {
+            "mistake": "Shoulders hunched.",
+            "fix": "Keep shoulders down and away from ears."
+          },
+          {
+            "mistake": "Holding your breath.",
+            "fix": "Breathe smoothly."
+          }
+        ],
+        "make_it_easier": "Use an incline plank.",
+        "make_it_harder": "Hold longer, if form stays strong.",
+        "with_support_or_seated": null,
+        "safety_notes": "Hips level, not sagging or piked. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with short holds and build up as you get stronger.",
+        "for_advanced_users": "Hold for longer or add gentle leg lifts."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Plank (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1385,
+          "last_source_line": 1416
+        }
+      }
+    },
+    {
+      "id": "dead-bug",
+      "app_name": "Dead bug",
+      "source_title": "Dead bug",
+      "content": {
+        "about": "Dead bugs strengthen your core. You lie on your back and move opposite arm and leg.",
+        "muscles_worked_text": "Main muscles: core. Helpers: hips (light), shoulders (light).",
+        "how_to": [
+          "Lie on your back, arms straight up, knees bent.",
+          "Lower your right arm and left leg toward the floor.",
+          "Bring them back up, then switch sides.",
+          "Keep your lower back pressed to the floor."
+        ],
+        "breathing": "Breathe out as you lower, in as you return.",
+        "common_mistakes": [
+          {
+            "mistake": "Lower back coming off the floor.",
+            "fix": "Keep it pressed down."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Go slow and controlled."
+          },
+          {
+            "mistake": "Lifting head.",
+            "fix": "Keep head on the floor."
+          }
+        ],
+        "make_it_easier": "Use a smaller range or move just the legs.",
+        "make_it_harder": "Pause at the lowest point.",
+        "with_support_or_seated": null,
+        "safety_notes": "Lower back stays down on the floor. You need to be able to get down to the floor and back up. Not offered after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use a small range and slow pace.",
+        "for_advanced_users": "Pause with arm and leg out or move slower."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Dead_Bug (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1417,
+          "last_source_line": 1448
+        }
+      }
+    },
+    {
+      "id": "leg-raise",
+      "app_name": "Lying leg raise",
+      "source_title": "Lying leg raise",
+      "content": {
+        "about": "Lying leg raises build core and hip strength. You lift your legs while lying on your back.",
+        "muscles_worked_text": "Main muscles: core. Helpers: hips (heavy), lower back (medium).",
+        "how_to": [
+          "Lie on your back, legs straight, arms at your sides.",
+          "Press your lower back into the floor.",
+          "Slowly lift both legs up together, keeping them straight.",
+          "Lower legs back down with control."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Lower back arching off the floor.",
+            "fix": "Press your back down; bend your knees if needed."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Move slowly and with control."
+          },
+          {
+            "mistake": "Using momentum.",
+            "fix": "Pause at the top and bottom."
+          }
+        ],
+        "make_it_easier": "Bend your knees or use a small range.",
+        "make_it_harder": "Pause at the top or slow down the lowering.",
+        "with_support_or_seated": null,
+        "safety_notes": "Bend the knees if the lower back starts to arch. You need to be able to get down to the floor and back up. Not offered after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use a small range and keep your knees bent.",
+        "for_advanced_users": "Pause at the top or slow down the lowering."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1449,
+          "last_source_line": 1480
+        }
+      }
+    },
+    {
+      "id": "bird-dog",
+      "app_name": "Bird dog",
+      "source_title": "Bird dog",
+      "content": {
+        "about": "Bird dog strengthens your core and lower back. You balance on hands and knees and move opposite arm and leg.",
+        "muscles_worked_text": "Main muscles: core, lower back. Helpers: glutes (medium), shoulders (light), wrists (medium), knees (light).",
+        "how_to": [
+          "Start on all fours, hands under shoulders, knees under hips.",
+          "Place a towel under your knees if needed.",
+          "Extend your right arm and left leg, keeping hips level.",
+          "Return to start and switch sides.",
+          "Move slowly with no twisting."
+        ],
+        "breathing": "Breathe out as you reach, in as you return.",
+        "common_mistakes": [
+          {
+            "mistake": "Twisting hips.",
+            "fix": "Keep hips level."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Move slowly and control your balance."
+          },
+          {
+            "mistake": "Lifting leg too high.",
+            "fix": "Keep leg at hip height."
+          }
+        ],
+        "make_it_easier": "Use a smaller range or move just the arm or leg.",
+        "make_it_harder": "Pause at the top or move slower.",
+        "with_support_or_seated": null,
+        "safety_notes": "Towel under the knees. Slow, with no twisting of the hips. You need to be able to get down to the floor and back up. Needs steady balance and can’t be supported: not offered to users who fail the one-leg check. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with just arm or leg lifts and build up.",
+        "for_advanced_users": "Pause at the top or move slower for extra control."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1481,
+          "last_source_line": 1513
+        }
+      }
+    },
+    {
+      "id": "standing-bird-dog",
+      "app_name": "Standing bird dog",
+      "source_title": "Standing bird dog",
+      "content": {
+        "about": "Standing bird dog works your core and lower back while standing. You balance on one leg and reach out with the opposite arm and leg.",
+        "muscles_worked_text": "Main muscles: core, lower back. Helpers: glutes (medium), shoulders (light).",
+        "how_to": [
+          "Stand tall, holding a chair or wall for support if needed.",
+          "Shift weight to one foot.",
+          "Reach one arm forward and the opposite leg back.",
+          "Return to start and switch sides."
+        ],
+        "breathing": "Breathe out as you reach, in as you return.",
+        "common_mistakes": [
+          {
+            "mistake": "Losing balance.",
+            "fix": "Hold a chair or wall for support."
+          },
+          {
+            "mistake": "Twisting your body.",
+            "fix": "Keep hips and shoulders square."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Move slowly and control your balance."
+          }
+        ],
+        "make_it_easier": "Use support and a small range.",
+        "make_it_harder": "Pause at the top or slow down the movement.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Standing version of the bird dog for no-floor plans. One hand on a counter when needed. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use support and keep the movement small.",
+        "for_advanced_users": "Pause at the top or slow down the movement."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1514,
+          "last_source_line": 1545
+        }
+      }
+    },
+    {
+      "id": "seated-knee-lift",
+      "app_name": "Seated knee lift",
+      "source_title": "Seated knee lift",
+      "content": {
+        "about": "Seated knee lifts build core and hip strength. You lift one knee while sitting in a sturdy chair.",
+        "muscles_worked_text": "Main muscles: core. Helpers: hips (medium).",
+        "how_to": [
+          "Sit tall near the front of a sturdy chair, feet flat.",
+          "Hold the chair seat lightly for balance.",
+          "Lift one knee toward your chest.",
+          "Lower with control. Switch legs after each set."
+        ],
+        "breathing": "Breathe out as you lift, in as you lower.",
+        "common_mistakes": [
+          {
+            "mistake": "Leaning back.",
+            "fix": "Sit tall and upright."
+          },
+          {
+            "mistake": "Swinging the leg.",
+            "fix": "Lift and lower slowly."
+          },
+          {
+            "mistake": "Gripping the chair too hard.",
+            "fix": "Hold lightly for balance."
+          }
+        ],
+        "make_it_easier": "Use a smaller lift.",
+        "make_it_harder": "Pause at the top or move slower.",
+        "with_support_or_seated": "This is the seated version.",
+        "safety_notes": "Sit tall; hold the chair seat lightly. Stop if anything turns into sharp pain.",
+        "for_beginners": "Lift your knee only a little and build up.",
+        "for_advanced_users": "Pause at the top or slow the movement."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1546,
+          "last_source_line": 1577
+        }
+      }
+    },
+    {
+      "id": "tandem-stance",
+      "app_name": "Heel-to-toe stance",
+      "source_title": "Heel-to-toe stance",
+      "content": {
+        "about": "Heel-to-toe stance improves your balance and ankle strength. You stand with one foot directly in front of the other.",
+        "muscles_worked_text": "Main muscles: ankles and feet. Helpers: hips (light), calves and shins (light).",
+        "how_to": [
+          "Stand next to a counter or in a corner for support.",
+          "Place one foot in front of the other, heel to toe.",
+          "Hold for the set time.",
+          "Switch feet and repeat."
+        ],
+        "breathing": "Breathe steadily as you hold the stance.",
+        "common_mistakes": [
+          {
+            "mistake": "Not using support.",
+            "fix": "Hold a chair or wall if unsteady."
+          },
+          {
+            "mistake": "Feet not in line.",
+            "fix": "Place heel directly in front of toes."
+          },
+          {
+            "mistake": "Wobbling.",
+            "fix": "Touch your support as soon as you wobble."
+          }
+        ],
+        "make_it_easier": "Use support the whole time.",
+        "make_it_harder": "Try heel-to-toe walk.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Stand next to a counter or in a corner. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use support the whole time and keep the stance short.",
+        "for_advanced_users": "Try holding without support, if safe."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1578,
+          "last_source_line": 1609
+        }
+      }
+    },
+    {
+      "id": "one-leg-stand",
+      "app_name": "One-leg stand",
+      "source_title": "One-leg stand",
+      "content": {
+        "about": "One-leg stands improve balance and strengthen your ankles and feet. You stand on one leg, using support as needed.",
+        "muscles_worked_text": "Main muscles: ankles and feet. Helpers: hips (medium), calves and shins (light), core (light).",
+        "how_to": [
+          "Stand tall, holding a chair or counter for support.",
+          "Lift one foot off the floor and balance on the other.",
+          "Hold for the set time.",
+          "Switch legs and repeat."
+        ],
+        "breathing": "Breathe steadily as you balance.",
+        "common_mistakes": [
+          {
+            "mistake": "Not using support.",
+            "fix": "Keep fingertips on a chair or counter until steady."
+          },
+          {
+            "mistake": "Hips dropping.",
+            "fix": "Stand tall and keep hips level."
+          },
+          {
+            "mistake": "Wobbling.",
+            "fix": "Touch your support as soon as you wobble."
+          }
+        ],
+        "make_it_easier": "Try heel-to-toe walk.",
+        "make_it_harder": "Hold longer or let go of support briefly.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Fingertips on a chair or counter until steady. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Hold on for balance and use a small range.",
+        "for_advanced_users": "Hold longer or try without support, if safe."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1610,
+          "last_source_line": 1641
+        }
+      }
+    },
+    {
+      "id": "heel-to-toe-walk",
+      "app_name": "Heel-to-toe walk",
+      "source_title": "Heel-to-toe walk",
+      "content": {
+        "about": "Heel-to-toe walks build balance and foot strength. You walk in a straight line, placing heel to toe each step.",
+        "muscles_worked_text": "Main muscles: ankles and feet. Helpers: hips (light), calves and shins (light), core (light).",
+        "how_to": [
+          "Walk along a counter or wall, hand ready to touch it.",
+          "Place one foot directly in front of the other, heel to toe.",
+          "Take slow, controlled steps.",
+          "Keep your balance as you walk."
+        ],
+        "breathing": "Breathe steadily as you walk.",
+        "common_mistakes": [
+          {
+            "mistake": "Not using support.",
+            "fix": "Walk along a counter or wall, hand ready to touch."
+          },
+          {
+            "mistake": "Looking down.",
+            "fix": "Keep your eyes forward."
+          },
+          {
+            "mistake": "Feet not in line.",
+            "fix": "Place heel to toe each time."
+          }
+        ],
+        "make_it_easier": "Try heel-to-toe stance.",
+        "make_it_harder": "Try one-leg stand.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Walk along a counter or wall, hand ready to touch. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use support and walk slowly.",
+        "for_advanced_users": "Try with less support or walk for longer."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1642,
+          "last_source_line": 1673
+        }
+      }
+    },
+    {
+      "id": "side-step-walk",
+      "app_name": "Sideways walk",
+      "source_title": "Sideways walk",
+      "content": {
+        "about": "Sideways walks build hip and foot strength. You take steps to the side, keeping your balance.",
+        "muscles_worked_text": "Main muscles: hips. Helpers: glutes (light), ankles and feet (light).",
+        "how_to": [
+          "Stand next to a counter or wall for support.",
+          "Step to the side with one foot, then bring the other to meet it.",
+          "Continue stepping sideways for the set distance or time.",
+          "Repeat in the other direction."
+        ],
+        "breathing": "Breathe steadily as you step.",
+        "common_mistakes": [
+          {
+            "mistake": "Feet crossing over.",
+            "fix": "Keep feet apart and step side by side."
+          },
+          {
+            "mistake": "Not using support.",
+            "fix": "Hold a chair or wall if unsteady."
+          },
+          {
+            "mistake": "Moving too fast.",
+            "fix": "Step slowly and with control."
+          }
+        ],
+        "make_it_easier": "Use support the whole time.",
+        "make_it_harder": "Pause briefly with each step.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Along a counter; feet don't cross. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use support and take small steps.",
+        "for_advanced_users": "Pause at each step or use less support."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1674,
+          "last_source_line": 1705
+        }
+      }
+    },
+    {
+      "id": "seated-torso-twist",
+      "app_name": "Seated torso twist",
+      "source_title": "Seated torso twist",
+      "content": {
+        "about": "Seated torso twists improve core mobility. You gently turn your upper body while sitting in a sturdy chair.",
+        "muscles_worked_text": "Main muscles: core. Helpers: lower back (light), upper back (light).",
+        "how_to": [
+          "Sit tall near the front of a sturdy chair, feet flat.",
+          "Hold the sides of the chair or cross your arms.",
+          "Gently turn your upper body to one side.",
+          "Return to the center, then twist to the other side.",
+          "Move in a slow, controlled way."
+        ],
+        "breathing": "Breathe out as you twist, in as you return.",
+        "common_mistakes": [
+          {
+            "mistake": "Twisting too far.",
+            "fix": "Only go as far as feels gentle."
+          },
+          {
+            "mistake": "Bouncing in the twist.",
+            "fix": "Move smoothly, no bouncing."
+          },
+          {
+            "mistake": "Slouching.",
+            "fix": "Sit tall with a long back."
+          }
+        ],
+        "make_it_easier": "Use a smaller twist.",
+        "make_it_harder": "Pause at the end of the twist.",
+        "with_support_or_seated": "This is the seated version.",
+        "safety_notes": "Gentle range, no bouncing. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use a small, gentle twist.",
+        "for_advanced_users": "Pause at the furthest point or move slower."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1706,
+          "last_source_line": 1738
+        }
+      }
+    },
+    {
+      "id": "calf-stretch-wall",
+      "app_name": "Wall calf stretch",
+      "source_title": "Wall calf stretch",
+      "content": {
+        "about": "Wall calf stretches lengthen your calves and ankles. You press your heel down while leaning on a wall.",
+        "muscles_worked_text": "Main muscles: calves and shins. Helpers: ankles and feet (light).",
+        "how_to": [
+          "Stand facing a wall, arms outstretched.",
+          "Place one foot behind you, heel flat.",
+          "Bend your front knee and press your back heel into the floor.",
+          "Hold for the set time, then switch legs."
+        ],
+        "breathing": "Breathe evenly through the stretch.",
+        "common_mistakes": [
+          {
+            "mistake": "Back heel lifting.",
+            "fix": "Keep your heel down."
+          },
+          {
+            "mistake": "Overstretching.",
+            "fix": "Stop at a mild stretch."
+          },
+          {
+            "mistake": "Bouncing.",
+            "fix": "Hold the position steady."
+          }
+        ],
+        "make_it_easier": "Use a smaller step back.",
+        "make_it_harder": "Hold the stretch longer.",
+        "with_support_or_seated": null,
+        "safety_notes": "Back heel stays down. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with a gentle stretch.",
+        "for_advanced_users": "Hold longer or try with both hands on the wall for more stability."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": "free-exercise-db Calf_Stretch_Hands_Against_Wall (same exercise)",
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1739,
+          "last_source_line": 1770
+        }
+      }
+    },
+    {
+      "id": "seated-hamstring-stretch",
+      "app_name": "Seated hamstring stretch",
+      "source_title": "Seated hamstring stretch",
+      "content": {
+        "about": "Seated hamstring stretches loosen the back of your thigh. You reach forward while sitting in a sturdy chair.",
+        "muscles_worked_text": "Main muscles: thighs. Helpers: lower back (light).",
+        "how_to": [
+          "Sit tall near the front of a sturdy chair.",
+          "Extend one leg forward, heel on the floor, knee straight.",
+          "Lean forward from your hips, keeping your back long.",
+          "Hold for the set time, then switch legs."
+        ],
+        "breathing": "Breathe out as you lean forward.",
+        "common_mistakes": [
+          {
+            "mistake": "Rounding your back.",
+            "fix": "Lean from the hips with a long back."
+          },
+          {
+            "mistake": "Forcing the stretch.",
+            "fix": "Only go as far as feels gentle."
+          },
+          {
+            "mistake": "Locking the knee hard.",
+            "fix": "Keep a slight bend."
+          }
+        ],
+        "make_it_easier": "Lean less or keep the knee slightly bent.",
+        "make_it_harder": "Hold the stretch longer.",
+        "with_support_or_seated": "This is the seated version.",
+        "safety_notes": "Lean from the hips with a long back, not a rounded one. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use a small lean and gentle stretch.",
+        "for_advanced_users": "Hold longer or reach slightly further if comfortable."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1771,
+          "last_source_line": 1802
+        }
+      }
+    },
+    {
+      "id": "doorway-chest-stretch",
+      "app_name": "Doorway chest stretch",
+      "source_title": "Doorway chest stretch",
+      "content": {
+        "about": "Doorway chest stretches open your chest and shoulders. You use a doorway to create a gentle stretch.",
+        "muscles_worked_text": "Main muscles: chest. Helpers: shoulders (light).",
+        "how_to": [
+          "Stand in a doorway, forearms on the frame at shoulder height.",
+          "Step one foot forward.",
+          "Gently lean your body forward until you feel a stretch.",
+          "Hold for the set time."
+        ],
+        "breathing": "Breathe slowly and deeply as you stretch.",
+        "common_mistakes": [
+          {
+            "source_text": "01-how-your-plan-was-built"
+          },
+          {
+            "source_text": "What your answers changed (level, days, space, goal)"
+          },
+          {
+            "source_text": "The app builds your plan from your check-in answers. Your level, how many days you want to train, your space, and your goal all shape what you see. These answers set your starting point."
+          },
+          {
+            "source_text": "Why your plan starts where it does"
+          },
+          {
+            "source_text": "Your plan starts at a level that matches your answers. If you’re new or coming back, it begins gently. If you’re active, it may start higher. The goal is to make training feel possible, not overwhelming."
+          },
+          {
+            "source_text": "What changes it later: the weekly review and your check-ins"
+          },
+          {
+            "source_text": "Each week, you’ll answer a weekly review about how the workouts felt. Your check-in before each session can change today’s session, but not the whole week. This helps adjust your plan safely as you go."
+          },
+          {
+            "source_text": "Must include: plan is fixed for the week, and a check-in changes today only"
+          },
+          {
+            "source_text": "Your plan is set for the week. A check-in can change today’s workout, but not the whole plan."
+          },
+          {
+            "source_text": "Quiz"
+          },
+          {
+            "source_text": "What happens if you say “too hard” in your check-in today?"
+          },
+          {
+            "source_text": "A) The whole plan changes for the week."
+          },
+          {
+            "source_text": "B) Only today’s workout changes."
+          },
+          {
+            "source_text": "C) You skip the next week."
+          },
+          {
+            "source_text": "Answer: B. Why: The check-in changes today only, not the whole week."
+          },
+          {
+            "source_text": "How does the app decide your starting level?"
+          },
+          {
+            "source_text": "A) It’s random."
+          },
+          {
+            "source_text": "B) By your check-in answers."
+          },
+          {
+            "source_text": "C) By your age only."
+          },
+          {
+            "source_text": "Answer: B. Why: The plan uses your answers about experience, space, days, and goals."
+          },
+          {
+            "source_text": "When can your plan change for the next week?"
+          },
+          {
+            "source_text": "A) Whenever you want."
+          },
+          {
+            "source_text": "B) Only after the weekly review."
+          },
+          {
+            "source_text": "C) If you skip a session."
+          },
+          {
+            "source_text": "Answer: B. Why: The plan updates after you do the weekly review."
+          },
+          {
+            "mistake": "Stretching too hard.",
+            "fix": "Stop at a mild stretch."
+          },
+          {
+            "mistake": "Tingling down the arm.",
+            "fix": "Stop if you feel tingling."
+          },
+          {
+            "mistake": "Holding your breath.",
+            "fix": "Breathe deeply."
+          }
+        ],
+        "make_it_easier": "Use a smaller step.",
+        "make_it_harder": "Hold the stretch longer.",
+        "with_support_or_seated": null,
+        "safety_notes": "Mild stretch only; stop if there's tingling down the arm. Stop if anything turns into sharp pain.",
+        "for_beginners": "Start with a gentle stretch and short hold.",
+        "for_advanced_users": "Hold longer or step slightly further, if comfortable."
+      },
+      "content_qc": {
+        "how_to_steps_count": 4,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 28,
+        "meets_outline_3_to_4_mistakes_target": false
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1803,
+          "last_source_line": 1871
+        }
+      }
+    },
+    {
+      "id": "standing-quad-stretch",
+      "app_name": "Standing quad stretch",
+      "source_title": "Standing quad stretch",
+      "content": {
+        "about": "Standing quad stretches loosen the front of your thigh. You pull your foot toward your hip while standing.",
+        "muscles_worked_text": "Main muscles: thighs. Helpers: knees (light), hips (light).",
+        "how_to": [
+          "Stand tall, holding a chair or wall for support.",
+          "Bend one knee and bring your heel toward your hip.",
+          "Hold your ankle with your hand.",
+          "Knees stay side by side.",
+          "Hold for the set time, then switch legs."
+        ],
+        "breathing": "Breathe evenly as you hold the stretch.",
+        "common_mistakes": [
+          {
+            "mistake": "Knees apart.",
+            "fix": "Keep knees side by side."
+          },
+          {
+            "mistake": "Leaning forward or back.",
+            "fix": "Stand upright."
+          },
+          {
+            "mistake": "Not using support.",
+            "fix": "Hold a wall or chair if unsteady."
+          }
+        ],
+        "make_it_easier": "Hold the ankle loosely or keep the stretch short.",
+        "make_it_harder": "Hold longer or gently pull the foot closer.",
+        "with_support_or_seated": "Hold a chair or wall for support.",
+        "safety_notes": "Hold a wall or chair. Knees side by side. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+        "for_beginners": "Use support and keep the stretch gentle.",
+        "for_advanced_users": "Hold longer or gently increase the stretch if comfortable."
+      },
+      "content_qc": {
+        "how_to_steps_count": 5,
+        "meets_outline_4_to_6_step_target": true,
+        "common_mistakes_count": 3,
+        "meets_outline_3_to_4_mistakes_target": true
+      },
+      "comparison_reference_raw": null,
+      "provenance": {
+        "content_status": "user_confirmed_source_text; formatting normalized only",
+        "content_source_file": "pasted-text.txt (first contiguous unique exercise batch)",
+        "content_source_lines": {
+          "first_source_line": 1872,
+          "last_source_line": 1904
+        }
+      }
+    }
+  ]
+}

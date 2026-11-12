@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Can't get into your email</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column"><div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px 8px; flex-shrink: 0"><a href="SignIn.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; color: var(--text); flex-shrink: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a><span style="font-size: 15px; color: var(--text3)">Sign in</span></div><div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; padding: 8px 24px 16px; overflow-y: auto"><div style="display: flex; flex-direction: column; gap: 14px"><h1 style="margin: 0; font-size: 26px; line-height: 1.25; font-weight: 600">Can't get into your email?</h1><p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--text2)">If you added a backup email, we'll send the code there.</p><a href="ResetPassword.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 20px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 14px; font-size: 15px; font-weight: 500; text-decoration: none">Send a code to my backup email</a><div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text3)"><span style="flex-grow: 1; height: 1px; background: var(--line)"></span>No backup email?<span style="flex-grow: 1; height: 1px; background: var(--line)"></span></div><p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--text2)">Tell us about your account. A person on our team checks it, usually within 2 working days.</p><div style="display: flex; flex-direction: column; gap: 8px"><label for="ro" style="font-size: 15px; font-weight: 500">The email on your account</label><input id="ro" type="email" placeholder="old@example.com" style="height: 52px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font-size: 16px; font-family: inherit"></div><div style="display: flex; flex-direction: column; gap: 8px"><label for="rn" style="font-size: 15px; font-weight: 500">A new email we can reach you at</label><input id="rn" type="email" placeholder="new@example.com" style="height: 52px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font-size: 16px; font-family: inherit"></div><div style="display: flex; flex-direction: column; gap: 8px"><label for="rk" style="font-size: 15px; font-weight: 500">Your nickname</label><input id="rk" type="text" placeholder="As shown in the app" style="height: 52px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font-size: 16px; font-family: inherit"></div><div style="display: flex; flex-direction: column; gap: 8px"><label for="rw" style="font-size: 15px; font-weight: 500">When you joined, and your last workout</label><input id="rw" type="text" placeholder="For example: October, last Friday" style="height: 52px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font-size: 16px; font-family: inherit"></div></div></div><div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 24px 28px; border-top: 1px solid var(--line); flex-shrink: 0"><a href="SignIn.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">Send request</a><div style="font-size: 13px; line-height: 1.45; color: var(--text3); text-align: center">We'll also email your old address, so you'd know if it wasn't you.</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { yes: true };
+}
+}
+</script>
+</body>
+</html>

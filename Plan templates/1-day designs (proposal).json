@@ -1,0 +1,52 @@
+[
+  {
+    "id": "std-1",
+    "family": "standard",
+    "days": 1,
+    "schedule": ["Wed"],
+    "warmup": "standard",
+    "cooldown": "standard",
+    "other_days": "Rest, or a casual walk (with one session a week, these walks are most of your activity)",
+    "sessions": [
+      {
+        "name": "Full body",
+        "theme": "full",
+        "slots": [
+          {"g": ["sit-to-stand", "2x10"], "m": ["squat", "2x12"], "c": ["squat", "3x15"]},
+          {"g": ["incline-push-up", "2x8"], "m": ["push-up", "2xAMRAP"], "c": ["push-up", "3xAMRAP"]},
+          {"g": ["wall-angel", "2x8"], "m": ["backpack-row", "2x10"], "c": ["backpack-row", "3x12"]},
+          {"g": ["glute-bridge", "2x10"], "m": ["glute-bridge", "2x12"], "c": ["single-leg-glute-bridge", "2x10"]},
+          {"g": ["backpack-overhead-press", "2x8"], "m": ["backpack-overhead-press", "2x10"], "c": ["pike-push-up", "3x8"]},
+          {"g": ["dead-bug", "2x6"], "m": ["bird-dog", "2x8"], "c": ["plank", "3x40s"]},
+          {"g": ["calf-raise", "1x12"], "m": ["calf-raise", "1x20"], "c": ["calf-raise", "2x20"]},
+          {"m": ["walk-jog-intervals", "5min"], "c": ["walk-jog-intervals", "5min"], "notes": {"m": "1 min jog, 2 min walk", "c": "2 min jog, 1 min walk"}}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "older-1",
+    "family": "65+",
+    "days": 1,
+    "schedule": ["Wed"],
+    "warmup": "older",
+    "cooldown": "older",
+    "other_days": "Rest, a casual walk, or 5 minutes of balance practice (WHO asks older adults for balance work on 3 or more days a week)",
+    "sessions": [
+      {
+        "name": "Full body and balance",
+        "theme": "full",
+        "slots": [
+          {"g": ["sit-to-stand", "2x8"], "m": ["sit-to-stand", "3x10"], "c": ["squat", "3x12"]},
+          {"g": ["wall-push-up", "1x10"], "m": ["incline-push-up", "2x10"], "c": ["incline-push-up", "3x12"]},
+          {"g": ["reverse-fly", "1x10"], "m": ["backpack-row", "2x10"], "c": ["backpack-row", "3x12"]},
+          {"g": ["standing-hip-hinge", "1x10"], "m": ["standing-hip-hinge", "2x10"], "c": ["standing-hip-hinge", "3x10"]},
+          {"g": ["backpack-overhead-press", "1x10"], "m": ["backpack-overhead-press", "2x10"], "c": ["backpack-overhead-press", "3x10"]},
+          {"g": ["standing-bird-dog", "1x6"], "m": ["standing-bird-dog", "2x8"], "c": ["incline-plank", "3x30s"]},
+          {"g": ["seated-heel-raise", "1x12"], "m": ["calf-raise", "2x12"], "c": ["calf-raise", "3x15"]},
+          {"g": ["tandem-stance", "2x20s"], "m": ["heel-to-toe-walk", "2x45s"], "c": ["one-leg-stand", "2x20s"]}
+        ]
+      }
+    ]
+  }
+]

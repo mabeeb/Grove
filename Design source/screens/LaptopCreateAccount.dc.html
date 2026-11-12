@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create an account on a laptop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 100%; min-height: 860px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); background: var(--fill); display: flex; align-items: center; justify-content: center; padding: 40px 24px"><div style="width: 100%; max-width: 600px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 40px; border-radius: 24px; background: var(--surface)"><div style="display: flex; flex-direction: column; gap: 16px"><a href="LaptopSavePlan.dc.html" style="align-self: flex-start; font-size: 15px; color: var(--text2)">Back</a><h1 style="margin: 0; font-size: 30px; line-height: 1.25; font-weight: 600">Create your account</h1><div style="display: flex; flex-direction: column; gap: 8px"><label for="lem" style="font-size: 15px; font-weight: 500">Email</label><input id="lem" type="email" placeholder="you@example.com" style="height: 52px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font-size: 16px; font-family: inherit"></div><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px"><div style="display: flex; flex-direction: column; gap: 8px"><label for="lpw" style="font-size: 15px; font-weight: 500">Password</label><input id="lpw" type="password" placeholder="At least 8 characters" style="height: 52px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font-size: 16px; font-family: inherit"></div><div style="display: flex; flex-direction: column; gap: 8px"><label for="lnn" style="font-size: 15px; font-weight: 500">Nickname</label><input id="lnn" type="text" placeholder="Shown on the leaderboard" style="height: 52px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font-size: 16px; font-family: inherit"></div></div><label style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-size: 14px; line-height: 1.45; color: var(--text2)"><input type="checkbox" defaultChecked="{{yes}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0"><span>I agree to the terms and the privacy notice.</span></label><label style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-size: 14px; line-height: 1.45; color: var(--text2)"><input type="checkbox" defaultChecked="{{yes}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0"><span>Save my health answers to my account, so my plan works on every device. You can turn this off in Privacy.</span></label><a href="LaptopVerifyEmail.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">Create account</a><a href="LaptopSignIn.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 15px; font-weight: 500; align-self: flex-start; color: var(--primary-text)">Already have an account? Sign in</a></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return { yes: true };
+}
+}
+</script>
+</body>
+</html>

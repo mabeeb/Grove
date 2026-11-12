@@ -1,0 +1,9 @@
+# Store text files with LF line endings, so Windows, Mac and online tools all see the same files.
+* text=auto eol=lf
+
+# Never touch these
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.zip binary

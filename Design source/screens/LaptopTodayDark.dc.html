@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today on a laptop (dark)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-dark" style="width: 100%; min-height: 860px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-wrap: wrap">
+<nav aria-label="Main" style="flex: 1 1 200px; max-width: 250px; box-sizing: border-box; padding: 28px 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 16px; font-weight: 600; padding: 0 12px 20px">Workout App</div>
+<a href="LaptopTodayDark.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--primary-soft); font-size: 15px; font-weight: 600; text-decoration: none; color: var(--primary-text)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Today</a>
+<a href="LaptopPlanDark.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; text-decoration: none; color: var(--text2)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="5" cy="6" r="1"></circle><circle cx="5" cy="12" r="1"></circle><circle cx="5" cy="18" r="1"></circle></svg>My plan</a>
+<a href="LaptopLibrary.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; text-decoration: none; color: var(--text2)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="16" rx="1.5"></rect><rect x="12" y="4" width="8" height="16" rx="1.5"></rect></svg>Library</a>
+<a href="LaptopLessons.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; text-decoration: none; color: var(--text2)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c3 2 9 2 12 0v-5"></path></svg>Lessons</a>
+<a href="LaptopProfileDark.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; text-decoration: none; color: var(--text2)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Me</a>
+<div style="flex-grow: 1"></div>
+<a href="LaptopReminders.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: 10px; font-size: 14px; text-decoration: none; color: var(--text2)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Install app</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px clamp(20px, 4vw, 48px)">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Good morning, [name]</h1>
+<p style="margin: 0; font-size: 16px; color: var(--text3)">Monday · week 1</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 22px; font-weight: 600">Full body A</h2><span style="font-size: 15px; color: var(--text3)">about 19 min</span></div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid var(--line)">
+<div style="display: flex; justify-content: space-between; min-height: 48px; align-items: center; border-bottom: 1px solid var(--line); font-size: 15px"><span>Sit to stand</span><span style="color: var(--text3)">2 × 10</span></div>
+<div style="display: flex; justify-content: space-between; min-height: 48px; align-items: center; border-bottom: 1px solid var(--line); font-size: 15px"><span>Wall push-up</span><span style="color: var(--text3)">2 × 8</span></div>
+<div style="display: flex; justify-content: space-between; min-height: 48px; align-items: center; border-bottom: 1px solid var(--line); font-size: 15px"><span>Backpack row</span><span style="color: var(--text3)">2 × 10</span></div>
+<div style="display: flex; justify-content: space-between; min-height: 48px; align-items: center; border-bottom: 1px solid var(--line); font-size: 15px"><span>Wall angel</span><span style="color: var(--text3)">2 × 8</span></div>
+<div style="display: flex; justify-content: space-between; min-height: 48px; align-items: center; border-bottom: 1px solid var(--line); font-size: 15px"><span>Dead bug</span><span style="color: var(--text3)">2 × 6 each side</span></div>
+<div style="display: flex; justify-content: space-between; min-height: 48px; align-items: center; font-size: 15px"><span>Calf raise</span><span style="color: var(--text3)">2 × 12</span></div>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="LaptopCheckIn.dc.html" style="flex: 1 1 220px; display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">Start with a quick check-in</a>
+<a href="LaptopWorkoutDark.dc.html" style="flex: 0 1 auto; display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 20px; border: 1px solid var(--line-strong); border-radius: 14px; font-size: 15px; font-weight: 500; text-decoration: none">Skip check-in</a>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px; background: var(--fill)">
+<div style="font-size: 16px; font-weight: 600">This week</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 12px; color: var(--text3)">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 30px; height: 30px; border-radius: 15px; border: 2px solid var(--primary); box-sizing: border-box"></span>Mon</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 30px; height: 30px; border-radius: 15px; background: var(--line)"></span>Tue</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 30px; height: 30px; border-radius: 15px; border: 2px dashed var(--line-strong); box-sizing: border-box"></span>Wed</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 30px; height: 30px; border-radius: 15px; background: var(--line)"></span>Thu</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 30px; height: 30px; border-radius: 15px; border: 2px dashed var(--line-strong); box-sizing: border-box"></span>Fri</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 30px; height: 30px; border-radius: 15px; background: var(--line)"></span>Sat</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 30px; height: 30px; border-radius: 15px; background: var(--line)"></span>Sun</div>
+</div>
+</div>
+<a href="LaptopQuickWorkout.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; text-decoration: none; background: var(--surface)"><span style="flex-shrink: 0; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Quick workout</span><span style="font-size: 13px; color: var(--text3)">A short session outside your plan</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a>
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; font-size: 15px; line-height: 1.45; color: var(--text2); background: var(--surface)">Movement break: stand up and walk for 2 minutes after long sitting.</div>
+<a href="LaptopLeaderboard.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; text-decoration: none; background: var(--surface)"><span style="flex-shrink: 0; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)"><path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"></path></svg></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: var(--text3)">This week</span><span style="font-size: 16px; font-weight: 600">22 points · 4th</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a>
+<a href="LaptopLesson.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; text-decoration: none; background: var(--surface)"><span style="font-size: 13px; color: var(--text3)">Lesson for today</span><span style="font-size: 16px; font-weight: 500">Sore muscles or pain?</span></a>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<a href="LaptopRestDay.dc.html" style="flex: 1 1 160px; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 6px 12px; box-sizing: border-box; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 13px; color: var(--text3); text-decoration: none">Prototype only: a rest day</a>
+<a href="LaptopWeeklyReview.dc.html" style="flex: 1 1 160px; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 6px 12px; box-sizing: border-box; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 13px; color: var(--text3); text-decoration: none">Prototype only: Sunday's review</a>
+<a href="LaptopShortcuts.dc.html" style="flex: 1 1 160px; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 6px 12px; box-sizing: border-box; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 13px; color: var(--text3); text-decoration: none">Prototype only: everything else</a>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

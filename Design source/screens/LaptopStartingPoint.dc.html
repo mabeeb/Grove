@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Starting point on a laptop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 100%; min-height: 860px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-wrap: wrap">
+<aside style="flex: 1 1 360px; min-width: 0; box-sizing: border-box; padding: 40px; background: var(--fill); display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 16px; font-weight: 600; color: var(--text3)">Workout App</div>
+<div style="flex-grow: 1"></div>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Why we ask</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: var(--text2); max-width: 420px">So your plan starts at the right level: not too hard, not too easy. It steps up as training starts to feel easy.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--text3); max-width: 420px">The floor and one-leg questions keep out moves you can't do safely yet, at any age.</p>
+<div style="font-size: 14px; color: var(--text3)">Answers save as you go. You can stop and come back.</div>
+</aside>
+<div style="flex: 1 1 520px; min-width: 0; box-sizing: border-box; padding: 40px clamp(24px, 6vw, 96px); display: flex; flex-direction: column; justify-content: center">
+<div style="width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 14px; color: var(--text3)">Step 3 of 6</div><div style="height: 6px; border-radius: 3px; background: var(--line)"><div style="width: 50%; height: 6px; border-radius: 3px; background: var(--primary)"></div></div></div>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Your starting point</h1>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 15px; font-weight: 500; padding: 0; margin-bottom: 10px">In a normal week, how active are you?</legend>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px"><input type="radio" name="a"> Barely</label>
+<label style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 12px; font-size: 15px"><input type="radio" name="a" defaultChecked="{{yes}}"> Light (some walking)</label>
+<label style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px"><input type="radio" name="a"> Moderate (1 to 2 workouts)</label>
+<label style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px"><input type="radio" name="a"> Regular (3 or more)</label>
+</div>
+</fieldset>
+<div style="display: flex; flex-direction: column; border-top: 1px solid var(--line)">
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Can you climb two flights of stairs without stopping to rest?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px">Climb two flights of stairs without stopping?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="s" defaultChecked="{{yes}}"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="s"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Can you get down to the floor and back up without help?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px">Get down to the floor and back up without help?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="f" defaultChecked="{{yes}}"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="f"> No</label></fieldset>
+<fieldset style="border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Can you stand on one leg for about 10 seconds?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px">Stand on one leg for about 10 seconds?</span><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 10px; font-size: 14px"><input type="radio" name="l" defaultChecked="{{yes}}"> Yes</label><label style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 14px"><input type="radio" name="l"> No</label></fieldset>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px dashed var(--line-strong); border-radius: 14px"><div style="font-size: 12px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.04em">Only for ages 65 and over</div><fieldset style="border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 10px"><legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Have you had a fall in the last year?</legend><span aria-hidden="true" style="flex-grow: 1; font-size: 15px; line-height: 1.4">Had a fall in the last year?</span><label style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 15px"><input type="radio" name="fall"> Yes</label><label style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 15px"><input type="radio" name="fall"> No</label></fieldset></div>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 15px; font-weight: 500; padding: 0; margin-bottom: 10px">Have you tried working out before?</legend>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 10px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 12px; font-size: 14px"><input type="radio" name="t" defaultChecked="{{yes}}"> Never</label>
+<label style="display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 14px"><input type="radio" name="t"> Tried and stopped</label>
+<label style="display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 14px"><input type="radio" name="t"> On and off</label>
+<label style="display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 14px"><input type="radio" name="t"> Consistent</label>
+</div>
+<div style="font-size: 13px; color: var(--text3); margin-top: 8px">"Tried and stopped" or "On and off" also asks what made you stop.</div>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 15px; font-weight: 500; padding: 0; margin-bottom: 10px">How hard do you want to start?</legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px"><input type="radio" name="i"> Very gentle</label>
+<label style="display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border: 2px solid var(--primary); background: var(--primary-soft); border-radius: 12px; font-size: 15px"><input type="radio" name="i" defaultChecked="{{yes}}"> Moderate</label>
+<label style="display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 15px"><input type="radio" name="i"> Challenging</label>
+</div>
+</fieldset>
+<div style="display: flex; gap: 12px">
+<a href="LaptopHealthCheck.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; border: 1px solid var(--line-strong); border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none">Back</a>
+<a href="LaptopGoal.dc.html" style="flex-grow: 1; display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">Next</a>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return { yes: true };
+}
+}
+</script>
+</body>
+</html>

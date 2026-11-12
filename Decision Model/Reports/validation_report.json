@@ -1,0 +1,33 @@
+{
+  "candidate": "Workout App Library Pack v4",
+  "review_date": "2026-11-08",
+  "status": "engineering_candidate_only",
+  "exercise_records": 58,
+  "exercise_content_records": 58,
+  "exercise_tag_problems": 0,
+  "exercise_records_approved": 0,
+  "template_designs": 8,
+  "expanded_plans": 24,
+  "template_issues": 0,
+  "swap_gaps": 0,
+  "trimming_problems": 0,
+  "synthetic_picker_profiles": 9,
+  "picker_problems_development_mode": 0,
+  "initial_picker_tests_passed": 23,
+  "daily_weekly_reference_tests_passed": 37,
+  "total_tests_passed": 60,
+  "lessons": 25,
+  "lesson_subtopics": 86,
+  "quiz_questions": 75,
+  "lesson_review_flags": 46,
+  "production_personalized_plan_enabled": false,
+  "effectiveness_established": false,
+  "clinical_approval_established": false,
+  "limitations": [
+    "All exercise records remain draft; release mode blocks personalized recommendations.",
+    "Daily and weekly modules are reference code and are not integrated into a mobile app.",
+    "Daily substitutions and dose transformations are not fully implemented.",
+    "Pregnancy routing and the 65+ opt-in remain unresolved review gates.",
+    "No real-user outcomes or effectiveness evidence were supplied."
+  ]
+}

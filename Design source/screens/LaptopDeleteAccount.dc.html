@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delete account on a laptop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 100%; min-height: 860px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); background: var(--scrim); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px 24px"><div role="dialog" aria-modal="true" style="width: 100%; max-width: 520px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 32px; border-radius: 22px; background: var(--surface)"><div style="display: flex; flex-direction: column; gap: 16px"><h1 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 600">Delete your account?</h1><p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--text2)">This erases your account, plan, history and points. You have 7 days to change your mind: just sign in again.</p><div style="display: flex; flex-direction: column; gap: 8px"><label for="ldel" style="font-size: 15px; font-weight: 500">Type DELETE to confirm</label><input id="ldel" type="text" placeholder="DELETE" style="height: 52px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font-size: 16px; font-family: inherit"></div><a href="LaptopPrivacy.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 15px; font-weight: 500; justify-content: flex-start; color: var(--primary-text)">Want a copy first? Download my data</a><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: flex-end"><a href="LaptopPrivacy.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 14px; font-size: 15px; font-weight: 500; text-decoration: none">Keep my account</a><a href="LaptopOnboarding.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">Delete my account</a></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return { yes: true };
+}
+}
+</script>
+</body>
+</html>

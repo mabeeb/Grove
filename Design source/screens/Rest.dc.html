@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resting between sets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#F7F8F6;--surface:#FFFFFF;--fill:#EEF2EF;--line:#E1E6E2;--line-strong:#7F8B84;--text:#17201B;--text2:#45514A;--text3:#58645D;--primary:#1E6B4A;--on-primary:#FFFFFF;--primary-text:#1E6B4A;--primary-soft:#E2F1E8;--accent:#B7791F;--success:#1E7A45;--warning:#8A5A00;--danger:#B3261E;--scrim:rgba(23,32,27,.55);color-scheme:light}
+.t-dark{--bg:#0F1412;--surface:#171E1A;--fill:#1F2823;--line:#2B352F;--line-strong:#76837C;--text:#E7EEEA;--text2:#B7C3BC;--text3:#9AA79F;--primary:#6FD3A0;--on-primary:#08150F;--primary-text:#7FDAAC;--primary-soft:#1D3529;--accent:#F2C25B;--success:#6FD39A;--warning:#F0B65A;--danger:#F28B82;--scrim:rgba(0,0,0,.62);color-scheme:dark}
+a{color:var(--text)}a:hover{color:var(--primary-text)}
+input,select,textarea{background:var(--surface);color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+</style>
+</helmet>
+<div class="t-light" style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px 8px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 13px; color: var(--text3)">Full body A · exercise 1 of 6</div>
+<div style="height: 6px; border-radius: 3px; background: var(--line)"><div style="width: 15%; height: 6px; border-radius: 3px; background: var(--primary)"></div></div>
+</div>
+</div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 32px 24px 16px">
+<div style="font-size: 15px; font-weight: 500; color: var(--text3)">Rest</div>
+<div role="timer" aria-label="38 seconds of rest left" style="width: 220px; height: 220px; border-radius: 110px; border: 10px solid var(--line); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+<span style="font-size: 56px; font-weight: 600; line-height: 1">0:38</span>
+<span style="font-size: 13px; color: var(--text3)">of 0:45</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%">
+<button type="button" aria-label="Remove 15 seconds" style="min-height: 52px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); font-size: 16px; font-weight: 500; font-family: inherit; color: var(--text)">−15 s</button>
+<a href="Workout.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; text-decoration: none">Skip rest</a>
+<button type="button" aria-label="Add 15 seconds" style="min-height: 52px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); font-size: 16px; font-weight: 500; font-family: inherit; color: var(--text)">+15 s</button>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 20px; border: 0; background: var(--surface); font-size: 15px; font-weight: 500; font-family: inherit; color: var(--text); text-decoration: underline">Pause</button>
+<div style="display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 16px; box-sizing: border-box; border-radius: 16px; background: var(--fill)">
+<span style="font-size: 13px; color: var(--text3)">Next</span>
+<span style="font-size: 17px; font-weight: 600">Sit to stand · set 2 of 2</span>
+<span style="font-size: 15px; color: var(--text2)">10 reps · stop 2 short of your limit</span>
+</div>
+<div style="font-size: 13px; color: var(--text3); text-align: center">Rest started on its own after your set. It keeps counting if your phone locks.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 24px 32px; border-top: 1px solid var(--line)">
+<a href="SomethingHurts.dc.html" style="display: flex; align-items: center; justify-content: center; height: 48px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--text); font-size: 15px; font-weight: 500; text-decoration: none">Something hurts</a>
+<a href="SessionDone.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; font-size: 15px; font-weight: 500; color: var(--primary-text)">End workout</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

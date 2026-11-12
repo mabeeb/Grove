@@ -1,0 +1,2233 @@
+{
+  "version": "0.1-approved",
+  "updated": "2026-11-11",
+  "note": "Tags only. Write-ups come from 'Library content outline.md' and are matched back by id. The project owner reports that Mr Laycon, a personal trainer, reviewed the exercise library on 2026-11-08 and approved it on 2026-11-10. The approval record is user-reported and applies to the exercise library only; it is not whole-app, medical, legal, or privacy approval.",
+  "review_record": {
+    "reviewer": "Mr Laycon",
+    "role": "Personal trainer (reported by project owner)",
+    "reviewed_on": "2026-11-08",
+    "go_ahead_on": "2026-11-10",
+    "reported_by": "Miles Brymo",
+    "reported_on": "2026-11-11",
+    "scope_note": "Exercise-library approval as reported by the project owner; detailed per-exercise comments and special-population review are not separately recorded.",
+    "approval_status": "approved"
+  },
+  "exercises": [
+    {
+      "id": "march-in-place",
+      "name": "March in place",
+      "category": "cardio",
+      "roles": [
+        "warmup",
+        "main"
+      ],
+      "group": "cardio",
+      "family": "march",
+      "rank": 2,
+      "difficulty": "beginner",
+      "primary": [
+        "hips"
+      ],
+      "secondary": {
+        "thighs": "light",
+        "calves_shins": "light",
+        "ankles_feet": "light",
+        "knees": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": "seated-march",
+      "cautions": [
+        "Land softly to keep it quiet"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "seated-march",
+      "name": "Seated march",
+      "category": "cardio",
+      "roles": [
+        "warmup",
+        "main"
+      ],
+      "group": "cardio",
+      "family": "march",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "hips"
+      ],
+      "secondary": {
+        "thighs": "light",
+        "core": "light"
+      },
+      "position": "seated",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "timed",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Sit tall near the front of the chair"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "step-touch",
+      "name": "Step touch",
+      "category": "cardio",
+      "roles": [
+        "warmup",
+        "main"
+      ],
+      "group": "cardio",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "hips",
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "light",
+        "calves_shins": "light",
+        "ankles_feet": "light",
+        "knees": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": "seated-march",
+      "cautions": [
+        "One foot always on the floor, so it stays quiet and low impact",
+        "Add arm swings to raise the effort"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "shadow-boxing",
+      "name": "Shadow boxing",
+      "category": "cardio",
+      "roles": [
+        "main"
+      ],
+      "group": "cardio",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "shoulders"
+      ],
+      "secondary": {
+        "arms_elbows": "medium",
+        "core": "medium",
+        "upper_back": "light",
+        "hips": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Never lock the elbows at full reach",
+        "Soft knees, light on the feet, no jumping"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "brisk-walk",
+      "name": "Brisk walk",
+      "category": "cardio",
+      "roles": [
+        "warmup",
+        "main"
+      ],
+      "group": "cardio",
+      "family": "walking",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs",
+        "calves_shins"
+      ],
+      "secondary": {
+        "glutes": "light",
+        "hips": "light",
+        "knees": "medium",
+        "ankles_feet": "medium"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "outdoor",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": "seated-march",
+      "cautions": [
+        "Outdoors in heat: early morning or evening, water before and after"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "walk-jog-intervals",
+      "name": "Walk-jog intervals",
+      "category": "cardio",
+      "roles": [
+        "main"
+      ],
+      "group": "cardio",
+      "family": "walking",
+      "rank": 2,
+      "difficulty": "intermediate",
+      "primary": [
+        "thighs",
+        "calves_shins"
+      ],
+      "secondary": {
+        "glutes": "medium",
+        "hips": "light",
+        "knees": "heavy",
+        "ankles_feet": "heavy"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "high",
+      "noise": "some",
+      "space": "outdoor",
+      "equipment": [],
+      "format": "intervals",
+      "seated_ok": false,
+      "seated_version": "seated-march",
+      "cautions": [
+        "A backyard loop or jogging in place keeps it private",
+        "Supportive shoes; flat, even ground",
+        "Heat: early morning or evening, water before and after"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "arm-swings",
+      "name": "Arm swings",
+      "category": "mobility",
+      "roles": [
+        "warmup"
+      ],
+      "group": "warmup",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "shoulders"
+      ],
+      "secondary": {
+        "upper_back": "light",
+        "chest": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Small circles first, then bigger"
+      ],
+      "free_exercise_db": {
+        "id": "Arm_Circles",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "leg-swings",
+      "name": "Leg swings",
+      "category": "mobility",
+      "roles": [
+        "warmup"
+      ],
+      "group": "warmup",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "hips"
+      ],
+      "secondary": {
+        "thighs": "light",
+        "glutes": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Hold a wall or chair back",
+        "Controlled swing, not a kick"
+      ],
+      "free_exercise_db": {
+        "id": "Front_Leg_Raises",
+        "match": "similar"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "wall-push-up",
+      "name": "Wall push-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "push-up",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": {
+        "shoulders": "medium",
+        "arms_elbows": "medium",
+        "core": "light",
+        "wrists": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "wall"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Feet far enough back to lean, not so far they slip"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "incline-push-up",
+      "name": "Incline push-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "push-up",
+      "rank": 2,
+      "difficulty": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": {
+        "shoulders": "medium",
+        "arms_elbows": "medium",
+        "core": "medium",
+        "wrists": "medium"
+      },
+      "position": "inclined",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "table_or_counter"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "The surface must be sturdy and must not slide; a chair goes against a wall"
+      ],
+      "free_exercise_db": {
+        "id": "Incline_Push-Up",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "knee-push-up",
+      "name": "Knee push-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "push-up",
+      "rank": 3,
+      "difficulty": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": {
+        "shoulders": "medium",
+        "arms_elbows": "medium",
+        "core": "medium",
+        "wrists": "heavy",
+        "knees": "light"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Fold a towel under the knees"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "push-up",
+      "name": "Push-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "push-up",
+      "rank": 4,
+      "difficulty": "intermediate",
+      "primary": [
+        "chest"
+      ],
+      "secondary": {
+        "shoulders": "heavy",
+        "arms_elbows": "heavy",
+        "core": "medium",
+        "wrists": "heavy"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Sore wrists: make fists, or use the incline version"
+      ],
+      "free_exercise_db": {
+        "id": "Pushups",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "pike-push-up",
+      "name": "Pike push-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "overhead-push",
+      "rank": 2,
+      "difficulty": "intermediate",
+      "primary": [
+        "shoulders"
+      ],
+      "secondary": {
+        "arms_elbows": "heavy",
+        "upper_back": "light",
+        "core": "medium",
+        "wrists": "heavy"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "head_below_hips": true,
+      "cautions": [
+        "The head goes below the hips: left out of pregnancy plans until the reviewer approves it",
+        "High blood pressure is already a red flag at sign-up, so those users get no plan"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "chair-dip",
+      "name": "Chair dip",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "dip",
+      "rank": 1,
+      "difficulty": "intermediate",
+      "primary": [
+        "arms_elbows"
+      ],
+      "secondary": {
+        "shoulders": "heavy",
+        "chest": "medium",
+        "wrists": "medium"
+      },
+      "position": "seated",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Heavy shoulder load: incline push-ups are the default, dips are the option",
+        "Chair against a wall so it can't slide",
+        "Not for anyone with a shoulder problem"
+      ],
+      "free_exercise_db": {
+        "id": "Bench_Dips",
+        "match": "similar"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "wall-angel",
+      "name": "Wall angel",
+      "category": "strength",
+      "roles": [
+        "main",
+        "warmup"
+      ],
+      "group": "pull",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "upper_back",
+        "shoulders"
+      ],
+      "secondary": {
+        "neck": "light",
+        "lower_back": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "wall"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Only go as high as the arms can stay on the wall"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "backpack-row",
+      "name": "Backpack row",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "pull",
+      "family": "row",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "upper_back"
+      ],
+      "secondary": {
+        "arms_elbows": "medium",
+        "shoulders": "medium",
+        "lower_back": "medium",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "backpack"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Load with books or water bottles and start light",
+        "Flat back; one hand on a chair takes load off the lower back"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "reverse-snow-angel",
+      "name": "Reverse snow angel",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "pull",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "upper_back"
+      ],
+      "secondary": {
+        "shoulders": "medium",
+        "lower_back": "medium",
+        "neck": "light"
+      },
+      "position": "face_down",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Head in line, eyes on the floor"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "backpack-curl",
+      "name": "Backpack curl",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "arms",
+      "family": "curl",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "arms_elbows"
+      ],
+      "secondary": {
+        "wrists": "medium",
+        "shoulders": "light",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "backpack_or_bottles"
+      ],
+      "format": "reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Elbows stay at the sides, no swinging"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "superman-hold",
+      "name": "Superman hold",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "back",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "lower_back"
+      ],
+      "secondary": {
+        "glutes": "medium",
+        "upper_back": "medium",
+        "shoulders": "light",
+        "neck": "light"
+      },
+      "position": "face_down",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Lift only a few centimetres; don't crank the neck"
+      ],
+      "free_exercise_db": {
+        "id": "Superman",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "sit-to-stand",
+      "name": "Sit to stand (chair squat)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "squat",
+      "family": "squat",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "heavy",
+        "knees": "heavy",
+        "hips": "medium",
+        "core": "light",
+        "ankles_feet": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Chair against a wall",
+        "Hands on the thighs or chair arms if needed"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "squat",
+      "name": "Bodyweight squat",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "squat",
+      "family": "squat",
+      "rank": 2,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "heavy",
+        "knees": "heavy",
+        "hips": "medium",
+        "ankles_feet": "medium",
+        "lower_back": "light",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Knees follow the line of the toes"
+      ],
+      "free_exercise_db": {
+        "id": "Bodyweight_Squat",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "reverse-lunge",
+      "name": "Reverse lunge",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "lunge",
+      "family": "lunge",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "heavy",
+        "knees": "heavy",
+        "hips": "medium",
+        "ankles_feet": "medium",
+        "calves_shins": "light",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Fills the 'Lunges' slot in the sample plan",
+        "Stepping back is usually easier on the knees than stepping forward: reviewer to confirm"
+      ],
+      "free_exercise_db": {
+        "id": "Bodyweight_Walking_Lunge",
+        "match": "similar"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "step-up",
+      "name": "Step-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "lunge",
+      "family": "step-up",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "heavy",
+        "knees": "heavy",
+        "calves_shins": "medium",
+        "ankles_feet": "medium",
+        "hips": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "stable_step"
+      ],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "A stable step or the bottom stair, never a chair that can tip"
+      ],
+      "free_exercise_db": {
+        "id": "Step-up_with_Knee_Raise",
+        "match": "similar"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "glute-bridge",
+      "name": "Glute bridge",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "hinge",
+      "family": "bridge",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": {
+        "thighs": "medium",
+        "lower_back": "light",
+        "core": "light"
+      },
+      "position": "on_back",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Squeeze the glutes; don't arch the lower back at the top"
+      ],
+      "free_exercise_db": {
+        "id": "Butt_Lift_Bridge",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "standing-hip-extension",
+      "name": "Standing hip extension",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "hinge",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": {
+        "lower_back": "light",
+        "hips": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Standing alternative to the glute bridge for no-floor and pregnancy plans",
+        "Hold a chair back; no leaning forward"
+      ],
+      "free_exercise_db": {
+        "id": "Leg_Lift",
+        "match": "similar"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "side-lying-leg-lift",
+      "name": "Side-lying leg lift",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "hips",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "hips"
+      ],
+      "secondary": {
+        "glutes": "medium",
+        "core": "light"
+      },
+      "position": "side_lying",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Top hip stays stacked; don't roll back"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "seated-heel-raise",
+      "name": "Seated heel raise",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "calf",
+      "family": "calf-raise",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "calves_shins"
+      ],
+      "secondary": {
+        "ankles_feet": "light"
+      },
+      "position": "seated",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "A backpack on the knees adds load"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "calf-raise",
+      "name": "Calf raise",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "calf",
+      "family": "calf-raise",
+      "rank": 2,
+      "difficulty": "beginner",
+      "primary": [
+        "calves_shins"
+      ],
+      "secondary": {
+        "ankles_feet": "medium"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": "seated-heel-raise",
+      "cautions": [
+        "Holding a chair or wall makes it a common older-adult exercise"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "incline-plank",
+      "name": "Incline plank",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": "plank",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "shoulders": "medium",
+        "glutes": "light"
+      },
+      "position": "inclined",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "table_or_counter"
+      ],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Forearms on a sturdy table or counter"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": "plank",
+      "rank": 2,
+      "difficulty": "beginner",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "shoulders": "medium",
+        "lower_back": "light",
+        "glutes": "light"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Hips level, not sagging or piked"
+      ],
+      "free_exercise_db": {
+        "id": "Plank",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead bug",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "hips": "light",
+        "shoulders": "light"
+      },
+      "position": "on_back",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Lower back stays down on the floor"
+      ],
+      "free_exercise_db": {
+        "id": "Dead_Bug",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "leg-raise",
+      "name": "Lying leg raise",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": null,
+      "rank": null,
+      "difficulty": "intermediate",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "hips": "heavy",
+        "lower_back": "medium"
+      },
+      "position": "on_back",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Bend the knees if the lower back starts to arch"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "bird-dog",
+      "name": "Bird dog",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "core",
+        "lower_back"
+      ],
+      "secondary": {
+        "glutes": "medium",
+        "shoulders": "light",
+        "wrists": "medium",
+        "knees": "light"
+      },
+      "position": "all_fours",
+      "floor_work": true,
+      "balance": "medium",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Towel under the knees",
+        "Slow, with no twisting of the hips"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "seated-torso-twist",
+      "name": "Seated torso twist",
+      "category": "mobility",
+      "roles": [
+        "warmup",
+        "cooldown"
+      ],
+      "group": "mobility",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "lower_back": "light",
+        "upper_back": "light"
+      },
+      "position": "seated",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "per_side_reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Gentle range, no bouncing"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "tandem-stance",
+      "name": "Heel-to-toe stance",
+      "category": "balance",
+      "roles": [
+        "main"
+      ],
+      "group": "balance",
+      "family": "balance",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "ankles_feet"
+      ],
+      "secondary": {
+        "hips": "light",
+        "calves_shins": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Stand next to a counter or in a corner"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "one-leg-stand",
+      "name": "One-leg stand",
+      "category": "balance",
+      "roles": [
+        "main"
+      ],
+      "group": "balance",
+      "family": "balance",
+      "rank": 3,
+      "difficulty": "beginner",
+      "primary": [
+        "ankles_feet"
+      ],
+      "secondary": {
+        "hips": "medium",
+        "calves_shins": "light",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Fingertips on a chair or counter until steady"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "calf-stretch-wall",
+      "name": "Wall calf stretch",
+      "category": "mobility",
+      "roles": [
+        "cooldown"
+      ],
+      "group": "mobility",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "calves_shins"
+      ],
+      "secondary": {
+        "ankles_feet": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "wall"
+      ],
+      "format": "per_side_timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Back heel stays down"
+      ],
+      "free_exercise_db": {
+        "id": "Calf_Stretch_Hands_Against_Wall",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "seated-hamstring-stretch",
+      "name": "Seated hamstring stretch",
+      "category": "mobility",
+      "roles": [
+        "cooldown"
+      ],
+      "group": "mobility",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "lower_back": "light"
+      },
+      "position": "seated",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "per_side_timed",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Lean from the hips with a long back, not a rounded one"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "doorway-chest-stretch",
+      "name": "Doorway chest stretch",
+      "category": "mobility",
+      "roles": [
+        "cooldown"
+      ],
+      "group": "mobility",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": {
+        "shoulders": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "doorway"
+      ],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Mild stretch only; stop if there's tingling down the arm"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "standing-quad-stretch",
+      "name": "Standing quad stretch",
+      "category": "mobility",
+      "roles": [
+        "cooldown"
+      ],
+      "group": "mobility",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "knees": "light",
+        "hips": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Hold a wall or chair",
+        "Knees side by side"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "backpack-overhead-press",
+      "name": "Backpack overhead press",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "overhead-push",
+      "rank": 1,
+      "difficulty": "beginner",
+      "primary": [
+        "shoulders"
+      ],
+      "secondary": {
+        "arms_elbows": "heavy",
+        "upper_back": "light",
+        "core": "medium"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "backpack_or_bottles"
+      ],
+      "format": "reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Ribs down, no leaning back",
+        "Not for anyone with shoulder pain when lifting the arm overhead"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "bottle-side-raise",
+      "name": "Bottle side raise",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "shoulders"
+      ],
+      "secondary": {
+        "upper_back": "light",
+        "neck": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "backpack_or_bottles"
+      ],
+      "format": "reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Lift to shoulder height only",
+        "Light bottles; no shrugging"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "close-grip-incline-push-up",
+      "name": "Close-grip incline push-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "arms",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "arms_elbows"
+      ],
+      "secondary": {
+        "chest": "heavy",
+        "shoulders": "medium",
+        "core": "medium",
+        "wrists": "medium"
+      },
+      "position": "inclined",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "table_or_counter"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Elbows close to the body",
+        "Sturdy surface that won't slide"
+      ],
+      "free_exercise_db": {
+        "id": "Incline_Push-Up_Close-Grip",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "overhead-triceps-extension",
+      "name": "Overhead triceps extension",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "arms",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "arms_elbows"
+      ],
+      "secondary": {
+        "shoulders": "medium",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "backpack_or_bottles"
+      ],
+      "format": "reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Elbows point forward and stay close to the head",
+        "Start very light"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "reverse-fly",
+      "name": "Bent-over reverse fly",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "pull",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "upper_back"
+      ],
+      "secondary": {
+        "shoulders": "medium",
+        "lower_back": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "backpack_or_bottles"
+      ],
+      "format": "reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Flat back; seated and leaning forward is easier on the lower back"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "standing-hip-hinge",
+      "name": "Standing hip hinge (good morning)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "back",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "lower_back",
+        "glutes"
+      ],
+      "secondary": {
+        "thighs": "medium",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Flat back; bend at the hips, not the waist",
+        "Small range first: reviewer to confirm for back problems"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "standing-bird-dog",
+      "name": "Standing bird dog",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "core",
+        "lower_back"
+      ],
+      "secondary": {
+        "glutes": "medium",
+        "shoulders": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Standing version of the bird dog for no-floor plans",
+        "One hand on a counter when needed"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "seated-knee-lift",
+      "name": "Seated knee lift",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "hips": "medium"
+      },
+      "position": "seated",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "per_side_reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Sit tall; hold the chair seat lightly"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "single-leg-glute-bridge",
+      "name": "Single-leg glute bridge",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "hinge",
+      "family": "bridge",
+      "rank": 2,
+      "difficulty": "intermediate",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": {
+        "thighs": "medium",
+        "lower_back": "light",
+        "core": "medium"
+      },
+      "position": "on_back",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Hips stay level"
+      ],
+      "free_exercise_db": {
+        "id": "Single_Leg_Glute_Bridge",
+        "match": "same"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "standing-side-leg-raise",
+      "name": "Standing side leg raise",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "hips",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "glutes",
+        "hips"
+      ],
+      "secondary": {
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Hold a chair back; toes point forward",
+        "Small, slow lift with no leaning"
+      ],
+      "free_exercise_db": {
+        "id": "Side_Leg_Raises",
+        "match": "similar"
+      },
+      "review": "approved"
+    },
+    {
+      "id": "seated-knee-extension",
+      "name": "Seated knee extension",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "squat",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "knees": "medium"
+      },
+      "position": "seated",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "per_side_reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Slow straightening, short pause, slow lowering",
+        "Knee-friendly option: reviewer to confirm for knee problems"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "toe-raise",
+      "name": "Toe raise",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "calf",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "calves_shins"
+      ],
+      "secondary": {
+        "ankles_feet": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Works the shins; hold a counter"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "heel-to-toe-walk",
+      "name": "Heel-to-toe walk",
+      "category": "balance",
+      "roles": [
+        "main"
+      ],
+      "group": "balance",
+      "family": "balance",
+      "rank": 2,
+      "difficulty": "beginner",
+      "primary": [
+        "ankles_feet"
+      ],
+      "secondary": {
+        "hips": "light",
+        "calves_shins": "light",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "room",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Walk along a counter or wall, hand ready to touch it"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "close-grip-wall-push-up",
+      "name": "Close-grip wall push-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "arms",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "arms_elbows"
+      ],
+      "secondary": {
+        "chest": "heavy",
+        "shoulders": "medium",
+        "wrists": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "wall"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Hands close together at chest height, elbows brushing the sides",
+        "The no-equipment arm exercise: works the triceps"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "standing-ytw-raise",
+      "name": "Standing Y-T-W raise",
+      "category": "strength",
+      "roles": [
+        "main",
+        "warmup"
+      ],
+      "group": "pull",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "shoulders",
+        "upper_back"
+      ],
+      "secondary": {
+        "lower_back": "light",
+        "neck": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": true,
+      "seated_version": null,
+      "cautions": [
+        "Slight forward lean with a flat back; arms trace a Y, then a T, then a W",
+        "No weight; squeeze the shoulder blades, don't shrug"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "wall-sit",
+      "name": "Wall sit",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "squat",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "medium",
+        "knees": "heavy",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "wall"
+      ],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Only as low as feels comfortable for the knees; knees over the ankles",
+        "Stand up if the knees hurt (not just burn)"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "single-leg-calf-raise",
+      "name": "Single-leg calf raise",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "calf",
+      "family": "calf-raise",
+      "rank": 3,
+      "difficulty": "intermediate",
+      "primary": [
+        "calves_shins"
+      ],
+      "secondary": {
+        "ankles_feet": "medium"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Fingertips on a wall for balance"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    },
+    {
+      "id": "side-step-walk",
+      "name": "Sideways walk",
+      "category": "balance",
+      "roles": [
+        "main",
+        "warmup"
+      ],
+      "group": "balance",
+      "family": null,
+      "rank": null,
+      "difficulty": "beginner",
+      "primary": [
+        "hips"
+      ],
+      "secondary": {
+        "glutes": "light",
+        "ankles_feet": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "room",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Along a counter; feet don't cross"
+      ],
+      "free_exercise_db": null,
+      "review": "approved"
+    }
+  ]
+}
