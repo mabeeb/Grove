@@ -3,9 +3,9 @@
   "users": [
     {
       "id": "baseline-adult-10m",
-      "name": "Baseline adult",
+      "name": "Baseline adult", "gender": "male",
       "birth_date": "1990-01-01",
-      "red_flags": false,
+      "red_flags": [],
       "cleared_by_doctor": false,
       "pregnancy_status": "no",
       "pregnancy": null,
@@ -18,7 +18,7 @@
       "floor_ok": true,
       "one_leg_ok": true,
       "fall_last_year": false,
-      "where": "home",
+      "where": "anywhere",
       "quiet": false,
       "equipment": [
         "sturdy_chair",
@@ -29,7 +29,7 @@
       "quit_reasons": [],
       "other_condition": false,
       "mostly_sitting": false,
-      "sleep_hours": "7-8",
+      "sleep_hours": "6-8",
       "sleep_quality": "good",
       "preferred_time": "morning",
       "sick_today": false,
@@ -68,8 +68,7 @@
         "sturdy_chair",
         "table_or_counter",
         "stable_step",
-        "backpack",
-        "bottles"
+        "backpack"
       ],
       "quiet": false,
       "days": 4,
@@ -146,8 +145,7 @@
       "where": "indoor_room",
       "equipment": [
         "sturdy_chair",
-        "table_or_counter",
-        "bottles"
+        "table_or_counter"
       ],
       "quiet": false,
       "days": 3,
@@ -188,8 +186,7 @@
         "sturdy_chair",
         "table_or_counter",
         "stable_step",
-        "backpack",
-        "bottles"
+        "backpack"
       ],
       "quiet": false,
       "days": 4,
@@ -232,8 +229,7 @@
       "equipment": [
         "sturdy_chair",
         "table_or_counter",
-        "backpack",
-        "bottles"
+        "backpack"
       ],
       "quiet": false,
       "days": 3,

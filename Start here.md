@@ -127,7 +127,7 @@ Marked **[OPEN, 11 Nov]** or **[OPEN, 9 Nov review]** where they appear. Fixed s
 3. **Code fixes (yours)**, details in `Plan engine.md` section 12 and `Decision Model/Reports/Model test report.md`:
    - **Unsafe warm-ups:** 10-minute sessions keep warm-ups that load an injured area (16 of 367 test plans).
    - **No plan at all:** 13 of 400 test people get none because of a coverage shortfall after an injury.
-   - **Missing answers:** the v4 `validate_answers` was lost, so missing answers raise errors and invalid ones pass.
+   - **Missing answers: fixed 12 Nov** (Task 01). The picker checks every answer first and says what's missing or invalid, instead of crashing or treating a skipped answer as No.
    - **Answer names:** `birth_date` versus `date_of_birth`, plus the new `pregnancy_status`.
    - **Old messages are back:** the under-13 "use with a parent" message, a sleep note, "sore or hurt: slower ramp", the stale "goal focus" note, and a duplicated note.
    - **Gentle:** top-ups can be non-beginner exercises, and the trimming order changed.

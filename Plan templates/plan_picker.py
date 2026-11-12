@@ -160,10 +160,10 @@ def starting_level(u, age):
     if u["red_flags"] and u["cleared_by_doctor"]:
         level = "g"
         why.append("cleared by a doctor after a red flag, so Gentle")
-    if "too_hard" in u["quit_reasons"]:
+    if "too_hard" in (u.get("quit_reasons") or []):
         level = step(level, -1)
         why.append("quit before because it was too hard: one level lower")
-    if "too_easy" in u["quit_reasons"]:
+    if "too_easy" in (u.get("quit_reasons") or []):
         next_level = step(level, +1)
         if age >= 65 and next_level == "c":
             why.append("quit before because it was too easy: Challenging is not enabled for age 65+")
@@ -187,7 +187,7 @@ def build_profile(u, age, today):
         p["age65"] = True
     if not u["floor_ok"]:
         p["no_floor"] = True
-    if not u["one_leg_ok"] or u["fall_last_year"]:
+    if not u["one_leg_ok"] or u.get("fall_last_year") is True:
         p["no_one_leg"] = True
     if u.get("pregnancy"):
         p["pregnant"] = True
@@ -195,9 +195,9 @@ def build_profile(u, age, today):
             p["pregnant_after_t1"] = True
     if u["where"] == "small_indoor":
         p["small_space"] = True
-    if u["where"] in ("small_indoor", "indoor_room") or "embarrassed" in u["quit_reasons"]:
+    if u["where"] in ("small_indoor", "indoor_room") or "embarrassed" in (u.get("quit_reasons") or []):
         p["no_outdoor"] = True
-    if u["quiet"] or "embarrassed" in u["quit_reasons"]:
+    if u["quiet"] or "embarrassed" in (u.get("quit_reasons") or []):
         p["quiet"] = True
     have = set(u["equipment"])
     p["equipment"] = have
@@ -217,6 +217,85 @@ def unapproved_ids(plan, lib):
     return sorted(exercise_id for exercise_id in ids if lib[exercise_id].get("review") != "approved")
 
 
+def validate_answers(u, age):
+    """Return (missing, invalid): two sorted lists of answer names with problems.
+
+    Never raises, whatever shape the answers come in. Allowed values come from
+    Questionnaire.md. Does NOT check pregnancy_status, pregnancy or after_birth:
+    safety_gate owns those.
+    """
+    missing = []
+    invalid = []
+
+    def is_word(value, allowed):
+        return isinstance(value, str) and value in allowed
+
+    def is_list_of(value, allowed):
+        return isinstance(value, list) and all(isinstance(v, str) and v in allowed for v in value)
+
+    def is_bool(value):
+        return type(value) is bool
+
+    def is_count(allowed):
+        return lambda value: type(value) is int and value in allowed
+
+    def required(name, ok):
+        value = u.get(name)
+        if value is None:
+            missing.append(name)
+        elif not ok(value):
+            invalid.append(name)
+
+    def if_present(name, ok):
+        value = u.get(name)
+        if value is not None and not ok(value):
+            invalid.append(name)
+
+    red_flags = {"chest_pain", "dizziness", "heart_or_bp", "doctor_limits"}
+    body_areas = {"neck", "shoulders", "upper_back", "lower_back", "chest", "arms_elbows", "wrists",
+                  "core", "hips", "glutes", "thighs", "knees", "calves_shins", "ankles_feet"}
+    goals = {"health", "strength", "shape_area", "stamina", "body_fat", "stiffness"}
+    places = {"small_indoor", "indoor_room", "outside", "anywhere"}
+    equipment = {"sturdy_chair", "wall", "table_or_counter", "doorway", "stable_step", "backpack", "none"}
+    quit_reasons = {"too_hard", "sore_or_hurt", "boring", "no_time", "no_equipment",
+                    "embarrassed", "lost_motivation", "too_easy"}
+
+    # Required for every plan
+    required("gender", lambda v: is_word(v, {"male", "female", "prefer_not"}))
+    required("red_flags", lambda v: is_list_of(v, red_flags))
+    for name in ("cleared_by_doctor", "other_condition", "sick_today", "floor_ok",
+                 "one_leg_ok", "stairs_ok", "quiet"):
+        required(name, is_bool)
+    required("injury_areas", lambda v: is_list_of(v, body_areas))
+    required("activity", lambda v: is_word(v, ACTIVITY))
+    required("tried_before", lambda v: is_word(v, EXPERIENCE))
+    required("start_intensity", lambda v: is_word(v, INTENSITY))
+    required("goals", lambda v: is_list_of(v, goals) and 1 <= len(v) <= 2)
+    required("where", lambda v: is_word(v, places))
+    required("equipment", lambda v: is_list_of(v, equipment) and not ("none" in v and len(v) > 1))
+    required("days", is_count({2, 3, 4, 5}))  # 1 waits for the 1-day templates
+    required("minutes", is_count({10, 20, 30, 45}))
+
+    # Required only sometimes
+    if age >= 65:
+        required("fall_last_year", is_bool)
+    if u.get("tried_before") in ("tried_and_stopped", "on_and_off"):
+        required("quit_reasons", lambda v: is_list_of(v, quit_reasons))
+    else:
+        if_present("quit_reasons", lambda v: is_list_of(v, quit_reasons))
+    chosen_goals = u.get("goals")
+    if isinstance(chosen_goals, list) and "shape_area" in chosen_goals:
+        required("focus_area", lambda v: is_word(v, {"arms", "chest", "core", "glutes", "legs"}))
+
+    # Optional: they don't change the plan, so they're only checked when present
+    if_present("sleep_hours", lambda v: is_word(v, {"<6", "6-8", ">8"}))
+    if_present("sleep_quality", lambda v: is_word(v, {"poor", "ok", "good"}))
+    if_present("preferred_time", lambda v: is_word(v, {"morning", "afternoon", "evening"}))
+    if_present("mostly_sitting", is_bool)
+
+    return sorted(missing), sorted(invalid)
+
+
 def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
     if type(release_mode) is not bool:
         return result("invalid_input", "release_mode must be a boolean")
@@ -229,6 +308,16 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
     gate = safety_gate(u, age, today)
     if gate:
         return dict(gate, age=age)
+
+    missing, invalid = validate_answers(u, age)
+    if missing or invalid:
+        status = "incomplete_answers" if missing else "invalid_answers"
+        msg = []
+        if missing:
+            msg.append(f"Missing answers: {', '.join(missing)}.")
+        if invalid:
+            msg.append(f"Invalid answers: {', '.join(invalid)}.")
+        return result(status, " ".join(msg), missing=missing, invalid=invalid)
 
     family = "older" if age >= 65 else "std"
     design = f"{family}-{u['days']}"
@@ -255,7 +344,7 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
                      "should know about the plan.")
 
     minutes = u["minutes"]
-    if "no_time" in u["quit_reasons"]:
+    if "no_time" in (u.get("quit_reasons") or []):
         minutes = min(minutes, 10)
         why.append("quit before for lack of time: 10-minute sessions")
     before_sets = total_sets(q)
@@ -319,7 +408,7 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
         focus = f" ({u['focus_area']})" if u.get("focus_area") else ""
         notes.append(f"Goal{focus}: goal focus isn't applied yet; it waits for the Plan engine rules tab.")
     for reason, text in (("boring", "exercise rotation"), ("sore_or_hurt", "a slower ramp and more stretching")):
-        if reason in u["quit_reasons"]:
+        if reason in (u.get("quit_reasons") or []):
             notes.append(f"Quit before because it was {reason.replace('_', ' ')}: {text} (not built yet).")
 
     return dict(status="plan", age=age, plan_id=plan["id"], level=level, why=why, profile=prof, q=q,

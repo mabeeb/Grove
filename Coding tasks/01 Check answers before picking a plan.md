@@ -1,6 +1,16 @@
 # Task 01: Check answers before picking a plan
 
-Workout App · written 12 Nov 2026 by Claude, for the AI giving the code and for the review · status: **to do**
+Workout App · written 12 Nov 2026 by Claude, for the AI giving the code and for the review · status: **done (12 Nov 2026)**
+
+## Result (12 Nov 2026)
+
+- **Done:** `validate_answers` and its call in `pick()`, the quit-reasons and fall-last-year fixes, the test-user fixes, and `test_validate_answers.py`.
+- **Tests:** 72 plan-template tests and 38 decision-model tests pass. `python plan_picker.py` gives 0 problems and the same plans as before, apart from `older-67`'s 4 expected swaps.
+- **Extra, found in review:**
+  - `validate_answers` no longer crashes when an answer has the wrong shape (a list where a word is expected); the new test is `TestWrongShapesDontCrash`;
+  - wrong answers report `invalid_answers`, not `incomplete_answers`;
+  - three more `u["quit_reasons"]` reads were made safe.
+- **Different from this brief, and kept:** the check runs **after** `safety_gate`, not before it. That's safe: the gate can only stop a plan, never make one, and every path to a plan passes the check. A garbled red-flags answer stops at `see_doctor`.
 
 ## The problem
 

@@ -236,7 +236,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - `test_warmup_safety.py` only checks longer sessions, so it passes.
   - The picker also releases these plans, even though its own check lists the exercises as not allowed.
 - **[OPEN, 11 Nov] People with no plan:** a muscle group short after an injury now blocks the whole plan (`coverage_review_required`). That's 13 of 400 people, some with only a neck or upper-back injury. The agreed rule is to add a safe exercise, or pause the group and explain.
-- **[OPEN, 11 Nov] Required-answer checks lost:** the v4 `validate_answers` isn't in the v12 picker. Missing answers raise errors instead of asking, and invalid values pass (the v12 test user has `"where": "home"`). Bring it back, with only safety answers required (sleep and preferred time optional, decided 9 Nov).
+- **[FIXED, 12 Nov] Required-answer checks:** `validate_answers` is back in `plan_picker.py` (Task 01, `Coding tasks/01 Check answers before picking a plan.md`). A missing answer gives `incomplete_answers`, and a wrong one gives `invalid_answers`, instead of an error or a silent No. Sleep and preferred time stay optional (decided 9 Nov). It runs after the safety gate, which can only stop a plan, never make one.
 - **[OPEN, 11 Nov] Answer names:** `birth_date` (v12) versus `date_of_birth` (Questionnaire), plus a `birth_year` fallback. A new `pregnancy_status` answer is needed for everyone.
 - **[OPEN, 11 Nov] Old messages back in the v12 picker:**
   - under 13: "please use the app together with a parent or guardian" (decided: no account and no "use with a parent");

@@ -44,7 +44,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Moderate: set by activity level, experience, chosen starting intensity.
 
-**Filters:** items: backpack, bottles, stable step, sturdy chair, table or counter.
+**Filters:** items: backpack, stable step, sturdy chair, table or counter.
 
 **Changes from the template:** none.
 
@@ -90,15 +90,15 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Gentle: set by activity level, experience, chosen starting intensity, stairs check; ongoing condition or medication: one level gentler.
 
-**Filters:** 65+; no floor work; supported balance; indoors only; items: bottles, sturdy chair, table or counter; injury: knees.
+**Filters:** 65+; no floor work; supported balance; indoors only; items: sturdy chair, table or counter; injury: knees.
 
-**Changes from the template:** swaps: Sit to stand (chair squat) → Standing hip extension; Brisk walk → Seated march; Sit to stand (chair squat) → Standing hip extension; Backpack row → Wall angel; March in place → Seated march. dropped: Seated knee extension (Full body and balance B).
+**Changes from the template:** swaps: Sit to stand (chair squat) → Standing hip extension; Bent-over reverse fly → Wall angel; Backpack curl → Close-grip incline push-up; Backpack overhead press → Standing Y-T-W raise; Brisk walk → Seated march; Sit to stand (chair squat) → Standing hip extension; Backpack row → Wall angel; Bottle side raise → Standing Y-T-W raise; March in place → Seated march. added: Close-grip incline push-up (Full body and balance B). dropped: Seated knee extension (Full body and balance B).
 
 | Day | Session | Exercises | Minutes |
 | --- | --- | --- | --- |
-| Mon | Full body and balance A | Standing hip extension 2 × 8 each side; Wall push-up 2 × 8; Bent-over reverse fly 2 × 8; Backpack curl 2 × 8; Standing side leg raise 1 × 10 each side; Seated heel raise 1 × 12; Heel-to-toe stance 2 × 20 s each side | 19.7 |
-| Wed | Full body and balance B | Backpack overhead press 2 × 8; Wall angel 2 × 8; Standing bird dog 2 × 6 each side; Standing hip extension 1 × 10 each side; One-leg stand 2 × 15 s each side | 15.8 |
-| Fri | Walk, strength and balance | Seated march 5 min; Standing hip extension 1 × 8 each side; Wall push-up 1 × 8; Wall angel 1 × 8; Bottle side raise 1 × 8; Standing bird dog 1 × 6 each side; Seated heel raise 1 × 12; Heel-to-toe stance 2 × 20 s each side | 19.8 |
+| Mon | Full body and balance A | Standing hip extension 2 × 8 each side; Wall push-up 2 × 8; Wall angel 2 × 8; Close-grip incline push-up 2 × 8; Standing side leg raise 1 × 10 each side; Seated heel raise 1 × 12; Heel-to-toe stance 2 × 20 s each side | 19.7 |
+| Wed | Full body and balance B | Standing Y-T-W raise 2 × 8; Wall angel 2 × 8; Standing bird dog 2 × 6 each side; Standing hip extension 1 × 10 each side; One-leg stand 2 × 15 s each side; Close-grip incline push-up 2 × 8 | 17.9 |
+| Fri | Walk, strength and balance | Seated march 5 min; Standing hip extension 1 × 8 each side; Wall push-up 1 × 8; Wall angel 1 × 8; Standing Y-T-W raise 1 × 8; Standing bird dog 1 × 6 each side; Seated heel raise 1 × 12; Heel-to-toe stance 2 × 20 s each side | 19.8 |
 
 **Notes the app shows:**
 
@@ -117,7 +117,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Challenging: set by activity level, experience, chosen starting intensity.
 
-**Filters:** items: backpack, bottles, stable step, sturdy chair, table or counter.
+**Filters:** items: backpack, stable step, sturdy chair, table or counter.
 
 **Changes from the template:** none.
 
@@ -140,7 +140,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Moderate: set by activity level, chosen starting intensity; active before pregnancy, so she keeps her usual level.
 
-**Filters:** pregnancy after the first trimester; indoors only; items: backpack, bottles, sturdy chair, table or counter.
+**Filters:** pregnancy after the first trimester; indoors only; items: backpack, sturdy chair, table or counter.
 
 **Changes from the template:** swaps: Superman hold → Standing hip hinge (good morning); Glute bridge → Standing hip extension; Dead bug → Incline plank; Walk-jog intervals → Step touch; Bird dog → Standing bird dog; Brisk walk → Step touch.
 
