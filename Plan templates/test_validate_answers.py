@@ -184,7 +184,7 @@ class TestQuitReasonsNotRequired(unittest.TestCase):
 class TestUnder13WinsEvenWithMissingAnswers(unittest.TestCase):
     def test_under_13_missing_answers(self):
         u = valid_user()
-        u["birth_date"] = "2020-01-01"   # age 6 on FIXTURE_TODAY
+        u["date_of_birth"] = "2020-01-01"   # age 6 on FIXTURE_TODAY
         del u["days"]
         del u["minutes"]
         del u["gender"]

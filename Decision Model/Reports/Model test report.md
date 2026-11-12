@@ -8,7 +8,7 @@ This report runs the decision model the way the app will: questionnaire answers 
 
 | Suite | Tests | Result |
 | --- | --- | --- |
-| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 88 | pass |
+| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 89 | pass |
 | Daily check-in and weekly progression | 49 | pass |
 
 ## 2. 400 made-up people through the plan picker

@@ -11,7 +11,7 @@ Runs the decision model end to end and writes "Reports/Model test report.md":
 
 Usage (from this folder):  python model_test_report.py
 Everything is synthetic. This checks that the software follows the written rules; it is not clinical validation.
-Updated 11 Nov 2026 for the v12 picker: answers use `birth_date` and `pregnancy_status`, the date is passed as
+Updated 11 Nov 2026 for the v12 picker: answers use `date_of_birth` (renamed from `birth_date` on 12 Nov) and `pregnancy_status`, the date is passed as
 `today=`, equipment follows the V1 list (no bottles, dumbbells or bands), and plans are built with the release gate
 on (all 58 exercises are marked approved).
 """
@@ -84,7 +84,7 @@ def make_person(rng, i):
     if born > AS_OF.replace(year=born.year):            # birthday later this year: still the chosen age
         born = born.replace(year=born.year)
     gender = rng.choice(["male", "female", "prefer_not"])
-    u = {"id": f"p{i:03d}", "name": f"Person {i}", "birth_date": born.isoformat(), "gender": gender,
+    u = {"id": f"p{i:03d}", "name": f"Person {i}", "date_of_birth": born.isoformat(), "gender": gender,
          "pregnancy": None, "after_birth": None}
     if gender != "male" and 18 <= age <= 45:
         roll = rng.random()
@@ -372,7 +372,7 @@ def main():
     L += table(["People", "Template", "Minutes", "Why they match"], rows) + [""]
 
     base = dict(people[0])
-    base.update(birth_date="1996-05-14", gender="male", pregnancy=None, after_birth=None, red_flags=[],
+    base.update(date_of_birth="1996-05-14", gender="male", pregnancy=None, after_birth=None, red_flags=[],
                 cleared_by_doctor=False, other_condition=False, injury_areas=[], sick_today=False, floor_ok=True,
                 one_leg_ok=True, fall_last_year=False, goals=["health"], focus_area=None, activity="light",
                 stairs_ok=True, tried_before="never", quit_reasons=[], start_intensity="moderate", where="anywhere",
@@ -387,8 +387,8 @@ def main():
         ("Small indoor space", dict(where="small_indoor")),
         ("Knee injury", dict(injury_areas=["knees"])),
         ("Can't get down to the floor", dict(floor_ok=False)),
-        ("Age 28 → 70", dict(birth_date="1956-03-02")),
-        ("Age 28 → 15", dict(birth_date="2011-02-10")),
+        ("Age 28 → 70", dict(date_of_birth="1956-03-02")),
+        ("Age 28 → 15", dict(date_of_birth="2011-02-10")),
         ("Woman, 20 weeks pregnant", dict(gender="female", pregnancy={"due_date": (AS_OF + timedelta(weeks=20)).isoformat(), "before": "light", "complication": False})),
         ("Quit before: no time", dict(quit_reasons=["no_time"])),
         ("Sleep poor and under 6 hours", dict(sleep_hours="<6", sleep_quality="poor")),

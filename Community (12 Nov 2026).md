@@ -32,7 +32,7 @@ Breaking a rule can get a post removed, a 7-day pause on posting, or removal fro
 
 ## 1. Who can join
 
-- **Adults only (18 and over),** worked out on the server from `birth_date`.
+- **Adults only (18 and over),** worked out on the server from `date_of_birth`.
   - Teens never see Community: the Me row and the "Share" link are hidden.
   - Under 13s have no account.
 - **An account is needed.** Posts live on the server. A guest who taps Community sees "Save your plan" first.

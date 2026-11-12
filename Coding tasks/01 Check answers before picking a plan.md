@@ -10,6 +10,7 @@ Workout App · written 12 Nov 2026 by Claude, for the AI giving the code and for
   - `validate_answers` no longer crashes when an answer has the wrong shape (a list where a word is expected); the new test is `TestWrongShapesDontCrash`;
   - wrong answers report `invalid_answers`, not `incomplete_answers`;
   - three more `u["quit_reasons"]` reads were made safe.
+- **Later the same day:** `birth_date` was renamed to `date_of_birth` everywhere (decided by the owner), so the "don't rename" notes below are history.
 - **Different from this brief, and kept:** the check runs **after** `safety_gate`, not before it. That's safe: the gate can only stop a plan, never make one, and every path to a plan passes the check. A garbled red-flags answer stops at `see_doctor`.
 
 ## The problem

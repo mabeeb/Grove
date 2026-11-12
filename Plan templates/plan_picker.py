@@ -46,23 +46,18 @@ ITEM_NAMES = {"wall": "a wall", "doorway": "a doorway", "table_or_counter": "a t
 def age_on(u, today):
     """Return completed years on the caller-supplied user-local calendar date.
 
-    ``birth_year`` remains a development-fixture fallback; production
-    onboarding should collect ``birth_date`` so the 65+ boundary is exact.
+    Uses ``date_of_birth``: day, month and year (decided 12 Nov 2026), so age
+    bands such as 13, 18 and 65 change on the exact day. There is no fallback.
     """
     if type(today) is not date:
         raise ValueError("today must be supplied as the user's current local date")
-    raw = u.get("birth_date")
-    if raw:
-        try:
-            birth = date.fromisoformat(raw)
-        except (TypeError, ValueError) as exc:
-            raise ValueError("birth_date must be an ISO date") from exc
-        if birth > today:
-            raise ValueError("birth_date cannot be in the future")
-        return today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
-    if "birth_year" in u:
-        return today.year - u["birth_year"]
-    raise ValueError("birth_date is required for personalized plan generation")
+    raw = u.get("date_of_birth")
+    if not raw:
+        raise ValueError("date_of_birth is required for personalized plan generation")
+    birth = parse_iso_calendar_date(raw, "date_of_birth")
+    if birth > today:
+        raise ValueError("date_of_birth cannot be in the future")
+    return today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
 
 
 def step(level, by):

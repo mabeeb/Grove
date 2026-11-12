@@ -82,7 +82,7 @@ class TimeFitTests(unittest.TestCase):
     def test_65_plus_too_easy_answer_does_not_release_challenging_plan(self):
         user = tools.load(picker.USERS)["users"][0].copy()
         user.update({
-            "birth_date": "1961-01-01",
+            "date_of_birth": "1961-01-01",
             "activity": "regular",
             "tried_before": "consistent",
             "start_intensity": "challenging",

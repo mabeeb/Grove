@@ -240,7 +240,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - **For the trainer:** pausing is the safe choice, not the ideal one. New beginner moves would remove most pauses: a shoulder move that doesn't load the upper back or neck, an arm move that doesn't load the chest, a core move that doesn't load the shoulders.
   - Also fixed: leaving out an optional answer (preferred time, mostly sitting, sleep) no longer crashes the picker.
 - **[FIXED, 12 Nov] Required-answer checks:** `validate_answers` is back in `plan_picker.py` (Task 01, `Coding tasks/01 Check answers before picking a plan.md`). A missing answer gives `incomplete_answers`, and a wrong one gives `invalid_answers`, instead of an error or a silent No. Sleep and preferred time stay optional (decided 9 Nov). It runs after the safety gate, which can only stop a plan, never make one.
-- **[OPEN, 11 Nov] Answer names:** `birth_date` (v12) versus `date_of_birth` (Questionnaire), plus a `birth_year` fallback. A new `pregnancy_status` answer is needed for everyone.
+- **[FIXED, 12 Nov] Answer names:** the picker reads `date_of_birth` (day, month and year), the same name as `Questionnaire.md` and the backend; the v12 `birth_date` name and the `birth_year` fallback are gone, and a test checks the old name isn't read. `pregnancy_status` is asked of everyone it applies to, and the app sends `no` for men (`Questionnaire.md` 2.8).
 - **[OPEN, 11 Nov] Old messages back in the v12 picker:**
   - under 13: "please use the app together with a parent or guardian" (decided: no account and no "use with a parent");
   - a sleep note;
