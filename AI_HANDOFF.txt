@@ -29,7 +29,7 @@ All specs; 194 screens; 58 exercises approved. 12 Nov: 35 plan-template and 38 d
 - Gentle caps aren't enforced at steps 2 and 3.
 
 6. NEXT STEPS
-1. Fix the picker bugs, with tests.
+1. Picker bugs: see Coding tasks/ briefs.
 2. 1-day plans (Plan templates/1-day plans (proposal, 12 Nov 2026).md).
 3. Gentle caps in weekly_progression.py.
 4. Backend: migrations, content endpoint.
