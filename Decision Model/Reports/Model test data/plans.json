@@ -1956,6 +1956,29 @@
    ]
   }
  ],
+ "p049": [
+  {
+   "day": "Full body A",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Close-grip wall push-up 2x8",
+    "Dead bug 2x6",
+    "Standing side leg raise 2x8"
+   ]
+  },
+  {
+   "day": "Full body B",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Wall push-up 2x8",
+    "Close-grip wall push-up 2x8",
+    "Dead bug 2x6",
+    "Standing side leg raise 2x8"
+   ]
+  }
+ ],
  "p050": [
   {
    "day": "Full body and balance A",
@@ -3736,9 +3759,9 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Lying leg raise 2x8",
     "Bodyweight squat 2x8",
-    "Calf raise 2x8"
+    "Calf raise 2x8",
+    "Reverse lunge 2x8"
    ]
   },
   {
@@ -3755,8 +3778,8 @@
    "circuit": false,
    "exercises": [
     "Standing hip hinge (good morning) 2x10",
-    "Lying leg raise 2x8",
-    "Bodyweight squat 2x8"
+    "Bodyweight squat 2x8",
+    "Calf raise 2x8"
    ]
   },
   {
@@ -3775,7 +3798,7 @@
    "exercises": [
     "Brisk walk 8min",
     "Standing hip hinge (good morning) 1x6",
-    "Lying leg raise 2x8",
+    "Bodyweight squat 2x8",
     "Calf raise 2x8"
    ]
   }
@@ -5344,6 +5367,28 @@
     "Bodyweight squat 1x15",
     "Bird dog 1x8",
     "Calf raise 1x20"
+   ]
+  }
+ ],
+ "p137": [
+  {
+   "day": "Full body A",
+   "circuit": true,
+   "exercises": [
+    "Step-up 2x10",
+    "Close-grip wall push-up 2x8",
+    "Bent-over reverse fly 2x8",
+    "Calf raise 2x12"
+   ]
+  },
+  {
+   "day": "Full body B",
+   "circuit": true,
+   "exercises": [
+    "Step-up 2x6",
+    "Close-grip wall push-up 2x8",
+    "Bent-over reverse fly 2x10",
+    "Calf raise 2x12"
    ]
   }
  ],
@@ -7309,6 +7354,46 @@
    ]
   }
  ],
+ "p190": [
+  {
+   "day": "Push",
+   "circuit": true,
+   "exercises": [
+    "Wall push-up 2x8",
+    "Knee push-up 2x8",
+    "Bird dog 2x10"
+   ]
+  },
+  {
+   "day": "Legs",
+   "circuit": true,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Seated knee extension 2x6",
+    "Calf raise 2x12",
+    "Glute bridge 2x8"
+   ]
+  },
+  {
+   "day": "Pull and core",
+   "circuit": true,
+   "exercises": [
+    "Standing hip hinge (good morning) 2x10",
+    "Plank 2x30s",
+    "Close-grip wall push-up 2x8"
+   ]
+  },
+  {
+   "day": "Cardio and full body",
+   "circuit": true,
+   "exercises": [
+    "Wall sit 1x30s",
+    "Close-grip wall push-up 1x8",
+    "Bird dog 1x6",
+    "Calf raise 1x12"
+   ]
+  }
+ ],
  "p191": [
   {
    "day": "Full body A",
@@ -7847,7 +7932,7 @@
    "exercises": [
     "Standing hip extension 2x10",
     "Calf raise 2x12",
-    "Lying leg raise 2x8"
+    "Standing side leg raise 2x8"
    ]
   },
   {
@@ -7856,7 +7941,31 @@
    "exercises": [
     "Standing hip extension 2x6",
     "Calf raise 2x12",
-    "Lying leg raise 2x8"
+    "Standing side leg raise 2x8"
+   ]
+  }
+ ],
+ "p205": [
+  {
+   "day": "Full body A",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Close-grip wall push-up 2x8",
+    "Bird dog 2x6",
+    "Calf raise 2x12",
+    "Glute bridge 2x8"
+   ]
+  },
+  {
+   "day": "Full body B",
+   "circuit": false,
+   "exercises": [
+    "Reverse lunge 2x6",
+    "Wall push-up 2x8",
+    "Close-grip wall push-up 2x8",
+    "Bird dog 2x6",
+    "Calf raise 2x12"
    ]
   }
  ],
@@ -8130,6 +8239,46 @@
    ]
   }
  ],
+ "p214": [
+  {
+   "day": "Push",
+   "circuit": false,
+   "exercises": [
+    "Wall angel 2x8",
+    "Dead bug 2x10",
+    "Seated heel raise 2x8"
+   ]
+  },
+  {
+   "day": "Legs",
+   "circuit": false,
+   "exercises": [
+    "Seated knee extension 2x10",
+    "Calf raise 2x12",
+    "Wall angel 2x8"
+   ]
+  },
+  {
+   "day": "Pull and core",
+   "circuit": false,
+   "exercises": [
+    "Reverse snow angel 2x10",
+    "Dead bug 2x6",
+    "Wall angel 2x8"
+   ]
+  },
+  {
+   "day": "Cardio and full body",
+   "circuit": false,
+   "exercises": [
+    "March in place 8min",
+    "Seated knee extension 1x10",
+    "Wall angel 1x10",
+    "Dead bug 1x6",
+    "Calf raise 1x12"
+   ]
+  }
+ ],
  "p216": [
   {
    "day": "Push",
@@ -8315,7 +8464,7 @@
    "exercises": [
     "Wall push-up 2x8",
     "Knee push-up 2x8",
-    "Pike push-up 2x8"
+    "Calf raise 2x8"
    ]
   },
   {
@@ -8324,7 +8473,7 @@
    "exercises": [
     "Wall sit 2x30s",
     "Calf raise 2x12",
-    "Pike push-up 2x8"
+    "Close-grip wall push-up 2x8"
    ]
   },
   {
@@ -8332,8 +8481,8 @@
    "circuit": false,
    "exercises": [
     "Close-grip wall push-up 2x8",
-    "Calf raise 2x8",
-    "Wall sit 2x20s"
+    "Wall sit 2x20s",
+    "Calf raise 2x8"
    ]
   },
   {
@@ -9033,6 +9182,40 @@
    ]
   }
  ],
+ "p238": [
+  {
+   "day": "Full body A",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Reverse snow angel 2x10",
+    "Wall angel 2x8",
+    "Dead bug 2x10",
+    "Glute bridge 2x8"
+   ]
+  },
+  {
+   "day": "Full body B",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Wall angel 2x8",
+    "Superman hold 2x15s",
+    "Glute bridge 2x10",
+    "Dead bug 2x6"
+   ]
+  },
+  {
+   "day": "Cardio and full body",
+   "circuit": false,
+   "exercises": [
+    "Shadow boxing 8min",
+    "Wall sit 1x30s",
+    "Wall angel 1x10",
+    "Bird dog 1x6"
+   ]
+  }
+ ],
  "p239": [
   {
    "day": "Full body A",
@@ -9452,6 +9635,42 @@
     "Bird dog 2x6",
     "Calf raise 2x12",
     "Close-grip incline push-up 2x8"
+   ]
+  }
+ ],
+ "p252": [
+  {
+   "day": "Full body and balance A",
+   "circuit": true,
+   "exercises": [
+    "Sit to stand (chair squat) 1x8",
+    "Wall push-up 2x8",
+    "Backpack curl 2x8",
+    "Standing side leg raise 1x10",
+    "Seated heel raise 1x12",
+    "Heel-to-toe stance 2x20s"
+   ]
+  },
+  {
+   "day": "Full body and balance B",
+   "circuit": true,
+   "exercises": [
+    "Seated knee extension 1x8",
+    "Wall push-up 1x8",
+    "Seated knee lift 2x6",
+    "Standing side leg raise 1x10",
+    "One-leg stand 2x15s",
+    "Backpack curl 2x8"
+   ]
+  },
+  {
+   "day": "Walk, strength and balance",
+   "circuit": true,
+   "exercises": [
+    "Step touch 5min",
+    "Seated knee lift 1x6",
+    "Seated heel raise 1x12",
+    "Heel-to-toe stance 1x20s"
    ]
   }
  ],
@@ -9895,6 +10114,31 @@
     "Backpack row 1x12",
     "Bird dog 1x8",
     "Calf raise 1x15"
+   ]
+  }
+ ],
+ "p264": [
+  {
+   "day": "Full body A",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Wall angel 2x8",
+    "Bird dog 2x6",
+    "Calf raise 2x12",
+    "Glute bridge 2x8"
+   ]
+  },
+  {
+   "day": "Full body B",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Wall angel 2x8",
+    "Reverse snow angel 2x10",
+    "Bird dog 2x6",
+    "Calf raise 2x12",
+    "Glute bridge 2x8"
    ]
   }
  ],
@@ -10626,6 +10870,46 @@
    ]
   }
  ],
+ "p285": [
+  {
+   "day": "Push",
+   "circuit": false,
+   "exercises": [
+    "Wall push-up 2x8",
+    "Knee push-up 2x8",
+    "Dead bug 2x10"
+   ]
+  },
+  {
+   "day": "Legs",
+   "circuit": false,
+   "exercises": [
+    "Sit to stand (chair squat) 2x10",
+    "Reverse lunge 2x6",
+    "Calf raise 2x12"
+   ]
+  },
+  {
+   "day": "Pull and core",
+   "circuit": false,
+   "exercises": [
+    "Standing hip hinge (good morning) 2x10",
+    "Dead bug 2x6",
+    "Backpack curl 2x8"
+   ]
+  },
+  {
+   "day": "Cardio and full body",
+   "circuit": false,
+   "exercises": [
+    "Brisk walk 8min",
+    "Sit to stand (chair squat) 1x10",
+    "Close-grip wall push-up 1x8",
+    "Standing bird dog 1x6",
+    "Calf raise 1x12"
+   ]
+  }
+ ],
  "p286": [
   {
    "day": "Full body A",
@@ -11037,6 +11321,59 @@
     "Wall angel 1x12",
     "Bird dog 1x8",
     "Calf raise 1x20"
+   ]
+  }
+ ],
+ "p296": [
+  {
+   "day": "Push",
+   "circuit": false,
+   "exercises": [
+    "Wall push-up 3x12",
+    "Incline push-up 3x8",
+    "Close-grip incline push-up 3x10",
+    "Incline plank 3x40s",
+    "Chair dip 2x10"
+   ]
+  },
+  {
+   "day": "Legs",
+   "circuit": false,
+   "exercises": [
+    "Bodyweight squat 3x15",
+    "Reverse lunge 3x10",
+    "Step-up 3x10",
+    "Calf raise 2x20"
+   ]
+  },
+  {
+   "day": "Pull and core",
+   "circuit": false,
+   "exercises": [
+    "Standing hip hinge (good morning) 3x10",
+    "Incline plank 3x30s",
+    "Close-grip incline push-up 2x10"
+   ]
+  },
+  {
+   "day": "Cardio and full body",
+   "circuit": false,
+   "exercises": [
+    "Brisk walk 15min",
+    "Bodyweight squat 1x15",
+    "Incline push-up 1x12",
+    "Standing bird dog 1x8",
+    "Calf raise 1x20"
+   ]
+  },
+  {
+   "day": "Walk and core",
+   "circuit": false,
+   "exercises": [
+    "Brisk walk 15min",
+    "Incline plank 2x30s",
+    "Standing bird dog 2x8",
+    "Chair dip 2x10"
    ]
   }
  ],
@@ -11752,6 +12089,36 @@
     "Brisk walk 5min",
     "Close-grip incline push-up 1x8",
     "Bird dog 1x6",
+    "Calf raise 1x12"
+   ]
+  }
+ ],
+ "p314": [
+  {
+   "day": "Full body A",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Calf raise 2x12",
+    "Glute bridge 2x8"
+   ]
+  },
+  {
+   "day": "Full body B",
+   "circuit": false,
+   "exercises": [
+    "Reverse lunge 2x6",
+    "Standing hip hinge (good morning) 2x10",
+    "Glute bridge 2x10"
+   ]
+  },
+  {
+   "day": "Cardio and full body",
+   "circuit": false,
+   "exercises": [
+    "Step touch 8min",
+    "Wall sit 1x30s",
+    "Standing hip hinge (good morning) 1x6",
     "Calf raise 1x12"
    ]
   }
@@ -13767,6 +14134,39 @@
    ]
   }
  ],
+ "p365": [
+  {
+   "day": "Full body A",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 2x30s",
+    "Incline push-up 2x8",
+    "Incline plank 2x20s",
+    "Backpack curl 2x8"
+   ]
+  },
+  {
+   "day": "Full body B",
+   "circuit": false,
+   "exercises": [
+    "Bodyweight squat 2x6",
+    "Wall push-up 2x8",
+    "Standing hip hinge (good morning) 2x10",
+    "Standing hip extension 2x10",
+    "Incline plank 2x30s"
+   ]
+  },
+  {
+   "day": "Cardio and full body",
+   "circuit": false,
+   "exercises": [
+    "Wall sit 1x30s",
+    "Close-grip incline push-up 1x8",
+    "Standing bird dog 1x6",
+    "Standing hip extension 2x8"
+   ]
+  }
+ ],
  "p366": [
   {
    "day": "Full body A",
@@ -14810,6 +15210,41 @@
     "Sit to stand (chair squat) 1x10",
     "Close-grip incline push-up 1x8",
     "Backpack row 1x10",
+    "Bird dog 1x6",
+    "Calf raise 1x12"
+   ]
+  }
+ ],
+ "p390": [
+  {
+   "day": "Full body A",
+   "circuit": false,
+   "exercises": [
+    "Sit to stand (chair squat) 2x10",
+    "Wall push-up 2x8",
+    "Dead bug 2x10",
+    "Calf raise 2x12",
+    "Backpack curl 2x8"
+   ]
+  },
+  {
+   "day": "Full body B",
+   "circuit": false,
+   "exercises": [
+    "Reverse lunge 2x6",
+    "Wall push-up 2x8",
+    "Standing hip hinge (good morning) 2x10",
+    "Glute bridge 2x10",
+    "Dead bug 2x6"
+   ]
+  },
+  {
+   "day": "Cardio and full body",
+   "circuit": false,
+   "exercises": [
+    "Brisk walk 8min",
+    "Sit to stand (chair squat) 1x10",
+    "Close-grip wall push-up 1x8",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]

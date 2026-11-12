@@ -368,35 +368,44 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
         return result("safety_review_required",
                       "No workout was released: a move that isn't safe for these answers was still in the plan.",
                       age=age, plan_id=plan["id"], level=level, disallowed=sorted(set(disallowed)))
-    coverage = tt.coverage_report(q["days"], eff, lib)
+    coverage = tt.coverage_report(q["days"], eff, lib, level=level)
     gaps = coverage["gaps"]
     paused = sorted(coverage["paused"])
+    limited = coverage["limited"]
     cov = coverage["coverage"]
     short = sorted(coverage["unresolved"])
     if short:
         labels = ", ".join(lt.label(a) for a in short)
         return dict(status="coverage_review_required", age=age, plan_id=plan["id"], level=level,
                     profile=prof, coverage=coverage,
-                    message=f"Unresolved coverage shortfall for {labels}; no plan released until reviewed.")
+                    message=f"The {labels} fell below 2 days a week although a safe exercise exists. "
+                            "No plan was released until this is reviewed.")
 
     # Notes the app shows
     days_list = ", ".join(d for d in plan["design"]["schedule"])
-    notes.append(f"Reminders: {u['preferred_time']} on {days_list}.")
+    when = f"{u['preferred_time']} " if u.get("preferred_time") else ""
+    notes.append(f"Reminders: {when}on {days_list}.")
+    hurt = " and ".join(lt.label(a) for a in u["injury_areas"])
     if paused:
-        hurt = " and ".join(lt.label(a) for a in u["injury_areas"])
         notes.append(f"Work for the {', '.join(lt.label(a) for a in paused)} is paused to protect your {hurt}. "
                      "Everything else keeps going.")
     elif gaps:
         notes.append(f"No allowed exercise yet for {', '.join(lt.label(a) for a in sorted(gaps))}: library gap.")
+    for area, info in sorted(limited.items()):
+        how = "is paused" if cov[area] == 0 else "is on 1 day a week instead of 2"
+        because = " and ".join(lt.label(h) for h in info["injuries"])
+        why = (f"at your level, every other exercise for it also loads your {because}" if info["cause"] == "injury"
+               else "the other exercises for it are above Gentle; they're added when you move up a level")
+        notes.append(f"Work for the {lt.label(area)} {how}: {why}.")
     if prof.get("quiet") or prof.get("no_outdoor"):
         where = "indoors and quiet" if prof.get("quiet") else "indoors"
         notes.append(f"Your plan stays {where}: no jumping, and cardio you can do in your room.")
     if prof.get("quiet") or prof.get("no_outdoor"):
         where = "indoors and quiet" if prof.get("quiet") else "indoors"
         notes.append(f"Your plan stays {where}: no jumping, and cardio you can do in your room.")
-    if u["mostly_sitting"]:
+    if u.get("mostly_sitting"):
         notes.append("Mostly sitting: short movement breaks every day, rest days included.")
-    if u["sleep_hours"] == "<6" or u["sleep_quality"] == "poor":
+    if u.get("sleep_hours") == "<6" or u.get("sleep_quality") == "poor":
         notes.append("Short or poor sleep: recovery tips and the sleep lesson from day one (no level change).")
     if u.get("pregnancy"):
         wk = weeks_pregnant(u["pregnancy"], today)
@@ -420,7 +429,7 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
 
     return dict(status="plan", age=age, plan_id=plan["id"], level=level, why=why, profile=prof, q=q,
                 swaps=swaps, dropped=dropped, added=added, trim=log, minutes=minutes, fits=fits, longest=longest,
-                disallowed=disallowed, short=short, paused=paused, development_only=development_only,
+                disallowed=disallowed, short=short, paused=paused, limited=limited, development_only=development_only,
                 groups=sum(1 for n in cov.values() if n >= 2),
                 notes=notes)
 

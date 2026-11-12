@@ -47,355 +47,355 @@ p045,69,male,False,False,,sturdy_chair backpack,small_indoor,False,5,20,plan,old
 p046,14,male,False,False,,stable_step sturdy_chair backpack,indoor_room,True,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W046,4
 p047,58,male,False,False,,table_or_counter sturdy_chair,indoor_room,False,5,20,plan,std-5-gentle,Gentle,20,19.1,9,,,W047,1
 p048,38,prefer_not,False,False,,sturdy_chair stable_step backpack table_or_counter,anywhere,True,4,10,plan,std-4-gentle,Gentle,10,9.1,9,,,W048,4
-p049,20,prefer_not,False,True,lower_back ankles_feet,none,indoor_room,False,2,30,coverage_review_required,std-2-gentle,Gentle,,,,,,,
-p050,68,female,False,False,,none,anywhere,False,5,45,plan,older-5-gentle,Gentle,45,20.5,9,,,W049,2
-p051,87,prefer_not,False,False,,sturdy_chair backpack stable_step,anywhere,False,4,45,plan,older-4-gentle,Gentle,45,19.4,9,,,W050,1
-p052,55,male,False,False,,stable_step table_or_counter,outside,False,2,45,plan,std-2-moderate,Moderate,45,29.7,9,,,W051,1
+p049,20,prefer_not,False,True,lower_back ankles_feet,none,indoor_room,False,2,30,plan,std-2-gentle,Gentle,30,15.2,5,,,W049,1
+p050,68,female,False,False,,none,anywhere,False,5,45,plan,older-5-gentle,Gentle,45,20.5,9,,,W050,2
+p051,87,prefer_not,False,False,,sturdy_chair backpack stable_step,anywhere,False,4,45,plan,older-4-gentle,Gentle,45,19.4,9,,,W051,1
+p052,55,male,False,False,,stable_step table_or_counter,outside,False,2,45,plan,std-2-moderate,Moderate,45,29.7,9,,,W052,1
 p053,27,prefer_not,False,True,,none,indoor_room,True,5,10,wait_clearance,,,,,,,,,
-p054,17,prefer_not,False,False,,table_or_counter stable_step backpack sturdy_chair,small_indoor,True,4,20,plan,std-4-moderate,Moderate,20,19.2,9,,,W052,1
+p054,17,prefer_not,False,False,,table_or_counter stable_step backpack sturdy_chair,small_indoor,True,4,20,plan,std-4-moderate,Moderate,20,19.2,9,,,W053,1
 p055,85,male,False,False,thighs hips,none,anywhere,False,3,30,see_doctor,,,,,,,,,
-p056,33,male,False,False,,sturdy_chair table_or_counter stable_step backpack,outside,False,2,10,plan,std-2-gentle,Gentle,10,10.0,9,,,W053,3
-p057,35,male,False,False,,none,small_indoor,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W054,7
-p058,15,prefer_not,False,False,glutes,stable_step table_or_counter,small_indoor,False,3,45,plan,std-3-gentle,Gentle,10,9.5,6,,,W055,1
-p059,31,female,False,False,,none,anywhere,False,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W056,1
+p056,33,male,False,False,,sturdy_chair table_or_counter stable_step backpack,outside,False,2,10,plan,std-2-gentle,Gentle,10,10.0,9,,,W054,3
+p057,35,male,False,False,,none,small_indoor,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W055,7
+p058,15,prefer_not,False,False,glutes,stable_step table_or_counter,small_indoor,False,3,45,plan,std-3-gentle,Gentle,10,9.5,6,,,W056,1
+p059,31,female,False,False,,none,anywhere,False,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W057,1
 p060,15,prefer_not,False,False,,table_or_counter backpack stable_step sturdy_chair,outside,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W029,5
-p061,52,female,False,False,,none,anywhere,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W057,2
-p062,34,prefer_not,True,False,,table_or_counter stable_step backpack,outside,False,4,30,plan,std-4-gentle,Gentle,10,9.1,9,,,W058,1
-p063,41,female,False,False,,backpack table_or_counter,small_indoor,False,5,30,plan,std-5-moderate,Moderate,30,29.1,9,,,W059,1
-p064,87,female,False,False,,stable_step table_or_counter backpack,small_indoor,True,3,45,plan,older-3-gentle,Gentle,45,19.5,9,,,W060,1
-p065,42,male,False,False,,none,outside,True,5,30,plan,std-5-gentle,Gentle,30,20.1,9,,,W061,2
-p066,75,prefer_not,False,False,,none,indoor_room,False,4,20,plan,older-4-moderate,Moderate,20,19.8,9,,,W062,1
-p067,52,male,False,False,,none,indoor_room,False,2,45,plan,std-2-moderate,Moderate,45,29.7,9,,,W063,2
-p068,69,male,False,False,,stable_step,small_indoor,True,5,30,plan,older-5-moderate,Moderate,30,29.8,9,,,W064,1
-p069,27,female,True,False,,none,anywhere,False,5,30,plan,std-5-gentle,Gentle,30,20.3,9,,,W065,1
-p070,16,prefer_not,False,False,,none,anywhere,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W066,1
-p071,32,female,False,False,,none,indoor_room,False,2,30,plan,std-2-moderate,Moderate,30,29.7,9,,,W063,2
-p072,31,male,False,False,,none,anywhere,True,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W067,2
-p073,17,female,False,False,,table_or_counter backpack sturdy_chair stable_step,indoor_room,False,3,45,plan,std-3-challenging,Challenging,45,42.0,9,,,W068,1
-p074,15,prefer_not,False,False,,none,indoor_room,False,2,30,plan,std-2-gentle,Gentle,30,21.2,9,,,W069,1
-p075,29,prefer_not,False,False,,table_or_counter stable_step backpack,indoor_room,False,5,20,plan,std-5-gentle,Gentle,20,19.1,9,,,W070,1
-p076,70,male,False,False,,stable_step,outside,False,5,45,plan,older-5-gentle,Gentle,10,9.8,9,,,W071,3
+p061,52,female,False,False,,none,anywhere,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W058,2
+p062,34,prefer_not,True,False,,table_or_counter stable_step backpack,outside,False,4,30,plan,std-4-gentle,Gentle,10,9.1,9,,,W059,1
+p063,41,female,False,False,,backpack table_or_counter,small_indoor,False,5,30,plan,std-5-moderate,Moderate,30,29.1,9,,,W060,1
+p064,87,female,False,False,,stable_step table_or_counter backpack,small_indoor,True,3,45,plan,older-3-gentle,Gentle,45,19.5,9,,,W061,1
+p065,42,male,False,False,,none,outside,True,5,30,plan,std-5-gentle,Gentle,30,20.1,9,,,W062,2
+p066,75,prefer_not,False,False,,none,indoor_room,False,4,20,plan,older-4-moderate,Moderate,20,19.8,9,,,W063,1
+p067,52,male,False,False,,none,indoor_room,False,2,45,plan,std-2-moderate,Moderate,45,29.7,9,,,W064,2
+p068,69,male,False,False,,stable_step,small_indoor,True,5,30,plan,older-5-moderate,Moderate,30,29.8,9,,,W065,1
+p069,27,female,True,False,,none,anywhere,False,5,30,plan,std-5-gentle,Gentle,30,20.3,9,,,W066,1
+p070,16,prefer_not,False,False,,none,anywhere,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W067,1
+p071,32,female,False,False,,none,indoor_room,False,2,30,plan,std-2-moderate,Moderate,30,29.7,9,,,W064,2
+p072,31,male,False,False,,none,anywhere,True,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W068,2
+p073,17,female,False,False,,table_or_counter backpack sturdy_chair stable_step,indoor_room,False,3,45,plan,std-3-challenging,Challenging,45,42.0,9,,,W069,1
+p074,15,prefer_not,False,False,,none,indoor_room,False,2,30,plan,std-2-gentle,Gentle,30,21.2,9,,,W070,1
+p075,29,prefer_not,False,False,,table_or_counter stable_step backpack,indoor_room,False,5,20,plan,std-5-gentle,Gentle,20,19.1,9,,,W071,1
+p076,70,male,False,False,,stable_step,outside,False,5,45,plan,older-5-gentle,Gentle,10,9.8,9,,,W072,3
 p077,41,prefer_not,False,False,,backpack sturdy_chair table_or_counter,anywhere,True,2,45,plan,std-2-gentle,Gentle,45,19.2,9,,,W036,6
-p078,25,female,False,False,,stable_step sturdy_chair table_or_counter,anywhere,False,3,20,plan,std-3-gentle,Gentle,10,9.6,9,,,W072,3
-p079,42,male,False,False,,stable_step,outside,False,3,30,plan,std-3-moderate,Moderate,30,27.1,9,,,W073,1
-p080,15,prefer_not,False,False,,none,indoor_room,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W074,2
-p081,72,female,False,False,,backpack,indoor_room,False,3,10,plan,older-3-gentle,Gentle,10,9.8,9,,,W075,2
-p082,85,prefer_not,False,False,,backpack table_or_counter sturdy_chair,outside,True,5,20,plan,older-5-moderate,Moderate,20,20.0,9,,,W076,1
-p083,44,prefer_not,False,False,,stable_step backpack sturdy_chair table_or_counter,outside,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W077,4
-p084,87,male,False,False,shoulders,backpack,anywhere,False,2,10,plan,older-2-moderate,Moderate,10,9.4,4,,,W078,1
-p085,42,male,False,False,,sturdy_chair table_or_counter backpack stable_step,small_indoor,False,4,10,plan,std-4-moderate,Moderate,10,9.9,9,,,W079,1
+p078,25,female,False,False,,stable_step sturdy_chair table_or_counter,anywhere,False,3,20,plan,std-3-gentle,Gentle,10,9.6,9,,,W073,3
+p079,42,male,False,False,,stable_step,outside,False,3,30,plan,std-3-moderate,Moderate,30,27.1,9,,,W074,1
+p080,15,prefer_not,False,False,,none,indoor_room,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W075,2
+p081,72,female,False,False,,backpack,indoor_room,False,3,10,plan,older-3-gentle,Gentle,10,9.8,9,,,W076,2
+p082,85,prefer_not,False,False,,backpack table_or_counter sturdy_chair,outside,True,5,20,plan,older-5-moderate,Moderate,20,20.0,9,,,W077,1
+p083,44,prefer_not,False,False,,stable_step backpack sturdy_chair table_or_counter,outside,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W078,4
+p084,87,male,False,False,shoulders,backpack,anywhere,False,2,10,plan,older-2-moderate,Moderate,10,9.4,4,,,W079,1
+p085,42,male,False,False,,sturdy_chair table_or_counter backpack stable_step,small_indoor,False,4,10,plan,std-4-moderate,Moderate,10,9.9,9,,,W080,1
 p086,72,male,False,False,,backpack stable_step table_or_counter sturdy_chair,outside,False,5,20,see_doctor,,,,,,,,,
 p087,17,male,False,False,,sturdy_chair table_or_counter backpack,indoor_room,True,3,20,plan,std-3-gentle,Gentle,20,19.1,9,,,W022,6
 p088,17,female,False,False,,backpack stable_step sturdy_chair,anywhere,False,3,20,see_doctor,,,,,,,,,
-p089,75,male,False,False,,sturdy_chair,outside,True,3,10,plan,older-3-gentle,Gentle,10,9.9,9,,,W080,1
-p090,15,male,False,False,wrists hips,none,anywhere,True,4,10,plan,std-4-gentle,Gentle,10,9.1,7,,,W081,1
-p091,27,female,False,False,,sturdy_chair backpack,outside,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W082,1
-p092,53,male,False,False,,table_or_counter sturdy_chair stable_step,outside,False,3,20,plan,std-3-moderate,Moderate,20,20.0,9,,,W083,1
-p093,37,female,False,False,knees,none,anywhere,True,3,30,plan,std-3-gentle,Gentle,30,19.8,8,,,W084,1
-p094,41,prefer_not,False,False,arms_elbows hips,stable_step table_or_counter sturdy_chair,indoor_room,True,5,10,plan,std-5-moderate,Moderate,10,10.0,7,,,W085,1
-p095,36,male,False,False,calves_shins,stable_step sturdy_chair backpack,outside,True,3,30,plan,std-3-moderate,Moderate,30,25.9,8,,,W086,1
+p089,75,male,False,False,,sturdy_chair,outside,True,3,10,plan,older-3-gentle,Gentle,10,9.9,9,,,W081,1
+p090,15,male,False,False,wrists hips,none,anywhere,True,4,10,plan,std-4-gentle,Gentle,10,9.1,7,,,W082,1
+p091,27,female,False,False,,sturdy_chair backpack,outside,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W083,1
+p092,53,male,False,False,,table_or_counter sturdy_chair stable_step,outside,False,3,20,plan,std-3-moderate,Moderate,20,20.0,9,,,W084,1
+p093,37,female,False,False,knees,none,anywhere,True,3,30,plan,std-3-gentle,Gentle,30,19.8,8,,,W085,1
+p094,41,prefer_not,False,False,arms_elbows hips,stable_step table_or_counter sturdy_chair,indoor_room,True,5,10,plan,std-5-moderate,Moderate,10,10.0,7,,,W086,1
+p095,36,male,False,False,calves_shins,stable_step sturdy_chair backpack,outside,True,3,30,plan,std-3-moderate,Moderate,30,25.9,8,,,W087,1
 p096,15,female,False,False,,backpack,small_indoor,False,4,10,see_doctor,,,,,,,,,
-p097,45,female,False,False,arms_elbows shoulders,none,anywhere,False,5,30,plan,std-5-gentle,Gentle,30,18.4,5,,,W087,1
+p097,45,female,False,False,arms_elbows shoulders,none,anywhere,False,5,30,plan,std-5-gentle,Gentle,30,18.4,4,,,W088,1
 p098,47,prefer_not,False,False,,none,anywhere,True,2,20,plan,std-2-gentle,Gentle,20,19.9,9,,,W019,2
-p099,52,female,False,False,thighs,sturdy_chair backpack table_or_counter stable_step,outside,True,5,10,plan,std-5-gentle,Gentle,10,10.0,8,,,W088,1
-p100,88,male,False,False,,none,anywhere,False,4,30,plan,older-4-gentle,Gentle,30,19.9,9,,,W089,2
+p099,52,female,False,False,thighs,sturdy_chair backpack table_or_counter stable_step,outside,True,5,10,plan,std-5-gentle,Gentle,10,10.0,8,,,W089,1
+p100,88,male,False,False,,none,anywhere,False,4,30,plan,older-4-gentle,Gentle,30,19.9,9,,,W090,2
 p101,33,male,False,False,,sturdy_chair,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W009,2
 p102,49,male,False,False,,backpack table_or_counter sturdy_chair stable_step,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W029,5
 p103,51,male,False,False,,stable_step backpack,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W008,3
 p104,27,male,False,False,,table_or_counter stable_step,indoor_room,False,4,10,see_doctor,,,,,,,,,
-p105,17,prefer_not,False,False,,sturdy_chair stable_step backpack,small_indoor,True,3,10,plan,std-3-gentle,Gentle,10,9.7,9,,,W090,1
-p106,20,female,False,False,,none,anywhere,False,4,20,plan,std-4-moderate,Moderate,20,19.5,9,,,W091,1
-p107,21,prefer_not,True,False,,stable_step backpack,outside,False,5,30,plan,std-5-gentle,Gentle,30,20.3,9,,,W092,1
-p108,30,male,False,False,,none,small_indoor,False,5,20,plan,std-5-gentle,Gentle,20,19.1,9,,,W093,1
-p109,56,prefer_not,False,False,,none,outside,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W094,2
-p110,38,male,False,False,,none,indoor_room,True,4,20,plan,std-4-moderate,Moderate,20,19.5,9,,,W095,1
-p111,64,female,False,False,,table_or_counter,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W096,1
-p112,50,female,False,False,,none,indoor_room,True,3,20,plan,std-3-gentle,Gentle,20,19.4,9,,,W097,1
-p113,67,prefer_not,False,False,,stable_step table_or_counter,outside,False,5,20,plan,older-5-moderate,Moderate,20,19.6,9,,,W098,1
-p114,26,female,False,False,thighs,none,indoor_room,False,4,30,plan,std-4-moderate,Moderate,30,27.0,8,,,W099,1
-p115,46,prefer_not,False,False,wrists,stable_step sturdy_chair table_or_counter,indoor_room,True,3,20,plan,std-3-gentle,Gentle,20,18.2,7,,,W100,1
-p116,88,prefer_not,False,False,,none,anywhere,False,5,10,plan,older-5-gentle,Gentle,10,9.8,9,,,W071,3
-p117,35,prefer_not,False,True,core,stable_step,outside,True,5,10,plan,std-5-gentle,Gentle,10,9.9,8,,,W101,1
-p118,72,prefer_not,False,False,knees hips,none,indoor_room,False,3,30,plan,older-3-gentle,Gentle,30,14.1,8,,,W102,1
-p119,73,male,False,False,,stable_step,anywhere,False,4,10,plan,older-4-gentle,Gentle,10,9.8,9,,,W103,1
-p120,13,female,False,False,,stable_step,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W104,6
-p121,86,female,False,False,,backpack stable_step sturdy_chair table_or_counter,outside,False,3,45,plan,older-3-gentle,Gentle,45,19.4,9,,,W105,4
-p122,16,prefer_not,False,False,,none,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,21.9,9,,,W106,3
-p123,15,male,False,False,,none,indoor_room,False,5,10,plan,std-5-gentle,Gentle,10,10.0,9,,,W107,1
-p124,87,female,False,False,,backpack,small_indoor,False,2,20,plan,older-2-gentle,Gentle,20,18.4,9,,,W108,1
-p125,24,female,False,False,hips,none,indoor_room,False,2,45,plan,std-2-gentle,Gentle,45,22.1,9,,,W109,1
-p126,23,female,False,False,,backpack sturdy_chair stable_step table_or_counter,outside,False,2,30,plan,std-2-gentle,Gentle,30,19.2,9,,,W110,2
-p127,49,female,False,False,,table_or_counter sturdy_chair,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W111,1
-p128,35,male,False,False,,none,outside,True,3,45,plan,std-3-gentle,Gentle,45,21.9,9,,,W112,1
-p129,88,male,False,False,,stable_step sturdy_chair backpack,small_indoor,False,3,10,plan,older-3-gentle,Gentle,10,9.9,9,,,W113,1
-p130,86,male,False,False,,sturdy_chair table_or_counter,anywhere,True,2,45,plan,older-2-moderate,Moderate,45,28.3,9,,,W114,1
-p131,29,male,False,False,calves_shins thighs,stable_step sturdy_chair table_or_counter backpack,anywhere,True,3,10,plan,std-3-gentle,Gentle,10,9.8,7,,,W115,1
+p105,17,prefer_not,False,False,,sturdy_chair stable_step backpack,small_indoor,True,3,10,plan,std-3-gentle,Gentle,10,9.7,9,,,W091,1
+p106,20,female,False,False,,none,anywhere,False,4,20,plan,std-4-moderate,Moderate,20,19.5,9,,,W092,1
+p107,21,prefer_not,True,False,,stable_step backpack,outside,False,5,30,plan,std-5-gentle,Gentle,30,20.3,9,,,W093,1
+p108,30,male,False,False,,none,small_indoor,False,5,20,plan,std-5-gentle,Gentle,20,19.1,9,,,W094,1
+p109,56,prefer_not,False,False,,none,outside,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W095,2
+p110,38,male,False,False,,none,indoor_room,True,4,20,plan,std-4-moderate,Moderate,20,19.5,9,,,W096,1
+p111,64,female,False,False,,table_or_counter,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W097,1
+p112,50,female,False,False,,none,indoor_room,True,3,20,plan,std-3-gentle,Gentle,20,19.4,9,,,W098,1
+p113,67,prefer_not,False,False,,stable_step table_or_counter,outside,False,5,20,plan,older-5-moderate,Moderate,20,19.6,9,,,W099,1
+p114,26,female,False,False,thighs,none,indoor_room,False,4,30,plan,std-4-moderate,Moderate,30,27.0,8,,,W100,1
+p115,46,prefer_not,False,False,wrists,stable_step sturdy_chair table_or_counter,indoor_room,True,3,20,plan,std-3-gentle,Gentle,20,18.2,7,,,W101,1
+p116,88,prefer_not,False,False,,none,anywhere,False,5,10,plan,older-5-gentle,Gentle,10,9.8,9,,,W072,3
+p117,35,prefer_not,False,True,core,stable_step,outside,True,5,10,plan,std-5-gentle,Gentle,10,9.9,8,,,W102,1
+p118,72,prefer_not,False,False,knees hips,none,indoor_room,False,3,30,plan,older-3-gentle,Gentle,30,14.1,8,,,W103,1
+p119,73,male,False,False,,stable_step,anywhere,False,4,10,plan,older-4-gentle,Gentle,10,9.8,9,,,W104,1
+p120,13,female,False,False,,stable_step,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W105,6
+p121,86,female,False,False,,backpack stable_step sturdy_chair table_or_counter,outside,False,3,45,plan,older-3-gentle,Gentle,45,19.4,9,,,W106,4
+p122,16,prefer_not,False,False,,none,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,21.9,9,,,W107,3
+p123,15,male,False,False,,none,indoor_room,False,5,10,plan,std-5-gentle,Gentle,10,10.0,9,,,W108,1
+p124,87,female,False,False,,backpack,small_indoor,False,2,20,plan,older-2-gentle,Gentle,20,18.4,9,,,W109,1
+p125,24,female,False,False,hips,none,indoor_room,False,2,45,plan,std-2-gentle,Gentle,45,22.1,9,,,W110,1
+p126,23,female,False,False,,backpack sturdy_chair stable_step table_or_counter,outside,False,2,30,plan,std-2-gentle,Gentle,30,19.2,9,,,W111,2
+p127,49,female,False,False,,table_or_counter sturdy_chair,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W112,1
+p128,35,male,False,False,,none,outside,True,3,45,plan,std-3-gentle,Gentle,45,21.9,9,,,W113,1
+p129,88,male,False,False,,stable_step sturdy_chair backpack,small_indoor,False,3,10,plan,older-3-gentle,Gentle,10,9.9,9,,,W114,1
+p130,86,male,False,False,,sturdy_chair table_or_counter,anywhere,True,2,45,plan,older-2-moderate,Moderate,45,28.3,9,,,W115,1
+p131,29,male,False,False,calves_shins thighs,stable_step sturdy_chair table_or_counter backpack,anywhere,True,3,10,plan,std-3-gentle,Gentle,10,9.8,7,,,W116,1
 p132,21,prefer_not,False,False,,none,anywhere,False,4,10,see_doctor,,,,,,,,,
 p133,61,female,False,False,thighs,stable_step sturdy_chair table_or_counter backpack,anywhere,True,3,30,see_doctor,,,,,,,,,
-p134,27,prefer_not,False,False,,table_or_counter stable_step sturdy_chair backpack,small_indoor,True,5,10,plan,std-5-moderate,Moderate,10,10.0,9,,,W116,1
-p135,18,prefer_not,False,False,,table_or_counter sturdy_chair stable_step backpack,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.1,9,,,W117,2
-p136,16,male,False,False,,none,outside,False,4,10,plan,std-4-moderate,Moderate,10,10.0,9,,,W118,1
-p137,59,male,False,False,core neck,sturdy_chair stable_step table_or_counter backpack,anywhere,False,2,10,coverage_review_required,std-2-gentle,Gentle,,,,,,,
-p138,13,female,False,False,shoulders lower_back,backpack sturdy_chair table_or_counter stable_step,anywhere,True,2,20,plan,std-2-gentle,Gentle,20,12.3,4,,,W119,1
-p139,13,male,False,False,,backpack sturdy_chair stable_step table_or_counter,outside,False,3,45,plan,std-3-gentle,Gentle,10,9.7,9,,,W120,2
-p140,31,prefer_not,False,False,,backpack,small_indoor,True,3,30,plan,std-3-gentle,Gentle,30,21.9,9,,,W121,1
-p141,61,female,False,False,,sturdy_chair stable_step,anywhere,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W122,1
-p142,81,male,False,False,,table_or_counter,indoor_room,True,5,10,plan,older-5-gentle,Gentle,10,9.8,9,,,W123,1
+p134,27,prefer_not,False,False,,table_or_counter stable_step sturdy_chair backpack,small_indoor,True,5,10,plan,std-5-moderate,Moderate,10,10.0,9,,,W117,1
+p135,18,prefer_not,False,False,,table_or_counter sturdy_chair stable_step backpack,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.1,9,,,W118,2
+p136,16,male,False,False,,none,outside,False,4,10,plan,std-4-moderate,Moderate,10,10.0,9,,,W119,1
+p137,59,male,False,False,core neck,sturdy_chair stable_step table_or_counter backpack,anywhere,False,2,10,plan,std-2-gentle,Gentle,10,9.3,6,,,W120,1
+p138,13,female,False,False,shoulders lower_back,backpack sturdy_chair table_or_counter stable_step,anywhere,True,2,20,plan,std-2-gentle,Gentle,20,12.3,4,,,W121,1
+p139,13,male,False,False,,backpack sturdy_chair stable_step table_or_counter,outside,False,3,45,plan,std-3-gentle,Gentle,10,9.7,9,,,W122,2
+p140,31,prefer_not,False,False,,backpack,small_indoor,True,3,30,plan,std-3-gentle,Gentle,30,21.9,9,,,W123,1
+p141,61,female,False,False,,sturdy_chair stable_step,anywhere,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W124,1
+p142,81,male,False,False,,table_or_counter,indoor_room,True,5,10,plan,older-5-gentle,Gentle,10,9.8,9,,,W125,1
 p143,41,female,True,False,,stable_step backpack table_or_counter sturdy_chair,outside,False,3,30,see_doctor,,,,,,,,,
-p144,69,prefer_not,False,False,,none,anywhere,False,4,30,plan,older-4-gentle,Gentle,30,19.9,9,,,W089,2
-p145,22,female,False,True,wrists shoulders,backpack table_or_counter sturdy_chair,indoor_room,True,2,10,plan,std-2-gentle,Gentle,10,8.9,5,,,W124,1
-p146,62,prefer_not,False,False,,backpack,outside,False,2,45,plan,std-2-challenging,Challenging,45,44.1,9,,,W125,1
-p147,36,male,False,False,,backpack stable_step table_or_counter,outside,True,2,10,plan,std-2-moderate,Moderate,10,9.9,9,,,W126,1
-p148,15,male,False,False,,stable_step table_or_counter backpack sturdy_chair,indoor_room,False,5,10,plan,std-5-moderate,Moderate,10,9.8,9,,,W127,1
-p149,20,female,False,False,,sturdy_chair backpack stable_step table_or_counter,indoor_room,False,2,10,plan,std-2-moderate,Moderate,10,9.9,9,,,W128,2
-p150,36,prefer_not,False,False,,stable_step sturdy_chair,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,20.0,9,,,W129,1
+p144,69,prefer_not,False,False,,none,anywhere,False,4,30,plan,older-4-gentle,Gentle,30,19.9,9,,,W090,2
+p145,22,female,False,True,wrists shoulders,backpack table_or_counter sturdy_chair,indoor_room,True,2,10,plan,std-2-gentle,Gentle,10,8.9,5,,,W126,1
+p146,62,prefer_not,False,False,,backpack,outside,False,2,45,plan,std-2-challenging,Challenging,45,44.1,9,,,W127,1
+p147,36,male,False,False,,backpack stable_step table_or_counter,outside,True,2,10,plan,std-2-moderate,Moderate,10,9.9,9,,,W128,1
+p148,15,male,False,False,,stable_step table_or_counter backpack sturdy_chair,indoor_room,False,5,10,plan,std-5-moderate,Moderate,10,9.8,9,,,W129,1
+p149,20,female,False,False,,sturdy_chair backpack stable_step table_or_counter,indoor_room,False,2,10,plan,std-2-moderate,Moderate,10,9.9,9,,,W130,2
+p150,36,prefer_not,False,False,,stable_step sturdy_chair,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,20.0,9,,,W131,1
 p151,54,prefer_not,False,False,,none,small_indoor,True,5,20,see_doctor,,,,,,,,,
-p152,24,female,True,False,,sturdy_chair backpack,indoor_room,False,3,45,plan,std-3-gentle,Gentle,10,9.5,9,,,W130,1
-p153,14,prefer_not,False,False,,stable_step,indoor_room,False,2,20,plan,std-2-moderate,Moderate,20,19.9,9,,,W131,1
-p154,19,prefer_not,False,False,,backpack stable_step sturdy_chair,anywhere,False,2,20,plan,std-2-gentle,Gentle,20,19.2,9,,,W132,3
-p155,28,male,False,False,,none,anywhere,True,3,20,plan,std-3-gentle,Gentle,20,19.4,9,,,W133,1
-p156,33,female,True,False,,stable_step,outside,False,2,20,plan,std-2-gentle,Gentle,20,19.9,9,,,W134,1
-p157,31,female,True,False,,none,small_indoor,True,4,20,plan,std-4-gentle,Gentle,10,9.5,9,,,W135,1
-p158,88,female,False,False,,sturdy_chair backpack stable_step table_or_counter,indoor_room,True,4,20,plan,older-4-gentle,Gentle,20,19.4,9,,,W136,2
-p159,16,female,False,False,,sturdy_chair,small_indoor,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W137,1
-p160,23,female,False,False,,sturdy_chair backpack,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W138,2
-p161,30,female,False,False,,stable_step sturdy_chair backpack,small_indoor,False,2,30,plan,std-2-moderate,Moderate,30,29.7,9,,,W139,1
-p162,52,female,False,False,,table_or_counter,indoor_room,False,2,20,plan,std-2-gentle,Gentle,20,19.9,9,,,W140,1
-p163,49,male,False,False,,none,outside,False,4,30,plan,std-4-gentle,Gentle,10,9.3,9,,,W141,3
-p164,53,male,False,False,glutes wrists,none,indoor_room,True,4,10,plan,std-4-moderate,Moderate,10,9.9,4,,,W142,1
-p165,80,female,False,False,wrists chest,none,indoor_room,False,5,10,plan,older-5-gentle,Gentle,10,9.9,7,,,W143,1
-p166,18,prefer_not,False,False,,sturdy_chair backpack,indoor_room,False,3,30,plan,std-3-moderate,Moderate,30,27.1,9,,,W144,1
-p167,60,female,False,False,,stable_step table_or_counter backpack,anywhere,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W145,3
-p168,80,prefer_not,False,False,,backpack table_or_counter stable_step,small_indoor,False,4,45,plan,older-4-gentle,Gentle,10,9.8,9,,,W146,1
-p169,78,male,False,False,,sturdy_chair stable_step backpack table_or_counter,outside,True,2,45,plan,older-2-gentle,Gentle,45,15.7,9,,,W147,2
-p170,14,prefer_not,False,False,arms_elbows,sturdy_chair backpack stable_step,indoor_room,False,4,10,plan,std-4-moderate,Moderate,10,10.0,7,,,W148,1
-p171,14,male,False,False,,stable_step backpack,outside,True,4,20,plan,std-4-gentle,Gentle,10,9.3,9,,,W149,1
-p172,48,prefer_not,False,False,,backpack sturdy_chair,small_indoor,False,2,45,plan,std-2-gentle,Gentle,45,19.2,9,,,W132,3
-p173,17,prefer_not,False,False,,sturdy_chair backpack table_or_counter,outside,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W077,4
-p174,74,prefer_not,False,False,,none,outside,True,5,45,plan,older-5-gentle,Gentle,45,20.5,9,,,W049,2
-p175,26,male,False,False,,stable_step backpack table_or_counter,outside,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W150,1
-p176,57,female,False,False,,backpack table_or_counter,small_indoor,True,3,10,plan,std-3-gentle,Gentle,10,9.7,9,,,W151,1
-p177,47,prefer_not,False,False,,backpack stable_step,anywhere,False,3,20,plan,std-3-gentle,Gentle,10,9.7,9,,,W152,1
-p178,45,female,False,False,,backpack,outside,True,3,10,plan,std-3-gentle,Gentle,10,9.7,9,,,W153,1
+p152,24,female,True,False,,sturdy_chair backpack,indoor_room,False,3,45,plan,std-3-gentle,Gentle,10,9.5,9,,,W132,1
+p153,14,prefer_not,False,False,,stable_step,indoor_room,False,2,20,plan,std-2-moderate,Moderate,20,19.9,9,,,W133,1
+p154,19,prefer_not,False,False,,backpack stable_step sturdy_chair,anywhere,False,2,20,plan,std-2-gentle,Gentle,20,19.2,9,,,W134,3
+p155,28,male,False,False,,none,anywhere,True,3,20,plan,std-3-gentle,Gentle,20,19.4,9,,,W135,1
+p156,33,female,True,False,,stable_step,outside,False,2,20,plan,std-2-gentle,Gentle,20,19.9,9,,,W136,1
+p157,31,female,True,False,,none,small_indoor,True,4,20,plan,std-4-gentle,Gentle,10,9.5,9,,,W137,1
+p158,88,female,False,False,,sturdy_chair backpack stable_step table_or_counter,indoor_room,True,4,20,plan,older-4-gentle,Gentle,20,19.4,9,,,W138,2
+p159,16,female,False,False,,sturdy_chair,small_indoor,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W139,1
+p160,23,female,False,False,,sturdy_chair backpack,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W140,2
+p161,30,female,False,False,,stable_step sturdy_chair backpack,small_indoor,False,2,30,plan,std-2-moderate,Moderate,30,29.7,9,,,W141,1
+p162,52,female,False,False,,table_or_counter,indoor_room,False,2,20,plan,std-2-gentle,Gentle,20,19.9,9,,,W142,1
+p163,49,male,False,False,,none,outside,False,4,30,plan,std-4-gentle,Gentle,10,9.3,9,,,W143,3
+p164,53,male,False,False,glutes wrists,none,indoor_room,True,4,10,plan,std-4-moderate,Moderate,10,9.9,4,,,W144,1
+p165,80,female,False,False,wrists chest,none,indoor_room,False,5,10,plan,older-5-gentle,Gentle,10,9.9,7,,,W145,1
+p166,18,prefer_not,False,False,,sturdy_chair backpack,indoor_room,False,3,30,plan,std-3-moderate,Moderate,30,27.1,9,,,W146,1
+p167,60,female,False,False,,stable_step table_or_counter backpack,anywhere,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W147,3
+p168,80,prefer_not,False,False,,backpack table_or_counter stable_step,small_indoor,False,4,45,plan,older-4-gentle,Gentle,10,9.8,9,,,W148,1
+p169,78,male,False,False,,sturdy_chair stable_step backpack table_or_counter,outside,True,2,45,plan,older-2-gentle,Gentle,45,15.7,9,,,W149,2
+p170,14,prefer_not,False,False,arms_elbows,sturdy_chair backpack stable_step,indoor_room,False,4,10,plan,std-4-moderate,Moderate,10,10.0,7,,,W150,1
+p171,14,male,False,False,,stable_step backpack,outside,True,4,20,plan,std-4-gentle,Gentle,10,9.3,9,,,W151,1
+p172,48,prefer_not,False,False,,backpack sturdy_chair,small_indoor,False,2,45,plan,std-2-gentle,Gentle,45,19.2,9,,,W134,3
+p173,17,prefer_not,False,False,,sturdy_chair backpack table_or_counter,outside,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W078,4
+p174,74,prefer_not,False,False,,none,outside,True,5,45,plan,older-5-gentle,Gentle,45,20.5,9,,,W050,2
+p175,26,male,False,False,,stable_step backpack table_or_counter,outside,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W152,1
+p176,57,female,False,False,,backpack table_or_counter,small_indoor,True,3,10,plan,std-3-gentle,Gentle,10,9.7,9,,,W153,1
+p177,47,prefer_not,False,False,,backpack stable_step,anywhere,False,3,20,plan,std-3-gentle,Gentle,10,9.7,9,,,W154,1
+p178,45,female,False,False,,backpack,outside,True,3,10,plan,std-3-gentle,Gentle,10,9.7,9,,,W155,1
 p179,48,prefer_not,False,False,,table_or_counter backpack sturdy_chair stable_step,indoor_room,True,4,30,plan,std-4-gentle,Gentle,10,9.1,9,,,W048,4
-p180,24,female,False,False,,table_or_counter sturdy_chair stable_step backpack,indoor_room,True,2,45,plan,std-2-gentle,Gentle,45,19.2,9,,,W110,2
-p181,42,male,False,False,,table_or_counter sturdy_chair backpack,anywhere,True,2,30,plan,std-2-gentle,Gentle,10,10.0,9,,,W053,3
-p182,67,prefer_not,False,False,,stable_step backpack,anywhere,False,4,20,plan,older-4-gentle,Gentle,20,19.5,9,,,W154,1
-p183,35,female,False,False,,table_or_counter,outside,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W155,1
+p180,24,female,False,False,,table_or_counter sturdy_chair stable_step backpack,indoor_room,True,2,45,plan,std-2-gentle,Gentle,45,19.2,9,,,W111,2
+p181,42,male,False,False,,table_or_counter sturdy_chair backpack,anywhere,True,2,30,plan,std-2-gentle,Gentle,10,10.0,9,,,W054,3
+p182,67,prefer_not,False,False,,stable_step backpack,anywhere,False,4,20,plan,older-4-gentle,Gentle,20,19.5,9,,,W156,1
+p183,35,female,False,False,,table_or_counter,outside,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W157,1
 p184,27,female,True,False,,table_or_counter backpack sturdy_chair stable_step,outside,False,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W003,4
-p185,55,prefer_not,False,False,,stable_step,indoor_room,False,2,30,plan,std-2-gentle,Gentle,30,21.2,9,,,W156,4
-p186,21,male,False,False,,table_or_counter stable_step,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,20.5,9,,,W157,1
-p187,68,male,False,False,glutes upper_back,stable_step table_or_counter,outside,True,4,30,plan,older-4-gentle,Gentle,30,17.4,3,,,W158,1
-p188,23,prefer_not,False,False,chest neck,backpack stable_step,anywhere,False,2,20,plan,std-2-gentle,Gentle,10,9.7,8,,,W159,1
-p189,67,female,False,False,ankles_feet,stable_step sturdy_chair,outside,True,5,45,plan,older-5-gentle,Gentle,45,19.8,8,,,W160,1
-p190,46,prefer_not,False,False,hips neck,stable_step sturdy_chair,outside,False,4,30,coverage_review_required,std-4-gentle,Gentle,,,,,,,
-p191,46,female,False,False,hips,table_or_counter sturdy_chair stable_step,anywhere,True,2,30,plan,std-2-moderate,Moderate,10,9.9,9,,,W161,1
+p185,55,prefer_not,False,False,,stable_step,indoor_room,False,2,30,plan,std-2-gentle,Gentle,30,21.2,9,,,W158,4
+p186,21,male,False,False,,table_or_counter stable_step,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,20.5,9,,,W159,1
+p187,68,male,False,False,glutes upper_back,stable_step table_or_counter,outside,True,4,30,plan,older-4-gentle,Gentle,30,17.4,3,,,W160,1
+p188,23,prefer_not,False,False,chest neck,backpack stable_step,anywhere,False,2,20,plan,std-2-gentle,Gentle,10,9.7,8,,,W161,1
+p189,67,female,False,False,ankles_feet,stable_step sturdy_chair,outside,True,5,45,plan,older-5-gentle,Gentle,45,19.8,8,,,W162,1
+p190,46,prefer_not,False,False,hips neck,stable_step sturdy_chair,outside,False,4,30,plan,std-4-gentle,Gentle,10,8.7,7,,,W163,1
+p191,46,female,False,False,hips,table_or_counter sturdy_chair stable_step,anywhere,True,2,30,plan,std-2-moderate,Moderate,10,9.9,9,,,W164,1
 p192,64,prefer_not,False,False,,stable_step backpack table_or_counter sturdy_chair,small_indoor,False,4,10,plan,std-4-gentle,Gentle,10,9.1,9,,,W048,4
-p193,36,prefer_not,False,False,,stable_step,indoor_room,False,2,20,plan,std-2-challenging,Challenging,20,19.9,9,,,W162,1
-p194,76,male,False,False,,none,anywhere,False,3,30,plan,older-3-gentle,Gentle,30,19.9,9,,,W163,1
-p195,15,male,False,False,,stable_step sturdy_chair table_or_counter backpack,outside,False,4,45,plan,std-4-moderate,Moderate,45,27.2,9,,,W164,1
-p196,65,prefer_not,False,False,,backpack table_or_counter sturdy_chair,indoor_room,False,4,30,plan,older-4-gentle,Gentle,30,19.4,9,,,W136,2
-p197,71,male,False,False,,sturdy_chair,anywhere,True,3,20,plan,older-3-gentle,Gentle,20,19.4,9,,,W165,1
-p198,67,male,False,False,,none,indoor_room,False,5,30,plan,older-5-gentle,Gentle,30,20.5,9,,,W166,1
-p199,35,female,False,False,,table_or_counter sturdy_chair stable_step,small_indoor,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W167,1
+p193,36,prefer_not,False,False,,stable_step,indoor_room,False,2,20,plan,std-2-challenging,Challenging,20,19.9,9,,,W165,1
+p194,76,male,False,False,,none,anywhere,False,3,30,plan,older-3-gentle,Gentle,30,19.9,9,,,W166,1
+p195,15,male,False,False,,stable_step sturdy_chair table_or_counter backpack,outside,False,4,45,plan,std-4-moderate,Moderate,45,27.2,9,,,W167,1
+p196,65,prefer_not,False,False,,backpack table_or_counter sturdy_chair,indoor_room,False,4,30,plan,older-4-gentle,Gentle,30,19.4,9,,,W138,2
+p197,71,male,False,False,,sturdy_chair,anywhere,True,3,20,plan,older-3-gentle,Gentle,20,19.4,9,,,W168,1
+p198,67,male,False,False,,none,indoor_room,False,5,30,plan,older-5-gentle,Gentle,30,20.5,9,,,W169,1
+p199,35,female,False,False,,table_or_counter sturdy_chair stable_step,small_indoor,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W170,1
 p200,67,male,False,False,,backpack sturdy_chair table_or_counter stable_step,small_indoor,True,2,10,plan,older-2-gentle,Gentle,10,9.6,9,,,W016,2
-p201,55,female,False,False,hips,table_or_counter sturdy_chair,outside,False,5,30,plan,std-5-gentle,Gentle,10,8.7,9,,,W168,1
-p202,54,prefer_not,False,False,,none,small_indoor,False,5,10,plan,std-5-moderate,Moderate,10,10.0,9,,,W169,1
-p203,45,prefer_not,False,False,thighs shoulders,stable_step,small_indoor,True,2,10,plan,std-2-gentle,Gentle,10,7.0,3,,,W170,1
+p201,55,female,False,False,hips,table_or_counter sturdy_chair,outside,False,5,30,plan,std-5-gentle,Gentle,10,8.7,9,,,W171,1
+p202,54,prefer_not,False,False,,none,small_indoor,False,5,10,plan,std-5-moderate,Moderate,10,10.0,9,,,W172,1
+p203,45,prefer_not,False,False,thighs shoulders,stable_step,small_indoor,True,2,10,plan,std-2-gentle,Gentle,10,7.8,2,,,W173,1
 p204,85,female,False,False,knees hips,none,indoor_room,False,3,45,see_doctor,,,,,,,,,
-p205,35,prefer_not,True,False,upper_back,backpack,anywhere,False,2,45,coverage_review_required,std-2-gentle,Gentle,,,,,,,
-p206,77,female,False,False,,table_or_counter sturdy_chair,small_indoor,False,2,10,plan,older-2-gentle,Gentle,10,9.3,9,,,W171,1
-p207,69,female,False,False,,backpack,small_indoor,False,3,30,plan,older-3-gentle,Gentle,10,9.8,9,,,W075,2
+p205,35,prefer_not,True,False,upper_back,backpack,anywhere,False,2,45,plan,std-2-gentle,Gentle,45,16.9,7,,,W174,1
+p206,77,female,False,False,,table_or_counter sturdy_chair,small_indoor,False,2,10,plan,older-2-gentle,Gentle,10,9.3,9,,,W175,1
+p207,69,female,False,False,,backpack,small_indoor,False,3,30,plan,older-3-gentle,Gentle,10,9.8,9,,,W076,2
 p208,53,male,False,False,,stable_step table_or_counter sturdy_chair,outside,False,2,10,see_doctor,,,,,,,,,
-p209,53,female,False,False,,table_or_counter sturdy_chair backpack,outside,False,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W172,1
-p210,80,female,False,False,thighs neck,none,outside,False,3,10,plan,older-3-gentle,Gentle,10,9.9,6,,,W173,1
-p211,16,female,False,False,,sturdy_chair table_or_counter stable_step,indoor_room,True,2,10,plan,std-2-gentle,Gentle,10,10.0,9,,,W174,1
-p212,73,female,False,False,,backpack stable_step table_or_counter sturdy_chair,small_indoor,True,3,30,plan,older-3-gentle,Gentle,30,19.4,9,,,W105,4
-p213,15,male,False,False,,table_or_counter sturdy_chair,anywhere,False,3,20,plan,std-3-gentle,Gentle,10,9.6,9,,,W072,3
-p214,13,female,False,False,glutes chest,table_or_counter sturdy_chair,indoor_room,False,4,45,coverage_review_required,std-4-gentle,Gentle,,,,,,,
+p209,53,female,False,False,,table_or_counter sturdy_chair backpack,outside,False,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W176,1
+p210,80,female,False,False,thighs neck,none,outside,False,3,10,plan,older-3-gentle,Gentle,10,9.9,6,,,W177,1
+p211,16,female,False,False,,sturdy_chair table_or_counter stable_step,indoor_room,True,2,10,plan,std-2-gentle,Gentle,10,10.0,9,,,W178,1
+p212,73,female,False,False,,backpack stable_step table_or_counter sturdy_chair,small_indoor,True,3,30,plan,older-3-gentle,Gentle,30,19.4,9,,,W106,4
+p213,15,male,False,False,,table_or_counter sturdy_chair,anywhere,False,3,20,plan,std-3-gentle,Gentle,10,9.6,9,,,W073,3
+p214,13,female,False,False,glutes chest,table_or_counter sturdy_chair,indoor_room,False,4,45,plan,std-4-gentle,Gentle,45,19.2,5,,,W179,1
 p215,15,prefer_not,False,False,,stable_step,outside,False,5,10,see_doctor,,,,,,,,,
-p216,41,prefer_not,False,False,,none,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W104,6
-p217,16,prefer_not,False,False,,table_or_counter sturdy_chair stable_step,outside,False,3,30,plan,std-3-gentle,Gentle,30,19.1,9,,,W175,1
-p218,48,male,False,False,glutes ankles_feet,table_or_counter stable_step,small_indoor,False,5,20,plan,std-5-gentle,Gentle,20,19.4,5,,,W176,1
-p219,22,male,False,False,,none,anywhere,True,3,20,plan,std-3-moderate,Moderate,20,20.0,9,,,W177,1
-p220,59,prefer_not,False,False,hips lower_back,none,anywhere,False,4,20,plan,std-4-gentle,Gentle,20,9.2,5,,,W178,1
-p221,38,female,False,False,,backpack table_or_counter stable_step,outside,False,5,10,plan,std-5-gentle,Gentle,10,9.5,9,,,W179,1
-p222,47,prefer_not,False,False,,sturdy_chair table_or_counter backpack,anywhere,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W077,4
+p216,41,prefer_not,False,False,,none,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W105,6
+p217,16,prefer_not,False,False,,table_or_counter sturdy_chair stable_step,outside,False,3,30,plan,std-3-gentle,Gentle,30,19.1,9,,,W180,1
+p218,48,male,False,False,glutes ankles_feet,table_or_counter stable_step,small_indoor,False,5,20,plan,std-5-gentle,Gentle,20,19.4,5,,,W181,1
+p219,22,male,False,False,,none,anywhere,True,3,20,plan,std-3-moderate,Moderate,20,20.0,9,,,W182,1
+p220,59,prefer_not,False,False,hips lower_back,none,anywhere,False,4,20,plan,std-4-gentle,Gentle,20,9.2,4,,,W183,1
+p221,38,female,False,False,,backpack table_or_counter stable_step,outside,False,5,10,plan,std-5-gentle,Gentle,10,9.5,9,,,W184,1
+p222,47,prefer_not,False,False,,sturdy_chair table_or_counter backpack,anywhere,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W078,4
 p223,47,female,False,False,,table_or_counter,small_indoor,True,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W032,2
 p224,59,female,False,False,,backpack table_or_counter sturdy_chair,anywhere,False,2,20,plan,std-2-gentle,Gentle,20,19.2,9,,,W036,6
 p225,29,prefer_not,False,False,,stable_step table_or_counter backpack,anywhere,False,2,45,see_doctor,,,,,,,,,
-p226,60,prefer_not,False,False,hips glutes,none,indoor_room,True,5,10,plan,std-5-gentle,Gentle,10,6.8,5,,,W180,1
-p227,68,female,False,False,,table_or_counter stable_step backpack sturdy_chair,outside,False,2,30,plan,older-2-gentle,Gentle,30,15.7,9,,,W147,2
-p228,19,female,False,False,,backpack,indoor_room,True,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W181,1
-p229,80,female,False,False,,sturdy_chair backpack,indoor_room,False,5,20,plan,older-5-gentle,Gentle,10,9.9,9,,,W182,1
-p230,18,prefer_not,False,False,,backpack sturdy_chair stable_step,outside,False,3,20,plan,std-3-gentle,Gentle,20,19.8,9,,,W183,1
-p231,33,female,False,False,,sturdy_chair backpack stable_step,indoor_room,True,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W138,2
-p232,51,male,False,False,,backpack stable_step sturdy_chair,indoor_room,True,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W184,1
-p233,65,male,False,False,,backpack sturdy_chair stable_step table_or_counter,small_indoor,False,3,45,plan,older-3-gentle,Gentle,45,19.4,9,,,W105,4
-p234,45,female,False,False,,table_or_counter sturdy_chair stable_step backpack,indoor_room,False,5,10,plan,std-5-gentle,Gentle,10,9.5,9,,,W185,1
+p226,60,prefer_not,False,False,hips glutes,none,indoor_room,True,5,10,plan,std-5-gentle,Gentle,10,6.8,5,,,W185,1
+p227,68,female,False,False,,table_or_counter stable_step backpack sturdy_chair,outside,False,2,30,plan,older-2-gentle,Gentle,30,15.7,9,,,W149,2
+p228,19,female,False,False,,backpack,indoor_room,True,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W186,1
+p229,80,female,False,False,,sturdy_chair backpack,indoor_room,False,5,20,plan,older-5-gentle,Gentle,10,9.9,9,,,W187,1
+p230,18,prefer_not,False,False,,backpack sturdy_chair stable_step,outside,False,3,20,plan,std-3-gentle,Gentle,20,19.8,9,,,W188,1
+p231,33,female,False,False,,sturdy_chair backpack stable_step,indoor_room,True,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W140,2
+p232,51,male,False,False,,backpack stable_step sturdy_chair,indoor_room,True,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W189,1
+p233,65,male,False,False,,backpack sturdy_chair stable_step table_or_counter,small_indoor,False,3,45,plan,older-3-gentle,Gentle,45,19.4,9,,,W106,4
+p234,45,female,False,False,,table_or_counter sturdy_chair stable_step backpack,indoor_room,False,5,10,plan,std-5-gentle,Gentle,10,9.5,9,,,W190,1
 p235,33,prefer_not,False,False,,sturdy_chair backpack stable_step table_or_counter,indoor_room,True,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W029,5
-p236,59,prefer_not,False,False,thighs,stable_step sturdy_chair table_or_counter,indoor_room,False,4,45,plan,std-4-gentle,Gentle,45,19.6,8,,,W186,1
-p237,15,prefer_not,False,False,,backpack table_or_counter,anywhere,False,3,30,plan,std-3-moderate,Moderate,30,27.1,9,,,W187,1
-p238,28,female,False,False,ankles_feet chest,none,indoor_room,False,3,45,coverage_review_required,std-3-gentle,Gentle,,,,,,,
-p239,33,female,False,False,,stable_step,outside,True,2,30,plan,std-2-moderate,Moderate,30,29.7,9,,,W188,1
+p236,59,prefer_not,False,False,thighs,stable_step sturdy_chair table_or_counter,indoor_room,False,4,45,plan,std-4-gentle,Gentle,45,19.6,8,,,W191,1
+p237,15,prefer_not,False,False,,backpack table_or_counter,anywhere,False,3,30,plan,std-3-moderate,Moderate,30,27.1,9,,,W192,1
+p238,28,female,False,False,ankles_feet chest,none,indoor_room,False,3,45,plan,std-3-gentle,Gentle,45,15.8,6,,,W193,1
+p239,33,female,False,False,,stable_step,outside,True,2,30,plan,std-2-moderate,Moderate,30,29.7,9,,,W194,1
 p240,17,male,False,False,,stable_step,small_indoor,False,2,30,see_doctor,,,,,,,,,
-p241,41,female,False,False,,stable_step,anywhere,False,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W189,2
-p242,14,prefer_not,False,False,,sturdy_chair,anywhere,True,2,10,plan,std-2-gentle,Gentle,10,10.0,9,,,W190,1
-p243,35,prefer_not,False,False,,sturdy_chair stable_step table_or_counter backpack,outside,True,3,20,plan,std-3-gentle,Gentle,20,19.1,9,,,W191,1
-p244,21,prefer_not,False,False,shoulders lower_back,table_or_counter backpack stable_step,anywhere,False,3,10,plan,std-3-gentle,Gentle,10,9.9,3,,,W192,1
+p241,41,female,False,False,,stable_step,anywhere,False,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W195,2
+p242,14,prefer_not,False,False,,sturdy_chair,anywhere,True,2,10,plan,std-2-gentle,Gentle,10,10.0,9,,,W196,1
+p243,35,prefer_not,False,False,,sturdy_chair stable_step table_or_counter backpack,outside,True,3,20,plan,std-3-gentle,Gentle,20,19.1,9,,,W197,1
+p244,21,prefer_not,False,False,shoulders lower_back,table_or_counter backpack stable_step,anywhere,False,3,10,plan,std-3-gentle,Gentle,10,9.9,3,,,W198,1
 p245,14,prefer_not,False,False,,backpack table_or_counter stable_step sturdy_chair,indoor_room,False,3,20,plan,std-3-gentle,Gentle,20,19.1,9,,,W022,6
-p246,42,prefer_not,False,False,,none,outside,False,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W189,2
-p247,42,female,False,False,,none,outside,True,4,30,plan,std-4-gentle,Gentle,10,9.3,9,,,W141,3
-p248,29,male,False,False,core,backpack,indoor_room,False,3,30,plan,std-3-moderate,Moderate,30,27.4,7,,,W193,1
+p246,42,prefer_not,False,False,,none,outside,False,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W195,2
+p247,42,female,False,False,,none,outside,True,4,30,plan,std-4-gentle,Gentle,10,9.3,9,,,W143,3
+p248,29,male,False,False,core,backpack,indoor_room,False,3,30,plan,std-3-moderate,Moderate,30,27.4,7,,,W199,1
 p249,22,male,False,False,,stable_step backpack,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W012,2
 p250,25,prefer_not,False,False,wrists knees,stable_step backpack sturdy_chair,indoor_room,False,5,45,see_doctor,,,,,,,,,
-p251,21,female,False,False,,stable_step table_or_counter sturdy_chair,anywhere,True,2,30,plan,std-2-gentle,Gentle,30,21.2,9,,,W194,1
-p252,77,female,False,False,upper_back lower_back,backpack sturdy_chair stable_step,small_indoor,False,3,10,coverage_review_required,older-3-gentle,Gentle,,,,,,,
-p253,39,male,False,False,,sturdy_chair backpack,anywhere,True,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W195,1
-p254,38,female,False,False,ankles_feet arms_elbows,sturdy_chair backpack,outside,True,2,45,plan,std-2-gentle,Gentle,45,16.6,6,,,W196,1
-p255,36,male,False,False,,none,small_indoor,True,2,10,plan,std-2-gentle,Gentle,10,9.2,9,,,W197,2
-p256,21,male,False,False,,stable_step,anywhere,False,5,30,plan,std-5-moderate,Moderate,30,29.1,9,,,W198,1
-p257,13,male,False,False,,sturdy_chair stable_step backpack table_or_counter,small_indoor,True,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W199,2
-p258,86,female,False,False,,stable_step sturdy_chair backpack,small_indoor,True,3,20,plan,older-3-gentle,Gentle,20,19.4,9,,,W105,4
-p259,23,prefer_not,False,False,,none,anywhere,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W094,2
-p260,19,male,False,False,upper_back wrists,sturdy_chair,anywhere,True,3,30,plan,std-3-gentle,Gentle,30,17.2,5,,,W200,1
-p261,51,female,False,False,,table_or_counter stable_step,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W201,2
-p262,87,female,False,False,calves_shins,none,anywhere,False,2,20,plan,older-2-gentle,Gentle,20,17.7,8,,,W202,1
-p263,63,prefer_not,False,False,,backpack sturdy_chair stable_step table_or_counter,small_indoor,True,3,10,plan,std-3-challenging,Challenging,10,9.8,9,,,W203,1
-p264,37,male,False,False,chest hips,sturdy_chair table_or_counter,indoor_room,False,2,30,coverage_review_required,std-2-gentle,Gentle,,,,,,,
-p265,85,prefer_not,False,False,,stable_step,outside,False,5,10,plan,older-5-gentle,Gentle,10,9.8,9,,,W071,3
-p266,40,male,False,False,,table_or_counter backpack,outside,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W145,3
-p267,47,female,False,False,lower_back shoulders,backpack,indoor_room,False,2,20,plan,std-2-gentle,Gentle,10,8.0,3,,,W204,1
-p268,16,male,False,False,,sturdy_chair stable_step,indoor_room,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W205,1
+p251,21,female,False,False,,stable_step table_or_counter sturdy_chair,anywhere,True,2,30,plan,std-2-gentle,Gentle,30,21.2,9,,,W200,1
+p252,77,female,False,False,upper_back lower_back,backpack sturdy_chair stable_step,small_indoor,False,3,10,plan,older-3-gentle,Gentle,10,9.9,6,,,W201,1
+p253,39,male,False,False,,sturdy_chair backpack,anywhere,True,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W202,1
+p254,38,female,False,False,ankles_feet arms_elbows,sturdy_chair backpack,outside,True,2,45,plan,std-2-gentle,Gentle,45,16.6,6,,,W203,1
+p255,36,male,False,False,,none,small_indoor,True,2,10,plan,std-2-gentle,Gentle,10,9.2,9,,,W204,2
+p256,21,male,False,False,,stable_step,anywhere,False,5,30,plan,std-5-moderate,Moderate,30,29.1,9,,,W205,1
+p257,13,male,False,False,,sturdy_chair stable_step backpack table_or_counter,small_indoor,True,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W206,2
+p258,86,female,False,False,,stable_step sturdy_chair backpack,small_indoor,True,3,20,plan,older-3-gentle,Gentle,20,19.4,9,,,W106,4
+p259,23,prefer_not,False,False,,none,anywhere,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W095,2
+p260,19,male,False,False,upper_back wrists,sturdy_chair,anywhere,True,3,30,plan,std-3-gentle,Gentle,30,17.2,5,,,W207,1
+p261,51,female,False,False,,table_or_counter stable_step,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W208,2
+p262,87,female,False,False,calves_shins,none,anywhere,False,2,20,plan,older-2-gentle,Gentle,20,17.7,8,,,W209,1
+p263,63,prefer_not,False,False,,backpack sturdy_chair stable_step table_or_counter,small_indoor,True,3,10,plan,std-3-challenging,Challenging,10,9.8,9,,,W210,1
+p264,37,male,False,False,chest hips,sturdy_chair table_or_counter,indoor_room,False,2,30,plan,std-2-gentle,Gentle,30,19.5,7,,,W211,1
+p265,85,prefer_not,False,False,,stable_step,outside,False,5,10,plan,older-5-gentle,Gentle,10,9.8,9,,,W072,3
+p266,40,male,False,False,,table_or_counter backpack,outside,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W147,3
+p267,47,female,False,False,lower_back shoulders,backpack,indoor_room,False,2,20,plan,std-2-gentle,Gentle,10,8.0,3,,,W212,1
+p268,16,male,False,False,,sturdy_chair stable_step,indoor_room,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W213,1
 p269,27,male,False,False,,table_or_counter stable_step sturdy_chair backpack,anywhere,False,2,30,see_doctor,,,,,,,,,
-p270,34,prefer_not,True,False,,none,small_indoor,False,3,20,plan,std-3-gentle,Gentle,20,20.0,9,,,W206,1
+p270,34,prefer_not,True,False,,none,small_indoor,False,3,20,plan,std-3-gentle,Gentle,20,20.0,9,,,W214,1
 p271,14,male,False,False,,backpack table_or_counter stable_step sturdy_chair,outside,False,2,20,plan,std-2-gentle,Gentle,20,19.2,9,,,W036,6
-p272,52,prefer_not,False,False,,stable_step,indoor_room,False,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W156,4
-p273,61,female,False,False,,sturdy_chair stable_step,outside,False,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W207,1
+p272,52,prefer_not,False,False,,stable_step,indoor_room,False,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W158,4
+p273,61,female,False,False,,sturdy_chair stable_step,outside,False,5,20,plan,std-5-gentle,Gentle,20,19.4,9,,,W215,1
 p274,21,male,False,False,,none,outside,False,3,20,plan,std-3-gentle,Gentle,20,19.4,9,,,W041,2
 p275,13,prefer_not,False,False,,backpack sturdy_chair table_or_counter stable_step,small_indoor,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W029,5
-p276,25,prefer_not,False,False,,backpack sturdy_chair,small_indoor,False,5,20,plan,std-5-moderate,Moderate,20,19.6,9,,,W208,1
+p276,25,prefer_not,False,False,,backpack sturdy_chair,small_indoor,False,5,20,plan,std-5-moderate,Moderate,20,19.6,9,,,W216,1
 p277,13,female,False,False,,stable_step sturdy_chair backpack table_or_counter,small_indoor,False,3,45,plan,std-3-gentle,Gentle,45,19.1,9,,,W022,6
-p278,76,prefer_not,False,False,,table_or_counter stable_step,small_indoor,False,4,10,plan,older-4-gentle,Gentle,10,9.8,9,,,W209,1
-p279,14,male,False,False,knees lower_back,backpack table_or_counter sturdy_chair,indoor_room,True,3,10,plan,std-3-moderate,Moderate,10,9.8,6,,,W210,1
-p280,37,prefer_not,False,False,,table_or_counter backpack sturdy_chair,anywhere,False,3,20,plan,std-3-moderate,Moderate,10,10.0,9,,,W211,1
-p281,46,prefer_not,False,False,,none,outside,True,5,30,plan,std-5-gentle,Gentle,10,10.0,9,,,W212,2
-p282,13,female,False,False,,stable_step sturdy_chair,indoor_room,False,4,30,plan,std-4-gentle,Gentle,10,9.3,9,,,W213,1
-p283,62,prefer_not,False,False,,none,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W054,7
+p278,76,prefer_not,False,False,,table_or_counter stable_step,small_indoor,False,4,10,plan,older-4-gentle,Gentle,10,9.8,9,,,W217,1
+p279,14,male,False,False,knees lower_back,backpack table_or_counter sturdy_chair,indoor_room,True,3,10,plan,std-3-moderate,Moderate,10,9.8,6,,,W218,1
+p280,37,prefer_not,False,False,,table_or_counter backpack sturdy_chair,anywhere,False,3,20,plan,std-3-moderate,Moderate,10,10.0,9,,,W219,1
+p281,46,prefer_not,False,False,,none,outside,True,5,30,plan,std-5-gentle,Gentle,10,10.0,9,,,W220,2
+p282,13,female,False,False,,stable_step sturdy_chair,indoor_room,False,4,30,plan,std-4-gentle,Gentle,10,9.3,9,,,W221,1
+p283,62,prefer_not,False,False,,none,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W055,7
 p284,15,female,False,False,,sturdy_chair backpack table_or_counter stable_step,indoor_room,True,2,10,see_doctor,,,,,,,,,
-p285,36,prefer_not,False,False,upper_back neck,stable_step backpack sturdy_chair,anywhere,False,4,20,coverage_review_required,std-4-gentle,Gentle,,,,,,,
-p286,24,male,False,False,knees,table_or_counter backpack,small_indoor,True,2,20,plan,std-2-gentle,Gentle,10,10.0,8,,,W214,1
-p287,62,male,False,False,,table_or_counter stable_step backpack sturdy_chair,outside,False,4,30,plan,std-4-gentle,Gentle,10,9.1,9,,,W117,2
-p288,13,female,False,False,chest neck,backpack table_or_counter stable_step sturdy_chair,small_indoor,False,3,20,plan,std-3-gentle,Gentle,20,19.6,8,,,W215,1
-p289,14,male,False,False,,stable_step sturdy_chair table_or_counter,outside,False,5,30,plan,std-5-challenging,Challenging,30,29.8,9,,,W216,1
-p290,50,female,False,False,,backpack,anywhere,True,3,45,plan,std-3-gentle,Gentle,45,21.9,9,,,W217,1
-p291,60,female,False,False,,backpack,small_indoor,False,3,45,plan,std-3-gentle,Gentle,45,21.9,9,,,W218,1
-p292,32,prefer_not,False,False,,stable_step table_or_counter,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W219,1
-p293,30,prefer_not,False,False,,backpack,anywhere,True,3,45,plan,std-3-moderate,Moderate,45,27.1,9,,,W220,1
-p294,16,male,False,False,,none,indoor_room,True,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W104,6
-p295,48,female,False,False,,sturdy_chair,small_indoor,False,4,30,plan,std-4-moderate,Moderate,30,27.2,9,,,W221,1
-p296,17,male,False,False,neck,stable_step sturdy_chair table_or_counter,outside,True,5,45,coverage_review_required,std-5-moderate,Moderate,,,,,,,
+p285,36,prefer_not,False,False,upper_back neck,stable_step backpack sturdy_chair,anywhere,False,4,20,plan,std-4-gentle,Gentle,20,18.1,7,,,W222,1
+p286,24,male,False,False,knees,table_or_counter backpack,small_indoor,True,2,20,plan,std-2-gentle,Gentle,10,10.0,8,,,W223,1
+p287,62,male,False,False,,table_or_counter stable_step backpack sturdy_chair,outside,False,4,30,plan,std-4-gentle,Gentle,10,9.1,9,,,W118,2
+p288,13,female,False,False,chest neck,backpack table_or_counter stable_step sturdy_chair,small_indoor,False,3,20,plan,std-3-gentle,Gentle,20,19.6,8,,,W224,1
+p289,14,male,False,False,,stable_step sturdy_chair table_or_counter,outside,False,5,30,plan,std-5-challenging,Challenging,30,29.8,9,,,W225,1
+p290,50,female,False,False,,backpack,anywhere,True,3,45,plan,std-3-gentle,Gentle,45,21.9,9,,,W226,1
+p291,60,female,False,False,,backpack,small_indoor,False,3,45,plan,std-3-gentle,Gentle,45,21.9,9,,,W227,1
+p292,32,prefer_not,False,False,,stable_step table_or_counter,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W228,1
+p293,30,prefer_not,False,False,,backpack,anywhere,True,3,45,plan,std-3-moderate,Moderate,45,27.1,9,,,W229,1
+p294,16,male,False,False,,none,indoor_room,True,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W105,6
+p295,48,female,False,False,,sturdy_chair,small_indoor,False,4,30,plan,std-4-moderate,Moderate,30,27.2,9,,,W230,1
+p296,17,male,False,False,neck,stable_step sturdy_chair table_or_counter,outside,True,5,45,plan,std-5-moderate,Moderate,45,29.1,8,,,W231,1
 p297,14,female,False,False,,sturdy_chair backpack stable_step,small_indoor,True,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W046,4
-p298,49,female,False,False,,stable_step,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,21.9,9,,,W106,3
-p299,36,male,False,False,,none,indoor_room,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W054,7
-p300,83,male,False,False,ankles_feet arms_elbows,sturdy_chair table_or_counter backpack,outside,False,3,10,plan,older-3-gentle,Gentle,10,9.5,6,,,W222,1
-p301,14,prefer_not,False,False,,none,outside,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W054,7
+p298,49,female,False,False,,stable_step,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,21.9,9,,,W107,3
+p299,36,male,False,False,,none,indoor_room,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W055,7
+p300,83,male,False,False,ankles_feet arms_elbows,sturdy_chair table_or_counter backpack,outside,False,3,10,plan,older-3-gentle,Gentle,10,9.5,6,,,W232,1
+p301,14,prefer_not,False,False,,none,outside,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W055,7
 p302,20,female,False,False,,stable_step sturdy_chair table_or_counter backpack,outside,False,5,20,plan,std-5-gentle,Gentle,20,19.1,9,,,W003,4
-p303,20,male,False,False,,none,outside,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W223,1
-p304,45,female,False,False,,none,indoor_room,False,2,20,plan,std-2-moderate,Moderate,20,19.9,9,,,W224,1
-p305,20,male,False,False,,stable_step,small_indoor,False,5,10,plan,std-5-moderate,Moderate,10,9.8,9,,,W225,1
+p303,20,male,False,False,,none,outside,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W233,1
+p304,45,female,False,False,,none,indoor_room,False,2,20,plan,std-2-moderate,Moderate,20,19.9,9,,,W234,1
+p305,20,male,False,False,,stable_step,small_indoor,False,5,10,plan,std-5-moderate,Moderate,10,9.8,9,,,W235,1
 p306,48,male,False,False,,backpack sturdy_chair stable_step,small_indoor,True,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W046,4
-p307,56,prefer_not,False,False,,stable_step,small_indoor,True,2,30,plan,std-2-gentle,Gentle,10,9.9,9,,,W226,1
-p308,17,prefer_not,False,False,,none,outside,True,5,30,plan,std-5-moderate,Moderate,30,29.1,9,,,W227,1
-p309,25,female,False,False,,backpack table_or_counter,anywhere,True,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W145,3
-p310,18,female,True,False,,table_or_counter stable_step backpack sturdy_chair,small_indoor,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W228,2
+p307,56,prefer_not,False,False,,stable_step,small_indoor,True,2,30,plan,std-2-gentle,Gentle,10,9.9,9,,,W236,1
+p308,17,prefer_not,False,False,,none,outside,True,5,30,plan,std-5-moderate,Moderate,30,29.1,9,,,W237,1
+p309,25,female,False,False,,backpack table_or_counter,anywhere,True,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W147,3
+p310,18,female,True,False,,table_or_counter stable_step backpack sturdy_chair,small_indoor,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W238,2
 p311,79,male,False,False,,none,outside,False,2,30,plan,older-2-gentle,Gentle,30,20.4,9,,,W038,2
-p312,23,prefer_not,False,False,,stable_step backpack table_or_counter,small_indoor,True,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W229,1
-p313,31,prefer_not,False,False,,sturdy_chair table_or_counter,anywhere,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W072,3
-p314,20,prefer_not,False,False,shoulders,none,indoor_room,True,3,45,coverage_review_required,std-3-gentle,Gentle,,,,,,,
-p315,73,female,False,False,,sturdy_chair backpack table_or_counter stable_step,outside,False,4,45,plan,older-4-moderate,Moderate,45,29.0,9,,,W230,1
-p316,27,male,False,False,,table_or_counter backpack,small_indoor,False,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W231,1
-p317,14,female,False,False,,table_or_counter,small_indoor,False,5,10,plan,std-5-moderate,Moderate,10,10.0,9,,,W232,1
+p312,23,prefer_not,False,False,,stable_step backpack table_or_counter,small_indoor,True,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W239,1
+p313,31,prefer_not,False,False,,sturdy_chair table_or_counter,anywhere,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W073,3
+p314,20,prefer_not,False,False,shoulders,none,indoor_room,True,3,45,plan,std-3-gentle,Gentle,45,16.4,4,,,W240,1
+p315,73,female,False,False,,sturdy_chair backpack table_or_counter stable_step,outside,False,4,45,plan,older-4-moderate,Moderate,45,29.0,9,,,W241,1
+p316,27,male,False,False,,table_or_counter backpack,small_indoor,False,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W242,1
+p317,14,female,False,False,,table_or_counter,small_indoor,False,5,10,plan,std-5-moderate,Moderate,10,10.0,9,,,W243,1
 p318,30,prefer_not,True,False,,backpack stable_step,outside,False,2,20,see_doctor,,,,,,,,,
 p319,43,male,False,False,,backpack stable_step sturdy_chair,outside,True,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W046,4
-p320,33,female,False,False,,stable_step table_or_counter backpack,outside,False,2,10,plan,std-2-moderate,Moderate,10,9.9,9,,,W128,2
-p321,30,female,False,False,,none,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W054,7
-p322,17,prefer_not,False,False,,sturdy_chair table_or_counter stable_step,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W233,1
-p323,35,prefer_not,False,False,,stable_step backpack table_or_counter,outside,True,3,10,plan,std-3-gentle,Gentle,10,9.7,9,,,W234,1
+p320,33,female,False,False,,stable_step table_or_counter backpack,outside,False,2,10,plan,std-2-moderate,Moderate,10,9.9,9,,,W130,2
+p321,30,female,False,False,,none,indoor_room,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W055,7
+p322,17,prefer_not,False,False,,sturdy_chair table_or_counter stable_step,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W244,1
+p323,35,prefer_not,False,False,,stable_step backpack table_or_counter,outside,True,3,10,plan,std-3-gentle,Gentle,10,9.7,9,,,W245,1
 p324,59,male,False,False,,table_or_counter sturdy_chair stable_step backpack,small_indoor,False,2,45,plan,std-2-gentle,Gentle,45,19.2,9,,,W036,6
-p325,23,male,False,False,,stable_step,outside,True,3,30,plan,std-3-gentle,Gentle,30,21.9,9,,,W106,3
-p326,49,prefer_not,False,False,,none,anywhere,True,5,30,plan,std-5-gentle,Gentle,10,10.0,9,,,W212,2
-p327,28,prefer_not,True,False,,backpack,small_indoor,False,5,20,plan,std-5-gentle,Gentle,20,19.3,9,,,W235,1
-p328,25,female,False,False,hips,stable_step sturdy_chair backpack,anywhere,False,5,30,plan,std-5-moderate,Moderate,30,22.5,9,,,W236,1
+p325,23,male,False,False,,stable_step,outside,True,3,30,plan,std-3-gentle,Gentle,30,21.9,9,,,W107,3
+p326,49,prefer_not,False,False,,none,anywhere,True,5,30,plan,std-5-gentle,Gentle,10,10.0,9,,,W220,2
+p327,28,prefer_not,True,False,,backpack,small_indoor,False,5,20,plan,std-5-gentle,Gentle,20,19.3,9,,,W246,1
+p328,25,female,False,False,hips,stable_step sturdy_chair backpack,anywhere,False,5,30,plan,std-5-moderate,Moderate,30,22.5,9,,,W247,1
 p329,25,prefer_not,False,False,,stable_step backpack,anywhere,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W010,2
-p330,19,prefer_not,False,False,thighs ankles_feet,stable_step backpack table_or_counter sturdy_chair,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,17.5,7,,,W237,1
-p331,14,prefer_not,False,False,hips core,sturdy_chair stable_step backpack table_or_counter,outside,True,5,45,plan,std-5-challenging,Challenging,45,28.2,7,,,W238,1
-p332,38,female,False,False,,sturdy_chair,anywhere,False,2,20,plan,std-2-moderate,Moderate,20,19.9,9,,,W239,1
+p330,19,prefer_not,False,False,thighs ankles_feet,stable_step backpack table_or_counter sturdy_chair,anywhere,False,3,30,plan,std-3-gentle,Gentle,30,17.5,7,,,W248,1
+p331,14,prefer_not,False,False,hips core,sturdy_chair stable_step backpack table_or_counter,outside,True,5,45,plan,std-5-challenging,Challenging,45,28.2,7,,,W249,1
+p332,38,female,False,False,,sturdy_chair,anywhere,False,2,20,plan,std-2-moderate,Moderate,20,19.9,9,,,W250,1
 p333,24,male,False,False,,sturdy_chair backpack stable_step table_or_counter,indoor_room,True,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W033,2
-p334,53,prefer_not,False,False,,table_or_counter,outside,True,4,10,plan,std-4-moderate,Moderate,10,10.0,9,,,W240,1
-p335,61,male,False,False,chest ankles_feet,backpack table_or_counter sturdy_chair stable_step,anywhere,True,5,45,plan,std-5-gentle,Gentle,45,19.6,7,,,W241,1
-p336,43,female,True,False,,none,anywhere,False,2,10,plan,std-2-gentle,Gentle,10,9.2,9,,,W197,2
+p334,53,prefer_not,False,False,,table_or_counter,outside,True,4,10,plan,std-4-moderate,Moderate,10,10.0,9,,,W251,1
+p335,61,male,False,False,chest ankles_feet,backpack table_or_counter sturdy_chair stable_step,anywhere,True,5,45,plan,std-5-gentle,Gentle,45,19.6,7,,,W252,1
+p336,43,female,True,False,,none,anywhere,False,2,10,plan,std-2-gentle,Gentle,10,9.2,9,,,W204,2
 p337,48,prefer_not,False,False,,table_or_counter backpack sturdy_chair,small_indoor,True,4,45,plan,std-4-gentle,Gentle,10,9.1,9,,,W048,4
 p338,50,male,False,False,,backpack,anywhere,False,2,45,plan,std-2-gentle,Gentle,10,9.9,9,,,W042,3
-p339,48,male,False,False,,stable_step sturdy_chair backpack,outside,True,2,30,plan,std-2-gentle,Gentle,30,19.2,9,,,W132,3
-p340,18,prefer_not,False,False,,backpack,outside,True,2,20,plan,std-2-gentle,Gentle,20,19.2,9,,,W242,1
-p341,71,male,False,False,,table_or_counter sturdy_chair,outside,False,4,45,plan,older-4-gentle,Gentle,45,20.7,9,,,W243,1
-p342,72,prefer_not,False,False,knees core,stable_step,indoor_room,False,3,10,plan,older-3-gentle,Gentle,10,9.9,6,,,W244,1
-p343,30,female,False,False,,table_or_counter sturdy_chair backpack,outside,False,2,45,plan,std-2-moderate,Moderate,45,29.7,9,,,W245,1
-p344,36,prefer_not,False,False,,none,small_indoor,True,3,30,plan,std-3-challenging,Challenging,10,9.8,9,,,W246,1
-p345,75,male,False,False,arms_elbows chest,stable_step,outside,True,2,30,plan,older-2-gentle,Gentle,10,9.5,7,,,W247,1
-p346,25,female,False,False,,backpack sturdy_chair table_or_counter,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W199,2
-p347,13,female,False,False,,sturdy_chair backpack table_or_counter,anywhere,False,2,10,plan,std-2-gentle,Gentle,10,10.0,9,,,W053,3
-p348,85,prefer_not,False,False,thighs,table_or_counter stable_step backpack,small_indoor,True,3,10,plan,older-3-gentle,Gentle,10,9.6,8,,,W248,1
+p339,48,male,False,False,,stable_step sturdy_chair backpack,outside,True,2,30,plan,std-2-gentle,Gentle,30,19.2,9,,,W134,3
+p340,18,prefer_not,False,False,,backpack,outside,True,2,20,plan,std-2-gentle,Gentle,20,19.2,9,,,W253,1
+p341,71,male,False,False,,table_or_counter sturdy_chair,outside,False,4,45,plan,older-4-gentle,Gentle,45,20.7,9,,,W254,1
+p342,72,prefer_not,False,False,knees core,stable_step,indoor_room,False,3,10,plan,older-3-gentle,Gentle,10,9.9,6,,,W255,1
+p343,30,female,False,False,,table_or_counter sturdy_chair backpack,outside,False,2,45,plan,std-2-moderate,Moderate,45,29.7,9,,,W256,1
+p344,36,prefer_not,False,False,,none,small_indoor,True,3,30,plan,std-3-challenging,Challenging,10,9.8,9,,,W257,1
+p345,75,male,False,False,arms_elbows chest,stable_step,outside,True,2,30,plan,older-2-gentle,Gentle,10,9.5,7,,,W258,1
+p346,25,female,False,False,,backpack sturdy_chair table_or_counter,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W206,2
+p347,13,female,False,False,,sturdy_chair backpack table_or_counter,anywhere,False,2,10,plan,std-2-gentle,Gentle,10,10.0,9,,,W054,3
+p348,85,prefer_not,False,False,thighs,table_or_counter stable_step backpack,small_indoor,True,3,10,plan,older-3-gentle,Gentle,10,9.6,8,,,W259,1
 p349,20,female,False,False,,backpack stable_step sturdy_chair table_or_counter,small_indoor,False,3,30,plan,std-3-gentle,Gentle,30,19.1,9,,,W022,6
-p350,20,prefer_not,False,False,,none,small_indoor,False,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W156,4
-p351,15,female,False,False,,stable_step backpack sturdy_chair table_or_counter,outside,False,5,45,plan,std-5-moderate,Moderate,45,29.1,9,,,W249,1
-p352,53,prefer_not,False,False,glutes,sturdy_chair,small_indoor,True,4,45,plan,std-4-gentle,Gentle,45,19.6,7,,,W250,1
-p353,19,prefer_not,False,False,,none,indoor_room,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W251,1
-p354,43,male,False,False,,stable_step,anywhere,True,5,30,plan,std-5-gentle,Gentle,30,20.1,9,,,W061,2
-p355,75,prefer_not,False,False,,stable_step backpack sturdy_chair,small_indoor,True,4,10,plan,older-4-gentle,Gentle,10,9.9,9,,,W252,1
+p350,20,prefer_not,False,False,,none,small_indoor,False,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W158,4
+p351,15,female,False,False,,stable_step backpack sturdy_chair table_or_counter,outside,False,5,45,plan,std-5-moderate,Moderate,45,29.1,9,,,W260,1
+p352,53,prefer_not,False,False,glutes,sturdy_chair,small_indoor,True,4,45,plan,std-4-gentle,Gentle,45,19.6,7,,,W261,1
+p353,19,prefer_not,False,False,,none,indoor_room,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W262,1
+p354,43,male,False,False,,stable_step,anywhere,True,5,30,plan,std-5-gentle,Gentle,30,20.1,9,,,W062,2
+p355,75,prefer_not,False,False,,stable_step backpack sturdy_chair,small_indoor,True,4,10,plan,older-4-gentle,Gentle,10,9.9,9,,,W263,1
 p356,48,prefer_not,False,False,,backpack stable_step table_or_counter sturdy_chair,small_indoor,True,3,45,plan,std-3-gentle,Gentle,45,19.1,9,,,W022,6
-p357,47,male,False,False,,stable_step sturdy_chair table_or_counter backpack,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W228,2
-p358,18,prefer_not,False,False,,sturdy_chair stable_step,indoor_room,True,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W253,1
+p357,47,male,False,False,,stable_step sturdy_chair table_or_counter backpack,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W238,2
+p358,18,prefer_not,False,False,,sturdy_chair stable_step,indoor_room,True,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W264,1
 p359,14,prefer_not,False,False,,backpack stable_step table_or_counter sturdy_chair,outside,False,2,45,plan,std-2-gentle,Gentle,45,19.2,9,,,W036,6
-p360,47,female,False,False,,stable_step table_or_counter sturdy_chair backpack,outside,False,4,30,plan,std-4-gentle,Gentle,10,9.1,9,,,W254,1
-p361,24,female,False,False,,stable_step table_or_counter backpack sturdy_chair,anywhere,False,5,10,plan,std-5-gentle,Gentle,10,9.5,9,,,W255,2
-p362,16,prefer_not,False,False,,stable_step backpack table_or_counter,outside,False,3,30,plan,std-3-gentle,Gentle,30,20.5,9,,,W256,1
-p363,33,male,False,False,,sturdy_chair stable_step backpack,anywhere,True,3,10,plan,std-3-moderate,Moderate,10,10.0,9,,,W257,1
-p364,14,male,False,False,glutes ankles_feet,stable_step,small_indoor,False,5,10,plan,std-5-moderate,Moderate,10,10.0,5,,,W258,1
-p365,38,prefer_not,True,False,calves_shins upper_back,backpack table_or_counter,indoor_room,False,3,30,coverage_review_required,std-3-gentle,Gentle,,,,,,,
-p366,22,female,False,False,thighs,stable_step table_or_counter sturdy_chair,indoor_room,True,2,20,plan,std-2-gentle,Gentle,20,19.9,8,,,W259,1
-p367,28,female,False,False,,none,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W054,7
-p368,35,prefer_not,False,False,,table_or_counter,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W201,2
-p369,22,male,False,False,,none,indoor_room,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W074,2
+p360,47,female,False,False,,stable_step table_or_counter sturdy_chair backpack,outside,False,4,30,plan,std-4-gentle,Gentle,10,9.1,9,,,W265,1
+p361,24,female,False,False,,stable_step table_or_counter backpack sturdy_chair,anywhere,False,5,10,plan,std-5-gentle,Gentle,10,9.5,9,,,W266,2
+p362,16,prefer_not,False,False,,stable_step backpack table_or_counter,outside,False,3,30,plan,std-3-gentle,Gentle,30,20.5,9,,,W267,1
+p363,33,male,False,False,,sturdy_chair stable_step backpack,anywhere,True,3,10,plan,std-3-moderate,Moderate,10,10.0,9,,,W268,1
+p364,14,male,False,False,glutes ankles_feet,stable_step,small_indoor,False,5,10,plan,std-5-moderate,Moderate,10,10.0,5,,,W269,1
+p365,38,prefer_not,True,False,calves_shins upper_back,backpack table_or_counter,indoor_room,False,3,30,plan,std-3-gentle,Gentle,30,15.2,6,,,W270,1
+p366,22,female,False,False,thighs,stable_step table_or_counter sturdy_chair,indoor_room,True,2,20,plan,std-2-gentle,Gentle,20,19.9,8,,,W271,1
+p367,28,female,False,False,,none,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W055,7
+p368,35,prefer_not,False,False,,table_or_counter,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W208,2
+p369,22,male,False,False,,none,indoor_room,False,3,10,plan,std-3-gentle,Gentle,10,9.6,9,,,W075,2
 p370,48,male,False,False,,backpack,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W008,3
-p371,34,male,False,False,,none,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W141,3
-p372,78,prefer_not,False,False,,backpack table_or_counter stable_step sturdy_chair,anywhere,True,5,10,plan,older-5-moderate,Moderate,10,10.0,9,,,W260,1
-p373,17,male,False,False,neck,backpack table_or_counter,small_indoor,True,3,10,plan,std-3-gentle,Gentle,10,10.0,9,,,W261,1
-p374,46,male,False,False,glutes calves_shins,backpack table_or_counter,outside,False,5,20,plan,std-5-gentle,Gentle,20,19.4,5,,,W262,1
-p375,34,male,False,False,,backpack table_or_counter stable_step sturdy_chair,indoor_room,True,4,30,plan,std-4-challenging,Challenging,30,29.6,9,,,W263,1
-p376,18,female,False,False,,backpack,anywhere,False,5,20,plan,std-5-gentle,Gentle,20,19.1,9,,,W264,1
-p377,23,female,False,False,,table_or_counter sturdy_chair stable_step,anywhere,False,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W265,1
-p378,25,male,False,False,,stable_step,indoor_room,False,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W156,4
+p371,34,male,False,False,,none,anywhere,False,4,10,plan,std-4-gentle,Gentle,10,9.3,9,,,W143,3
+p372,78,prefer_not,False,False,,backpack table_or_counter stable_step sturdy_chair,anywhere,True,5,10,plan,older-5-moderate,Moderate,10,10.0,9,,,W272,1
+p373,17,male,False,False,neck,backpack table_or_counter,small_indoor,True,3,10,plan,std-3-gentle,Gentle,10,10.0,9,,,W273,1
+p374,46,male,False,False,glutes calves_shins,backpack table_or_counter,outside,False,5,20,plan,std-5-gentle,Gentle,20,19.4,5,,,W274,1
+p375,34,male,False,False,,backpack table_or_counter stable_step sturdy_chair,indoor_room,True,4,30,plan,std-4-challenging,Challenging,30,29.6,9,,,W275,1
+p376,18,female,False,False,,backpack,anywhere,False,5,20,plan,std-5-gentle,Gentle,20,19.1,9,,,W276,1
+p377,23,female,False,False,,table_or_counter sturdy_chair stable_step,anywhere,False,5,30,plan,std-5-gentle,Gentle,30,19.1,9,,,W277,1
+p378,25,male,False,False,,stable_step,indoor_room,False,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W158,4
 p379,39,female,False,False,,backpack,anywhere,True,2,30,plan,std-2-gentle,Gentle,10,9.9,9,,,W042,3
-p380,51,female,False,False,,none,anywhere,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W057,2
-p381,61,prefer_not,False,False,,none,anywhere,False,3,45,plan,std-3-gentle,Gentle,45,21.9,9,,,W266,1
+p380,51,female,False,False,,none,anywhere,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W058,2
+p381,61,prefer_not,False,False,,none,anywhere,False,3,45,plan,std-3-gentle,Gentle,45,21.9,9,,,W278,1
 p382,55,male,False,False,,sturdy_chair backpack table_or_counter,outside,False,5,45,plan,std-5-gentle,Gentle,45,19.1,9,,,W003,4
-p383,59,male,False,False,,stable_step,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W104,6
-p384,73,female,False,False,,stable_step backpack,anywhere,True,4,20,plan,older-4-moderate,Moderate,20,19.6,9,,,W267,1
-p385,52,prefer_not,False,False,shoulders hips,none,small_indoor,False,3,20,plan,std-3-gentle,Gentle,20,7.8,4,,,W268,1
-p386,59,male,False,False,,stable_step,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W104,6
-p387,35,male,False,False,,none,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W104,6
-p388,34,prefer_not,False,False,,none,small_indoor,False,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W067,2
-p389,51,male,False,False,,backpack table_or_counter sturdy_chair,outside,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W077,4
-p390,13,female,False,False,upper_back,backpack stable_step sturdy_chair,outside,False,3,45,coverage_review_required,std-3-gentle,Gentle,,,,,,,
+p383,59,male,False,False,,stable_step,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W105,6
+p384,73,female,False,False,,stable_step backpack,anywhere,True,4,20,plan,older-4-moderate,Moderate,20,19.6,9,,,W279,1
+p385,52,prefer_not,False,False,shoulders hips,none,small_indoor,False,3,20,plan,std-3-gentle,Gentle,20,7.8,4,,,W280,1
+p386,59,male,False,False,,stable_step,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W105,6
+p387,35,male,False,False,,none,indoor_room,False,5,45,plan,std-5-gentle,Gentle,45,20.4,9,,,W105,6
+p388,34,prefer_not,False,False,,none,small_indoor,False,2,45,plan,std-2-gentle,Gentle,45,21.2,9,,,W068,2
+p389,51,male,False,False,,backpack table_or_counter sturdy_chair,outside,False,4,20,plan,std-4-gentle,Gentle,20,19.1,9,,,W078,4
+p390,13,female,False,False,upper_back,backpack stable_step sturdy_chair,outside,False,3,45,plan,std-3-gentle,Gentle,45,18.1,7,,,W281,1
 p391,18,male,False,False,,table_or_counter,anywhere,False,4,30,plan,std-4-gentle,Gentle,30,19.1,9,,,W001,2
-p392,18,male,False,False,,none,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W054,7
-p393,34,female,False,False,,backpack stable_step table_or_counter,small_indoor,False,5,30,plan,std-5-gentle,Gentle,10,9.5,9,,,W269,1
-p394,22,prefer_not,False,False,,stable_step sturdy_chair backpack table_or_counter,small_indoor,False,3,45,plan,std-3-challenging,Challenging,45,42.0,9,,,W270,1
-p395,20,female,False,False,,backpack stable_step sturdy_chair table_or_counter,anywhere,False,5,10,plan,std-5-gentle,Gentle,10,9.5,9,,,W255,2
+p392,18,male,False,False,,none,small_indoor,False,4,45,plan,std-4-gentle,Gentle,45,19.1,9,,,W055,7
+p393,34,female,False,False,,backpack stable_step table_or_counter,small_indoor,False,5,30,plan,std-5-gentle,Gentle,10,9.5,9,,,W282,1
+p394,22,prefer_not,False,False,,stable_step sturdy_chair backpack table_or_counter,small_indoor,False,3,45,plan,std-3-challenging,Challenging,45,42.0,9,,,W283,1
+p395,20,female,False,False,,backpack stable_step sturdy_chair table_or_counter,anywhere,False,5,10,plan,std-5-gentle,Gentle,10,9.5,9,,,W266,2
 p396,30,female,False,True,,backpack stable_step table_or_counter,small_indoor,True,2,20,wait_clearance,,,,,,,,,
-p397,46,male,False,False,,sturdy_chair stable_step,outside,False,5,10,plan,std-5-gentle,Gentle,10,10.0,9,,,W271,1
-p398,79,prefer_not,False,False,,backpack stable_step,small_indoor,False,5,20,plan,older-5-gentle,Gentle,20,19.5,9,,,W272,1
-p399,38,female,False,False,,stable_step,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W273,1
-p400,14,prefer_not,False,False,,sturdy_chair table_or_counter stable_step backpack,outside,False,3,30,plan,std-3-gentle,Gentle,10,9.7,9,,,W120,2
+p397,46,male,False,False,,sturdy_chair stable_step,outside,False,5,10,plan,std-5-gentle,Gentle,10,10.0,9,,,W284,1
+p398,79,prefer_not,False,False,,backpack stable_step,small_indoor,False,5,20,plan,older-5-gentle,Gentle,20,19.5,9,,,W285,1
+p399,38,female,False,False,,stable_step,indoor_room,False,5,30,plan,std-5-gentle,Gentle,30,20.4,9,,,W286,1
+p400,14,prefer_not,False,False,,sturdy_chair table_or_counter stable_step backpack,outside,False,3,30,plan,std-3-gentle,Gentle,10,9.7,9,,,W122,2

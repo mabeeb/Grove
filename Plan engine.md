@@ -212,7 +212,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 | `Plan templates/plan_picker.py` | 10 test users (the v12 fixture plus the 9 hand-made users): every exercise allowed, groups covered, minutes respected | see `Plan picker test.md` |
 | `Plan templates/` tests (`python -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety | 35 tests pass |
 | `Decision Model/` tests (`python -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including the Gentle Step 1 fix | 38 tests pass |
-| `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 367 plans, 0 crashes, no leaks between users, 0 unsafe exercises (the 16 unsafe 10-minute warm-ups were fixed 12 Nov); 13 people with no plan (section 12) |
+| `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 380 plans, 0 crashes, no leaks between users, 0 unsafe exercises, nobody blocked by coverage (the 16 unsafe warm-ups and the 13 people without a plan were fixed 12 Nov, section 12) |
 
 **Additional fallback test before launch:** combine injury, age/ability, pregnancy, space, noise, and equipment restrictions. Verify that swaps and fallbacks never reintroduce an excluded exercise; when no reviewed safe alternative exists, the session is shortened or rest is recommended, and the user's time limit is still respected.
 
@@ -233,9 +233,12 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - The 65+ "Moderate at most" cap applies after every adjustment.
   - The date comes from the app (`today=`).
 - **[FIXED, 12 Nov] Unsafe warm-ups in 10-minute sessions:** a short circuit's 1-minute warm-up and cool-down used to be rebuilt without the person's filters (16 of 367 test plans: March in place, Wall calf stretch). Now `template_tools.filter_block` filters every warm-up and cool-down, including the short ones, and `pick()` returns `safety_review_required` instead of a plan if any move the person's answers rule out is still in it. Tests: `Plan templates/test_injury_blocks.py`. **For the trainer:** the replacements come from the approved library by the existing swap rules, for example Seated march for a knee injury, Arm swings for a hip, Sideways walk for a thigh, and Seated torso twist (cool-down) for a calf or ankle.
-  - `test_warmup_safety.py` only checks longer sessions, so it passes.
-  - The picker also releases these plans, even though its own check lists the exercises as not allowed.
-- **[OPEN, 11 Nov] People with no plan:** a muscle group short after an injury now blocks the whole plan (`coverage_review_required`). That's 13 of 400 people, some with only a neck or upper-back injury. The agreed rule is to add a safe exercise, or pause the group and explain.
+- **[FIXED, 12 Nov] People with no plan:** a muscle group left short by an injury used to block the whole plan (`coverage_review_required`, 13 of 400 people). Now:
+  - `repair_coverage` also adds a move that works the group as a heavy helper when no main-area move fits, still within every filter, the day's theme and Gentle's beginner-only rule (for example Chair dip for shoulders at Moderate);
+  - otherwise `coverage_report(..., level=)` marks the group `limited`, and the plan says why: "Work for the shoulders is paused: at your level, every other exercise for it also loads your upper back", or "...the other exercises for it are above Gentle";
+  - `coverage_review_required` stays only for a shortfall with no known reason. Tests: `Plan templates/test_coverage_pauses.py`.
+  - **For the trainer:** pausing is the safe choice, not the ideal one. New beginner moves would remove most pauses: a shoulder move that doesn't load the upper back or neck, an arm move that doesn't load the chest, a core move that doesn't load the shoulders.
+  - Also fixed: leaving out an optional answer (preferred time, mostly sitting, sleep) no longer crashes the picker.
 - **[FIXED, 12 Nov] Required-answer checks:** `validate_answers` is back in `plan_picker.py` (Task 01, `Coding tasks/01 Check answers before picking a plan.md`). A missing answer gives `incomplete_answers`, and a wrong one gives `invalid_answers`, instead of an error or a silent No. Sleep and preferred time stay optional (decided 9 Nov). It runs after the safety gate, which can only stop a plan, never make one.
 - **[OPEN, 11 Nov] Answer names:** `birth_date` (v12) versus `date_of_birth` (Questionnaire), plus a `birth_year` fallback. A new `pregnancy_status` answer is needed for everyone.
 - **[OPEN, 11 Nov] Old messages back in the v12 picker:**
@@ -246,9 +249,9 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - the "plan stays indoors" note added twice.
 - **Gentle limits (checked 12 Nov 2026):** see `Plan templates/Gentle dose check (12 Nov 2026).md`.
   - **Fixed:** Seated heel raise 1×15 → 1×12 in the 65+ Gentle plans. No template dose is over the caps now.
-  - **[OPEN] Progression caps (your code):** Calf raise 1×12 and 2×12, and Seated heel raise 1×12, start at the 12-rep cap, so Step 2 must hold them. Step 2 and Step 3 must be capped at 12 reps, 30 seconds and 3 sets, and so must the doses that swaps and top-ups make.
+  - **[FIXED, 12 Nov] Progression caps:** `weekly_progression.progressed_dose(dose, level, step, kind, easier_week, cap)` turns Step 2 (+2 reps or +10 s), Step 3 (also +1 set on strength moves) and easier weeks (one set fewer) into real doses. At Gentle no exercise goes over 3 sets and no strength dose over 12 reps or 30 s, or a lower per-exercise `cap` from the trainer; at the cap the dose holds, and "max" is refused. The app must run every item through it, swaps and top-ups included. Balance holds and cardio get no step increase until the trainer sets their rules. Tests: `Decision Model/test_gentle_caps.py`, and `Plan templates/test_gentle_limits.py` (every Gentle plan the picker makes, Steps 1 to 3).
   - **[OPEN] Bottle side raise:** still in three 65+ Gentle plans, but V1 has no bottles. Your trainer renames or replaces it.
-  - **[OPEN] Top-ups:** Gentle top-ups may now use non-beginner exercises (the v12 code removed that rule).
+  - **[FIXED, 12 Nov] Top-ups:** `fill_thin_sessions` gives Gentle plans beginner moves only; if none fits, the session stays shorter. (It had added Lying leg raise or Pike push-up to 8 Gentle plans.) Its duplicate copy is removed.
 - **[OPEN, 11 Nov] Trimming order:** v12 removed "cut from the end of the session first", so main exercises may be cut first. Check that's intended.
 - **[OPEN, 11 Nov] Equipment code and text:**
   - The code still treats wall and doorway as always there; the 11 Nov list offers them as choices.

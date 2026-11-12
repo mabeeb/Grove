@@ -8,8 +8,8 @@ This report runs the decision model the way the app will: questionnaire answers 
 
 | Suite | Tests | Result |
 | --- | --- | --- |
-| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 75 | pass |
-| Daily check-in and weekly progression | 38 | pass |
+| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 84 | pass |
+| Daily check-in and weekly progression | 49 | pass |
 
 ## 2. 400 made-up people through the plan picker
 
@@ -17,27 +17,26 @@ Each person gets random but valid answers: age 13 to 88, gender, pregnancy or af
 
 | Outcome | People |
 | --- | --- |
-| plan | 367 |
+| plan | 380 |
 | see doctor | 18 |
-| coverage review required | 13 |
 | wait clearance | 2 |
 
 | Check on every plan | Result |
 | --- | --- |
-| Plans built | 367 |
-| Ages among plans | 13–17: 60, 18–64: 245, 65+: 62 |
+| Plans built | 380 |
+| Ages among plans | 13–17: 63, 18–64: 254, 65+: 63 |
 | Crashes | 0 |
 | Exercise not allowed for that person (age, ability, pregnancy, injury, space, noise, equipment) | 0 |
 | Session longer than the person's minutes | 0 |
 | Muscle group on fewer than 2 days (not explained by an injury) | 0 |
-| Same answers give the same plan when run again | 367 of 367 |
+| Same answers give the same plan when run again | 380 of 380 |
 | Templates changed by building other people's plans (should be 0) | 0 of 24 |
 
-People without a plan are mostly the safety gates working: red flags without clearance, pregnancy complications, after-birth without clearance. They still get the library and lessons. **13 people get no plan because of `coverage_review_required`:** after an injury, a muscle group fell below 2 days, and the v12 picker refuses the whole plan instead of adding a safe exercise or pausing that group. Their injured areas are in `results.csv`.
+People without a plan are mostly the safety gates working: red flags without clearance, pregnancy complications, after-birth without clearance. They still get the library and lessons.
 
 ## 3. Is every plan personal, or copy and paste?
 
-367 plans came out as **273 different weeks**. A week counts as different if any exercise, dose, day or circuit differs. 220 people have a week nobody else got; 147 share a week with at least one other person.
+380 plans came out as **286 different weeks**. A week counts as different if any exercise, dose, day or circuit differs. 233 people have a week nobody else got; 147 share a week with at least one other person.
 
 Sharing a week is expected when two people's answers lead to the same template and no filter changes it (for example two healthy adults who both picked Gentle, 3 days, 20 minutes and have the same items). The largest shared groups:
 
@@ -87,8 +86,8 @@ Numbers for the 24 templates as written, then for the 400 people's finished week
 
 | Level | Weeks | Sets per session | Exercises per session | 'Max' sets | Most sets on one exercise | Longest timed set (s) | Beginner exercises % | Minutes per session |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gentle | 288 | 7.5 | 4.9 | 0 | 2 | 45 | 99.9 | 14.1 |
-| Moderate | 67 | 8.6 | 5.1 | 72 | 3 | 60 | 90.3 | 17.8 |
+| Gentle | 300 | 7.5 | 4.8 | 0 | 2 | 45 | 100.0 | 14.0 |
+| Moderate | 68 | 8.6 | 5.0 | 72 | 3 | 60 | 90.3 | 17.9 |
 | Challenging | 12 | 10.4 | 4.9 | 14 | 4 | 60 | 70.5 | 23.9 |
 
 | Gentle check | Result |

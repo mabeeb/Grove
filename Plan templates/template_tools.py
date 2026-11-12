@@ -296,36 +296,65 @@ REPAIR_DOSE = {"reps": {"g": "2x8", "m": "2x10", "c": "3x10"},
                "timed": {"g": "2x20s", "m": "2x30s", "c": "3x30s"}}
 
 
+def suits_level(e, level):
+    """Gentle plans only get beginner moves (the agreed rule); other levels may use any difficulty."""
+    return level != "g" or e["difficulty"] == "beginner"
+
+
 def library_gaps(p, lib):
     """Muscle groups with no allowed strength exercise at all for this profile."""
     return {a for a in lt.COVERAGE_AREAS
             if not any(a in worked(e) and lt.mode_for(e, p) for e in lib.values())}
 
 
-def coverage_report(days, p, lib):
+def coverage_report(days, p, lib, level=None):
     """Classify post-filter coverage without silently accepting an unsafe gap.
 
     An area named in ``avoid`` is an intentional pause. Areas with no allowed
-    library exercise are library gaps. Any other area below two training days
-    is unresolved and must block production plan output for review.
+    library exercise are library gaps. With ``level`` given, an area below two
+    days that no exercise this person may do at their level can train is
+    ``limited``: {"cause": "injury", "injuries": [the injured areas that rule
+    those exercises out]}, or {"cause": "level", "injuries": []} when only
+    harder exercises are left. Any other area below two training days is
+    unresolved and must block production plan output for review.
     """
     cov = coverage(days, lib)
     gaps = library_gaps(p, lib)
-    paused = gaps & set(p.get("avoid", {}))
+    avoid = set(p.get("avoid", {}))
+    paused = gaps & avoid
     library_only = gaps - paused
-    unresolved = {a for a, n in cov.items() if n < 2 and a not in gaps}
+    limited = {}
+    if level is not None:
+        for a, n in cov.items():
+            if n >= 2 or a in gaps or a in avoid:
+                continue
+            for_level = [e for e in lib.values() if a in worked(e) and suits_level(e, level)]
+            if any(lt.mode_for(e, p) for e in for_level):
+                continue  # a safe exercise exists, so this shortfall stays unresolved
+            without_injury = {k: v for k, v in p.items() if k != "avoid"}
+            if any(lt.mode_for(e, without_injury) for e in for_level):
+                # name only the injuries that rule these exercises out (all of them if it takes them together)
+                blame = [h for h in sorted(avoid)
+                         if any(lt.mode_for(e, dict(p, avoid={k: v for k, v in p["avoid"].items() if k != h}))
+                                for e in for_level)]
+                limited[a] = {"cause": "injury", "injuries": blame or sorted(avoid)}
+            else:
+                limited[a] = {"cause": "level", "injuries": []}
+    unresolved = {a for a, n in cov.items() if n < 2 and a not in gaps and a not in limited}
     return {
         "coverage": cov,
         "gaps": gaps,
         "paused": paused,
         "library_gaps": library_only,
+        "limited": limited,
         "unresolved": unresolved,
     }
 
 
 def repair_coverage(days, level, p, lib):
     """The agreed coverage check: any muscle group on fewer than 2 days gets an exercise added
-    on a day that fits its theme. Returns the added items."""
+    on a day that fits its theme. A move that works the group as its main area comes first;
+    a move that works it as a heavy helper is used only when there's none. Returns the added items."""
     added = []
     gaps = library_gaps(p, lib) | set(p.get("avoid", {}))
     for area in lt.COVERAGE_AREAS:
@@ -339,12 +368,13 @@ def repair_coverage(days, level, p, lib):
                 present = {i["id"] for i in day["items"]}
                 allowed_groups = THEME_GROUPS.get(day["theme"])
                 for c in lib.values():
-                    if (c["category"] != "strength" or c["id"] in present or area not in c["primary"]
+                    if (c["category"] != "strength" or c["id"] in present or area not in worked(c)
                             or not lt.mode_for(c, p) or (allowed_groups and c["group"] not in allowed_groups)
-                            or (level == "g" and c["difficulty"] != "beginner")):
+                            or not suits_level(c, level)):
                         continue
                     want = "beginner" if level == "g" else None
-                    score = (2 * (c["difficulty"] == want) - len(c["primary"]) - len(day["items"]) / 10)
+                    main_area = area in c["primary"]
+                    score = (10 * main_area + 2 * (c["difficulty"] == want) - len(c["primary"]) - len(day["items"]) / 10)
                     options.append((score, day, c))
             if not options:
                 break
@@ -360,38 +390,15 @@ MIN_STRENGTH_PER_SESSION = 3
 
 def fill_thin_sessions(days, level, p, lib):
     """The agreed fallback: a session left with too few exercises is topped up from other areas
-    (the least-trained areas that week first), never left thin."""
+    (the least-trained areas that week first). Gentle plans only get beginner moves here too;
+    if none fits, the session stays shorter rather than get a harder move."""
     filled = []
     for day in days:
         while sum(lib[i["id"]]["category"] == "strength" for i in day["items"]) < MIN_STRENGTH_PER_SESSION:
             week = coverage(days, lib)
             present = {i["id"] for i in day["items"]}
             options = [c for c in lib.values() if c["category"] == "strength" and c["id"] not in present
-                       and lt.mode_for(c, p)]
-            if not options:
-                break
-            c = min(options, key=lambda c: (min(week[a] for a in c["primary"] if a in week) if
-                                            any(a in week for a in c["primary"]) else 9,
-                                            c["difficulty"] != ("beginner" if level == "g" else c["difficulty"])))
-            kind = "reps" if c["format"] in ("reps", "per_side_reps") else "timed"
-            day["items"].append({"id": c["id"], "dose": REPAIR_DOSE[kind][level], "option": None, "note": None})
-            filled.append((day["name"], c["name"]))
-    return filled
-
-
-MIN_STRENGTH_PER_SESSION = 3
-
-
-def fill_thin_sessions(days, level, p, lib):
-    """The agreed fallback: a session left with too few exercises is topped up from other areas
-    (the least-trained areas that week first), never left thin."""
-    filled = []
-    for day in days:
-        while sum(lib[i["id"]]["category"] == "strength" for i in day["items"]) < MIN_STRENGTH_PER_SESSION:
-            week = coverage(days, lib)
-            present = {i["id"] for i in day["items"]}
-            options = [c for c in lib.values() if c["category"] == "strength" and c["id"] not in present
-                       and lt.mode_for(c, p)]
+                       and lt.mode_for(c, p) and suits_level(c, level)]
             if not options:
                 break
             c = min(options, key=lambda c: (min(week[a] for a in c["primary"] if a in week) if

@@ -3,6 +3,7 @@
 This is a software reference implementation of the written rules, not a clinical
 prescription. Exercise dose modifiers still require professional review.
 """
+import re
 from copy import deepcopy
 
 LEVELS = ("g", "m", "c")
@@ -50,6 +51,61 @@ def dose_policy(level, step, easier_week=False):
     if easier_week:
         return {"step_policy": policy, "week_policy": "one_set_fewer_per_exercise_minimum_1"}
     return {"step_policy": policy, "week_policy": "regular"}
+
+
+# Gentle guardrails (11 Nov 2026), pending the trainer's sign-off:
+# Decisions and pre-build (11 Nov 2026)/Gentle dose rules (trainer review).md
+GENTLE_CAPS = {"sets": 3, "reps": 12, "seconds": 30}
+_REPS = re.compile(r"^(\d+)x(\d+|AMRAP)$")
+_SECONDS = re.compile(r"^(\d+)x(\d+)s$")
+_MINUTES = re.compile(r"^(\d+)min$")
+
+
+def progressed_dose(dose, level, step, kind="strength", easier_week=False, cap=None):
+    """Apply a step's dose rule to one exercise's dose, such as "2x10", "2x20s" or "5min".
+
+    Step 1 is the template dose. Step 2 adds 2 reps or 10 seconds per set. Step 3 keeps
+    that and adds 1 set to the main (strength) exercises. An easier week takes one set
+    off, never below 1. Balance holds and cardio minutes have no step increase yet (their
+    own rules wait for the trainer); they only get the easier-week cut.
+
+    At Gentle no exercise goes over 3 sets, and no strength dose over 12 reps or 30
+    seconds, or a lower per-exercise cap from the trainer (cap = {"sets": .., "reps": ..,
+    "seconds": ..}). At the cap the dose holds. Gentle never uses "max" (AMRAP): that
+    raises an error.
+    """
+    if level not in LEVELS or type(step) is not int or step not in (1, 2, 3):
+        raise ValueError("invalid progression level or step")
+    if _MINUTES.match(dose):
+        return dose
+    timed = False
+    m = _REPS.match(dose)
+    if not m:
+        m, timed = _SECONDS.match(dose), True
+    if not m:
+        raise ValueError(f"unrecognised dose: {dose!r}")
+    sets, amount = int(m[1]), m[2]
+    if amount == "AMRAP":
+        if level == "g":
+            raise ValueError("Gentle doses are never 'max' (AMRAP)")
+        amount = None
+    else:
+        amount = int(amount)
+    if kind == "strength":
+        if step >= 2 and amount is not None:
+            amount += 10 if timed else 2
+        if step == 3:
+            sets += 1
+    if easier_week:
+        sets = max(1, sets - 1)
+    if level == "g":
+        caps = dict(GENTLE_CAPS)
+        for key, value in (cap or {}).items():
+            caps[key] = min(caps[key], value)
+        sets = min(sets, caps["sets"])
+        if kind == "strength":  # balance holds and cardio keep their own doses
+            amount = min(amount, caps["seconds" if timed else "reps"])
+    return f"{sets}x{'AMRAP' if amount is None else amount}{'s' if timed else ''}"
 
 
 def _down_one(state):

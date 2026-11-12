@@ -126,20 +126,21 @@ Marked **[OPEN, 11 Nov]** or **[OPEN, 9 Nov review]** where they appear. Fixed s
 2. **Pregnancy "Prefer not to say": decided 11 Nov.** It, or no answer, keeps the personal plan locked, with the library and lessons open; a declined answer is never a No. The v12 code already does this. The laptop health check now offers "Prefer not to say", with that note. Still for review: whether the gender routing could miss someone who may be pregnant (`Questionnaire.md` 1.2).
 3. **Code fixes (yours)**, details in `Plan engine.md` section 12 and `Decision Model/Reports/Model test report.md`:
    - **Unsafe warm-ups: fixed 12 Nov.** The short 10-minute warm-up and cool-down now go through the person's filters, and a plan with a disallowed move is never returned (0 of 367 test plans now).
-   - **No plan at all:** 13 of 400 test people get none because of a coverage shortfall after an injury.
+   - **No plan at all: fixed 12 Nov.** A muscle group left short by an injury gets a safe exercise added if one exists; otherwise it's paused and the plan says why. Everyone in the 400-person test who passes the safety gates now gets a plan (380).
    - **Missing answers: fixed 12 Nov** (Task 01). The picker checks every answer first and says what's missing or invalid, instead of crashing or treating a skipped answer as No.
    - **Answer names:** `birth_date` versus `date_of_birth`, plus the new `pregnancy_status`.
    - **Old messages are back:** the under-13 "use with a parent" message, a sleep note, "sore or hurt: slower ramp", the stale "goal focus" note, and a duplicated note.
-   - **Gentle:** top-ups can be non-beginner exercises, and the trimming order changed.
+   - **Gentle top-ups: fixed 12 Nov** (beginner moves only). Still to confirm: the trimming order changed.
    - **Wall and doorway:** the code treats them as always there, but they're now choices.
 4. **Gentle limits: checked 12 Nov.** `Plan templates/Gentle dose check (12 Nov 2026).md` lists every Gentle dose, its Step 2 and Step 3, and its cap.
    - **Fixed:** Seated heel raise 1×15 → 1×12. Nothing is over the caps now.
-   - **Your code:** cap Step 2 and Step 3 (12 reps, 30 seconds, 3 sets), including the doses from swaps and top-ups.
+   - **Code: done 12 Nov.** `progressed_dose()` in `weekly_progression.py` applies Steps 2 and 3 and holds at 12 reps, 30 seconds and 3 sets, for every exercise including swaps and top-ups.
    - **Your trainer:** confirm the caps; decide whether the three doses already at 12 reps should start at 10; and rename or replace "Bottle side raise", since V1 has no bottles.
 5. **1-day plans: designed 12 Nov.**
    - Standard and 65+ one-session plans at all 3 levels, tried on a copy: they fit their target lengths and cover all 9 areas.
    - The days question offers 1 on the screens and in the Questionnaire.
    - Waiting on your code: add the designs to `templates.json`, set the coverage target to min(2, days), let the picker accept 1 day, and add the "2 or more days do more" note.
+   - **Checked again 12 Nov, not implemented** (waiting for trainer approval): through today's fixed picker, 900 of 900 trial cases got a safe plan. But `std-1-gentle` and `std-1-challenging` don't train the lower back as written; the picker adds Superman hold on its own. Your trainer should put a lower-back move in those two designs. Details in the proposal file.
    - Details: `Plan templates/1-day plans (proposal, 12 Nov 2026).md`.
 6. **Parent checkbox wording:** needs legal review (NDPA), and so does whether a checkbox is enough.
 7. **Easier week:** the code makes every 4th week on a step easier (weeks 4, 8, 12…). Confirm.

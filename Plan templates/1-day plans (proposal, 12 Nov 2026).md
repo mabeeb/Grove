@@ -92,6 +92,22 @@ Swaps worked as usual. For example, with no table or backpack, the beginner got 
    - the 1-day plan has the note;
    - the points for one session are 60.
 
+## Checked again after the fixes (12 Nov 2026, later): not implemented
+
+These designs are still **not in `templates.json`**. They wait for your trainer's approval. The check below ran on a scratch copy only.
+
+- **Through today's fixed picker:** 900 of 900 trial cases got a plan. That's 5 test users × 3 starting levels × 10, 20, 30 and 45 minutes × no injury or each of 14 injuries.
+  - No move the person's answers rule out, warm-ups included.
+  - No muscle group short without a stated reason.
+  - No harder-than-beginner move at Gentle, and no dose over the Gentle caps at Steps 1, 2 or 3.
+  - Every session fits its time, and every plan has the "2 or more days" note.
+- **Correction to "cover all 9 areas" above:** that was measured after the picker's automatic repair. **As written, `std-1-gentle` and `std-1-challenging` don't train the lower back:** it only gets light or medium help, from Wall angel and Glute bridge, or from Squat, Backpack row and Plank. The picker then adds Superman hold on its own, so the person's session differs from the reviewed design. In the Gentle plan, that takes the session to about 21.6 minutes, against its 10 to 20 minute target.
+  - **For your trainer:** add a lower-back move to those two designs (for example Superman hold, with a Gentle and a Challenging dose), or pick another.
+- **The code changes listed above are confirmed.** Also needed:
+  - the new answer check (`validate_answers`) must accept `days` = 1;
+  - two tests change with it: `test_time_fit.py` counts 9 groups on 2 or more days, and `test_validate_answers.py` expects 1 day to be invalid;
+  - the `limited` and `unresolved` checks in `coverage_report` use the same min(2, days) rule.
+
 ## Also updated (12 Nov)
 
 - `Questionnaire.md` 5.3: days 1 to 5.
