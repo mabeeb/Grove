@@ -131,7 +131,7 @@ Marked **[OPEN, 11 Nov]** or **[OPEN, 9 Nov review]** where they appear. Fixed s
    - **Answer names:** `birth_date` versus `date_of_birth`, plus the new `pregnancy_status`.
    - **Old messages are back:** the under-13 "use with a parent" message, a sleep note, "sore or hurt: slower ramp", the stale "goal focus" note, and a duplicated note.
    - **Gentle top-ups: fixed 12 Nov** (beginner moves only). Still to confirm: the trimming order changed.
-   - **Wall and doorway:** the code treats them as always there, but they're now choices.
+   - **Wall and doorway: fixed 12 Nov.** They're used only when ticked, and a plan short of a muscle group for lack of items says which items would help. To decide: show Wall and Doorway already ticked on Where and when?
 4. **Gentle limits: checked 12 Nov.** `Plan templates/Gentle dose check (12 Nov 2026).md` lists every Gentle dose, its Step 2 and Step 3, and its cap.
    - **Fixed:** Seated heel raise 1×15 → 1×12. Nothing is over the caps now.
    - **Code: done 12 Nov.** `progressed_dose()` in `weekly_progression.py` applies Steps 2 and 3 and holds at 12 reps, 30 seconds and 3 sets, for every exercise including swaps and top-ups.

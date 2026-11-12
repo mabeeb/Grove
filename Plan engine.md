@@ -79,10 +79,10 @@ Each exercise's tags are in `Exercise library/exercises.json`, and the filters l
 | Small indoor space | anything needing more than about 2 × 1 m | n/a |
 | Indoors only (either indoor answer, or "embarrassed") | outdoor walks and jogs | n/a |
 | Quiet (or "embarrassed") | high impact and noisy moves | n/a |
-| Equipment checklist | anything needing an item they don't have (a wall and doorway are assumed) | n/a |
+| Equipment checklist | anything needing an item they don't have (since 12 Nov this includes a wall and a doorway) | n/a |
 | Injury at sign-up, or pain in the check-in | every exercise loading that area, as main mover or helper | n/a |
 
-**Equipment IDs (V1, decided 11 Nov 2026):** `sturdy_chair`, `wall`, `table_or_counter`, `doorway`, `stable_step` and `backpack`; no bottles, dumbbells or bands in V1, and `backpack_or_bottles` needs the backpack. The 9 Nov list (`bottles`, `dumbbells`, `resistance_bands`) is kept for a later version. **Before 11 Nov:** `sturdy_chair`, `table_or_counter`, `stable_step`, `backpack`, `bottles`, `dumbbells`, and `resistance_bands` are separate checklist choices. An exercise requiring an item is eligible only when that item is checked. `none` is exclusive and means no optional equipment; a wall and doorway are assumed. Equipment availability never overrides another safety or age/ability filter.
+**Equipment IDs (V1, decided 11 Nov 2026):** `sturdy_chair`, `wall`, `table_or_counter`, `doorway`, `stable_step` and `backpack`; no bottles, dumbbells or bands in V1, and `backpack_or_bottles` needs the backpack. The 9 Nov list (`bottles`, `dumbbells`, `resistance_bands`) is kept for a later version. **Before 11 Nov:** `sturdy_chair`, `table_or_counter`, `stable_step`, `backpack`, `bottles`, `dumbbells`, and `resistance_bands` are separate checklist choices. An exercise requiring an item is eligible only when that item is checked. `none` is exclusive and means no optional equipment. A wall and a doorway were assumed before 11 Nov; since then they're choices, used only when ticked (in the code since 12 Nov). Equipment availability never overrides another safety or age/ability filter.
 
 ## 5. Swaps, coverage check, and fallback
 
@@ -253,8 +253,9 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - **[OPEN] Bottle side raise:** still in three 65+ Gentle plans, but V1 has no bottles. Your trainer renames or replaces it.
   - **[FIXED, 12 Nov] Top-ups:** `fill_thin_sessions` gives Gentle plans beginner moves only; if none fits, the session stays shorter. (It had added Lying leg raise or Pike push-up to 8 Gentle plans.) Its duplicate copy is removed.
 - **[OPEN, 11 Nov] Trimming order:** v12 removed "cut from the end of the session first", so main exercises may be cut first. Check that's intended.
-- **[OPEN, 11 Nov] Equipment code and text:**
-  - The code still treats wall and doorway as always there; the 11 Nov list offers them as choices.
+- **Equipment code and text:**
+  - **[FIXED, 12 Nov]** Wall and doorway are used only when ticked (`library_tools.ALWAYS_AVAILABLE` is empty). When a muscle group is short only because of missing items, the plan names the items that would help, e.g. "the exercises for it at your level need a backpack, or a table or counter, or a wall. If you have one, tick it in Where and when". The test users and the 400-person test tick wall and doorway for people who own items; the "no items" people tick nothing. The checkers' "NoItems" and "ChairOnly" profiles now tick wall and doorway, as their descriptions meant, and the library check has a new "NothingTicked" column: with nothing ticked there's no arm exercise at all, and chest, shoulders and thighs are thin. Tests: `Plan templates/test_wall_and_doorway.py`.
+  - **[OPEN, 12 Nov] For you:** most people have a wall, and someone who forgets to tick it loses wall push-ups. Consider showing Wall and Doorway already ticked on Where and when, so people untick them only if they don't have one.
   - Some approved exercise cautions in `exercises.json` still say "Load with books or water bottles". Ask your trainer to reword them for the backpack.
 - **[OPEN, 9 Nov review] Easier-week cadence:** the code makes every 4th week on a step easier (weeks 4, 8, 12…) when a step is held longer. Confirm this is intended.
 - **"Make it harder"** (rule B, 11 Nov 2026): a pending request that starts only at an allowed step-up; see section 7. Not built yet.

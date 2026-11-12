@@ -3,7 +3,8 @@
   "users": [
     {
       "id": "baseline-adult-10m",
-      "name": "Baseline adult", "gender": "male",
+      "name": "Baseline adult",
+      "gender": "male",
       "birth_date": "1990-01-01",
       "red_flags": [],
       "cleared_by_doctor": false,
@@ -22,7 +23,9 @@
       "quiet": false,
       "equipment": [
         "sturdy_chair",
-        "backpack"
+        "backpack",
+        "wall",
+        "doorway"
       ],
       "injury_areas": [],
       "minutes": 10,
@@ -68,7 +71,9 @@
         "sturdy_chair",
         "table_or_counter",
         "stable_step",
-        "backpack"
+        "backpack",
+        "wall",
+        "doorway"
       ],
       "quiet": false,
       "days": 4,
@@ -145,7 +150,9 @@
       "where": "indoor_room",
       "equipment": [
         "sturdy_chair",
-        "table_or_counter"
+        "table_or_counter",
+        "wall",
+        "doorway"
       ],
       "quiet": false,
       "days": 3,
@@ -186,7 +193,9 @@
         "sturdy_chair",
         "table_or_counter",
         "stable_step",
-        "backpack"
+        "backpack",
+        "wall",
+        "doorway"
       ],
       "quiet": false,
       "days": 4,
@@ -229,7 +238,9 @@
       "equipment": [
         "sturdy_chair",
         "table_or_counter",
-        "backpack"
+        "backpack",
+        "wall",
+        "doorway"
       ],
       "quiet": false,
       "days": 3,
@@ -269,7 +280,9 @@
       "where": "anywhere",
       "equipment": [
         "sturdy_chair",
-        "backpack"
+        "backpack",
+        "wall",
+        "doorway"
       ],
       "quiet": false,
       "days": 3,
@@ -309,7 +322,9 @@
       "where": "anywhere",
       "equipment": [
         "sturdy_chair",
-        "backpack"
+        "backpack",
+        "wall",
+        "doorway"
       ],
       "quiet": false,
       "days": 3,
@@ -346,7 +361,9 @@
       "start_intensity": "very_gentle",
       "where": "small_indoor",
       "equipment": [
-        "sturdy_chair"
+        "sturdy_chair",
+        "wall",
+        "doorway"
       ],
       "quiet": false,
       "days": 2,

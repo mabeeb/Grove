@@ -45,8 +45,9 @@ WEIGHTS = {"light", "medium", "heavy"}
 EQUIPMENT = {"wall", "table_or_counter", "sturdy_chair", "stable_step", "backpack",
              "backpack_or_bottles", "doorway"}
 FLOOR_POSITIONS = {"plank", "kneeling", "all_fours", "face_down", "on_back", "side_lying"}
-ALWAYS_AVAILABLE = {"wall", "doorway"}  # every home has these
-ALWAYS_AVAILABLE = {"wall", "doorway"}  # every home has these
+# 11 Nov 2026: wall and doorway are choices on the equipment question, so like every other
+# item they are used only when the person ticks them. Nothing is assumed any more.
+ALWAYS_AVAILABLE = set()
 BALANCE_ORDER = {"low": 0, "medium": 1, "high": 2}
 REQUIRED = ["id", "name", "category", "roles", "group", "family", "rank", "difficulty",
             "primary", "secondary", "position", "floor_work", "balance", "balance_supported",
@@ -84,8 +85,9 @@ PROFILES = [
     ("Frail+knee", "Frail 82-year-old with moderately sore knees", {"age65": True, "no_floor": True, "no_one_leg": True, "avoid": {"knees": "moderate"}}),
     ("Preg", "Pregnant, second trimester", {"pregnant_after_t1": True}),
     ("Shoulder", "Adult with shoulder pain", {"avoid": {"shoulders": "pain"}}),
-    ("NoItems", "No household items at all (only walls and floor)", {"equipment": set()}),
-    ("65+NoChair", "65+ with no sturdy chair or other items", {"age65": True, "equipment": set()}),
+    ("NoItems", "No household items: ticks only Wall and Doorway", {"equipment": {"wall", "doorway"}}),
+    ("65+NoChair", "65+ with no sturdy chair or other items: ticks only Wall and Doorway", {"age65": True, "equipment": {"wall", "doorway"}}),
+    ("NothingTicked", "Ticked nothing at all, not even a wall or doorway", {"equipment": set()}),
 ]
 # Check-in levels: mild = main movers only; moderate = plus heavy helpers; pain (or strong) = every helper.
 

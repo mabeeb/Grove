@@ -2,7 +2,7 @@ check_in,status,changes_today,offer_go_lighter,professional_advice
 "Fine, energy 4",unchanged,,False,False
 Energy 1,unchanged,,True,False
 Mild soreness: arms and elbows,unchanged,,False,False
-Strong soreness: arms and elbows,adjustment_required,Wall push-up: replace_or_drop; Backpack row: replace_or_drop,False,False
-Knee pain for 8 days,adjustment_required,Sit to stand (chair squat): replace_or_drop,False,True
+Strong soreness: arms and elbows,adjustment_required,Backpack overhead press: replace_or_drop; Backpack row: replace_or_drop; Knee push-up: replace_or_drop,False,False
+Knee pain for 8 days,adjustment_required,Sit to stand (chair squat): replace_or_drop; Knee push-up: replace_or_drop,False,True
 Unwell,rest_recommended,,,False
 Something else feels wrong,safety_stop,,,False

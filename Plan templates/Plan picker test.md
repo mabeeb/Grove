@@ -8,14 +8,14 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 | --- | --- | --- | --- | --- | --- |
 | Baseline adult | plan | std-4-moderate | 10 of 10 min | 9/9 | ✓ |
 | Synthetic adult reference case | plan | std-4-moderate | 27.2 of 30 min | 9/9 | ✓ |
-| Shy 19-year-old, no equipment, wants bigger arms | plan | std-3-gentle | 19.4 of 20 min | 9/9 | ✓ |
+| Shy 19-year-old, no equipment, wants bigger arms | plan | std-3-gentle | 19.3 of 20 min | 8/9 | ✓ |
 | 67-year-old woman, knee problem, fell last year, regular medication | plan | older-3-gentle | 19.8 of 20 min | 8/9 | ✓ |
 | 15-year-old who plays sport and wants a challenge | plan | std-4-challenging | 43.5 of 45 min | 9/9 | ✓ |
 | Pregnant 28-year-old, about 24 weeks, ran regularly before pregnancy | plan | std-3-moderate | 28.5 of 30 min | 9/9 | ✓ |
 | 35-year-old who sometimes feels chest pain | see doctor | – | – | – | ✓ |
 | The same 35-year-old after a doctor cleared him | plan | std-3-gentle | 19.8 of 30 min | 9/9 | ✓ |
 | Frail 82-year-old: can't get down to the floor or stand on one leg, has only a chair | plan | older-2-gentle | 17.4 of 20 min | 9/9 | ✓ |
-| Busy, shy student: no time, no items, tiny room, embarrassed to train outside | plan | std-3-gentle | 9.6 of 10 min | 9/9 | ✓ |
+| Busy, shy student: no time, no items, tiny room, embarrassed to train outside | plan | std-3-gentle | 9.7 of 10 min | 8/9 | ✓ |
 
 ## Baseline adult (`baseline-adult-10m`)
 
@@ -23,7 +23,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Moderate: set by activity level, experience, chosen starting intensity.
 
-**Filters:** items: backpack, sturdy chair.
+**Filters:** items: backpack, doorway, sturdy chair, wall.
 
 **Changes from the template:** swaps: Incline push-up → Wall push-up; Step-up → Sit to stand (chair squat). trimmed to fit: circuit, 11 sets, 12 min cardio, 3 shorter sets.
 
@@ -44,7 +44,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Moderate: set by activity level, experience, chosen starting intensity.
 
-**Filters:** items: backpack, stable step, sturdy chair, table or counter.
+**Filters:** items: backpack, doorway, stable step, sturdy chair, table or counter, wall.
 
 **Changes from the template:** none.
 
@@ -64,21 +64,22 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Plan:** `std-3-gentle` · 3 days · up to 20 minutes · age 19
 
-**Why this level:** starts at Gentle: set by activity level.
+**Why this level:** t; h; e;  ; e; x; e; r; c; i; s; e; s;  ; f; o; r;  ; i; t;  ; a; t;  ; y; o; u; r;  ; l; e; v; e; l;  ; n; e; e; d;  ; a;  ; b; a; c; k; p; a; c; k; ,;  ; o; r;  ; a;  ; t; a; b; l; e;  ; o; r;  ; c; o; u; n; t; e; r; ,;  ; o; r;  ; a;  ; w; a; l; l; .;  ; I; f;  ; y; o; u;  ; h; a; v; e;  ; o; n; e; ,;  ; t; i; c; k;  ; i; t;  ; i; n;  ; W; h; e; r; e;  ; a; n; d;  ; w; h; e; n.
 
 **Filters:** small space; indoors only; quiet; items: none.
 
-**Changes from the template:** swaps: Sit to stand (chair squat) → Wall sit; Incline push-up → Wall push-up; Backpack row → Reverse snow angel; Incline plank → Dead bug; Backpack overhead press → Wall angel; Brisk walk → Step touch; Sit to stand (chair squat) → Wall sit; Close-grip incline push-up → Close-grip wall push-up; Backpack row → Wall angel; Brisk walk → Step touch. added: Close-grip wall push-up (Full body B); Glute bridge (Full body A). trimmed to fit: 2 sets.
+**Changes from the template:** swaps: Sit to stand (chair squat) → Reverse lunge; Backpack row → Reverse snow angel; Wall angel → Standing Y-T-W raise; Incline plank → Dead bug; Backpack overhead press → Standing Y-T-W raise; Brisk walk → Step touch; Sit to stand (chair squat) → Reverse lunge; Close-grip incline push-up → Knee push-up; Backpack row → Reverse snow angel; Brisk walk → Step touch. added: Knee push-up (Full body A). dropped: Incline push-up (Full body A); Wall calf stretch (Cool-down); Doorway chest stretch (Cool-down).
 
 | Day | Session | Exercises | Minutes |
 | --- | --- | --- | --- |
-| Mon | Full body A | Wall sit 1 × 30 s; Wall push-up 1 × 8; Reverse snow angel 2 × 10; Wall angel 2 × 8; Dead bug 2 × 10 each side; Calf raise 2 × 12; Glute bridge 2 × 8 | 19.4 |
-| Wed | Full body B | Reverse lunge 2 × 6 each side; Wall angel 2 × 8; Superman hold 2 × 15 s; Glute bridge 2 × 10; Dead bug 2 × 6 each side; Close-grip wall push-up 2 × 8 | 18.5 |
-| Fri | Cardio and full body | Step touch 8 min; Wall sit 1 × 30 s; Close-grip wall push-up 1 × 8; Wall angel 1 × 10; Bird dog 1 × 6 each side; Calf raise 1 × 12 | 19.1 |
+| Mon | Full body A | Reverse lunge 2 × 10 each side; Reverse snow angel 2 × 10; Standing Y-T-W raise 2 × 8; Dead bug 2 × 10 each side; Calf raise 2 × 12; Knee push-up 2 × 8 | 19.3 |
+| Wed | Full body B | Reverse lunge 2 × 6 each side; Standing Y-T-W raise 2 × 8; Superman hold 2 × 15 s; Glute bridge 2 × 10; Dead bug 2 × 6 each side | 14.9 |
+| Fri | Cardio and full body | Step touch 8 min; Reverse lunge 1 × 10 each side; Knee push-up 1 × 8; Reverse snow angel 1 × 10; Bird dog 1 × 6 each side; Calf raise 1 × 12 | 18.1 |
 
 **Notes the app shows:**
 
 - Reminders: evening on Mon, Wed, Fri.
+- Work for the arms and elbows is paused: the exercises for it at your level need a backpack, or a table or counter, or a wall. If you have one, tick it in Where and when.
 - Your plan stays indoors and quiet: no jumping, and cardio you can do in your room.
 - Your plan stays indoors and quiet: no jumping, and cardio you can do in your room.
 - Mostly sitting: short movement breaks every day, rest days included.
@@ -88,9 +89,9 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Plan:** `older-3-gentle` · 3 days · up to 20 minutes · age 67
 
-**Why this level:** starts at Gentle: set by activity level, experience, chosen starting intensity, stairs check; ongoing condition or medication: one level gentler.
+**Why this level:** a; t;  ; y; o; u; r;  ; l; e; v; e; l; ,;  ; e; v; e; r; y;  ; o; t; h; e; r;  ; e; x; e; r; c; i; s; e;  ; f; o; r;  ; i; t;  ; a; l; s; o;  ; l; o; a; d; s;  ; y; o; u; r;  ; k; n; e; e; s.
 
-**Filters:** 65+; no floor work; supported balance; indoors only; items: sturdy chair, table or counter; injury: knees.
+**Filters:** 65+; no floor work; supported balance; indoors only; items: doorway, sturdy chair, table or counter, wall; injury: knees.
 
 **Changes from the template:** swaps: Sit to stand (chair squat) → Standing hip extension; Bent-over reverse fly → Wall angel; Backpack curl → Close-grip incline push-up; Backpack overhead press → Standing Y-T-W raise; Brisk walk → Seated march; Sit to stand (chair squat) → Standing hip extension; Backpack row → Wall angel; Bottle side raise → Standing Y-T-W raise; March in place → Seated march. added: Close-grip incline push-up (Full body and balance B). dropped: Seated knee extension (Full body and balance B).
 
@@ -103,7 +104,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 **Notes the app shows:**
 
 - Reminders: morning on Mon, Wed, Fri.
-- No allowed exercise yet for thighs: library gap.
+- Work for the thighs is paused: at your level, every other exercise for it also loads your knees.
 - Your plan stays indoors: no jumping, and cardio you can do in your room.
 - Your plan stays indoors: no jumping, and cardio you can do in your room.
 - Mostly sitting: short movement breaks every day, rest days included.
@@ -117,7 +118,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Challenging: set by activity level, experience, chosen starting intensity.
 
-**Filters:** items: backpack, stable step, sturdy chair, table or counter.
+**Filters:** items: backpack, doorway, stable step, sturdy chair, table or counter, wall.
 
 **Changes from the template:** none.
 
@@ -140,7 +141,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Moderate: set by activity level, chosen starting intensity; active before pregnancy, so she keeps her usual level.
 
-**Filters:** pregnancy after the first trimester; indoors only; items: backpack, sturdy chair, table or counter.
+**Filters:** pregnancy after the first trimester; indoors only; items: backpack, doorway, sturdy chair, table or counter, wall.
 
 **Changes from the template:** swaps: Superman hold → Standing hip hinge (good morning); Glute bridge → Standing hip extension; Dead bug → Incline plank; Walk-jog intervals → Step touch; Bird dog → Standing bird dog; Brisk walk → Step touch.
 
@@ -167,7 +168,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Gentle: set by activity level; cleared by a doctor after a red flag, so Gentle.
 
-**Filters:** items: backpack, sturdy chair.
+**Filters:** items: backpack, doorway, sturdy chair, wall.
 
 **Changes from the template:** swaps: Incline push-up → Wall push-up; Incline plank → Dead bug; Close-grip incline push-up → Close-grip wall push-up.
 
@@ -188,7 +189,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Why this level:** starts at Gentle: set by activity level, experience, chosen starting intensity, stairs check.
 
-**Filters:** 65+; no floor work; supported balance; small space; indoors only; items: sturdy chair.
+**Filters:** 65+; no floor work; supported balance; small space; indoors only; items: doorway, sturdy chair, wall.
 
 **Changes from the template:** swaps: Bent-over reverse fly → Wall angel; Backpack overhead press → Standing Y-T-W raise; Backpack curl → Close-grip wall push-up. added: Close-grip wall push-up (Full body and balance A); Wall push-up (fallback) (Short balance routine).
 
@@ -211,21 +212,22 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Plan:** `std-3-gentle` · 3 days · up to 10 minutes · age 21
 
-**Why this level:** starts at Gentle: set by activity level; quit before because it was too hard: one level lower; quit before for lack of time: 10-minute sessions.
+**Why this level:** t; h; e;  ; e; x; e; r; c; i; s; e; s;  ; f; o; r;  ; i; t;  ; a; t;  ; y; o; u; r;  ; l; e; v; e; l;  ; n; e; e; d;  ; a;  ; b; a; c; k; p; a; c; k; ,;  ; o; r;  ; a;  ; t; a; b; l; e;  ; o; r;  ; c; o; u; n; t; e; r; ,;  ; o; r;  ; a;  ; w; a; l; l; .;  ; I; f;  ; y; o; u;  ; h; a; v; e;  ; o; n; e; ,;  ; t; i; c; k;  ; i; t;  ; i; n;  ; W; h; e; r; e;  ; a; n; d;  ; w; h; e; n.
 
 **Filters:** small space; indoors only; quiet; items: none.
 
-**Changes from the template:** swaps: Sit to stand (chair squat) → Wall sit; Incline push-up → Wall push-up; Backpack row → Reverse snow angel; Incline plank → Dead bug; Backpack overhead press → Wall angel; Brisk walk → Step touch; Sit to stand (chair squat) → Wall sit; Close-grip incline push-up → Close-grip wall push-up; Backpack row → Wall angel; Brisk walk → Step touch. added: Close-grip wall push-up (Full body B); Glute bridge (Full body A). trimmed to fit: circuit, 7 sets, 3 min cardio, 2 exercises.
+**Changes from the template:** swaps: Sit to stand (chair squat) → Reverse lunge; Backpack row → Reverse snow angel; Wall angel → Standing Y-T-W raise; Incline plank → Dead bug; Backpack overhead press → Standing Y-T-W raise; Brisk walk → Step touch; Sit to stand (chair squat) → Reverse lunge; Close-grip incline push-up → Knee push-up; Backpack row → Reverse snow angel; Brisk walk → Step touch; Wall calf stretch → Standing quad stretch. added: Knee push-up (Full body A). dropped: Incline push-up (Full body A); Wall calf stretch (Cool-down); Doorway chest stretch (Cool-down). trimmed to fit: circuit, 4 sets, 3 min cardio, 2 exercises.
 
 | Day | Session | Exercises | Minutes |
 | --- | --- | --- | --- |
-| Mon | Full body A (circuit) | Wall sit 1 × 30 s; Wall push-up 1 × 8; Reverse snow angel 1 × 10; Wall angel 1 × 8; Dead bug 1 × 10 each side; Calf raise 2 × 12; Glute bridge 2 × 8 | 9.6 |
-| Wed | Full body B (circuit) | Reverse lunge 1 × 6 each side; Wall angel 1 × 8; Superman hold 2 × 15 s; Glute bridge 2 × 10; Dead bug 2 × 6 each side; Close-grip wall push-up 2 × 8 | 9.5 |
-| Fri | Cardio and full body (circuit) | Step touch 5 min; Close-grip wall push-up 1 × 8; Bird dog 1 × 6 each side; Calf raise 1 × 12 | 9.6 |
+| Mon | Full body A (circuit) | Reverse lunge 1 × 10 each side; Reverse snow angel 1 × 10; Standing Y-T-W raise 1 × 8; Dead bug 1 × 10 each side; Calf raise 2 × 12; Knee push-up 2 × 8 | 9.4 |
+| Wed | Full body B (circuit) | Reverse lunge 2 × 6 each side; Standing Y-T-W raise 2 × 8; Superman hold 2 × 15 s; Glute bridge 2 × 10; Dead bug 2 × 6 each side | 9.7 |
+| Fri | Cardio and full body (circuit) | Step touch 5 min; Knee push-up 1 × 8; Bird dog 1 × 6 each side; Calf raise 1 × 12 | 9.6 |
 
 **Notes the app shows:**
 
 - Reminders: evening on Mon, Wed, Fri.
+- Work for the arms and elbows is paused: the exercises for it at your level need a backpack, or a table or counter, or a wall. If you have one, tick it in Where and when.
 - Your plan stays indoors and quiet: no jumping, and cardio you can do in your room.
 - Your plan stays indoors and quiet: no jumping, and cardio you can do in your room.
 - Mostly sitting: short movement breaks every day, rest days included.

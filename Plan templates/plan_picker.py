@@ -39,6 +39,8 @@ EXPERIENCE = {"never": "g", "tried_and_stopped": "m", "on_and_off": "m", "consis
 INTENSITY = {"very_gentle": "g", "moderate": "m", "challenging": "c"}
 ACTIVE_BEFORE_PREGNANCY = {"regular_cardio", "regular_strength", "both"}
 ISO_CALENDAR_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ITEM_NAMES = {"wall": "a wall", "doorway": "a doorway", "table_or_counter": "a table or counter",
+              "sturdy_chair": "a sturdy chair", "stable_step": "a step", "backpack": "a backpack"}
 
 
 def age_on(u, today):
@@ -389,13 +391,20 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
     if paused:
         notes.append(f"Work for the {', '.join(lt.label(a) for a in paused)} is paused to protect your {hurt}. "
                      "Everything else keeps going.")
-    elif gaps:
-        notes.append(f"No allowed exercise yet for {', '.join(lt.label(a) for a in sorted(gaps))}: library gap.")
+    elif coverage["library_gaps"]:
+        notes.append(f"No allowed exercise yet for {', '.join(lt.label(a) for a in sorted(coverage['library_gaps']))}: "
+                     "library gap.")
     for area, info in sorted(limited.items()):
         how = "is paused" if cov[area] == 0 else "is on 1 day a week instead of 2"
         because = " and ".join(lt.label(h) for h in info["injuries"])
-        why = (f"at your level, every other exercise for it also loads your {because}" if info["cause"] == "injury"
-               else "the other exercises for it are above Gentle; they're added when you move up a level")
+        if info["cause"] == "injury":
+            why = f"at your level, every other exercise for it also loads your {because}"
+        elif info["cause"] == "equipment":
+            options = ", or ".join(" and ".join(ITEM_NAMES.get(i, i) for i in s) for s in info["needs"])
+            why = (f"the exercises for it at your level need {options}. If you have one, tick it in "
+                   "Where and when")
+        else:
+            why = "the other exercises for it are above Gentle; they're added when you move up a level"
         notes.append(f"Work for the {lt.label(area)} {how}: {why}.")
     if prof.get("quiet") or prof.get("no_outdoor"):
         where = "indoors and quiet" if prof.get("quiet") else "indoors"

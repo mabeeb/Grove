@@ -119,6 +119,8 @@ def make_person(rng, i):
     u["where"] = rng.choice(["small_indoor", "indoor_room", "outside", "anywhere"])
     items = sorted(EQUIPMENT_OPTIONS - {"none"})
     u["equipment"] = ["none"] if rng.random() < 0.25 else rng.sample(items, rng.randint(1, len(items)))
+    if u["equipment"] != ["none"]:  # people with items at home tick the wall and doorway too (11 Nov list)
+        u["equipment"] = u["equipment"] + ["wall", "doorway"]
     u["quiet"] = rng.random() < 0.3
     u["days"] = rng.choice([2, 3, 4, 5])
     u["minutes"] = rng.choice([10, 20, 30, 45])

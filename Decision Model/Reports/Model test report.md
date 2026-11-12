@@ -8,7 +8,7 @@ This report runs the decision model the way the app will: questionnaire answers 
 
 | Suite | Tests | Result |
 | --- | --- | --- |
-| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 84 | pass |
+| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 88 | pass |
 | Daily check-in and weekly progression | 49 | pass |
 
 ## 2. 400 made-up people through the plan picker
@@ -36,7 +36,7 @@ People without a plan are mostly the safety gates working: red flags without cle
 
 ## 3. Is every plan personal, or copy and paste?
 
-380 plans came out as **286 different weeks**. A week counts as different if any exercise, dose, day or circuit differs. 233 people have a week nobody else got; 147 share a week with at least one other person.
+380 plans came out as **288 different weeks**. A week counts as different if any exercise, dose, day or circuit differs. 236 people have a week nobody else got; 144 share a week with at least one other person.
 
 Sharing a week is expected when two people's answers lead to the same template and no filter changes it (for example two healthy adults who both picked Gentle, 3 days, 20 minutes and have the same items). The largest shared groups:
 
@@ -45,8 +45,8 @@ Sharing a week is expected when two people's answers lead to the same template a
 | 7 | std-4-gentle | 20, 30, 45 min | same swaps |
 | 6 | std-3-gentle | 20, 30, 45 min | same swaps |
 | 6 | std-2-gentle | 20, 30, 45 min | same swaps |
-| 6 | std-5-gentle | 30, 45 min | same swaps |
 | 5 | std-4-gentle | 20, 30 min | same swaps |
+| 4 | std-5-gentle | 20, 30, 45 min | no filters changed the template |
 
 ### Change one answer, see what happens
 
@@ -54,18 +54,18 @@ One base person (28-year-old man, lightly active, never trained, 3 days × 30 mi
 
 | Changed answer | Plan changed? | What changed |
 | --- | --- | --- |
-| 3 days → 5 days | yes | template std-3-gentle → std-5-gentle; 1 exercises in, 1 out; longest session 19.8 → 20.4 min |
-| 30 minutes → 10 minutes | yes | longest session 19.8 → 9.7 min |
-| Activity light → regular, experience consistent, wants challenging | yes | template std-3-gentle → std-3-challenging; 7 exercises in, 8 out; longest session 19.8 → 28.8 min |
-| Chair and backpack → no items | yes | 2 exercises in, 3 out; longest session 19.8 → 21.9 min |
+| 3 days → 5 days | yes | template std-3-gentle → std-5-gentle; 1 exercises in, 1 out; longest session 22.4 → 22.9 min |
+| 30 minutes → 10 minutes | yes | 0 exercises in, 1 out; longest session 22.4 → 9.7 min |
+| Activity light → regular, experience consistent, wants challenging | yes | template std-3-gentle → std-3-challenging; 7 exercises in, 8 out; longest session 22.4 → 29.2 min |
+| Chair and backpack → no items | yes | 1 exercises in, 4 out; longest session 22.4 → 19.3 min |
 | Needs quiet workouts | no | expected: this Gentle plan has no noisy or jumping moves to remove |
 | Small indoor space | yes | 1 exercises in, 1 out |
-| Knee injury | yes | 3 exercises in, 4 out |
-| Can't get down to the floor | yes | 3 exercises in, 4 out |
-| Age 28 → 70 | yes | template std-3-gentle → older-3-gentle; 10 exercises in, 7 out; longest session 19.8 → 19.4 min |
+| Knee injury | yes | 3 exercises in, 5 out; longest session 22.4 → 19.3 min |
+| Can't get down to the floor | yes | 3 exercises in, 5 out; longest session 22.4 → 20.3 min |
+| Age 28 → 70 | yes | template std-3-gentle → older-3-gentle; 9 exercises in, 7 out; longest session 22.4 → 19.9 min |
 | Age 28 → 15 | no | expected: the teen rule only changes 'max' sets, and Gentle has none |
 | Woman, 20 weeks pregnant | yes | 4 exercises in, 4 out |
-| Quit before: no time | yes | longest session 19.8 → 9.7 min |
+| Quit before: no time | yes | 0 exercises in, 1 out; longest session 22.4 → 9.7 min |
 | Sleep poor and under 6 hours | no | expected: sleep never changes the plan |
 
 Every "no" is expected. Sleep is meant to change nothing: since 8 Nov it's kept for the person's own history only.
@@ -86,9 +86,9 @@ Numbers for the 24 templates as written, then for the 400 people's finished week
 
 | Level | Weeks | Sets per session | Exercises per session | 'Max' sets | Most sets on one exercise | Longest timed set (s) | Beginner exercises % | Minutes per session |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gentle | 300 | 7.5 | 4.8 | 0 | 2 | 45 | 100.0 | 14.0 |
-| Moderate | 68 | 8.6 | 5.0 | 72 | 3 | 60 | 90.3 | 17.9 |
-| Challenging | 12 | 10.4 | 4.9 | 14 | 4 | 60 | 70.5 | 23.9 |
+| Gentle | 300 | 7.2 | 4.7 | 0 | 2 | 45 | 100.0 | 13.5 |
+| Moderate | 68 | 8.5 | 5.0 | 73 | 3 | 60 | 89.9 | 17.8 |
+| Challenging | 12 | 10.4 | 4.9 | 14 | 4 | 60 | 70.5 | 24.0 |
 
 | Gentle check | Result |
 | --- | --- |
@@ -173,15 +173,15 @@ Story D checks the 9 Nov bug: after two "Too hard" answers at Gentle step 1, lat
 
 ## 6. Daily check-in on a real plan
 
-Full body A from `std-3-gentle`: Sit to stand (chair squat) 2x10; Wall push-up 2x8; Backpack row 2x10; Wall angel 2x8; Dead bug 2x10; Calf raise 2x12.
+Full body A from `std-3-gentle`: Sit to stand (chair squat) 2x10; Backpack overhead press 2x8; Backpack row 2x10; Standing Y-T-W raise 2x8; Dead bug 2x10; Calf raise 2x12; Knee push-up 2x8.
 
 | Check-in | Result | What changes today | Extra |
 | --- | --- | --- | --- |
 | Fine, energy 4 | unchanged | nothing changes | – |
 | Energy 1 | unchanged | nothing changes | offers "Go lighter today" |
 | Mild soreness: arms and elbows | unchanged | nothing changes | – |
-| Strong soreness: arms and elbows | adjustment required | Wall push-up: replace or drop; Backpack row: replace or drop | – |
-| Knee pain for 8 days | adjustment required | Sit to stand (chair squat): replace or drop | see a doctor or physiotherapist |
+| Strong soreness: arms and elbows | adjustment required | Backpack overhead press: replace or drop; Backpack row: replace or drop; Knee push-up: replace or drop | – |
+| Knee pain for 8 days | adjustment required | Sit to stand (chair squat): replace or drop; Knee push-up: replace or drop | see a doctor or physiotherapist |
 | Unwell | rest recommended | nothing changes | – |
 | Something else feels wrong | safety stop | nothing changes | – |
 

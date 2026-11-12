@@ -70,7 +70,7 @@ The cardio cue (the "talk test") is a common rule of thumb for moderate effort, 
 | Injury or pain in an area | any exercise loading that area | n/a |
 | Equipment answer | exercises needing an item the user doesn't have | n/a |
 
-Equipment: a wall and a doorway are assumed in every home. `backpack_or_bottles` is met by either a backpack or water bottles.
+Equipment: every item, including a wall and a doorway, must be ticked by the person (since 12 Nov 2026; until then a wall and a doorway were assumed). `backpack_or_bottles` is met by a backpack in V1.
 
 ## Added 9 Nov 2026: home equipment
 
@@ -84,7 +84,7 @@ These follow `Home equipment and new features (9 Nov 2026).md`. The existing 58 
 
 In the equipment filters below, "weights" means the backpack until home kit returns. Also since 11 Nov:
 - all 58 exercises are `approved`, from your trainer's review;
-- `wall` and `doorway` are offered as choices, though the code still treats them as always there.
+- `wall` and `doorway` are offered as choices, and since 12 Nov the code uses them only when ticked.
 
 ### New tags
 

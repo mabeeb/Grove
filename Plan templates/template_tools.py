@@ -52,7 +52,7 @@ SWAP_PROFILES = {
         ("Preg", "Pregnant, after the first trimester", {"pregnant_after_t1": True}),
         ("Knee", "Knee injury (Part A)", {"avoid": {"knees": "pain"}}),
         ("Shoulder", "Shoulder injury (Part A)", {"avoid": {"shoulders": "pain"}}),
-        ("NoItems", "No household items at all", {"equipment": set()}),
+        ("NoItems", "No household items: ticks only Wall and Doorway", {"equipment": {"wall", "doorway"}}),
         ("Preg+Shy", "Pregnant, in a small quiet room", {"pregnant_after_t1": True, "quiet": True, "small_space": True}),
     ],
     "65+": [
@@ -60,8 +60,8 @@ SWAP_PROFILES = {
         ("Frail", "Frail: no floor, no one-leg stand", {"age65": True, "no_floor": True, "no_one_leg": True}),
         ("Frail+knee", "Frail, moderately sore knees", {"age65": True, "no_floor": True, "no_one_leg": True, "avoid": {"knees": "moderate"}}),
         ("Small", "65+ in a small room", {"age65": True, "small_space": True}),
-        ("NoItems", "65+ with no chair or other items", {"age65": True, "equipment": set()}),
-        ("ChairOnly", "65+ with only a sturdy chair", {"age65": True, "equipment": {"sturdy_chair"}}),
+        ("NoItems", "65+ with no chair or other items: ticks only Wall and Doorway", {"age65": True, "equipment": {"wall", "doorway"}}),
+        ("ChairOnly", "65+ with only a sturdy chair (and Wall and Doorway)", {"age65": True, "equipment": {"sturdy_chair", "wall", "doorway"}}),
     ],
 }
 
@@ -314,32 +314,41 @@ def coverage_report(days, p, lib, level=None):
     library exercise are library gaps. With ``level`` given, an area below two
     days that no exercise this person may do at their level can train is
     ``limited``: {"cause": "injury", "injuries": [the injured areas that rule
-    those exercises out]}, or {"cause": "level", "injuries": []} when only
-    harder exercises are left. Any other area below two training days is
-    unresolved and must block production plan output for review.
+    those exercises out]}; {"cause": "equipment", "injuries": [], "needs":
+    [[items], ...]} when ticking one of those sets of items would allow one;
+    or {"cause": "level", "injuries": []} when only harder exercises are left.
+    Any other area below two training days is unresolved and must block
+    production plan output for review.
     """
     cov = coverage(days, lib)
     gaps = library_gaps(p, lib)
     avoid = set(p.get("avoid", {}))
     paused = gaps & avoid
-    library_only = gaps - paused
     limited = {}
     if level is not None:
         for a, n in cov.items():
-            if n >= 2 or a in gaps or a in avoid:
+            if n >= 2 or a in avoid:
                 continue
             for_level = [e for e in lib.values() if a in worked(e) and suits_level(e, level)]
             if any(lt.mode_for(e, p) for e in for_level):
                 continue  # a safe exercise exists, so this shortfall stays unresolved
             without_injury = {k: v for k, v in p.items() if k != "avoid"}
-            if any(lt.mode_for(e, without_injury) for e in for_level):
+            without_items = {k: v for k, v in p.items() if k != "equipment"}
+            if avoid and any(lt.mode_for(e, without_injury) for e in for_level):
                 # name only the injuries that rule these exercises out (all of them if it takes them together)
                 blame = [h for h in sorted(avoid)
                          if any(lt.mode_for(e, dict(p, avoid={k: v for k, v in p["avoid"].items() if k != h}))
                                 for e in for_level)]
                 limited[a] = {"cause": "injury", "injuries": blame or sorted(avoid)}
-            else:
+            elif p.get("equipment") is not None and any(lt.mode_for(e, without_items) for e in for_level):
+                have = set(p["equipment"])
+                needs = sorted({tuple(sorted({"backpack" if i == "backpack_or_bottles" else i
+                                              for i in e["equipment"]} - have))
+                                for e in for_level if lt.mode_for(e, without_items)}, key=lambda s: (len(s), s))
+                limited[a] = {"cause": "equipment", "injuries": [], "needs": [list(s) for s in needs[:3]]}
+            elif a not in gaps:
                 limited[a] = {"cause": "level", "injuries": []}
+    library_only = gaps - paused - set(limited)
     unresolved = {a for a, n in cov.items() if n < 2 and a not in gaps and a not in limited}
     return {
         "coverage": cov,

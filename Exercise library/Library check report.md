@@ -14,26 +14,26 @@ All 17 linked ids exist in the dataset (11 same exercise, 6 similar). 41 exercis
 
 Strength exercises whose main area is each muscle group, after that user's filters. Under 3 is thin; 0 is a gap.
 
-| Area | Adult | Shy | NoFloor | 65+ | Frail | Frail+knee | Preg | Shoulder | NoItems | 65+NoChair |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| chest | 4 | 4 | 2 thin | 4 | 2 thin | 2 thin | 4 | **0 gap** | 3 | 3 |
-| shoulders | 5 | 5 | 4 | 5 | 4 | 4 | 4 | **0 gap** | 3 | 3 |
-| upper back | 5 | 5 | 4 | 4 | 4 | 4 | 4 | **0 gap** | 3 | 2 thin |
-| lower back | 4 | 4 | 2 thin | 2 thin | 2 thin | 2 thin | 2 thin | 1 thin | 4 | 2 thin |
-| arms and elbows | 5 | 5 | 5 | 5 | 5 | 5 | 5 | **0 gap** | 1 thin | 1 thin |
-| core | 7 | 7 | 3 | 6 | 3 | 3 | 4 | 2 thin | 5 | 4 |
-| glutes | 5 | 5 | 3 | 5 | 3 | 3 | 3 | 5 | 5 | 5 |
-| thighs | 6 | 6 | 6 | 6 | 6 | 1 thin | 6 | 6 | 3 | 3 |
-| calves and shins | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 3 |
-| Warm-up options | 10 | 8 | 10 | 10 | 10 | 10 | 10 | 7 | 8 | 8 |
-| Cardio options | 6 | 4 | 6 | 5 | 5 | 5 | 6 | 5 | 5 | 4 |
-| Balance options | 4 | 2 thin | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
-| Cool-down options | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 3 |
-| Sample plan kept (of 12) | 12 | 11 | 8 | 10 | 7 | 4 | 10 | 6 | 8 | 6 |
-| Allowed only with support | 0 | 0 | 0 | 14 | 14 | 12 | 14 | 0 | 0 | 13 |
-| Allowed in total (of 58) | 58 | 54 | 46 | 54 | 45 | 40 | 50 | 32 | 40 | 36 |
+| Area | Adult | Shy | NoFloor | 65+ | Frail | Frail+knee | Preg | Shoulder | NoItems | 65+NoChair | NothingTicked |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chest | 4 | 4 | 2 thin | 4 | 2 thin | 2 thin | 4 | **0 gap** | 3 | 3 | 2 thin |
+| shoulders | 5 | 5 | 4 | 5 | 4 | 4 | 4 | **0 gap** | 3 | 3 | 2 thin |
+| upper back | 5 | 5 | 4 | 4 | 4 | 4 | 4 | **0 gap** | 3 | 2 thin | 2 thin |
+| lower back | 4 | 4 | 2 thin | 2 thin | 2 thin | 2 thin | 2 thin | 1 thin | 4 | 2 thin | 4 |
+| arms and elbows | 5 | 5 | 5 | 5 | 5 | 5 | 5 | **0 gap** | 1 thin | 1 thin | **0 gap** |
+| core | 7 | 7 | 3 | 6 | 3 | 3 | 4 | 2 thin | 5 | 4 | 5 |
+| glutes | 5 | 5 | 3 | 5 | 3 | 3 | 3 | 5 | 5 | 5 | 5 |
+| thighs | 6 | 6 | 6 | 6 | 6 | 1 thin | 6 | 6 | 3 | 3 | 2 thin |
+| calves and shins | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 |
+| Warm-up options | 10 | 8 | 10 | 10 | 10 | 10 | 10 | 7 | 8 | 8 | 7 |
+| Cardio options | 6 | 4 | 6 | 5 | 5 | 5 | 6 | 5 | 5 | 4 | 5 |
+| Balance options | 4 | 2 thin | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+| Cool-down options | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 3 | 1 thin |
+| Sample plan kept (of 12) | 12 | 11 | 8 | 10 | 7 | 4 | 10 | 6 | 8 | 6 | 8 |
+| Allowed only with support | 0 | 0 | 0 | 14 | 14 | 12 | 14 | 0 | 0 | 13 | 0 |
+| Allowed in total (of 58) | 58 | 54 | 46 | 54 | 45 | 40 | 50 | 32 | 40 | 36 | 34 |
 
-Column key: **Adult** = Healthy adult, no limits; **Shy** = Shy user in a small, quiet room; **NoFloor** = Can't get down to the floor (any age); **65+** = 65+ default; **Frail** = Frail 82-year-old: no floor, no one-leg stand; **Frail+knee** = Frail 82-year-old with moderately sore knees; **Preg** = Pregnant, second trimester; **Shoulder** = Adult with shoulder pain; **NoItems** = No household items at all (only walls and floor); **65+NoChair** = 65+ with no sturdy chair or other items.
+Column key: **Adult** = Healthy adult, no limits; **Shy** = Shy user in a small, quiet room; **NoFloor** = Can't get down to the floor (any age); **65+** = 65+ default; **Frail** = Frail 82-year-old: no floor, no one-leg stand; **Frail+knee** = Frail 82-year-old with moderately sore knees; **Preg** = Pregnant, second trimester; **Shoulder** = Adult with shoulder pain; **NoItems** = No household items: ticks only Wall and Doorway; **65+NoChair** = 65+ with no sturdy chair or other items: ticks only Wall and Doorway; **NothingTicked** = Ticked nothing at all, not even a wall or doorway.
 
 How to read it:
 
@@ -46,13 +46,13 @@ Areas that are thin or empty, and for whom. New exercises here fix the most user
 
 | Area | Thin or empty for |
 | --- | --- |
-| chest | NoFloor, Frail, Frail+knee, Shoulder |
-| shoulders | Shoulder |
-| upper back | Shoulder, 65+NoChair |
+| chest | NoFloor, Frail, Frail+knee, Shoulder, NothingTicked |
+| shoulders | Shoulder, NothingTicked |
+| upper back | Shoulder, 65+NoChair, NothingTicked |
 | lower back | NoFloor, 65+, Frail, Frail+knee, Preg, Shoulder, 65+NoChair |
-| arms and elbows | Shoulder, NoItems, 65+NoChair |
+| arms and elbows | Shoulder, NoItems, 65+NoChair, NothingTicked |
 | core | Shoulder |
-| thighs | Frail+knee |
+| thighs | Frail+knee, NothingTicked |
 
 ## 5. All exercises and their tags
 

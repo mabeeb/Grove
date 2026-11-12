@@ -171,17 +171,16 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -193,8 +192,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -202,8 +200,8 @@
    "circuit": true,
    "exercises": [
     "Step touch 4min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -773,25 +771,23 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Close-grip wall push-up 2x8",
-    "Wall angel 2x8",
+    "Reverse lunge 2x10",
+    "Knee push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Bird dog 2x6",
-    "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Calf raise 2x12"
    ]
   },
   {
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 1x6",
-    "Wall angel 2x8",
-    "Wall push-up 2x8",
+    "Reverse lunge 2x6",
+    "Standing Y-T-W raise 2x8",
     "Reverse snow angel 2x10",
     "Bird dog 2x6",
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   }
  ],
@@ -800,13 +796,11 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
+    "Reverse lunge 2x10",
     "Standing Y-T-W raise 2x10",
-    "Wall angel 2x8",
     "Standing bird dog 2x10",
     "Calf raise 2x12",
-    "Standing hip extension 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
@@ -814,11 +808,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing hip hinge (good morning) 2x10",
     "Standing hip extension 2x10",
-    "Plank 2x30s",
-    "Close-grip wall push-up 2x8"
+    "Plank 2x30s"
    ]
   },
   {
@@ -826,9 +819,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -970,7 +963,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Bodyweight squat 4x15",
     "Push-up 4xAMRAP",
     "Plank 3x45s",
     "Calf raise 3x20"
@@ -980,7 +973,7 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 2x10",
+    "Reverse lunge 3x10",
     "Pike push-up 3x8",
     "Standing hip hinge (good morning) 3x10",
     "Single-leg glute bridge 3x10",
@@ -991,7 +984,7 @@
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Step touch 10min",
+    "Step touch 12min",
     "Bodyweight squat 2x15",
     "Push-up 2xAMRAP",
     "Bird dog 2x8",
@@ -1393,7 +1386,7 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
     "Superman hold 2x20s"
    ]
@@ -1402,7 +1395,7 @@
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -1414,8 +1407,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -1423,8 +1415,8 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -1505,15 +1497,11 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 1x10",
-    "Wall angel 1x10",
+    "Reverse lunge 2x8",
     "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
-    "Heel-to-toe stance 2x20s",
-    "Close-grip wall push-up 2x8",
-    "Standing hip extension 2x8"
+    "Heel-to-toe stance 2x20s"
    ]
   },
   {
@@ -1522,9 +1510,7 @@
    "exercises": [
     "Bodyweight squat 1x10",
     "Standing hip hinge (good morning) 1x10",
-    "Wall push-up 1x10",
-    "Wall angel 1x10",
-    "Close-grip wall push-up 1x10",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x8",
     "Toe raise 1x12",
     "One-leg stand 2x15s"
@@ -1536,9 +1522,9 @@
    "exercises": [
     "Heel-to-toe stance 2x20s",
     "One-leg stand 2x15s",
-    "Wall sit 1x30s",
+    "Reverse lunge 1x10",
     "Toe raise 1x12",
-    "Wall push-up 2x8"
+    "Standing hip hinge (good morning) 2x8"
    ]
   }
  ],
@@ -1621,13 +1607,12 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
+    "Reverse lunge 2x10",
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
@@ -1635,11 +1620,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -1647,9 +1631,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -1961,21 +1945,18 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Close-grip wall push-up 2x8",
-    "Dead bug 2x6",
-    "Standing side leg raise 2x8"
+    "Standing side leg raise 2x10",
+    "Knee push-up 2x8",
+    "Dead bug 2x6"
    ]
   },
   {
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
-    "Close-grip wall push-up 2x8",
-    "Dead bug 2x6",
-    "Standing side leg raise 2x8"
+    "Standing side leg raise 2x6",
+    "Knee push-up 2x8",
+    "Dead bug 2x6"
    ]
   }
  ],
@@ -1984,10 +1965,8 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
-    "Close-grip wall push-up 2x8",
+    "Reverse lunge 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -1999,7 +1978,6 @@
    "exercises": [
     "Bodyweight squat 2x8",
     "Standing Y-T-W raise 2x8",
-    "Wall angel 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
     "One-leg stand 2x15s"
@@ -2010,9 +1988,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 5min",
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
-    "Wall angel 1x8",
+    "Reverse lunge 1x8",
     "Standing Y-T-W raise 1x8",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
@@ -2027,7 +2003,7 @@
     "Heel-to-toe stance 2x20s",
     "One-leg stand 2x15s",
     "Toe raise 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 1x8"
    ]
   },
@@ -2039,7 +2015,7 @@
     "Heel-to-toe stance 2x20s",
     "Standing Y-T-W raise 1x8",
     "Toe raise 1x10",
-    "Close-grip wall push-up 2x8"
+    "Bodyweight squat 2x8"
    ]
   }
  ],
@@ -2198,17 +2174,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -2220,8 +2195,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -2229,9 +2203,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -2274,17 +2248,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -2296,8 +2269,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -2305,9 +2277,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -2316,7 +2288,7 @@
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Step touch 7min",
+    "Step touch 8min",
     "Dead bug 2x10",
     "Standing Y-T-W raise 2x8",
     "Bird dog 1x6"
@@ -2370,17 +2342,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -2392,8 +2363,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -2401,9 +2371,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -2562,17 +2532,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x10",
-    "Close-grip wall push-up 2x8"
+    "Bodyweight squat 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Standing hip extension 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -2583,8 +2552,7 @@
    "exercises": [
     "Standing Y-T-W raise 2x10",
     "Standing hip hinge (good morning) 2x10",
-    "Standing bird dog 2x6",
-    "Wall angel 2x8"
+    "Standing bird dog 2x6"
    ]
   },
   {
@@ -2592,9 +2560,8 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -2615,10 +2582,8 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x10",
-    "Wall angel 1x10",
-    "Close-grip wall push-up 1x10",
+    "Reverse lunge 2x10",
+    "Standing Y-T-W raise 2x10",
     "Standing side leg raise 2x10",
     "Calf raise 2x12",
     "Heel-to-toe walk 2x45s"
@@ -2629,13 +2594,11 @@
    "circuit": false,
    "exercises": [
     "Bodyweight squat 1x10",
-    "Standing Y-T-W raise 1x10",
-    "Wall angel 1x10",
-    "Standing hip hinge (good morning) 1x10",
-    "Standing bird dog 1x10",
+    "Standing Y-T-W raise 2x10",
+    "Standing hip hinge (good morning) 2x10",
+    "Standing bird dog 2x10",
     "Standing hip extension 2x10",
-    "One-leg stand 2x20s",
-    "Close-grip wall push-up 2x10"
+    "One-leg stand 2x20s"
    ]
   },
   {
@@ -2643,13 +2606,11 @@
    "circuit": false,
    "exercises": [
     "Step touch 6min",
-    "Wall sit 1x30s",
-    "Wall push-up 1x10",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
     "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x8",
     "Calf raise 1x12",
-    "Heel-to-toe walk 1x45s"
+    "Heel-to-toe walk 2x45s"
    ]
   },
   {
@@ -2660,8 +2621,8 @@
     "Heel-to-toe walk 1x45s",
     "One-leg stand 1x20s",
     "Toe raise 1x12",
-    "Wall angel 1x10",
-    "Standing bird dog 1x10",
+    "Standing Y-T-W raise 1x10",
+    "Standing bird dog 2x10",
     "March in place 5min"
    ]
   }
@@ -2673,7 +2634,7 @@
    "exercises": [
     "Bodyweight squat 3x12",
     "Push-up 3xAMRAP",
-    "Wall angel 3x10",
+    "Reverse snow angel 3x10",
     "Bird dog 2x8",
     "Calf raise 2x15",
     "Step touch 5min"
@@ -2684,12 +2645,12 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 3x8",
-    "Wall angel 2x10",
-    "Wall push-up 3x10",
+    "Standing Y-T-W raise 2x10",
     "Reverse snow angel 2x10",
     "Bird dog 2x8",
     "Calf raise 1x20",
-    "Close-grip wall push-up 2x10"
+    "Knee push-up 2x10",
+    "Push-up 2x10"
    ]
   }
  ],
@@ -2763,17 +2724,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Standing hip extension 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -2784,8 +2744,7 @@
    "exercises": [
     "Standing Y-T-W raise 2x10",
     "Standing hip hinge (good morning) 2x10",
-    "Plank 2x30s",
-    "Wall angel 2x8"
+    "Plank 2x30s"
    ]
   },
   {
@@ -2793,9 +2752,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -2816,25 +2775,23 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
+    "Reverse lunge 1x10",
     "Reverse snow angel 1x10",
-    "Wall angel 1x8",
+    "Standing Y-T-W raise 1x8",
     "Dead bug 1x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Reverse lunge 1x6",
-    "Wall angel 1x8",
+    "Reverse lunge 2x6",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -2842,7 +2799,7 @@
    "circuit": true,
    "exercises": [
     "Brisk walk 5min",
-    "Close-grip wall push-up 1x8",
+    "Knee push-up 1x8",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -2855,7 +2812,7 @@
    "exercises": [
     "Bodyweight squat 3x12",
     "Push-up 3xAMRAP",
-    "Wall angel 3x10",
+    "Reverse snow angel 3x10",
     "Bird dog 2x8",
     "Calf raise 2x15",
     "Step touch 5min"
@@ -2866,12 +2823,12 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 3x8",
-    "Wall angel 2x10",
-    "Wall push-up 3x10",
+    "Standing Y-T-W raise 2x10",
     "Reverse snow angel 2x10",
     "Bird dog 2x8",
     "Calf raise 1x20",
-    "Close-grip wall push-up 2x10"
+    "Knee push-up 2x10",
+    "Push-up 2x10"
    ]
   }
  ],
@@ -2880,12 +2837,11 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Close-grip wall push-up 2x8",
-    "Wall angel 2x8",
+    "Reverse lunge 2x10",
+    "Knee push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x6",
-    "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Calf raise 2x12"
    ]
   },
   {
@@ -2893,12 +2849,11 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
-    "Wall push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Reverse snow angel 2x10",
     "Standing bird dog 2x6",
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   }
  ],
@@ -2943,12 +2898,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Close-grip wall push-up 2x8",
-    "Wall angel 2x8",
+    "Reverse lunge 2x10",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x6",
-    "Calf raise 2x12",
-    "Standing hip extension 2x8"
+    "Calf raise 2x12"
    ]
   },
   {
@@ -2956,12 +2909,9 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
-    "Wall push-up 2x8",
-    "Standing Y-T-W raise 2x10",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x6",
-    "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Calf raise 2x12"
    ]
   }
  ],
@@ -3179,25 +3129,23 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
+    "Reverse lunge 1x10",
     "Reverse snow angel 1x10",
-    "Wall angel 1x8",
+    "Standing Y-T-W raise 1x8",
     "Dead bug 1x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Reverse lunge 1x6",
-    "Wall angel 1x8",
+    "Reverse lunge 2x6",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -3205,7 +3153,7 @@
    "circuit": true,
    "exercises": [
     "Step touch 5min",
-    "Close-grip wall push-up 1x8",
+    "Knee push-up 1x8",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -3516,7 +3464,7 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x10",
     "Glute bridge 2x8"
    ]
@@ -3525,8 +3473,8 @@
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
-    "Glute bridge 2x6",
+    "Glute bridge 2x10",
+    "Standing hip hinge (good morning) 2x6",
     "Calf raise 2x12"
    ]
   },
@@ -3537,16 +3485,15 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Plank 2x30s",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall angel 1x10",
+    "Glute bridge 1x10",
+    "Reverse snow angel 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -3636,9 +3583,7 @@
    "circuit": false,
    "exercises": [
     "Standing hip extension 2x10",
-    "Wall push-up 2x8",
     "Standing Y-T-W raise 2x10",
-    "Wall angel 2x8",
     "Standing bird dog 2x10",
     "Calf raise 2x12"
    ]
@@ -3648,11 +3593,10 @@
    "circuit": false,
    "exercises": [
     "Standing hip extension 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing hip hinge (good morning) 2x10",
     "Standing side leg raise 2x10",
-    "Standing bird dog 2x6",
-    "Close-grip wall push-up 2x8"
+    "Standing bird dog 2x6"
    ]
   },
   {
@@ -3661,8 +3605,7 @@
    "exercises": [
     "Shadow boxing 8min",
     "Standing hip extension 1x10",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -3768,7 +3711,7 @@
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -3787,7 +3730,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
+    "Reverse lunge 1x10",
     "Standing hip hinge (good morning) 1x6",
     "Calf raise 1x12"
    ]
@@ -3808,25 +3751,23 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Close-grip wall push-up 2x8",
-    "Wall angel 2x8",
+    "Reverse lunge 2x10",
+    "Knee push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Bird dog 2x6",
-    "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Calf raise 2x12"
    ]
   },
   {
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 1x6",
-    "Wall angel 2x8",
-    "Wall push-up 2x8",
+    "Reverse lunge 2x6",
+    "Standing Y-T-W raise 2x8",
     "Reverse snow angel 2x10",
     "Bird dog 2x6",
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   }
  ],
@@ -3885,10 +3826,8 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
-    "Close-grip wall push-up 2x8",
+    "Reverse lunge 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -3900,11 +3839,9 @@
    "exercises": [
     "Bodyweight squat 2x8",
     "Standing Y-T-W raise 2x8",
-    "Wall angel 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
-    "One-leg stand 2x15s",
-    "Close-grip wall push-up 2x8"
+    "One-leg stand 2x15s"
    ]
   },
   {
@@ -3912,9 +3849,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 5min",
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
-    "Wall angel 1x8",
+    "Reverse lunge 1x8",
     "Standing Y-T-W raise 1x8",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
@@ -3929,7 +3864,7 @@
     "Heel-to-toe stance 2x20s",
     "One-leg stand 2x15s",
     "Toe raise 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 1x8"
    ]
   }
@@ -4102,9 +4037,8 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 2xAMRAP",
-    "Wall push-up 2x8",
-    "Wall angel 3x10",
+    "Push-up 3xAMRAP",
+    "Standing Y-T-W raise 3x10",
     "Plank 3x40s"
    ]
   },
@@ -4113,8 +4047,8 @@
    "circuit": false,
    "exercises": [
     "Bodyweight squat 2x15",
-    "Reverse lunge 2x10",
-    "Wall sit 3x30s",
+    "Reverse lunge 3x10",
+    "Glute bridge 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -4122,21 +4056,20 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Reverse snow angel 2x10",
-    "Superman hold 2x20s",
+    "Reverse snow angel 3x10",
+    "Superman hold 3x20s",
     "Lying leg raise 3x10",
-    "Wall angel 2x10",
-    "Close-grip wall push-up 2x10"
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Walk-jog intervals 7min",
+    "Walk-jog intervals 9min",
     "Bodyweight squat 1x15",
     "Push-up 1xAMRAP",
-    "Wall angel 1x12",
+    "Reverse snow angel 1x12",
     "Bird dog 1x8",
     "Calf raise 1x20"
    ]
@@ -4199,17 +4132,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x10",
-    "Close-grip wall push-up 2x8"
+    "Bodyweight squat 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Standing hip extension 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -4220,8 +4152,7 @@
    "exercises": [
     "Standing Y-T-W raise 2x10",
     "Standing hip hinge (good morning) 2x10",
-    "Standing bird dog 2x6",
-    "Wall angel 2x8"
+    "Standing bird dog 2x6"
    ]
   },
   {
@@ -4229,9 +4160,8 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -4240,7 +4170,7 @@
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Step touch 7min",
+    "Step touch 8min",
     "Standing bird dog 2x10",
     "Standing Y-T-W raise 2x8",
     "Standing hip hinge (good morning) 1x6"
@@ -4252,17 +4182,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -4274,8 +4203,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -4283,9 +4211,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -4296,9 +4224,8 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 2xAMRAP",
-    "Wall push-up 2x8",
-    "Wall angel 3x10",
+    "Push-up 3xAMRAP",
+    "Standing Y-T-W raise 3x10",
     "Plank 3x40s"
    ]
   },
@@ -4307,8 +4234,8 @@
    "circuit": false,
    "exercises": [
     "Bodyweight squat 2x15",
-    "Reverse lunge 2x10",
-    "Wall sit 3x30s",
+    "Reverse lunge 3x10",
+    "Glute bridge 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -4316,21 +4243,20 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Reverse snow angel 2x10",
-    "Superman hold 2x20s",
+    "Reverse snow angel 3x10",
+    "Superman hold 3x20s",
     "Lying leg raise 3x10",
-    "Wall angel 2x10",
-    "Close-grip wall push-up 2x10"
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Step touch 7min",
+    "Step touch 9min",
     "Bodyweight squat 1x15",
     "Push-up 1xAMRAP",
-    "Wall angel 1x12",
+    "Reverse snow angel 1x12",
     "Bird dog 1x8",
     "Calf raise 1x20"
    ]
@@ -4384,13 +4310,12 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
+    "Reverse lunge 2x10",
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
@@ -4398,11 +4323,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -4410,9 +4334,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -4490,8 +4414,7 @@
    "circuit": false,
    "exercises": [
     "Push-up 3xAMRAP",
-    "Wall push-up 3x8",
-    "Wall angel 3x10",
+    "Standing Y-T-W raise 3x10",
     "Plank 3x40s"
    ]
   },
@@ -4511,8 +4434,7 @@
     "Reverse snow angel 3x10",
     "Superman hold 3x20s",
     "Lying leg raise 3x10",
-    "Wall angel 2x10",
-    "Close-grip wall push-up 2x10"
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
@@ -4522,7 +4444,7 @@
     "Shadow boxing 15min",
     "Standing hip extension 1x15",
     "Push-up 1xAMRAP",
-    "Wall angel 1x12",
+    "Reverse snow angel 1x12",
     "Standing bird dog 1x8",
     "Calf raise 1x20"
    ]
@@ -4568,10 +4490,8 @@
    "day": "Full body and balance A",
    "circuit": true,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
-    "Wall angel 1x8",
-    "Close-grip wall push-up 2x8",
+    "Reverse lunge 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -4581,9 +4501,8 @@
    "day": "Full body and balance B",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 1x8",
-    "Standing Y-T-W raise 1x8",
-    "Wall angel 2x8",
+    "Bodyweight squat 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
     "One-leg stand 2x15s"
@@ -4593,8 +4512,8 @@
    "day": "Walk, strength and balance",
    "circuit": true,
    "exercises": [
-    "Brisk walk 5min",
-    "Standing Y-T-W raise 1x8",
+    "Brisk walk 4min",
+    "Reverse lunge 1x8",
     "Standing bird dog 1x6",
     "Heel-to-toe stance 1x20s"
    ]
@@ -4607,7 +4526,7 @@
     "Heel-to-toe stance 1x20s",
     "One-leg stand 2x15s",
     "Toe raise 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 1x8"
    ]
   },
@@ -4618,7 +4537,7 @@
     "Brisk walk 5min",
     "Heel-to-toe stance 1x20s",
     "Standing Y-T-W raise 1x8",
-    "Close-grip wall push-up 1x8"
+    "Bodyweight squat 1x8"
    ]
   }
  ],
@@ -4677,9 +4596,7 @@
    "circuit": false,
    "exercises": [
     "Standing hip hinge (good morning) 2x8",
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
-    "Close-grip wall push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Toe raise 1x12"
    ]
   },
@@ -4688,10 +4605,8 @@
    "circuit": false,
    "exercises": [
     "Standing Y-T-W raise 2x8",
-    "Wall angel 2x8",
     "Standing bird dog 2x6",
-    "Standing hip hinge (good morning) 1x10",
-    "Close-grip wall push-up 2x8"
+    "Standing hip hinge (good morning) 1x10"
    ]
   },
   {
@@ -4699,8 +4614,6 @@
    "circuit": false,
    "exercises": [
     "Standing hip hinge (good morning) 1x8",
-    "Wall push-up 1x8",
-    "Wall angel 1x8",
     "Standing Y-T-W raise 1x8",
     "Standing bird dog 1x6",
     "Toe raise 1x12"
@@ -4857,13 +4770,12 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
+    "Reverse lunge 2x10",
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
@@ -4871,11 +4783,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -4883,9 +4794,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -4896,17 +4807,16 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -4918,8 +4828,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -4927,8 +4836,8 @@
    "circuit": true,
    "exercises": [
     "Step touch 5min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
     "Calf raise 1x12"
    ]
   },
@@ -4989,26 +4898,23 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Close-grip wall push-up 2x8",
-    "Wall angel 2x8",
+    "Glute bridge 2x10",
+    "Knee push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Bird dog 2x6",
-    "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Calf raise 2x12"
    ]
   },
   {
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall angel 2x8",
-    "Wall push-up 2x8",
+    "Glute bridge 2x6",
+    "Standing Y-T-W raise 2x8",
     "Reverse snow angel 2x10",
     "Bird dog 2x6",
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   }
  ],
@@ -5085,13 +4991,12 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
+    "Reverse lunge 2x10",
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
@@ -5099,11 +5004,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -5111,9 +5015,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -5333,9 +5237,8 @@
    "circuit": true,
    "exercises": [
     "Push-up 2x12",
-    "Wall push-up 2x8",
-    "Wall angel 2x10",
-    "Plank 2x40s"
+    "Standing Y-T-W raise 3x10",
+    "Plank 3x40s"
    ]
   },
   {
@@ -5344,7 +5247,7 @@
    "exercises": [
     "Bodyweight squat 1x15",
     "Reverse lunge 2x10",
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Calf raise 2x20"
    ]
   },
@@ -5353,18 +5256,18 @@
    "circuit": true,
    "exercises": [
     "Reverse snow angel 2x10",
-    "Superman hold 2x20s",
-    "Lying leg raise 2x10",
-    "Wall angel 2x10",
-    "Close-grip wall push-up 2x10"
+    "Superman hold 3x20s",
+    "Lying leg raise 3x10",
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Walk-jog intervals 4min",
+    "Walk-jog intervals 3min",
     "Bodyweight squat 1x15",
+    "Push-up 1x12",
     "Bird dog 1x8",
     "Calf raise 1x20"
    ]
@@ -5593,10 +5496,8 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
-    "Close-grip wall push-up 2x8",
+    "Reverse lunge 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -5608,11 +5509,9 @@
    "exercises": [
     "Bodyweight squat 2x8",
     "Standing Y-T-W raise 2x8",
-    "Wall angel 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
-    "One-leg stand 2x15s",
-    "Close-grip wall push-up 2x8"
+    "One-leg stand 2x15s"
    ]
   },
   {
@@ -5620,9 +5519,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 5min",
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
-    "Wall angel 1x8",
+    "Reverse lunge 1x8",
     "Standing Y-T-W raise 1x8",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
@@ -5637,7 +5534,7 @@
     "Heel-to-toe stance 2x20s",
     "One-leg stand 2x15s",
     "Toe raise 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 1x8"
    ]
   }
@@ -5925,13 +5822,12 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
+    "Reverse lunge 2x10",
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
@@ -5939,11 +5835,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -5951,9 +5846,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -5991,17 +5886,16 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Standing hip extension 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -6012,8 +5906,7 @@
    "exercises": [
     "Standing Y-T-W raise 2x10",
     "Standing hip hinge (good morning) 2x10",
-    "Plank 2x30s",
-    "Wall angel 2x8"
+    "Plank 2x30s"
    ]
   },
   {
@@ -6021,8 +5914,8 @@
    "circuit": true,
    "exercises": [
     "Step touch 5min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
     "Calf raise 1x12"
    ]
   }
@@ -6233,17 +6126,16 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -6255,8 +6147,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -6264,8 +6155,8 @@
    "circuit": true,
    "exercises": [
     "Brisk walk 4min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -6276,9 +6167,9 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall angel 2xAMRAP",
-    "Standing Y-T-W raise 2x10",
-    "Dead bug 3x10"
+    "Standing Y-T-W raise 2xAMRAP",
+    "Dead bug 3x10",
+    "Calf raise 2x10"
    ]
   },
   {
@@ -6286,8 +6177,8 @@
    "circuit": true,
    "exercises": [
     "Calf raise 2x20",
-    "Toe raise 2x10",
-    "Single-leg calf raise 2x10"
+    "Reverse snow angel 2x10",
+    "Dead bug 2x10"
    ]
   },
   {
@@ -6296,7 +6187,7 @@
    "exercises": [
     "Reverse snow angel 3x10",
     "Lying leg raise 3x10",
-    "Wall angel 2x10"
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
@@ -6304,7 +6195,7 @@
    "circuit": true,
    "exercises": [
     "March in place 5min",
-    "Wall angel 1xAMRAP",
+    "Standing Y-T-W raise 1xAMRAP",
     "Calf raise 1x20"
    ]
   }
@@ -6314,8 +6205,8 @@
    "day": "Full body and balance A",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall angel 2x8",
+    "Reverse lunge 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -6325,9 +6216,8 @@
    "day": "Full body and balance B",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 1x8",
-    "Standing Y-T-W raise 1x8",
-    "Wall angel 2x8",
+    "Bodyweight squat 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
     "One-leg stand 2x15s"
@@ -6337,8 +6227,8 @@
    "day": "Walk, strength and balance",
    "circuit": true,
    "exercises": [
-    "Step touch 5min",
-    "Standing Y-T-W raise 1x8",
+    "Step touch 4min",
+    "Reverse lunge 1x8",
     "Standing bird dog 1x6",
     "Heel-to-toe stance 1x20s"
    ]
@@ -6351,7 +6241,7 @@
     "Heel-to-toe stance 1x20s",
     "One-leg stand 2x15s",
     "Toe raise 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 1x8"
    ]
   },
@@ -6362,7 +6252,7 @@
     "Step touch 5min",
     "Heel-to-toe stance 1x20s",
     "Standing Y-T-W raise 1x8",
-    "Standing hip extension 1x8"
+    "Bodyweight squat 1x8"
    ]
   }
  ],
@@ -6689,10 +6579,8 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
-    "Close-grip wall push-up 2x8",
+    "Reverse lunge 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -6704,7 +6592,6 @@
    "exercises": [
     "Bodyweight squat 2x8",
     "Standing Y-T-W raise 2x8",
-    "Wall angel 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
     "One-leg stand 2x15s"
@@ -6715,9 +6602,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 5min",
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
-    "Wall angel 1x8",
+    "Reverse lunge 1x8",
     "Standing Y-T-W raise 1x8",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
@@ -6732,7 +6617,7 @@
     "Heel-to-toe stance 2x20s",
     "One-leg stand 2x15s",
     "Toe raise 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 1x8"
    ]
   },
@@ -6744,7 +6629,7 @@
     "Heel-to-toe stance 2x20s",
     "Standing Y-T-W raise 1x8",
     "Toe raise 1x10",
-    "Close-grip wall push-up 2x8"
+    "Bodyweight squat 2x8"
    ]
   }
  ],
@@ -7497,10 +7382,8 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
-    "Close-grip wall push-up 2x8",
+    "Reverse lunge 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -7512,11 +7395,9 @@
    "exercises": [
     "Bodyweight squat 2x8",
     "Standing Y-T-W raise 2x8",
-    "Wall angel 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
-    "One-leg stand 2x15s",
-    "Close-grip wall push-up 2x8"
+    "One-leg stand 2x15s"
    ]
   },
   {
@@ -7524,9 +7405,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 5min",
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
-    "Wall angel 1x8",
+    "Reverse lunge 1x8",
     "Standing Y-T-W raise 1x8",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
@@ -7679,10 +7558,8 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
-    "Close-grip wall push-up 2x8",
+    "Reverse lunge 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -7694,7 +7571,6 @@
    "exercises": [
     "Bodyweight squat 2x8",
     "Standing Y-T-W raise 2x8",
-    "Wall angel 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
     "One-leg stand 2x15s"
@@ -7705,9 +7581,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 5min",
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
-    "Wall angel 1x8",
+    "Reverse lunge 1x8",
     "Standing Y-T-W raise 1x8",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
@@ -7722,7 +7596,7 @@
     "Heel-to-toe stance 2x20s",
     "One-leg stand 2x15s",
     "Toe raise 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 1x8"
    ]
   },
@@ -7734,7 +7608,7 @@
     "Heel-to-toe stance 2x20s",
     "Standing Y-T-W raise 1x8",
     "Toe raise 1x10",
-    "Close-grip wall push-up 2x8"
+    "Bodyweight squat 2x8"
    ]
   }
  ],
@@ -7880,9 +7754,8 @@
    "circuit": true,
    "exercises": [
     "Push-up 2xAMRAP",
-    "Wall push-up 2x8",
-    "Wall angel 2x10",
-    "Plank 2x40s"
+    "Standing Y-T-W raise 3x10",
+    "Plank 3x40s"
    ]
   },
   {
@@ -7891,7 +7764,7 @@
    "exercises": [
     "Bodyweight squat 1x15",
     "Reverse lunge 2x10",
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Calf raise 2x20"
    ]
   },
@@ -7900,18 +7773,18 @@
    "circuit": true,
    "exercises": [
     "Reverse snow angel 2x10",
-    "Superman hold 2x20s",
-    "Lying leg raise 2x10",
-    "Wall angel 2x10",
-    "Close-grip wall push-up 2x10"
+    "Superman hold 3x20s",
+    "Lying leg raise 3x10",
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Step touch 5min",
+    "Step touch 4min",
     "Bodyweight squat 1x15",
+    "Push-up 1xAMRAP",
     "Calf raise 1x20"
    ]
   },
@@ -8106,9 +7979,7 @@
    "day": "Full body and balance A",
    "circuit": true,
    "exercises": [
-    "Standing hip extension 1x8",
-    "Wall push-up 1x8",
-    "Close-grip wall push-up 2x8",
+    "Standing hip extension 2x8",
     "Standing side leg raise 1x10",
     "Toe raise 1x12",
     "Heel-to-toe stance 2x20s"
@@ -8118,11 +7989,10 @@
    "day": "Full body and balance B",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
     "Standing bird dog 2x6",
     "Standing hip extension 1x10",
     "One-leg stand 2x15s",
-    "Close-grip wall push-up 2x8"
+    "Calf raise 2x8"
    ]
   },
   {
@@ -8130,6 +8000,7 @@
    "circuit": true,
    "exercises": [
     "Shadow boxing 5min",
+    "Standing hip extension 1x8",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
     "Heel-to-toe stance 1x20s"
@@ -8284,17 +8155,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -8306,8 +8176,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -8315,9 +8184,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -8428,8 +8297,8 @@
    "exercises": [
     "Bodyweight squat 2x12",
     "Push-up 2xAMRAP",
-    "Wall angel 2x10",
-    "Plank 2x30s",
+    "Reverse snow angel 2x10",
+    "Plank 3x30s",
     "Calf raise 2x15"
    ]
   },
@@ -8438,20 +8307,20 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x8",
-    "Wall angel 2x10",
+    "Standing Y-T-W raise 2x10",
     "Superman hold 2x20s",
     "Glute bridge 2x12",
-    "Dead bug 2x8"
+    "Dead bug 3x8"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Brisk walk 8min",
+    "Brisk walk 9min",
     "Bodyweight squat 1x15",
     "Push-up 1xAMRAP",
-    "Wall angel 1x12",
+    "Reverse snow angel 1x12",
     "Bird dog 1x8",
     "Calf raise 1x15"
    ]
@@ -8462,36 +8331,36 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
     "Knee push-up 2x8",
-    "Calf raise 2x8"
+    "Calf raise 2x8",
+    "Toe raise 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8",
+    "Toe raise 2x8"
    ]
   },
   {
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Close-grip wall push-up 2x8",
-    "Wall sit 2x20s",
-    "Calf raise 2x8"
+    "Knee push-up 2x8",
+    "Calf raise 2x8",
+    "Toe raise 2x8"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Calf raise 1x12"
+    "Knee push-up 1x8",
+    "Calf raise 1x12",
+    "Toe raise 2x8"
    ]
   }
  ],
@@ -8645,8 +8514,8 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
+    "Knee push-up 2x8",
     "Calf raise 2x8"
    ]
   },
@@ -8655,7 +8524,7 @@
    "circuit": true,
    "exercises": [
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8",
+    "Knee push-up 2x8",
     "Toe raise 2x8"
    ]
   },
@@ -8664,16 +8533,16 @@
    "circuit": true,
    "exercises": [
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
-    "Calf raise 2x8"
+    "Standing Y-T-W raise 2x8",
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Calf raise 1x12"
    ]
   },
@@ -8682,8 +8551,8 @@
    "circuit": true,
    "exercises": [
     "Standing Y-T-W raise 2x8",
-    "Close-grip wall push-up 2x8",
-    "Wall push-up 2x8"
+    "Calf raise 2x8",
+    "Knee push-up 2x8"
    ]
   }
  ],
@@ -9187,19 +9056,18 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
-    "Dead bug 2x10",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8",
+    "Dead bug 2x10"
    ]
   },
   {
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall angel 2x8",
+    "Standing hip extension 2x6",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
     "Dead bug 2x6"
@@ -9210,8 +9078,8 @@
    "circuit": false,
    "exercises": [
     "Shadow boxing 8min",
-    "Wall sit 1x30s",
-    "Wall angel 1x10",
+    "Glute bridge 1x10",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6"
    ]
   }
@@ -9432,17 +9300,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -9454,8 +9321,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -9463,9 +9329,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -9474,7 +9340,7 @@
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Brisk walk 7min",
+    "Brisk walk 8min",
     "Dead bug 2x10",
     "Standing Y-T-W raise 2x8",
     "Bird dog 1x6"
@@ -9486,17 +9352,16 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -9508,8 +9373,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -9517,8 +9381,8 @@
    "circuit": true,
    "exercises": [
     "Brisk walk 4min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -9754,25 +9618,20 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x8",
-    "Standing bird dog 1x6",
-    "Calf raise 2x12",
-    "Standing hip extension 2x8"
+    "Reverse lunge 2x10",
+    "Standing Y-T-W raise 2x8",
+    "Standing bird dog 2x6",
+    "Calf raise 2x12"
    ]
   },
   {
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Reverse lunge 1x6",
-    "Wall angel 1x8",
-    "Wall push-up 1x8",
-    "Standing Y-T-W raise 1x10",
-    "Standing bird dog 1x6",
-    "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Reverse lunge 2x6",
+    "Standing Y-T-W raise 2x8",
+    "Standing bird dog 2x6",
+    "Calf raise 2x12"
    ]
   }
  ],
@@ -9929,17 +9788,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -9951,8 +9809,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -9960,9 +9817,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -10048,14 +9905,11 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 1x10",
-    "Wall angel 1x10",
+    "Standing hip extension 2x8",
     "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Sideways walk 2x20s",
-    "Close-grip wall push-up 2x8",
-    "Standing hip extension 2x8"
+    "Bodyweight squat 2x8"
    ]
   },
   {
@@ -10064,9 +9918,7 @@
    "exercises": [
     "Bodyweight squat 1x10",
     "Standing hip hinge (good morning) 1x10",
-    "Wall push-up 1x10",
-    "Wall angel 1x10",
-    "Close-grip wall push-up 1x10",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x8",
     "Sideways walk 2x15s"
    ]
@@ -10076,9 +9928,9 @@
    "circuit": false,
    "exercises": [
     "Sideways walk 2x20s",
-    "Wall sit 1x30s",
-    "Wall push-up 2x8",
-    "Wall angel 2x8"
+    "Standing hip extension 1x10",
+    "Bodyweight squat 2x8",
+    "Standing hip hinge (good morning) 2x8"
    ]
   }
  ],
@@ -10305,13 +10157,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
-    "Standing Y-T-W raise 1x10",
-    "Wall angel 2x8",
+    "Reverse lunge 2x10",
+    "Standing Y-T-W raise 2x10",
     "Standing bird dog 2x10",
-    "Calf raise 2x12",
-    "Standing hip extension 2x8"
+    "Calf raise 2x12"
    ]
   },
   {
@@ -10319,11 +10168,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing hip hinge (good morning) 2x10",
     "Standing hip extension 2x10",
-    "Standing bird dog 2x6",
-    "Close-grip wall push-up 2x8"
+    "Standing bird dog 2x6"
    ]
   },
   {
@@ -10331,9 +10179,8 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -10449,13 +10296,12 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
+    "Reverse lunge 2x10",
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
@@ -10463,11 +10309,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -10475,9 +10320,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -10737,17 +10582,16 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -10759,8 +10603,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -10768,8 +10611,8 @@
    "circuit": true,
    "exercises": [
     "Brisk walk 5min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
     "Calf raise 1x12"
    ]
   },
@@ -10831,17 +10674,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -10853,8 +10695,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -10862,9 +10703,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -11230,17 +11071,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -11252,8 +11092,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -11261,9 +11100,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -11463,17 +11302,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -11485,8 +11323,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -11494,9 +11331,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -11540,17 +11377,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -11562,8 +11398,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -11571,9 +11406,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -11636,17 +11471,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -11658,8 +11492,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -11667,9 +11500,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -11682,8 +11515,8 @@
    "exercises": [
     "Bodyweight squat 1x12",
     "Push-up 1xAMRAP",
-    "Wall angel 1x10",
-    "Bird dog 1x8",
+    "Reverse snow angel 1x10",
+    "Bird dog 2x8",
     "Calf raise 2x15",
     "Step touch 5min"
    ]
@@ -11693,12 +11526,12 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 1x8",
-    "Wall angel 1x10",
-    "Wall push-up 2x10",
+    "Standing Y-T-W raise 2x10",
     "Reverse snow angel 2x10",
     "Bird dog 2x8",
     "Calf raise 1x20",
-    "Close-grip wall push-up 2x10"
+    "Knee push-up 2x10",
+    "Push-up 2x10"
    ]
   }
  ],
@@ -11828,8 +11661,7 @@
    "circuit": false,
    "exercises": [
     "Push-up 3x12",
-    "Wall push-up 3x8",
-    "Wall angel 3x10",
+    "Standing Y-T-W raise 3x10",
     "Plank 3x40s"
    ]
   },
@@ -11839,7 +11671,7 @@
    "exercises": [
     "Bodyweight squat 3x15",
     "Reverse lunge 3x10",
-    "Wall sit 3x30s",
+    "Glute bridge 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -11850,8 +11682,7 @@
     "Reverse snow angel 3x10",
     "Superman hold 3x20s",
     "Lying leg raise 3x10",
-    "Wall angel 2x10",
-    "Close-grip wall push-up 2x10"
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
@@ -11861,7 +11692,7 @@
     "Brisk walk 15min",
     "Bodyweight squat 1x15",
     "Push-up 1x12",
-    "Wall angel 1x12",
+    "Reverse snow angel 1x12",
     "Bird dog 1x8",
     "Calf raise 1x20"
    ]
@@ -11977,15 +11808,11 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 1x10",
-    "Wall angel 1x10",
+    "Reverse lunge 2x8",
     "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x6",
     "Toe raise 1x12",
-    "Heel-to-toe stance 2x20s",
-    "Close-grip wall push-up 2x8",
-    "Standing hip extension 2x8"
+    "Heel-to-toe stance 2x20s"
    ]
   },
   {
@@ -11994,9 +11821,7 @@
    "exercises": [
     "Bodyweight squat 1x10",
     "Standing hip hinge (good morning) 1x10",
-    "Wall push-up 1x10",
-    "Wall angel 1x10",
-    "Close-grip wall push-up 1x10",
+    "Standing Y-T-W raise 1x10",
     "Standing bird dog 1x8",
     "Toe raise 1x12",
     "One-leg stand 2x15s"
@@ -12008,9 +11833,9 @@
    "exercises": [
     "Heel-to-toe stance 2x20s",
     "One-leg stand 2x15s",
-    "Wall sit 1x30s",
+    "Reverse lunge 1x10",
     "Toe raise 1x12",
-    "Wall push-up 2x8"
+    "Standing hip hinge (good morning) 2x8"
    ]
   }
  ],
@@ -12098,9 +11923,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Reverse lunge 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Standing hip hinge (good morning) 2x8"
    ]
   },
   {
@@ -12117,7 +11942,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
+    "Reverse lunge 1x10",
     "Standing hip hinge (good morning) 1x6",
     "Calf raise 1x12"
    ]
@@ -12356,17 +12181,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -12378,8 +12202,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -12387,9 +12210,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -12543,17 +12366,16 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -12565,8 +12387,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -12574,8 +12395,8 @@
    "circuit": true,
    "exercises": [
     "Brisk walk 5min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
     "Calf raise 1x12"
    ]
   },
@@ -13013,12 +12834,11 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x8",
-    "Standing bird dog 1x6",
-    "Calf raise 2x12",
-    "Standing hip extension 2x8"
+    "Reverse lunge 1x10",
+    "Knee push-up 2x8",
+    "Standing Y-T-W raise 2x8",
+    "Standing bird dog 2x6",
+    "Calf raise 2x12"
    ]
   },
   {
@@ -13026,12 +12846,10 @@
    "circuit": true,
    "exercises": [
     "Reverse lunge 1x6",
-    "Wall angel 1x8",
-    "Wall push-up 1x8",
-    "Standing Y-T-W raise 1x10",
-    "Standing bird dog 1x6",
+    "Standing Y-T-W raise 2x8",
+    "Standing bird dog 2x6",
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   }
  ],
@@ -13276,7 +13094,7 @@
    "exercises": [
     "Bodyweight squat 1x15",
     "Push-up 1xAMRAP",
-    "Wall angel 1x12",
+    "Reverse snow angel 1x12",
     "Plank 2x45s",
     "Calf raise 2x20"
    ]
@@ -13298,7 +13116,7 @@
    "exercises": [
     "Step touch 3min",
     "Push-up 1xAMRAP",
-    "Wall angel 1x12",
+    "Reverse snow angel 1x12",
     "Bird dog 1x8",
     "Calf raise 1x15"
    ]
@@ -13499,12 +13317,11 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Close-grip wall push-up 2x8",
-    "Wall angel 2x8",
+    "Reverse lunge 2x10",
+    "Knee push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Bird dog 2x6",
-    "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Calf raise 2x12"
    ]
   },
   {
@@ -13512,12 +13329,11 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
-    "Wall push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Reverse snow angel 2x10",
     "Bird dog 2x6",
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   }
  ],
@@ -13623,17 +13439,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -13645,8 +13460,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -13654,9 +13468,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -14198,17 +14012,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -14220,8 +14033,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -14229,9 +14041,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -14286,25 +14098,23 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Wall sit 1x30s",
-    "Wall push-up 1x8",
+    "Reverse lunge 1x10",
     "Reverse snow angel 1x10",
-    "Wall angel 1x8",
+    "Standing Y-T-W raise 1x8",
     "Dead bug 1x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Reverse lunge 1x6",
-    "Wall angel 1x8",
+    "Reverse lunge 2x6",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -14312,7 +14122,7 @@
    "circuit": true,
    "exercises": [
     "Step touch 5min",
-    "Close-grip wall push-up 1x8",
+    "Knee push-up 1x8",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -14366,17 +14176,16 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -14388,8 +14197,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -14397,8 +14205,8 @@
    "circuit": true,
    "exercises": [
     "Brisk walk 4min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -14760,17 +14568,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -14782,8 +14589,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -14791,9 +14597,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -14814,13 +14620,12 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Wall push-up 2x8",
+    "Reverse lunge 2x10",
     "Reverse snow angel 2x10",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
@@ -14828,11 +14633,10 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Superman hold 2x15s",
     "Glute bridge 2x10",
-    "Dead bug 2x6",
-    "Close-grip wall push-up 2x8"
+    "Dead bug 2x6"
    ]
   },
   {
@@ -14840,9 +14644,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Standing bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -15014,25 +14818,25 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Standing hip hinge (good morning) 2x8"
    ]
   },
   {
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Standing hip hinge (good morning) 2x10",
-    "Glute bridge 2x10"
+    "Standing hip hinge (good morning) 2x6",
+    "Glute bridge 2x10",
+    "Calf raise 2x8"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Wall sit 1x30s",
+    "Glute bridge 1x10",
     "Standing hip hinge (good morning) 1x6",
     "Calf raise 1x12"
    ]
@@ -15097,17 +14901,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -15119,8 +14922,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -15128,9 +14930,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]
@@ -15151,12 +14953,11 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
-    "Close-grip wall push-up 2x8",
-    "Wall angel 2x8",
+    "Reverse lunge 2x10",
+    "Knee push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Standing bird dog 2x6",
-    "Calf raise 2x12",
-    "Glute bridge 2x8"
+    "Calf raise 2x12"
    ]
   },
   {
@@ -15164,12 +14965,11 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 2x6",
-    "Wall angel 2x8",
-    "Wall push-up 2x8",
+    "Standing Y-T-W raise 2x8",
     "Reverse snow angel 2x10",
     "Standing bird dog 2x6",
     "Calf raise 2x12",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   }
  ],
@@ -15299,17 +15099,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Wall push-up 2x8",
-    "Wall angel 2x8",
+    "Standing Y-T-W raise 2x8",
     "Dead bug 2x10",
-    "Close-grip wall push-up 2x8"
+    "Knee push-up 2x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Glute bridge 2x10",
     "Reverse lunge 2x6",
     "Calf raise 2x12"
    ]
@@ -15321,8 +15120,7 @@
     "Reverse snow angel 2x10",
     "Superman hold 2x15s",
     "Dead bug 2x6",
-    "Wall angel 2x8",
-    "Glute bridge 2x8"
+    "Standing Y-T-W raise 2x8"
    ]
   },
   {
@@ -15330,9 +15128,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 8min",
-    "Wall sit 1x30s",
-    "Close-grip wall push-up 1x8",
-    "Wall angel 1x10",
+    "Reverse lunge 1x10",
+    "Knee push-up 1x8",
+    "Reverse snow angel 1x10",
     "Bird dog 1x6",
     "Calf raise 1x12"
    ]

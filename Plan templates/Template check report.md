@@ -66,7 +66,7 @@ Each cell: swaps · added by the coverage check · minutes of the longest sessio
 | std-2-moderate | 2 · +0 · 29.7 min | 3 · +1 · 32.2 min | 2 · +0 · 29.7 min | 7 · +0 · 29.7 min · paused by the injury: thighs | 4 · +2 · 24.4 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 4 · +1 · 29.7 min | 4 · +0 · 29.7 min |
 | std-2-challenging | 2 · +0 · 44.1 min | 6 · +1 · 48.6 min | 4 · +0 · 44.1 min | 6 · +0 · 44.1 min · paused by the injury: thighs | 4 · +1 · 35.2 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 2 · +0 · 44.1 min | 6 · +0 · 44.1 min |
 
-Key: **Shy** = Shy user, small quiet room; **NoFloor** = Can't get down to the floor; **Preg** = Pregnant, after the first trimester; **Knee** = Knee injury (Part A); **Shoulder** = Shoulder injury (Part A); **NoItems** = No household items at all; **Preg+Shy** = Pregnant, in a small quiet room.
+Key: **Shy** = Shy user, small quiet room; **NoFloor** = Can't get down to the floor; **Preg** = Pregnant, after the first trimester; **Knee** = Knee injury (Part A); **Shoulder** = Shoulder injury (Part A); **NoItems** = No household items: ticks only Wall and Doorway; **Preg+Shy** = Pregnant, in a small quiet room.
 
 ### 65+ family
 
@@ -85,7 +85,7 @@ Key: **Shy** = Shy user, small quiet room; **NoFloor** = Can't get down to the f
 | older-5-moderate | 0 · +1 · 29 min | 0 · +1 · 29 min | 2 · +1 · 29.9 min | 6 · +1 · 30.4 min · 1 dropped | 15 · +1 · 29 min | 9 · +1 · 29 min |
 | older-5-challenging | 0 · +1 · 43.8 min | 0 · +1 · 43.8 min | 3 · +1 · 43.8 min | 5 · +1 · 42.1 min · 1 dropped | 14 · +1 · 43.8 min | 11 · +1 · 43.8 min |
 
-Key: **65+** = 65+ default; **Frail** = Frail: no floor, no one-leg stand; **Frail+knee** = Frail, moderately sore knees; **Small** = 65+ in a small room; **NoItems** = 65+ with no chair or other items; **ChairOnly** = 65+ with only a sturdy chair.
+Key: **65+** = 65+ default; **Frail** = Frail: no floor, no one-leg stand; **Frail+knee** = Frail, moderately sore knees; **Small** = 65+ in a small room; **NoItems** = 65+ with no chair or other items: ticks only Wall and Doorway; **ChairOnly** = 65+ with only a sturdy chair (and Wall and Doorway).
 
 ### Example: what changes in the 4-day Moderate plan
 
@@ -99,7 +99,7 @@ Key: **65+** = 65+ default; **Frail** = Frail: no floor, no one-leg stand; **Fra
 
 **Shoulder injury (Part A):** Plank → Seated knee lift (Push); Superman hold → Standing hip hinge (good morning) (Pull and core); Bird dog → Seated knee lift (Cardio and full body); Arm swings → March in place (Warm-up); Doorway chest stretch → Seated torso twist (Cool-down). coverage check adds Standing hip hinge (good morning) (Cardio and full body); Sit to stand (chair squat) (fallback) (Push); Seated heel raise (fallback) (Push); Sit to stand (chair squat) (fallback) (Pull and core). dropped: Push-up (Push), Incline push-up (Push), Backpack overhead press (Push), Backpack row (Pull and core), Wall angel (Pull and core), Backpack curl (Pull and core), Push-up (Cardio and full body), Backpack row (Cardio and full body).
 
-**No household items at all:** Incline push-up → Wall push-up (Push); Backpack overhead press → Wall angel (Push); Step-up → Wall sit (Legs); Backpack row → Reverse snow angel (Pull and core); Backpack curl → Close-grip wall push-up (Pull and core); Backpack row → Wall angel (Cardio and full body).
+**No household items: ticks only Wall and Doorway:** Incline push-up → Wall push-up (Push); Backpack overhead press → Wall angel (Push); Step-up → Wall sit (Legs); Backpack row → Reverse snow angel (Pull and core); Backpack curl → Close-grip wall push-up (Pull and core); Backpack row → Wall angel (Cardio and full body).
 
 **Pregnant, in a small quiet room:** Superman hold → Standing hip hinge (good morning) (Pull and core); Lying leg raise → Incline plank (Pull and core); Walk-jog intervals → Step touch (Cardio and full body); Bird dog → Standing bird dog (Cardio and full body); Brisk walk → Step touch (Warm-up).
 

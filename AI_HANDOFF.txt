@@ -18,18 +18,16 @@ Exercise library/ - exercises.json (58), library_tools.py.
 Design source/ - 194 screens, generator scripts.
 
 4. DONE
-All specs; 194 screens; 58 exercises approved. 12 Nov: 84 plan-template and 49 decision-model tests pass; library check 0 problems. Answers are checked; warm-ups respect injuries; short muscle groups are filled or paused with a reason; Gentle caps hold at every step.
+All specs; 194 screens; 58 exercises approved. 12 Nov: 88 plan-template and 49 decision-model tests pass; library check 0 problems. Answers are checked; warm-ups respect injuries; short muscle groups are filled or paused with a reason; Gentle caps hold at every step; wall and doorway are used only when ticked.
 
 5. BROKEN
 - 1-day plans wait for trainer approval; days=1 is rejected as invalid for now.
-- Wall and doorway are assumed; they're now choices.
 
 6. NEXT STEPS
-1. Wall and doorway as real choices (Plan engine.md section 12).
-2. 1-day plans, after trainer approval (Plan templates/1-day plans (proposal, 12 Nov 2026).md).
-3. Backend: migrations, content endpoint.
-4. Port the engine to TypeScript with the same tests.
-5. Design trainer profiles.
+1. 1-day plans, after trainer approval (Plan templates/1-day plans (proposal, 12 Nov 2026).md).
+2. Backend: migrations, content endpoint.
+3. Port the engine to TypeScript with the same tests.
+4. Design trainer profiles.
 Gates: trainer review (doses, pregnancy and 65+ lists); legal review (NDPA, teens, community).
 
 7. DECISIONS (don't reverse)

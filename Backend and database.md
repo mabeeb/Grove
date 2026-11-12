@@ -178,7 +178,7 @@ The `after_birth.c_section` answer is stored as context. It does not independent
 | `content_versions` | id, item_type, item_id, version, snapshot (jsonb), edited_by, reviewed_by, published_at |
 | `media` | id, kind (image, video), storage_key, bytes, alt_text, uploaded_by, used_by (jsonb) |
 
-Equipment matching: `answers.equipment` uses the option IDs in `Questionnaire.md`. **V1 (11 Nov 2026):** `sturdy_chair`, `wall`, `table_or_counter`, `doorway`, `stable_step`, `backpack`, and `none` (exclusive). There are no bottles, dumbbells or bands, and `backpack_or_bottles` needs the backpack. Exercise equipment tags must use the same IDs, and the plan picker excludes an exercise if the user has not checked its required item. **[OPEN, 11 Nov]** The v12 code still assumes a wall and a doorway.
+Equipment matching: `answers.equipment` uses the option IDs in `Questionnaire.md`. **V1 (11 Nov 2026):** `sturdy_chair`, `wall`, `table_or_counter`, `doorway`, `stable_step`, `backpack`, and `none` (exclusive). There are no bottles, dumbbells or bands, and `backpack_or_bottles` needs the backpack. Exercise equipment tags must use the same IDs, and the plan picker excludes an exercise if the user has not checked its required item. **Since 12 Nov 2026, wall and doorway are used only when ticked**, like every other item.
 
 **Staff and rights**
 
