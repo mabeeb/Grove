@@ -1,49 +1,49 @@
 WORKOUT APP - HANDOFF SUMMARY (12 Nov 2026)
 
 1. GOAL
-A home-first workout app for Nigeria (phone and laptop). A questionnaire builds a safe weekly bodyweight plan; a daily check-in and weekly review adjust it. Points, a leaderboard and a community motivate. Rules and screens are designed; app code hasn't started.
+A home-first workout app for Nigeria (phone and laptop). A questionnaire builds a safe weekly bodyweight plan; a daily check-in and weekly review adjust it. Points, a leaderboard and a community motivate. Rules and screens are done; app code not started.
 
 2. TECH STACK
 Decided: React Native (TypeScript) app, Python/FastAPI backend, PostgreSQL, Refine or React Admin (admin site), Firebase push.
-Repo now: Python 3.14 reference rules (stdlib, unittest) and HTML screens.
+Repo now: Python 3.14 reference rules and HTML screens.
 Design canvas: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE (version 80)
 
 3. STRUCTURE
 Start here.md - read order, open questions.
 Decisions and pre-build (11 Nov 2026)/ - newest decisions; they win.
-Plan engine.md, Questionnaire.md, Backend and database.md, Community (12 Nov 2026).md - specs to code from.
+Plan engine.md, Questionnaire.md, Backend and database.md, Community (12 Nov 2026).md - the specs.
 Plan templates/ - templates.json (24 plans), plan_picker.py, template_tools.py, tests.
 Decision Model/ - daily_adjustments.py, weekly_progression.py, tests, model_test_report.py.
 Exercise library/ - exercises.json (58), library_tools.py.
 Design source/ - 194 screens, generator scripts.
 
 4. DONE
-All specs; 194 screens; 58 exercises approved (owner's trainer report). 12 Nov: 35 plan-template and 38 decision-model tests pass; library check 0 problems.
+All specs; 194 screens; 58 exercises approved. 12 Nov: 35 plan-template and 38 decision-model tests pass; library check 0 problems.
 
 5. BROKEN
 - Missing answers crash the picker (validate_answers was lost): KeyError: 'days' (plan_picker.py:234), KeyError: 'minutes' (:257), KeyError: 'quit_reasons' (:163), KeyError: 'equipment' (:202).
 - Days outside 2-5: KeyError: 'std-7-moderate'. 1-day plans aren't in templates.json.
 - 16 of 367 test plans: 10-minute circuits keep warm-ups that load an injured area.
 - 13 of 400 test people get no plan (coverage_review_required).
-- Wall and doorway are assumed present; they're now choices.
+- Wall and doorway are assumed; they're now choices.
 - Gentle caps aren't enforced at steps 2 and 3.
 
 6. NEXT STEPS
 1. Fix the picker bugs, with tests.
 2. 1-day plans (Plan templates/1-day plans (proposal, 12 Nov 2026).md).
 3. Gentle caps in weekly_progression.py.
-4. Backend: layout, migrations, content endpoint.
+4. Backend: migrations, content endpoint.
 5. Port the engine to TypeScript with the same tests.
 6. Design trainer profiles.
 Gates: trainer review (doses, pregnancy and 65+ lists); legal review (NDPA, teens, community).
 
 7. DECISIONS (don't reverse)
-- The owner writes all code; AI helpers guide, check and update docs.
+- Vibe coding: AI writes code in small steps; the owner pastes it into VS Code. Give path, complete file, how to test.
 - Rule-based plans; no AI until V2. Never improvise a plan.
 - Equipment: none, chair, wall, table, doorway, step, backpack. No bottles, dumbbells or bands.
 - Under 13: no account. Teens: parent checkbox; no leaderboard or community.
 - Pregnancy "prefer not to say" keeps the plan locked.
-- Health answers stay on the device unless the user opts in.
+- Health answers stay on-device unless the user opts in.
 - Gentle: at most 3 sets, 12 reps, 30 s; never "max".
 - Points: 60 per completed week, max 117; none for extras, pain or community.
 - Leaderboard: global, country, groups of 30; resets Monday 00:00 WAT.
@@ -52,6 +52,6 @@ Gates: trainer review (doses, pregnancy and 65+ lists); legal review (NDPA, teen
 8. CONVENTIONS
 - Answer keys as in Questionnaire.md; exercise ids are slugs.
 - Every rule change gets a test. Run "python -m unittest discover -p test_*.py" in Plan templates and Decision Model before committing.
-- New code on a branch, then a pull request; Claude reviews before merging.
-- Docs: plain English, dated decisions, [OPEN] marks.
+- Commit each working step; Claude reviews bigger changes (branch and pull request).
+- Docs: plain English; date decisions; mark [OPEN].
 - No real users' health data in the repo.

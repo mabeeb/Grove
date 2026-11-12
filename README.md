@@ -13,7 +13,12 @@ A home-first workout app for Nigeria, for phone and laptop. It builds a safe wee
 1. Read `AI_HANDOFF.txt` (a one-page summary).
 2. Then read `Start here.md`, which gives the read order and the open questions.
 3. The newest decisions are in `Decisions and pre-build (11 Nov 2026)/`, plus the dated sections at the top of `Design decisions (7 Nov 2026).md`. Newer decisions win over older wording.
-4. **The owner writes all the code.** Your job is to explain, guide, check and keep the documents current. Don't rewrite files the owner didn't ask about.
+4. **How we build: step-by-step vibe coding.** You (the AI) write the code, and the owner pastes it into VS Code. Give one small step at a time:
+   - the exact file path;
+   - the complete file, not fragments;
+   - how to run and test it.
+
+   Change only what the step needs, follow the rules in `Plan engine.md`, and don't touch files the step doesn't need.
 5. Before suggesting a commit, run the tests:
    ```
    cd "Plan templates"
@@ -24,7 +29,7 @@ A home-first workout app for Nigeria, for phone and laptop. It builds a safe wee
 
 ## How work is saved
 
-- **Small steps:** commit often, with a message that says what changed and why.
+- **Small steps:** commit after every step that works, with a message that says what changed and why. In VS Code, use Source Control (Ctrl+Shift+G): Commit, then Sync Changes.
 - **New code goes on a branch** (for example `fix/missing-answers`), then into a pull request.
 - **Before merging,** Claude reviews the pull request against `Plan engine.md` and the tests.
 

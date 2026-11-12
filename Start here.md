@@ -2,7 +2,7 @@
 
 Workout App 1.0 · updated 12 Nov 2026 · what's in this folder, the order to read it in, and what's waiting on you
 
-The rules, flowcharts, wireframes, look and feel, and backend plan are done. You'll write all the code yourself; these files are the rules, data, and tests to build from.
+The rules, flowcharts, wireframes, look and feel, and backend plan are done. You'll build it by vibe coding (decided 12 Nov 2026): an AI gives the code step by step, you paste it into VS Code, and Claude reviews it. These files are the rules, data, and tests to build from.
 - **9 Nov 2026:** the corrected specs from your v4 handoff (the 8 Nov clarifications) were merged in.
 - **11 Nov 2026:** your other chat's handover was merged in:
   - the v12 code and tests;

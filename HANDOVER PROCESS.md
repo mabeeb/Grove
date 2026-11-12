@@ -42,7 +42,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 
 ### Opening message (copy and paste)
 
-> This is my workout app project (GitHub: https://github.com/mabeeb/workout-app). Read `AI_HANDOFF.txt` first, then `README.md`, then `Start here.md`. I write all the code myself; your job is to design, guide, check, and keep the documents up to date. Don't change project files or the design canvas without telling me what you'll change first. The newest decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`; the open questions are in `Start here.md`. When you've read them, tell me where we stopped and what you'd do next.
+> This is my workout app project (GitHub: https://github.com/mabeeb/workout-app). Read `AI_HANDOFF.txt` first, then `README.md`, then `Start here.md`. I build it by vibe coding: you give me the code one small step at a time (the file path, the complete file, and how to test it), and I paste it into VS Code. You also design, check, and keep the documents up to date. Don't change project files or the design canvas without telling me what you'll change first. The newest decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`; the open questions are in `Start here.md`. When you've read them, tell me where we stopped and what you'd do next.
 
 For a zip handover instead of GitHub, change the first sentence to: "Read `README_HANDOFF.md` first, then the work log in `Docs/`, then `Workout App Project/Start here.md`."
 
