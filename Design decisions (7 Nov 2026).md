@@ -22,6 +22,7 @@ This decision log records the accepted choices and later clarifications. The lat
   - **Who sees them:** everyone in the community, with a "My group" filter (the leaderboard group).
   - **Rules:** adults only for now, and no points for posting.
   - The proposed rules, moderation, data and API, for your review and the legal review: `Community (12 Nov 2026).md`.
+- **Equipment:** Wall and Doorway start ticked on Where and when, with a hint to untick them. "None of these" clears every tick. The plan uses a wall or doorway only when ticked.
 
 ## Decisions of 11 Nov 2026 — these override everything below
 

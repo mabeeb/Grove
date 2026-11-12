@@ -51,7 +51,7 @@ For a zip handover instead of GitHub, change the first sentence to: "Read `READM
 - **The newest version:** `git pull`, then `git log --oneline -5`. This shows what changed last.
 - **The tests:** the 35 tests in `Plan templates` and the 38 in `Decision Model` pass (12 Nov 2026), and `Decision Model/model_test_report.py` gives the known results. Its known problems are listed in `AI_HANDOFF.txt` under "Broken".
 - **Open questions:** `Start here.md` still lists what's open. Anything decided since should be marked decided, with the date.
-- **The design canvas:** the last version published on 12 Nov was 80. If the canvas is newer, someone changed it, so read it before publishing over it.
+- **The design canvas:** the last version published on 12 Nov was 81 (Wall and Doorway pre-ticked). If the canvas is newer, someone changed it, so read it before publishing over it.
 
 ## Part 2: Make the next handover
 

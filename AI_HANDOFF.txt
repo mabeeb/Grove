@@ -6,7 +6,7 @@ A home-first workout app for Nigeria (phone and laptop). A questionnaire builds 
 2. TECH STACK
 Decided: React Native (TypeScript) app, Python/FastAPI backend, PostgreSQL, Refine or React Admin (admin site), Firebase push.
 Repo now: Python 3.14 reference rules and HTML screens.
-Design canvas: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE (version 80)
+Design canvas: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE (version 81)
 
 3. STRUCTURE
 Start here.md - read order, open questions.
