@@ -348,7 +348,9 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
         minutes = min(minutes, 10)
         why.append("quit before for lack of time: 10-minute sessions")
     before_sets = total_sets(q)
-    q, log, fits, longest = tt.trim_plan(q, minutes, data, lib, t)
+    q, log, fits, longest = tt.trim_plan(q, minutes, data, lib, t, profile=eff)
+    swaps += log.get("block_swaps", [])
+    dropped += log.get("block_dropped", [])
     if not fits:
         return dict(status="time_fit_review_required", age=age, plan_id=plan["id"], level=level,
                     minutes=minutes, longest=longest, trim=log,
@@ -361,6 +363,11 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
     # Checks on the finished week
     disallowed = [lib[i["id"]]["name"] for d in q["days"] for i in d["items"] if not lt.mode_for(lib[i["id"]], eff)]
     disallowed += [lib[e]["name"] for blk in q["blocks"].values() for e, _ in blk if not lt.mode_for(lib[e], eff)]
+    if disallowed:
+        # Backstop: never hand back a plan with a move these answers rule out.
+        return result("safety_review_required",
+                      "No workout was released: a move that isn't safe for these answers was still in the plan.",
+                      age=age, plan_id=plan["id"], level=level, disallowed=sorted(set(disallowed)))
     coverage = tt.coverage_report(q["days"], eff, lib)
     gaps = coverage["gaps"]
     paused = sorted(coverage["paused"])

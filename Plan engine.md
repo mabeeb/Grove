@@ -212,7 +212,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 | `Plan templates/plan_picker.py` | 10 test users (the v12 fixture plus the 9 hand-made users): every exercise allowed, groups covered, minutes respected | see `Plan picker test.md` |
 | `Plan templates/` tests (`python -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety | 35 tests pass |
 | `Decision Model/` tests (`python -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including the Gentle Step 1 fix | 38 tests pass |
-| `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 367 plans, 0 crashes, no leaks between users; 16 unsafe 10-minute warm-ups and 13 people with no plan (section 12) |
+| `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 367 plans, 0 crashes, no leaks between users, 0 unsafe exercises (the 16 unsafe 10-minute warm-ups were fixed 12 Nov); 13 people with no plan (section 12) |
 
 **Additional fallback test before launch:** combine injury, age/ability, pregnancy, space, noise, and equipment restrictions. Verify that swaps and fallbacks never reintroduce an excluded exercise; when no reviewed safe alternative exists, the session is shortened or rest is recommended, and the user's time limit is still respected.
 
@@ -232,7 +232,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - Plans that can't fit the time aren't released (`time_fit_review_required`).
   - The 65+ "Moderate at most" cap applies after every adjustment.
   - The date comes from the app (`today=`).
-- **[OPEN, 11 Nov] Unsafe warm-ups in 10-minute sessions:** when a session becomes a short circuit, its 1-minute warm-up and cool-down are rebuilt without the injury filter. That's 16 of 367 test plans (March in place, Wall calf stretch).
+- **[FIXED, 12 Nov] Unsafe warm-ups in 10-minute sessions:** a short circuit's 1-minute warm-up and cool-down used to be rebuilt without the person's filters (16 of 367 test plans: March in place, Wall calf stretch). Now `template_tools.filter_block` filters every warm-up and cool-down, including the short ones, and `pick()` returns `safety_review_required` instead of a plan if any move the person's answers rule out is still in it. Tests: `Plan templates/test_injury_blocks.py`. **For the trainer:** the replacements come from the approved library by the existing swap rules, for example Seated march for a knee injury, Arm swings for a hip, Sideways walk for a thigh, and Seated torso twist (cool-down) for a calf or ankle.
   - `test_warmup_safety.py` only checks longer sessions, so it passes.
   - The picker also releases these plans, even though its own check lists the exercises as not allowed.
 - **[OPEN, 11 Nov] People with no plan:** a muscle group short after an injury now blocks the whole plan (`coverage_review_required`). That's 13 of 400 people, some with only a neck or upper-back injury. The agreed rule is to add a safe exercise, or pause the group and explain.

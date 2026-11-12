@@ -8,7 +8,7 @@ This report runs the decision model the way the app will: questionnaire answers 
 
 | Suite | Tests | Result |
 | --- | --- | --- |
-| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 35 | pass |
+| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 75 | pass |
 | Daily check-in and weekly progression | 38 | pass |
 
 ## 2. 400 made-up people through the plan picker
@@ -27,37 +27,11 @@ Each person gets random but valid answers: age 13 to 88, gender, pregnancy or af
 | Plans built | 367 |
 | Ages among plans | 13–17: 60, 18–64: 245, 65+: 62 |
 | Crashes | 0 |
-| Exercise not allowed for that person (age, ability, pregnancy, injury, space, noise, equipment) | 16 |
+| Exercise not allowed for that person (age, ability, pregnancy, injury, space, noise, equipment) | 0 |
 | Session longer than the person's minutes | 0 |
 | Muscle group on fewer than 2 days (not explained by an injury) | 0 |
 | Same answers give the same plan when run again | 367 of 367 |
 | Templates changed by building other people's plans (should be 0) | 0 of 24 |
-
-### Problems found
-
-Every failing plan, with the person's injuries. These are real findings for the code, not test noise.
-
-| Person | Age | Template | Injured areas | What failed |
-| --- | --- | --- | --- | --- |
-| p007 | 30 | std-3-moderate | knees, upper back | not allowed: March in place (warm-up/cool-down) |
-| p090 | 15 | std-4-gentle | wrists, hips | not allowed: March in place (warm-up/cool-down) |
-| p094 | 41 | std-5-moderate | arms and elbows, hips | not allowed: March in place (warm-up/cool-down) |
-| p099 | 52 | std-5-gentle | thighs | not allowed: March in place (warm-up/cool-down) |
-| p131 | 29 | std-3-gentle | calves and shins, thighs | not allowed: March in place (warm-up/cool-down), Wall calf stretch (warm-up/cool-down) |
-| p191 | 46 | std-2-moderate | hips | not allowed: March in place (warm-up/cool-down) |
-| p201 | 55 | std-5-gentle | hips | not allowed: March in place (warm-up/cool-down) |
-| p203 | 45 | std-2-gentle | thighs, shoulders | not allowed: March in place (warm-up/cool-down) |
-| p210 | 80 | older-3-gentle | thighs, neck | not allowed: March in place (warm-up/cool-down) |
-| p226 | 60 | std-5-gentle | hips, glutes | not allowed: March in place (warm-up/cool-down) |
-| p279 | 14 | std-3-moderate | knees, lower back | not allowed: March in place (warm-up/cool-down) |
-| p286 | 24 | std-2-gentle | knees | not allowed: March in place (warm-up/cool-down) |
-| p300 | 83 | older-3-gentle | ankles and feet, arms and elbows | not allowed: March in place (warm-up/cool-down), Wall calf stretch (warm-up/cool-down) |
-| p342 | 72 | older-3-gentle | knees, core | not allowed: March in place (warm-up/cool-down) |
-| p348 | 85 | older-3-gentle | thighs | not allowed: March in place (warm-up/cool-down) |
-| p364 | 14 | std-5-moderate | glutes, ankles and feet | not allowed: March in place (warm-up/cool-down), Wall calf stretch (warm-up/cool-down) |
-
-- **Warm-up and cool-down moves aren't swapped for an injury.** The main exercises are, but a move like March in place (hips, with light knee and ankle work) stays in the warm-up. Every failing plan is a 10-minute session: when a session becomes a short circuit, its 1-minute warm-up and cool-down are rebuilt without the injury filter. Fix in `template_tools.py`: run the same injury filter on every warm-up and cool-down the plan uses, including the circuit ones, and refuse the plan if anything not allowed is left.
-- **A muscle group can fall below 2 days after an injury removes many exercises.** If a safe exercise for that group exists, the coverage check should add it; if none exists, the plan should say the group is paused and why. Fix in the coverage step of `template_tools.py`.
 
 People without a plan are mostly the safety gates working: red flags without clearance, pregnancy complications, after-birth without clearance. They still get the library and lessons. **13 people get no plan because of `coverage_review_required`:** after an injury, a muscle group fell below 2 days, and the v12 picker refuses the whole plan instead of adding a safe exercise or pausing that group. Their injured areas are in `results.csv`.
 

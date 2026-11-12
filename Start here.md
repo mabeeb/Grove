@@ -125,7 +125,7 @@ Marked **[OPEN, 11 Nov]** or **[OPEN, 9 Nov review]** where they appear. Fixed s
    - This was where your other chat stopped.
 2. **Pregnancy "Prefer not to say": decided 11 Nov.** It, or no answer, keeps the personal plan locked, with the library and lessons open; a declined answer is never a No. The v12 code already does this. The laptop health check now offers "Prefer not to say", with that note. Still for review: whether the gender routing could miss someone who may be pregnant (`Questionnaire.md` 1.2).
 3. **Code fixes (yours)**, details in `Plan engine.md` section 12 and `Decision Model/Reports/Model test report.md`:
-   - **Unsafe warm-ups:** 10-minute sessions keep warm-ups that load an injured area (16 of 367 test plans).
+   - **Unsafe warm-ups: fixed 12 Nov.** The short 10-minute warm-up and cool-down now go through the person's filters, and a plan with a disallowed move is never returned (0 of 367 test plans now).
    - **No plan at all:** 13 of 400 test people get none because of a coverage shortfall after an injury.
    - **Missing answers: fixed 12 Nov** (Task 01). The picker checks every answer first and says what's missing or invalid, instead of crashing or treating a skipped answer as No.
    - **Answer names:** `birth_date` versus `date_of_birth`, plus the new `pregnancy_status`.

@@ -418,6 +418,28 @@ def effective_profile(plan, p):
     return p
 
 
+def filter_block(role, block, p, lib):
+    """Keep the warm-up or cool-down moves allowed for profile p; swap or drop the rest.
+
+    Returns (new block, swaps, dropped). Every warm-up and cool-down goes through this,
+    including the short ones that 10-minute circuits switch to."""
+    used = {eid for eid, _ in block}
+    out, swaps, dropped = [], [], []
+    label = "Warm-up" if role == "warmup" else "Cool-down"
+    for eid, dose in block:
+        if lt.mode_for(lib[eid], p):
+            out.append([eid, dose])
+            continue
+        c = find_swap(lib[eid], p, used, lib, role=role)
+        if c:
+            used.add(c["id"])
+            out.append([c["id"], dose])
+            swaps.append((label, lib[eid]["name"], c["name"]))
+        else:
+            dropped.append((label, lib[eid]["name"]))
+    return out, swaps, dropped
+
+
 def apply_profile(plan, p, lib):
     # A plan in `templates.json` is shared by every user. Work only on a
     # private copy because downstream rules may change doses, swaps, coverage,
@@ -444,21 +466,9 @@ def apply_profile(plan, p, lib):
         days.append(dict(day, items=items))
     blocks = {}
     for (role, name), block in plan["blocks"].items():
-        used = {eid for eid, _ in block}
-        out = []
-        label = "Warm-up" if role == "warmup" else "Cool-down"
-        for eid, dose in block:
-            if lt.mode_for(lib[eid], p):
-                out.append([eid, dose])
-                continue
-            c = find_swap(lib[eid], p, used, lib, role=role)
-            if c:
-                used.add(c["id"])
-                out.append([c["id"], dose])
-                swaps.append((label, lib[eid]["name"], c["name"]))
-            else:
-                dropped.append((label, lib[eid]["name"]))
-        blocks[(role, name)] = out
+        blocks[(role, name)], block_swaps, block_dropped = filter_block(role, block, p, lib)
+        swaps += block_swaps
+        dropped += block_dropped
     added = repair_coverage(days, plan["level"], p, lib)
     added += [(d, f"{n} (fallback)") for d, n in fill_thin_sessions(days, plan["level"], p, lib)]
     return dict(plan, days=days, blocks=blocks), swaps, dropped, added
@@ -541,19 +551,27 @@ def trim_step(q, day, lib, base_cov, log):
     return False
 
 
-def trim_plan(plan, minutes, data, lib, t):
-    """Fit every session into the user's minutes. Balance work is never dropped (only reduced)."""
+def trim_plan(plan, minutes, data, lib, t, profile=None):
+    """Fit every session into the user's minutes. Balance work is never dropped (only reduced).
+
+    profile: the person's filter profile (from effective_profile). When it's given, the short
+    warm-up and cool-down that 10-minute circuits switch to are filtered like every other block."""
     q = copy.deepcopy(plan)
     log = {"sets": 0, "cardio": 0, "dropped": [], "shorter": 0,
-           "circuit": minutes <= CIRCUIT_AT_OR_BELOW}
+           "circuit": minutes <= CIRCUIT_AT_OR_BELOW, "block_swaps": [], "block_dropped": []}
     for d in q["days"]:
         for i in d["items"]:
             i["orig_min"] = dose_mins(i["dose"]) or 0
         if log["circuit"]:
             d["warmup"], d["cooldown"], d["circuit"] = "short", "short", True
     if log["circuit"]:
-        q["blocks"][("warmup", "short")] = [list(x) for x in data["warmups"]["short"]]
-        q["blocks"][("cooldown", "short")] = [list(x) for x in data["cooldowns"]["short"]]
+        for role, table in (("warmup", "warmups"), ("cooldown", "cooldowns")):
+            block = [list(x) for x in data[table]["short"]]
+            if profile is not None:
+                block, block_swaps, block_dropped = filter_block(role, block, profile, lib)
+                log["block_swaps"] += block_swaps
+                log["block_dropped"] += block_dropped
+            q["blocks"][(role, "short")] = block
     base_cov = coverage(q["days"], lib)
     for d in q["days"]:
         while session_minutes(q, d, lib, t) > minutes:
