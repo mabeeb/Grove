@@ -18,7 +18,7 @@ Exercise library/ - exercises.json (58), library_tools.py.
 Design source/ - 194 screens, generator scripts.
 
 4. DONE
-All specs; 194 screens; 58 exercises approved. 12 Nov: 88 plan-template and 49 decision-model tests pass; library check 0 problems. Answers are checked; warm-ups respect injuries; short muscle groups are filled or paused with a reason; Gentle caps hold at every step; wall and doorway are used only when ticked.
+All specs; 194 screens; 58 exercises approved. 12 Nov: 94 plan-template and 49 decision-model tests pass; library check 0 problems. Answers are checked; warm-ups respect injuries; short muscle groups are filled or paused with a reason; Gentle caps hold at every step; wall and doorway are used only when ticked.
 
 5. BROKEN
 - 1-day plans wait for trainer approval; days=1 is rejected as invalid for now.
