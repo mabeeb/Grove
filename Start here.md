@@ -129,7 +129,7 @@ Marked **[OPEN, 11 Nov]** or **[OPEN, 9 Nov review]** where they appear. Fixed s
    - **No plan at all: fixed 12 Nov.** A muscle group left short by an injury gets a safe exercise added if one exists; otherwise it's paused and the plan says why. Everyone in the 400-person test who passes the safety gates now gets a plan (380).
    - **Missing answers: fixed 12 Nov** (Task 01). The picker checks every answer first and says what's missing or invalid, instead of crashing or treating a skipped answer as No.
    - **Answer names: fixed 12 Nov.** One name everywhere: `date_of_birth`, with day, month and year (no year-only fallback). `pregnancy_status` is in place.
-   - **Old messages are back:** the under-13 "use with a parent" message, a sleep note, "sore or hurt: slower ramp", the stale "goal focus" note, and a duplicated note.
+   - **Old messages: cleared 12 Nov.** Under 13 uses the screen's wording; no sleep, "slower ramp" or stale goal notes; the indoors note shows once. Still open: goal focus (`Plan engine.md` section 6) isn't built into the picker yet.
    - **Gentle top-ups: fixed 12 Nov** (beginner moves only). Still to confirm: the trimming order changed.
    - **Wall and doorway: fixed 12 Nov.** They're used only when ticked, and a plan short of a muscle group for lack of items says which items would help. **Decided:** Wall and Doorway start ticked on Where and when (screens updated on the canvas).
 4. **Gentle limits: checked 12 Nov.** `Plan templates/Gentle dose check (12 Nov 2026).md` lists every Gentle dose, its Step 2 and Step 3, and its cap.

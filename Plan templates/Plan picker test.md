@@ -81,9 +81,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 - Reminders: evening on Mon, Wed, Fri.
 - Work for the arms and elbows is paused: the exercises for it at your level need a backpack, or a table or counter, or a wall. If you have one, tick it in Where and when.
 - Your plan stays indoors and quiet: no jumping, and cardio you can do in your room.
-- Your plan stays indoors and quiet: no jumping, and cardio you can do in your room.
 - Mostly sitting: short movement breaks every day, rest days included.
-- Goal (arms): goal focus isn't applied yet; it waits for the Plan engine rules tab.
 
 ## 67-year-old woman, knee problem, fell last year, regular medication (`older-67`)
 
@@ -106,9 +104,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 - Reminders: morning on Mon, Wed, Fri.
 - Work for the thighs is paused: at your level, every other exercise for it also loads your knees.
 - Your plan stays indoors: no jumping, and cardio you can do in your room.
-- Your plan stays indoors: no jumping, and cardio you can do in your room.
 - Mostly sitting: short movement breaks every day, rest days included.
-- Short or poor sleep: recovery tips and the sleep lesson from day one (no level change).
 - 65+: seated and supported versions, balance work every session, and extra caution after a fall.
 - Ongoing condition or medication: a caution note, and advice to mention the plan to a doctor.
 
@@ -133,7 +129,6 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 - Under 18: "max" sets are fixed reps, every set stops 2 reps short, and a parent or guardian should know about the plan.
 - Reminders: afternoon on Mon, Tue, Thu, Sat.
-- Goal: goal focus isn't applied yet; it waits for the Plan engine rules tab.
 
 ## Pregnant 28-year-old, about 24 weeks, ran regularly before pregnancy (`pregnant-28`)
 
@@ -154,7 +149,6 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 **Notes the app shows:**
 
 - Reminders: morning on Mon, Wed, Fri.
-- Your plan stays indoors: no jumping, and cardio you can do in your room.
 - Your plan stays indoors: no jumping, and cardio you can do in your room.
 - Pregnant, about 24 weeks: no exercises lying on the back or the belly, no fall-risk or head-down moves, a heat and water cue every session, pregnancy warning signs in the check-in, and a suggestion to check the plan with a doctor or midwife.
 
@@ -203,9 +197,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 - Reminders: morning on Mon, Thu, Sat.
 - Your plan stays indoors: no jumping, and cardio you can do in your room.
-- Your plan stays indoors: no jumping, and cardio you can do in your room.
 - Mostly sitting: short movement breaks every day, rest days included.
-- Short or poor sleep: recovery tips and the sleep lesson from day one (no level change).
 - 65+: seated and supported versions, and balance work every session.
 
 ## Busy, shy student: no time, no items, tiny room, embarrassed to train outside (`busy-student`)
@@ -229,7 +221,5 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 - Reminders: evening on Mon, Wed, Fri.
 - Work for the arms and elbows is paused: the exercises for it at your level need a backpack, or a table or counter, or a wall. If you have one, tick it in Where and when.
 - Your plan stays indoors and quiet: no jumping, and cardio you can do in your room.
-- Your plan stays indoors and quiet: no jumping, and cardio you can do in your room.
 - Mostly sitting: short movement breaks every day, rest days included.
-- Short or poor sleep: recovery tips and the sleep lesson from day one (no level change).
 

@@ -82,7 +82,8 @@ def safety_gate(u, age, today=None):
     if type(today) is not date:
         return result("invalid_input", "Supply the user's current local calendar date before evaluating safety rules.")
     if age < 13:
-        return result("no_account", "Under 13: please use the app together with a parent or guardian.")
+        return result("no_account", "This app is for ages 13 and over. We can't make an account or a personal plan "
+                      "for anyone under 13. Entered the wrong date? Go back and change it.")
     pregnancy_status = u.get("pregnancy_status")
     if pregnancy_status in (None, "", "unknown", "declined", "prefer_not_to_say"):
         return result("safety_answers_required", "Please answer the pregnancy question before we create a personalized plan. "
@@ -404,13 +405,8 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
     if prof.get("quiet") or prof.get("no_outdoor"):
         where = "indoors and quiet" if prof.get("quiet") else "indoors"
         notes.append(f"Your plan stays {where}: no jumping, and cardio you can do in your room.")
-    if prof.get("quiet") or prof.get("no_outdoor"):
-        where = "indoors and quiet" if prof.get("quiet") else "indoors"
-        notes.append(f"Your plan stays {where}: no jumping, and cardio you can do in your room.")
     if u.get("mostly_sitting"):
         notes.append("Mostly sitting: short movement breaks every day, rest days included.")
-    if u.get("sleep_hours") == "<6" or u.get("sleep_quality") == "poor":
-        notes.append("Short or poor sleep: recovery tips and the sleep lesson from day one (no level change).")
     if u.get("pregnancy"):
         wk = weeks_pregnant(u["pregnancy"], today)
         notes.append(f"Pregnant, about {wk:.0f} weeks: no exercises lying on the back or the belly"
@@ -424,12 +420,8 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
         notes.append("Ongoing condition or medication: a caution note, and advice to mention the plan to a doctor.")
     if u["sick_today"]:
         notes.append("Feeling sick today: the plan is ready, and starts once you feel better.")
-    if any(g != "health" for g in u["goals"]):
-        focus = f" ({u['focus_area']})" if u.get("focus_area") else ""
-        notes.append(f"Goal{focus}: goal focus isn't applied yet; it waits for the Plan engine rules tab.")
-    for reason, text in (("boring", "exercise rotation"), ("sore_or_hurt", "a slower ramp and more stretching")):
-        if reason in (u.get("quit_reasons") or []):
-            notes.append(f"Quit before because it was {reason.replace('_', ' ')}: {text} (not built yet).")
+    if "boring" in (u.get("quit_reasons") or []):
+        notes.append("Quit before because it was boring: exercise rotation (not built yet).")
 
     return dict(status="plan", age=age, plan_id=plan["id"], level=level, why=why, profile=prof, q=q,
                 swaps=swaps, dropped=dropped, added=added, trim=log, minutes=minutes, fits=fits, longest=longest,

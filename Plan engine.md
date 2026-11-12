@@ -241,12 +241,13 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - Also fixed: leaving out an optional answer (preferred time, mostly sitting, sleep) no longer crashes the picker.
 - **[FIXED, 12 Nov] Required-answer checks:** `validate_answers` is back in `plan_picker.py` (Task 01, `Coding tasks/01 Check answers before picking a plan.md`). A missing answer gives `incomplete_answers`, and a wrong one gives `invalid_answers`, instead of an error or a silent No. Sleep and preferred time stay optional (decided 9 Nov). It runs after the safety gate, which can only stop a plan, never make one.
 - **[FIXED, 12 Nov] Answer names:** the picker reads `date_of_birth` (day, month and year), the same name as `Questionnaire.md` and the backend; the v12 `birth_date` name and the `birth_year` fallback are gone, and a test checks the old name isn't read. `pregnancy_status` is asked of everyone it applies to, and the app sends `no` for men (`Questionnaire.md` 2.8).
-- **[OPEN, 11 Nov] Old messages back in the v12 picker:**
-  - under 13: "please use the app together with a parent or guardian" (decided: no account and no "use with a parent");
-  - a sleep note;
-  - "sore or hurt: a slower ramp and more stretching" (decided: history only);
-  - "goal focus isn't applied yet";
-  - the "plan stays indoors" note added twice.
+- **[FIXED, 12 Nov] Old messages back in the v12 picker** (tests: `Plan templates/test_plan_messages.py`):
+  - under 13 now uses the screen's wording: "This app is for ages 13 and over. We can't make an account or a personal plan for anyone under 13…" (no "use with a parent");
+  - the sleep note is gone: sleep is personal history only, and a test checks poor sleep gives the same plan;
+  - "sore or hurt: a slower ramp and more stretching" is gone: the quit reason is context only, and a test checks it gives the same plan;
+  - the stale "goal focus isn't applied yet" note is gone from what people see;
+  - the "plan stays indoors" note shows once.
+- **[OPEN, 12 Nov] Goal focus isn't built yet:** the picker saves `goals` and `focus_area` but doesn't use them to choose exercises. The provisional rules are in section 6, waiting for professional review.
 - **Gentle limits (checked 12 Nov 2026):** see `Plan templates/Gentle dose check (12 Nov 2026).md`.
   - **Fixed:** Seated heel raise 1×15 → 1×12 in the 65+ Gentle plans. No template dose is over the caps now.
   - **[FIXED, 12 Nov] Progression caps:** `weekly_progression.progressed_dose(dose, level, step, kind, easier_week, cap)` turns Step 2 (+2 reps or +10 s), Step 3 (also +1 set on strength moves) and easier weeks (one set fewer) into real doses. At Gentle no exercise goes over 3 sets and no strength dose over 12 reps or 30 s, or a lower per-exercise `cap` from the trainer; at the cap the dose holds, and "max" is refused. The app must run every item through it, swaps and top-ups included. Balance holds and cardio get no step increase until the trainer sets their rules. Tests: `Decision Model/test_gentle_caps.py`, and `Plan templates/test_gentle_limits.py` (every Gentle plan the picker makes, Steps 1 to 3).
