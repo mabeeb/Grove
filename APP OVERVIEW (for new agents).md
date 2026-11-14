@@ -20,7 +20,7 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
   - **It treats a skipped or declined safety answer as unknown, never as "No".**
   - Sessions never run longer than the minutes the person picked.
 - **Version 1 is free,** with no payments. AI-made plans wait for version 2; V1 is rule-based.
-- **Status:** the rules, screens and reference code are done and tested. Building the real app and backend has just started (section 6).
+- **Status:** the rules, screens and reference code are done and tested. The app and backend are at the **scaffold stage, on purpose** (section 5): a working skeleton with stand-ins, to be swapped for the real parts (section 6).
 
 ## 2. How the owner works, and the rules for any AI helper
 
@@ -160,8 +160,8 @@ The spec is `Community (12 Nov 2026).md`.
 | `Decision Model/` | `daily_adjustments.py`, `weekly_progression.py`, tests, and the 400-person model test report |
 | `Exercise library/` | `exercises.json` (58), `library_tools.py` (filters: `mode_for`) |
 | `Design source/screens/` | All 194 screens as HTML, plus `canvas.json`; generator scripts in `Design source/tools/` |
-| `apps/api/` | The FastAPI backend (started 13 Nov) |
-| `apps/web/` | The Expo React Native app (started 13 Nov) |
+| `apps/api/` | The FastAPI backend: a scaffold (started 13 Nov) |
+| `apps/web/` | The Expo React Native app: a scaffold (started 13 Nov) |
 | `Coding tasks/` | Briefs for coding steps (Task 01 done) |
 | The specs | `Questionnaire.md`, `Plan engine.md`, `Backend and database.md` (tables, API, roles, points), `Flowcharts.md`, `Look and feel.md`, `Community (12 Nov 2026).md` |
 
@@ -180,9 +180,19 @@ The spec is `Community (12 Nov 2026).md`.
   - one name, `date_of_birth`;
   - the old wrong messages removed.
 - **Git and GitHub** set up. VS Code is ready.
+- **The app scaffolds (on GitHub since 14 Nov).** The owner is building a working skeleton first, then using it to build the real app. The stand-ins below are expected at this stage; they are not bugs. **Every one must be swapped before real people use the app.**
+  - **What's real:** `apps/web` has navigation, device storage and 10 screens (Onboarding, Health check, Starting point, Your goal, Where and when, Daily habits, Check-in, Workout, Library, Exercise detail). `apps/api` starts and answers.
+  - **What's a stand-in:**
+    - `apps/web/utils/planEngine.ts`, a placeholder plan engine;
+    - `apps/web/data/exercisesData.ts`, a hand-made exercise list;
+    - `/v1/content/bundle` in `apps/api/main.py`, 4 hand-typed sample exercises.
+
+    Section 6 says what replaces each one.
 - **The API runs:** `apps/api` starts with `.\venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000`, and answers `/` and `/v1/content/bundle`. Its `venv` was rebuilt on Python 3.14 on 14 Nov, with current packages pinned in `requirements.txt`.
 
 ## 6. Next steps, in order
+
+Steps 1 and 2 turn the scaffold into the real app, one stand-in at a time.
 
 1. **Don't use the app's placeholder engine.** `apps/web/utils/planEngine.ts` is a 63-line placeholder:
    - **a missing date of birth becomes age 30;**
