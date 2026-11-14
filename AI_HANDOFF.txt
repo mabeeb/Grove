@@ -9,7 +9,7 @@ Repo now: Python 3.14 reference rules and HTML screens.
 Design canvas: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE (version 81)
 
 3. STRUCTURE
-Start here.md - read order, open questions.
+APP OVERVIEW (for new agents).md - the full picture. Start here.md - read order, open questions.
 Decisions and pre-build (11 Nov 2026)/ - newest decisions; they win.
 Plan engine.md, Questionnaire.md, Backend and database.md, Community (12 Nov 2026).md - the specs.
 Plan templates/ - templates.json (24 plans), plan_picker.py, template_tools.py, tests.

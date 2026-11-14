@@ -2,15 +2,14 @@
 
 A home-first workout app for Nigeria, for phone and laptop. It builds a safe weekly bodyweight plan from a short questionnaire, then adjusts it with a daily check-in and a weekly review.
 
-**Status (12 Nov 2026):**
-- **Done:** the rules, the screens and the backend plan.
-- **Started:** the reference Python code.
-- **Not started:** the app and the server.
+**Status (14 Nov 2026):**
+- **Done:** the rules, the screens, the backend plan, and the reference Python engine (fixed and tested on 12 Nov).
+- **Started (13 Nov):** the app (`apps/web`, React Native with Expo) and the server (`apps/api`, FastAPI). The app's `utils/planEngine.ts` is only a placeholder, not the real engine: see `APP OVERVIEW (for new agents).md`, section 6.
 - **Not yet approved:** nothing here that gives health or exercise advice is approved until the trainer review and the legal review.
 
 ## If you're an AI helping with this project
 
-1. Read `AI_HANDOFF.txt` (a one-page summary).
+1. Read `APP OVERVIEW (for new agents).md` (the full picture: what the app does, the end goal, what's done and what's next), then `AI_HANDOFF.txt` (a one-page summary).
 2. Then read `Start here.md`, which gives the read order and the open questions.
 3. The newest decisions are in `Decisions and pre-build (11 Nov 2026)/`, plus the dated sections at the top of `Design decisions (7 Nov 2026).md`. Newer decisions win over older wording.
 4. **How we build: step-by-step vibe coding.** You (the AI) write the code, and the owner pastes it into VS Code. Give one small step at a time:
