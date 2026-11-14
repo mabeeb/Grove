@@ -35,7 +35,6 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
 | 13 | `Written content/` | The generated words: 58 exercise write-ups (`exercise_content.json`, `Exercise_Library.md`), 25 lessons with 75 quizzes (`lessons.json`, `Lessons.md`), a review sheet, and `data_dictionary.md` |
 | 14 | `Sources/` | PAR-Q+, the WHO guidelines and summary paper, the free-exercise-db dataset, `Sources.md` (where each piece of content came from), and `Research and data sources.md` (what to download next, datasets, and animation tools) |
 | 14b | `Exercise library/Library expansion candidates.md` | The shortlist for growing the library: 316 home and 335 gym exercises from free-exercise-db, by muscle |
-| — | `Older versions (before 9 Nov merge)/` and `Older versions (before 11 Nov merge)/` | The docs, code and screens as they were before each merge, in case you need to compare. The 11 Nov one also holds the v4 picker tests, the other chat's backend drafts and the removed "Your equipment" screens |
 | — | `HANDOVER PROCESS.md` | How to continue in a new chat (the opening message to paste), and the steps for making the next handover. **Since 12 Nov 2026 the project is on GitHub** (private): https://github.com/mabeeb/workout-app. The latest zip handover is `Workout-App-Handoff-2026-11-09-v6.zip`, in the `Workout App` folder |
 | — | `AI_HANDOFF.txt` and `README.md` | A one-page summary for any AI or person picking the project up, and the GitHub front page |
 
@@ -73,7 +72,7 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
    - **Screens:** all 136 are coloured, and the 21 main screens also have a dark version (the "Dark mode" row near the top of the canvas).
    - **To code from:** `Look and feel.md` has the colour tokens, what each one is for, contrast results, type, basics, ready-made CSS, and how each wireframe grey maps to a token.
    - **Next:** the app name and icon, and an illustration style.
-   - **Download:** `Workout App UI UX (12 Nov 2026).zip` holds every screen as a clickable offline page (open `index.html`) and as an image, plus the PDF. The PDF is also next to it on its own. Both are the coloured version, with the 9, 11 and 12 Nov screen updates (items 5 to 8). The 9 Nov copies are in `Older versions (before 11 Nov merge)`.
+   - **Download:** not kept in the project since 14 Nov 2026. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
 4. **Points:** the agreed rules are in `Backend and database.md`, section 8: 60 workout points for a completed planned week, no completion bonus, and, since the daily sign-in point was added on 9 Nov, a 117-point weekly cap.
 5. **Screens updated for the 8 Nov clarifications (9 Nov 2026):** 34 screens, phone and laptop, plus their 7 dark copies, are updated on the canvas and in `Design source/screens`:
    - **Date of birth:** About you and laptop onboarding ask for day, month and year; Profile says "date of birth"; the under-13 screens say the app can't make an account or plan, with "Change my date of birth".

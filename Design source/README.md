@@ -24,4 +24,4 @@ The files behind the design canvas, kept so nothing depends on the online copy.
 
 The older scripts point at the folders this session used. To run them again, change the paths at the top of `lib.py`, `export.py` and the `.ps1` files.
 
-To open the screens comfortably, use `Workout App UI UX (12 Nov 2026).zip` and its `index.html`.
+For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.

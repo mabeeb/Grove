@@ -27,7 +27,7 @@ md = f"""# Look and Feel
 
 Workout App 1.0 · 8 Nov 2026 · **Direction A, Fresh green**, chosen 8 Nov 2026 · the colours, type and basics to code from
 
-Green for health and growth, gold for points, red only for stops. Each meaning has its own colour, so they never get mixed up. All three options are still on the [design canvas](https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE) (top row), and on page 2 of `Workout App UI UX (8 Nov 2026).pdf`.
+Green for health and growth, gold for points, red only for stops. Each meaning has its own colour, so they never get mixed up. All three options are still on the [design canvas](https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE) (top row).
 
 **Rule for your code:** use the tokens below (CSS variables) everywhere. Never type a hex colour inside a component. That's what makes dark mode, and any later colour change, a one-line edit.
 

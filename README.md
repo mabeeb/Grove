@@ -34,6 +34,7 @@ A home-first workout app for Nigeria, for phone and laptop. It builds a safe wee
 
 ## What isn't in this repository
 
-- **The two `Older versions` folders** are on the owner's computer only. Every file in them is also in the v6 and 11 Nov v2 handover zips. Some documents still mention them.
-- **The `Workout App UI UX (...).zip`** of the screens: rebuild it with `Design source/tools/refresh_download.ps1`. The screens themselves are in `Design source/screens/`, and the PDF of them is here.
+- **The screens download** (`Workout App UI UX (...).zip` and its PDF): the screens are in `Design source/screens/`, and on the canvas below. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
+- **`venv` and `node_modules`** in `apps/`: recreate them with `pip install -r requirements.txt` (Python 3.14) and `npm install`.
+- **The old pre-12 Nov copies** ("Older versions" folders and handover zips) were removed on 14 Nov 2026. Git's history starts on 12 Nov.
 - **The design canvas** is online: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE

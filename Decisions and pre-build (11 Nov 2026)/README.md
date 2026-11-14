@@ -8,14 +8,14 @@ These documents came from your other chat, in `Workout-App-Handover-2026-11-11-v
 | `Gentle dose rules (trainer review).md` | Gentle limits (at most 3 sets, 12 reps, 30-second holds; never "max"), the progression caps, and the checklist for your trainer |
 | `Backend pre-build review.md` | How the backend plan lines up with the screens, the known conflicts, and the steps before coding |
 | `v12 follow-up and UI-to-backend crosswalk.md` | What the v12 code changed and its test results, the "Make it harder" and points decisions, and a table of each screen area against the decision model and data it needs |
-| `Stopping point.md` | Where the other chat stopped: the leaderboard grouping question |
-| `Handover review requirement.md` | The rule that every handover must include a file-by-file review of every zip member. Now part of `HANDOVER PROCESS.md` |
+
+**Removed 14 Nov 2026, no longer needed:** `Stopping point.md` (its leaderboard question is answered below) and `Handover review requirement.md` (the rule is now part of `HANDOVER PROCESS.md`).
 
 **Read with care:**
 - **Outdated "missing" claims:** these files were written without the v6 handover. Where they say the 136-screen project, the flowcharts, the content outline or the lessons are missing, that's out of date: they're all in this project (154 screens).
-- **Old file paths:** paths like `Project/Backend/...` refer to the other chat's folders. The backend drafts it mentions are kept in `Older versions (before 11 Nov merge)/Backend drafts from v12/`.
+- **Old file paths:** paths like `Project/Backend/...` refer to the other chat's folders. The backend drafts it mentions were in the old copies, which were removed on 14 Nov 2026; `Backend and database.md` is the current backend plan.
 
-**Decided after the merge (11 Nov 2026), in the desktop app:** the leaderboard question in `Stopping point.md` is answered:
+**Decided after the merge (11 Nov 2026), in the desktop app:** the leaderboard question the other chat stopped at is answered:
 - automatic weekly groups of up to 30 who joined around the same time, as the default tab;
 - no invite teams;
 - every board resets on Monday at 00:00 Nigeria time (WAT).

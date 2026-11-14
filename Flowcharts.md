@@ -282,7 +282,7 @@ flowchart TD
     classDef stop fill:#fde2e2,stroke:#c0392b,color:#000
 ```
 
-**Teens (13 to 17), decided 11 Nov 2026:** a parent or guardian consent checkbox before account data syncs, with the wording version and time recorded. Legal review of the NDPA must confirm a checkbox is enough. The earlier email-to-parent branch is kept in `Older versions (before 9 Nov merge)/Flowcharts.md`.
+**Teens (13 to 17), decided 11 Nov 2026:** a parent or guardian consent checkbox before account data syncs, with the wording version and time recorded. Legal review of the NDPA must confirm a checkbox is enough. (The earlier email-to-parent branch was dropped on 11 Nov.)
 
 ## 10. Privacy: consent, download, and delete (added 8 Nov 2026)
 

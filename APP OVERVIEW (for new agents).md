@@ -210,4 +210,4 @@ The spec is `Community (12 Nov 2026).md`.
   - rewording the "books or water bottles" cautions.
 - **The legal review** (Nigeria Data Protection Act): teen accounts and the consent checkbox, date of birth and health data, the community rules, self-declared age, and where the servers are.
 - **The owner** must confirm: the trimming order, and the easier-week rhythm (every 4th week on a step).
-- **Housekeeping:** rebuild the screens download (`Workout App UI UX (12 Nov 2026).zip` and its PDF) at the next batch of screen changes.
+- **Housekeeping:** the screens download (zip and PDF) isn't kept in the project. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.

@@ -9,8 +9,9 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 - Git saves every version, so nothing is lost between chats.
 - Zip handovers are still useful as archives, and for chats that can't reach GitHub.
 - **Not in GitHub:**
-  - the two `Older versions` folders: they're on your computer, and every file in them is also in the v6 and 11 Nov v2 handover zips;
-  - the screens zip: rebuild it with `Design source/tools/refresh_download.ps1`.
+  - the screens zip and PDF: rebuild them with `Design source/tools/refresh_download.ps1` when needed;
+  - `venv` and `node_modules` in `apps/`: recreate them with `pip install -r requirements.txt` and `npm install`.
+- **Removed 14 Nov 2026:** the old "Older versions" folders and handover zips. Git's history (from 12 Nov) keeps every version from now on.
 
 ## Part 1: Continue in a new chat
 
@@ -35,10 +36,10 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 1. Upload the newest handoff zip, for example `Workout-App-Handoff-2026-11-09-v6.zip`.
 2. If the zip is too big:
    - upload `README_HANDOFF.md`, `Conversation_Transcript.txt` and `Docs/Work log`;
-   - then the `Workout App Project` folder zipped on its own (without `Older versions`, `Sources` PDFs and the UI/UX zip);
+   - then the `Workout App Project` folder zipped on its own (without the `Sources` PDFs, `venv` and `node_modules`);
    - then anything else the task needs.
 3. Paste the opening message below.
-4. Online links (the canvas) may not open in other chats. The downloaded copy is in `Online documents/`, and the screens are also in the UI/UX zip and PDF.
+4. Online links (the canvas) may not open in other chats. The screens are also in `Design source/screens/` as HTML, and an offline copy can be rebuilt with `Design source/tools/refresh_download.ps1`.
 
 ### Opening message (copy and paste)
 
@@ -66,9 +67,9 @@ Do these in order. Name the package `Workout-App-Handoff-YYYY-MM-DD-vN` (next: v
    ```
 3. Put the GitHub link and the tag name in `README_HANDOFF.md`.
 
-The zip is still made as below: it holds what GitHub doesn't, such as the Older versions folders, the screens zip, the transcript and the downloaded canvas.
+The zip is still made as below: it holds what GitHub doesn't, such as the screens download, the transcript and the downloaded canvas.
 
-**Required in every handover (your rule from 11 Nov 2026; see `Decisions and pre-build (11 Nov 2026)/Handover review requirement.md`):**
+**Required in every handover (your rule from 11 Nov 2026):**
 - **Where it stopped:** exactly where work stopped, including the last open question and what you have or haven't confirmed.
 - **A file-by-file review of every zip member:** nested zips, data, code, tests, documents, images and rendered pages included. For each item: what it is, whether it's current or historical, what was checked, and any gap or contradiction.
   - **Data:** give the schema, record counts and validation status.
@@ -114,7 +115,7 @@ Workout-App-Handoff-YYYY-MM-DD-vN/
 ### Rules
 
 - **Never edit an old handoff.** Make a new version and keep the old zip inside it.
-- **Keep the old files:** the project's `Older versions` folder holds files that a merge replaced.
+- **Old versions live in Git:** commit before and after a merge, so the history holds every replaced file; no `Older versions` folders are needed.
 - **Health data:** the made-up test people aren't real. Never put real users' answers in a handover.
 - **Status line:** every README says what's not approved yet. Until the trainer review, that means everything that gives health or exercise advice.
 - **GitHub:**
