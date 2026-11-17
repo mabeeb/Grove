@@ -1,3 +1,9 @@
+# Starts the Workout App API (port 8000) and the Expo web app (port 8081), then opens the browser.
+#   .\Start-WorkoutApp.ps1           the API runs without auto-reload (lightest on the laptop)
+#   .\Start-WorkoutApp.ps1 -Reload   the API restarts itself when you save a .py file in
+#                                    apps\api, Plan templates or Exercise library
+param([switch]$Reload)
+
 $ErrorActionPreference = "Stop"
 
 $root = $PSScriptRoot
@@ -72,9 +78,17 @@ elseif (Test-TcpPort $apiPort) {
     throw "Port $apiPort is occupied, but the Workout App API did not respond. Close the other process or inspect it before retrying."
 }
 else {
-    $apiCommand = "Set-Location -LiteralPath '$root'; & '$apiPython' -m uvicorn apps.api.main:app --reload --host 127.0.0.1 --port $apiPort"
+    # Never --reload on the whole project: without the watchfiles package, uvicorn rescans every
+    # watched folder 4 times a second, and the project has over 5,000 folders (venvs, node_modules).
+    $reloadArgs = ""
+    $mode = "without auto-reload"
+    if ($Reload) {
+        $reloadArgs = "--reload --reload-dir apps/api --reload-dir 'Plan templates' --reload-dir 'Exercise library' "
+        $mode = "with auto-reload for apps\api, Plan templates and Exercise library"
+    }
+    $apiCommand = "Set-Location -LiteralPath '$root'; & '$apiPython' -m uvicorn apps.api.main:app $reloadArgs--host 127.0.0.1 --port $apiPort"
     Start-Process -FilePath "powershell.exe" -ArgumentList "-NoExit -ExecutionPolicy Bypass -Command `"$apiCommand`""
-    Write-Host "Starting API in a new terminal..."
+    Write-Host "Starting API in a new terminal ($mode)..."
 }
 
 if (-not (Test-ApiOnline)) {
