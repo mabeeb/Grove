@@ -278,7 +278,7 @@ The code is `plan_picker.pick()`; the rules are in `Plan engine.md`.
 
 - **Repository:** private, https://github.com/mabeeb/workout-app.
 - **`main` on GitHub is at `cc49676`.** It does **not** have the work below yet.
-- **All newer work is on the branch `backup/2026-11-17`** (latest commit `f7c5b99`). Its commits, oldest first:
+- **All newer work is on the branch `backup/2026-11-17`.** Its last commit adds this brief. The commits before it, oldest first:
   1. `f234ed8`: the snapshot of the 14 Nov goal-focus work and app screens.
   2. `9304282`: the launcher no longer uses whole-project reload.
   3. `acf0537`: Expo builds with 2 workers, plus a low-memory warning.
