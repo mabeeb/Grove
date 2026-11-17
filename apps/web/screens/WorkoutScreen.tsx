@@ -1,10 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
-import { getData, saveData } from '../utils/storage';
+import { getData, saveData, STORAGE_KEYS } from '../utils/storage';
 import { PLAN_CACHE_KEY } from '../utils/planEngine';
 import { loadExerciseLibrary, Exercise } from '../data/exercisesData';
 
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+// The plan's sessions use Mon..Sun; JavaScript's getDay() counts from Sunday (0).
+function todayWeekday(): string {
+  return WEEKDAYS[(new Date().getDay() + 6) % 7];
+}
+
+// The next planned session after today, looking up to a week ahead.
+function nextSessionAfterToday(schedule: any[]): any | null {
+  const start = WEEKDAYS.indexOf(todayWeekday());
+  for (let step = 1; step <= 7; step++) {
+    const day = WEEKDAYS[(start + step) % 7];
+    const found = schedule.find((d: any) => d.weekday === day);
+    if (found) return found;
+  }
+  return null;
+}
+
 export default function WorkoutScreen({ navigation }: any) {
+  const [restDay, setRestDay] = useState(false);
+  const [nextSession, setNextSession] = useState<any>(null);
+  const [mostlySitting, setMostlySitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sessionTitle, setSessionTitle] = useState("Today's Session");
   const [sessionMinutes, setSessionMinutes] = useState<number>(20);
@@ -18,25 +39,30 @@ export default function WorkoutScreen({ navigation }: any) {
     let active = true;
 
     async function loadSession() {
-      const [cachedPlan, checkin, library] = await Promise.all([
+      const [cachedPlan, checkin, library, answers] = await Promise.all([
         getData(PLAN_CACHE_KEY),
         getData('@workout_app_last_checkin'),
         loadExerciseLibrary(),
+        getData(STORAGE_KEYS.USER_ANSWERS),
       ]);
 
       if (!active) return;
+      setMostlySitting(Boolean(answers?.mostly_sitting));
 
       const libMap = new Map<string, Exercise>(library.map((ex) => [ex.id, ex]));
       const painAreas: string[] = Array.isArray(checkin?.pain_areas) ? checkin.pain_areas : [];
       const lighter = Boolean(checkin?.went_lighter);
       setWentLighter(lighter);
 
-      const schedule = cachedPlan?.formatted_schedule || [];
-      if (schedule.length > 0) {
-        // Pick matching weekday if available, otherwise Day 1
-        const todayShort = new Date().toLocaleDateString('en-US', { weekday: 'short' });
-        const todaySession = schedule.find((d: any) => d.weekday === todayShort) || schedule[0];
-
+      // planEngine.ts saves the API's formatted_schedule as `schedule` (the raw reply is kept in `raw`).
+      const schedule: any[] = cachedPlan?.schedule || cachedPlan?.raw?.formatted_schedule || [];
+      const todaySession = schedule.find((d: any) => d.weekday === todayWeekday());
+      if (schedule.length > 0 && !todaySession) {
+        // Not a training day: never fall back to another day's session (no two sessions in one day).
+        setRestDay(true);
+        setNextSession(nextSessionAfterToday(schedule));
+      }
+      if (todaySession) {
         setSessionTitle(`${todaySession.weekday}: ${todaySession.name}`);
         setSessionMinutes(todaySession.minutes || 20);
 
@@ -107,6 +133,23 @@ export default function WorkoutScreen({ navigation }: any) {
     );
   }
 
+  if (restDay) {
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={styles.successTitle}>Rest day</Text>
+        <Text style={styles.successSub}>
+          There's no session planned for today. Rest helps your body get stronger.
+          {nextSession ? `\n\nNext session: ${nextSession.weekday}, ${nextSession.name}.` : ''}
+          {'\n\n'}A relaxed walk is fine if you feel like it.
+          {mostlySitting ? '\nYou sit most of the day, so short movement breaks still help today.' : ''}
+        </Text>
+        <TouchableOpacity style={styles.nextButton} onPress={() => navigation.navigate('Home')}>
+          <Text style={styles.nextButtonText}>Back to Today</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   if (completed) {
     return (
       <View style={styles.centerContainer}>
@@ -135,7 +178,11 @@ export default function WorkoutScreen({ navigation }: any) {
       )}
 
       {exercises.length === 0 ? (
-        <Text style={styles.subtitle}>No active movements scheduled for today.</Text>
+        <Text style={styles.subtitle}>
+          {skippedNames.length > 0
+            ? 'Every move in today\'s session works an area you said hurts, so none are left for today. If the pain lasts about a week or gets worse, see a doctor or physiotherapist.'
+            : 'No plan found yet. Finish the questionnaire on the Today screen to get your weekly plan.'}
+        </Text>
       ) : (
         exercises.map((ex, idx) => (
           <View key={`${ex.id}-${idx}`} style={styles.exerciseCard}>

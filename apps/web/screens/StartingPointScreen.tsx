@@ -30,34 +30,48 @@ const QUIT_OPTIONS = [
 ];
 
 export default function StartingPointScreen({ navigation }: any) {
-  const [activity, setActivity] = useState('light');
-  const [stairsOk, setStairsOk] = useState('yes');
-  const [floorOk, setFloorOk] = useState('yes');
-  const [oneLegOk, setOneLegOk] = useState('yes');
-  const [triedBefore, setTriedBefore] = useState('never');
+  // Every answer starts empty (''). The ability questions (3.2 to 3.4) decide which
+  // exercises are safe, so an unanswered one is left out, never saved as "Yes"; the
+  // plan engine then reports it as missing instead of guessing.
+  const [activity, setActivity] = useState('');
+  const [stairsOk, setStairsOk] = useState('');
+  const [floorOk, setFloorOk] = useState('');
+  const [oneLegOk, setOneLegOk] = useState('');
+  const [triedBefore, setTriedBefore] = useState('');
   const [quitReasons, setQuitReasons] = useState<string[]>([]);
-  const [intensity, setIntensity] = useState('very_gentle');
+  const [intensity, setIntensity] = useState('');
+  const [askedToFinish, setAskedToFinish] = useState(false);
 
   const toggleQuitReason = (id: string) => {
     setQuitReasons((prev) => (prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]));
   };
 
+  const needsQuitReasons = triedBefore === 'tried_and_stopped' || triedBefore === 'on_and_off';
+  const unanswered = [
+    ['3.1', activity], ['3.2', stairsOk], ['3.3', floorOk], ['3.4', oneLegOk],
+    ['3.5', triedBefore], ['3.7', intensity],
+  ].filter(([, v]) => v === '').map(([n]) => n);
+
   const handleNext = async () => {
+    if (unanswered.length > 0 && !askedToFinish) {
+      setAskedToFinish(true);
+      return;
+    }
+
     const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
-    const needsQuitReasons = triedBefore === 'tried_and_stopped' || triedBefore === 'on_and_off';
+    const updated: Record<string, any> = { ...existingAnswers };
+    for (const key of ['activity', 'stairs_ok', 'floor_ok', 'one_leg_ok', 'tried_before', 'quit_reasons', 'start_intensity']) {
+      delete updated[key];
+    }
+    if (activity) updated.activity = activity;
+    if (stairsOk) updated.stairs_ok = stairsOk === 'yes';
+    if (floorOk) updated.floor_ok = floorOk === 'yes';
+    if (oneLegOk) updated.one_leg_ok = oneLegOk === 'yes';
+    if (triedBefore) updated.tried_before = triedBefore;
+    updated.quit_reasons = needsQuitReasons ? quitReasons : null;
+    if (intensity) updated.start_intensity = intensity;
 
-    const updatedAnswers = {
-      ...existingAnswers,
-      activity,
-      stairs_ok: stairsOk === 'yes',
-      floor_ok: floorOk === 'yes',
-      one_leg_ok: oneLegOk === 'yes',
-      tried_before: triedBefore,
-      ...(needsQuitReasons ? { quit_reasons: quitReasons } : { quit_reasons: null }),
-      start_intensity: intensity,
-    };
-
-    await saveData(STORAGE_KEYS.USER_ANSWERS, updatedAnswers);
+    await saveData(STORAGE_KEYS.USER_ANSWERS, updated);
     navigation.navigate('YourGoal');
   };
 
@@ -149,8 +163,20 @@ export default function StartingPointScreen({ navigation }: any) {
         onSelect={setIntensity}
       />
 
+      {askedToFinish && unanswered.length > 0 && (
+        <View style={styles.openBox}>
+          <Text style={styles.openTitle}>Not answered yet: {unanswered.join(', ')}</Text>
+          <Text style={styles.openText}>
+            These answers decide which exercises are safe for you and where you start. Without them we
+            can't make a personal plan, but the exercise library stays open.
+          </Text>
+        </View>
+      )}
+
       <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-        <Text style={styles.nextButtonText}>Next</Text>
+        <Text style={styles.nextButtonText}>
+          {askedToFinish && unanswered.length > 0 ? 'Continue without a plan' : 'Next'}
+        </Text>
       </TouchableOpacity>
       <View style={{ height: 40 }} />
     </ScrollView>
@@ -175,6 +201,9 @@ const styles = StyleSheet.create({
   selected: { backgroundColor: '#006400', borderColor: '#006400' },
   text: { color: '#000000' },
   selectedText: { color: '#ffffff', fontWeight: 'bold' },
+  openBox: { backgroundColor: '#fffbeb', borderWidth: 1, borderColor: '#fcd34d', borderRadius: 8, padding: 12, marginBottom: 10 },
+  openTitle: { fontSize: 14, fontWeight: 'bold', color: '#8A5A00', marginBottom: 4 },
+  openText: { fontSize: 13, color: '#45514A', lineHeight: 19 },
   nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 10 },
   nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
 });

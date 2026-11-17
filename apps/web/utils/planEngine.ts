@@ -67,10 +67,17 @@ export async function generatePlan(rawAnswers: Record<string, any>) {
     return formatted;
   }
 
+  // The engine's "Missing answers: red_flags, floor_ok" names are for developers; say it plainly.
+  const message =
+    data.status === 'incomplete_answers'
+      ? "Some questions aren't answered yet, so we can't make your personal plan. " +
+        'The exercise library stays open. Tap "Update Questionnaire Answers" to finish them.'
+      : data.message || 'Personalized plan unavailable.';
+
   // Pass through safety gates AND focus_unavailable (with reasons & explicit alternatives) untouched
   return {
     status: data.status,
-    message: data.message || 'Personalized plan unavailable.',
+    message,
     reasons: Array.isArray(data.reasons) ? data.reasons : [],
     alternatives: Array.isArray(data.alternatives) ? data.alternatives : [],
     raw: data,

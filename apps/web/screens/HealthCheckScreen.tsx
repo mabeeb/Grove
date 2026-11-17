@@ -37,94 +37,131 @@ const YesNoQuestion = ({ label, value, onChange }: any) => (
   </View>
 );
 
+// Exact age in whole years on today's date, from a YYYY-MM-DD date of birth.
+function ageFromIsoDate(iso: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const now = new Date();
+  let age = now.getFullYear() - y;
+  if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age -= 1;
+  return age;
+}
+
+const answered = (v: string) => v === 'yes' || v === 'no';
+
 export default function HealthCheckScreen({ navigation }: any) {
-  const [gender, setGender] = useState('male');
+  // Every safety question starts unanswered (''). An unanswered question is never saved
+  // as "No": it is left out, the plan engine reports it as missing, and the plan stays
+  // locked until it's answered (Questionnaire.md, screen 2).
+  const [gender, setGender] = useState('');
   const [is65Plus, setIs65Plus] = useState(false);
 
-  const [painMode, setPainMode] = useState<'none' | 'areas'>('none');
+  const [painMode, setPainMode] = useState<'' | 'none' | 'areas'>('');
   const [injuryAreas, setInjuryAreas] = useState<string[]>([]);
 
-  const [chestPain, setChestPain] = useState('no');
-  const [dizziness, setDizziness] = useState('no');
-  const [heartOrBp, setHeartOrBp] = useState('no');
-  const [doctorLimits, setDoctorLimits] = useState('no');
+  const [chestPain, setChestPain] = useState('');
+  const [dizziness, setDizziness] = useState('');
+  const [heartOrBp, setHeartOrBp] = useState('');
+  const [doctorLimits, setDoctorLimits] = useState('');
   const [clearedByDoctor, setClearedByDoctor] = useState(false);
 
-  const [otherCondition, setOtherCondition] = useState('no');
-  const [sickToday, setSickToday] = useState('no');
+  const [otherCondition, setOtherCondition] = useState('');
+  const [sickToday, setSickToday] = useState('');
 
-  const [pregChoice, setPregChoice] = useState('no');
+  const [pregChoice, setPregChoice] = useState('');
   const [dueDate, setDueDate] = useState('');
-  const [pregComplication, setPregComplication] = useState('no');
-  const [pregBefore, setPregBefore] = useState('light');
-  const [postCleared, setPostCleared] = useState('no');
+  const [pregComplication, setPregComplication] = useState('');
+  const [pregBefore, setPregBefore] = useState('');
+  const [postCleared, setPostCleared] = useState('');
 
-  const [fallLastYear, setFallLastYear] = useState('no');
+  const [fallLastYear, setFallLastYear] = useState('');
+
+  // Set after the first tap on Next with questions left open, to show which ones.
+  const [askedToFinish, setAskedToFinish] = useState(false);
 
   useEffect(() => {
     getData(STORAGE_KEYS.USER_ANSWERS).then((ans) => {
       if (ans?.gender) setGender(ans.gender);
-      if (ans?.date_of_birth) {
-        const birthYear = parseInt(ans.date_of_birth.slice(0, 4), 10);
-        if (!isNaN(birthYear) && new Date().getFullYear() - birthYear >= 65) {
-          setIs65Plus(true);
-        }
-      }
+      const age = ageFromIsoDate(ans?.date_of_birth);
+      if (age !== null && age >= 65) setIs65Plus(true);
     });
   }, []);
+
+  const asksPregnancy = gender !== 'male';
+
+  // Question numbers still unanswered, as shown on the screen.
+  const unanswered: string[] = [];
+  if (painMode === '' || (painMode === 'areas' && injuryAreas.length === 0)) unanswered.push('1');
+  [chestPain, dizziness, heartOrBp, doctorLimits, otherCondition, sickToday].forEach((v, i) => {
+    if (!answered(v)) unanswered.push(String(i + 2));
+  });
+  if (asksPregnancy) {
+    if (pregChoice === '') unanswered.push('8');
+    if (pregChoice === 'pregnant' && (!dueDate.trim() || !answered(pregComplication))) unanswered.push('8 (due date and complications)');
+    if (pregChoice === 'after_birth' && !answered(postCleared)) unanswered.push('8 (cleared to exercise)');
+  }
+  if (is65Plus && !answered(fallLastYear)) unanswered.push('9');
 
   const toggleInjuryArea = (id: string) => {
     setInjuryAreas((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
   };
 
   const handleNext = async () => {
-    const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
-
-    const redFlags: string[] = [];
-    if (chestPain === 'yes') redFlags.push('chest_pain');
-    if (dizziness === 'yes') redFlags.push('dizziness');
-    if (heartOrBp === 'yes') redFlags.push('heart_or_bp');
-    if (doctorLimits === 'yes') redFlags.push('doctor_limits');
-
-    let pregnancy_status = 'no';
-    let pregnancy: any = null;
-    let after_birth: any = null;
-
-    if (gender !== 'male') {
-      if (pregChoice === 'pregnant') {
-        pregnancy_status = 'yes';
-        pregnancy = {
-          due_date: dueDate.trim(),
-          complication: pregComplication === 'yes',
-          before: pregBefore,
-        };
-      } else if (pregChoice === 'after_birth') {
-        pregnancy_status = 'no';
-        after_birth = {
-          cleared: postCleared === 'yes',
-          before: pregBefore,
-        };
-      } else if (pregChoice === 'prefer_not_to_say') {
-        pregnancy_status = 'prefer_not_to_say';
-      } else {
-        pregnancy_status = 'no';
-      }
+    // First tap with questions open: show which ones. A second tap continues without a plan
+    // (the library and lessons stay open), as the questionnaire spec allows.
+    if (unanswered.length > 0 && !askedToFinish) {
+      setAskedToFinish(true);
+      return;
     }
 
-    const updatedAnswers = {
-      ...existingAnswers,
-      red_flags: redFlags,
-      cleared_by_doctor: clearedByDoctor,
-      other_condition: otherCondition === 'yes',
-      injury_areas: painMode === 'areas' ? injuryAreas : [],
-      sick_today: sickToday === 'yes',
-      pregnancy_status,
-      pregnancy,
-      after_birth,
-      ...(is65Plus ? { fall_last_year: fallLastYear === 'yes' } : {}),
-    };
+    const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
+    const updated: Record<string, any> = { ...existingAnswers, cleared_by_doctor: clearedByDoctor };
+    // Clear the old saved answers first, so an answer left open now isn't filled from an earlier run.
+    for (const key of ['red_flags', 'other_condition', 'injury_areas', 'sick_today',
+      'pregnancy_status', 'pregnancy', 'after_birth', 'fall_last_year']) {
+      delete updated[key];
+    }
 
-    await saveData(STORAGE_KEYS.USER_ANSWERS, updatedAnswers);
+    const redFlagAnswers: [string, string][] = [
+      ['chest_pain', chestPain], ['dizziness', dizziness], ['heart_or_bp', heartOrBp], ['doctor_limits', doctorLimits],
+    ];
+    if (redFlagAnswers.every(([, v]) => answered(v))) {
+      updated.red_flags = redFlagAnswers.filter(([, v]) => v === 'yes').map(([flag]) => flag);
+    }
+    if (answered(otherCondition)) updated.other_condition = otherCondition === 'yes';
+    if (answered(sickToday)) updated.sick_today = sickToday === 'yes';
+    if (painMode === 'none') updated.injury_areas = [];
+    if (painMode === 'areas' && injuryAreas.length > 0) updated.injury_areas = injuryAreas;
+
+    if (!asksPregnancy) {
+      // Male users aren't asked; the picker needs pregnancy_status for everyone (Questionnaire 2.8).
+      Object.assign(updated, { pregnancy_status: 'no', pregnancy: null, after_birth: null });
+    } else if (pregChoice === 'pregnant') {
+      updated.pregnancy_status = 'yes';
+      updated.after_birth = null;
+      updated.pregnancy = {
+        ...(dueDate.trim() ? { due_date: dueDate.trim() } : {}),
+        ...(answered(pregComplication) ? { complication: pregComplication === 'yes' } : {}),
+        before: pregBefore || null,
+      };
+    } else if (pregChoice === 'after_birth') {
+      updated.pregnancy_status = 'no';
+      updated.pregnancy = null;
+      updated.after_birth = {
+        ...(answered(postCleared) ? { cleared: postCleared === 'yes' } : {}),
+        before: pregBefore || null,
+      };
+    } else if (pregChoice === 'no') {
+      Object.assign(updated, { pregnancy_status: 'no', pregnancy: null, after_birth: null });
+    } else if (pregChoice === 'prefer_not_to_say') {
+      Object.assign(updated, { pregnancy_status: 'prefer_not_to_say', pregnancy: null, after_birth: null });
+    }
+    // pregChoice still '' : pregnancy_status stays out, so the plan stays locked.
+
+    if (is65Plus && answered(fallLastYear)) updated.fall_last_year = fallLastYear === 'yes';
+
+    await saveData(STORAGE_KEYS.USER_ANSWERS, updated);
     navigation.navigate('StartingPoint');
   };
 
@@ -216,7 +253,7 @@ export default function HealthCheckScreen({ navigation }: any) {
         onChange={setSickToday}
       />
 
-      {gender !== 'male' && (
+      {asksPregnancy && (
         <View style={styles.questionBlock}>
           <Text style={styles.label}>8. Are you pregnant, or have you given birth in the last 12 months?</Text>
           <View style={styles.col}>
@@ -249,6 +286,7 @@ export default function HealthCheckScreen({ navigation }: any) {
                   borderRadius: '8px',
                   border: '1px solid #cccccc',
                   marginBottom: '15px',
+                  boxSizing: 'border-box',
                 }}
               />
               <YesNoQuestion
@@ -301,8 +339,20 @@ export default function HealthCheckScreen({ navigation }: any) {
         />
       )}
 
+      {askedToFinish && unanswered.length > 0 && (
+        <View style={styles.openBox}>
+          <Text style={styles.openTitle}>Not answered yet: {unanswered.join(', ')}</Text>
+          <Text style={styles.openText}>
+            We need every safety answer to make a personal plan. You can answer them now, or continue
+            without a plan: the exercise library stays open, and you can finish these later.
+          </Text>
+        </View>
+      )}
+
       <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-        <Text style={styles.nextButtonText}>Next</Text>
+        <Text style={styles.nextButtonText}>
+          {askedToFinish && unanswered.length > 0 ? 'Continue without a plan' : 'Next'}
+        </Text>
       </TouchableOpacity>
       <View style={{ height: 40 }} />
     </ScrollView>
@@ -324,6 +374,9 @@ const styles = StyleSheet.create({
   selected: { backgroundColor: '#006400', borderColor: '#006400' },
   text: { color: '#000000' },
   selectedText: { color: '#ffffff', fontWeight: 'bold' },
+  openBox: { backgroundColor: '#fffbeb', borderWidth: 1, borderColor: '#fcd34d', borderRadius: 8, padding: 12, marginBottom: 10 },
+  openTitle: { fontSize: 14, fontWeight: 'bold', color: '#8A5A00', marginBottom: 4 },
+  openText: { fontSize: 13, color: '#45514A', lineHeight: 19 },
   nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 10 },
   nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
 });

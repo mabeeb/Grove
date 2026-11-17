@@ -19,10 +19,12 @@ const MONTHS = [
 
 export default function OnboardingScreen({ navigation }: any) {
   const [nickname, setNickname] = useState('');
-  const [dob, setDob] = useState('1995-06-15');
-  const [year, setYear] = useState('1995');
-  const [month, setMonth] = useState('06');
-  const [day, setDay] = useState('15');
+  // Date of birth starts empty: a pre-filled date would quietly set someone's age
+  // (it decides the under-13, teen and 65+ rules), so the person must enter their own.
+  const [dob, setDob] = useState('');
+  const [year, setYear] = useState('');
+  const [month, setMonth] = useState('');
+  const [day, setDay] = useState('');
   const [gender, setGender] = useState('');
   const [error, setError] = useState('');
 
@@ -41,7 +43,7 @@ export default function OnboardingScreen({ navigation }: any) {
   const handleNext = async () => {
     const finalDob = getSelectedIsoDate();
     if (!isValidCalendarDate(finalDob)) {
-      setError('Please pick a valid calendar date.');
+      setError('Please enter your full date of birth: day, month and year.');
       return;
     }
     if (!gender) {
@@ -95,6 +97,7 @@ export default function OnboardingScreen({ navigation }: any) {
               backgroundColor: '#ffffff',
               color: '#000000',
               fontFamily: 'inherit',
+              boxSizing: 'border-box',
             }}
           />
         </View>
