@@ -20,7 +20,7 @@ The muscles around your middle that hold you up and protect your back. A stronge
 **Adult with a chair, a step and a backpack**
 
 - Gentle, 10 min (8.1 min, circuit): Plank 2 × 20 s; Bird dog 1 × 6 each side; Dead bug 2 × 6 each side; Seated knee lift 1 × 8 each side; Standing bird dog 1 × 6 each side
-- Gentle, 30 min (13.4 min): Plank 2 × 20 s; Bird dog 1 × 6 each side; Dead bug 2 × 6 each side; Seated knee lift 1 × 8 each side; Standing bird dog 1 × 6 each side
+- Gentle, 30 min (13.4 min): Plank 2 × 20 s; Bird dC:\Users\HP\Downloads\Workout App\Workout App Project\APP OVERVIEW (for new agents).mdC:\Users\HP\Downloads\Workout App\Workout App Project\Plan engine.mdC:\Users\HP\Downloads\Workout App\Workout App Project\APP OVERVIEW (for new agents).mdC:\Users\HP\Downloads\Workout App\Workout App Project\APP OVERVIEW (for new agents).mdC:\Users\HP\Downloads\Workout App\Workout App ProjectC:\Users\HP\Downloads\Workout App\Workout App Projectexplorer.exe "C:\Users\HP\Downloads\Workout App\Workout App Project"og 1 × 6 each side; Dead bug 2 × 6 each side; Seated knee lift 1 × 8 each side; Standing bird dog 1 × 6 each side
 - Moderate, 10 min (8.8 min, circuit): Lying leg raise 3 × 10; Plank 2 × 30 s; Bird dog 2 × 8 each side
 - Moderate, 30 min (24.8 min): Lying leg raise 3 × 10; Plank 2 × 30 s; Bird dog 2 × 8 each side; Dead bug 3 × 8 each side; Seated knee lift 2 × 10 each side; Standing bird dog 1 × 8 each side
 - Challenging, 10 min (8.6 min, circuit): Lying leg raise 3 × 12; Plank 3 × 45 s

@@ -27,10 +27,10 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 - **The owner builds by step-by-step "vibe coding":** an AI gives the code one small step at a time (the file path, the complete file or block, and how to test it), and the owner pastes it into **VS Code**, runs it and commits. Claude reviews the work against the specs and tests.
 - Work in the **one folder** above. Commit after each working step. Bigger changes go on a branch and pull request.
 - **Never change files the step doesn't need.** Never invent exercises or doses, and never loosen a safety rule.
-- **Run the tests before every commit:**
-  - `python -m unittest discover -p "test_*.py"` in `Plan templates` (94 tests);
+- **Run the tests before every commit** (using `\.\.venv314\Scripts\python.exe`, or `..\.venv314\Scripts\python.exe` from a subfolder):
+  - `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` in `Plan templates` (117 tests);
   - the same in `Decision Model` (49 tests);
-  - all pass as of 12 Nov.
+  - all pass as of 17 Nov.
 - **Python:** use **3.14** for virtual environments (`py -3.14 -m venv venv`). Python 3.15 is installed and is now the default `python`, but it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
 - **Never put real users' health data** in the repo or in prompts.
 - **Flag, don't guess,** anything about exercise safety (for the trainer) or law (for the legal review).
@@ -165,7 +165,7 @@ The spec is `Community (12 Nov 2026).md`.
 | `Coding tasks/` | Briefs for coding steps (Task 01 done) |
 | The specs | `Questionnaire.md`, `Plan engine.md`, `Backend and database.md` (tables, API, roles, points), `Flowcharts.md`, `Look and feel.md`, `Community (12 Nov 2026).md` |
 
-## 5. What's done (as of 14 Nov 2026)
+## 5. What's done (as of 17 Nov 2026)
 
 - **Design:**
   - every spec;
@@ -179,34 +179,27 @@ The spec is `Community (12 Nov 2026).md`.
   - wall and doorway used only when ticked;
   - one name, `date_of_birth`;
   - the old wrong messages removed.
-- **Git and GitHub** set up. VS Code is ready.
-- **The app scaffolds (on GitHub since 14 Nov).** The owner is building a working skeleton first, then using it to build the real app. The stand-ins below are expected at this stage; they are not bugs. **Every one must be swapped before real people use the app.**
-  - **What's real:** `apps/web` has navigation, device storage and 10 screens (Onboarding, Health check, Starting point, Your goal, Where and when, Daily habits, Check-in, Workout, Library, Exercise detail). `apps/api` starts and answers.
-  - **What's a stand-in:**
-    - `apps/web/utils/planEngine.ts`, a placeholder plan engine;
-    - `apps/web/data/exercisesData.ts`, a hand-made exercise list;
-    - `/v1/content/bundle` in `apps/api/main.py`, 4 hand-typed sample exercises.
-
-    Section 6 says what replaces each one.
-- **The API runs:** `apps/api` starts with `.\venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000`, and answers `/` and `/v1/content/bundle`. Its `venv` was rebuilt on Python 3.14 on 14 Nov, with current packages pinned in `requirements.txt`.
+- **17 Nov updates (on branch `dev`):**
+  - **Approved templates restored:** `Plan templates/templates.json` restored to the trainer-approved version (fixing the 8 Gentle 10-minute coverage test failures).
+  - **Focus workouts built (draft for trainer review):** one-off single-area sessions (`Core`, `Glutes`, `Legs`, `Arms`, `Upper body` for 10, 20, or 30 minutes) in `Plan templates/focus_workouts.json` and `focus_workouts.py`, with 16 tests in `test_focus_workouts.py` and the review sheet `Focus workouts.md`.
+  - **API wired to the real engine and library:** `apps/api/main.py` runs `plan_picker.pick()`, serves the 58-exercise library on `GET /v1/content/bundle`, and serves focus workouts on `GET /v1/focus-workouts` and `POST /v1/focus-workouts/{id}` (drafts require `WORKOUT_APP_DRAFTS=1`).
+  - **Stability fixes:** the launcher starts uvicorn without whole-project `--reload` (avoiding laptop freezes) and warns when memory is low.
+- **Git and GitHub** set up, with active work on branch `dev`. VS Code is ready.
+- **The app scaffolds.** The owner is building a working skeleton first, then using it to build the real app. `apps/web` has navigation, device storage and 10 screens, and calls the API (`apps/web/utils/planEngine.ts`); offline TypeScript parity and real library loading in `apps/web/data/exercisesData.ts` remain to be completed before real people use the app.
+- **The API runs:** from the project folder, start with `\.\.venv314\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (set `$env:WORKOUT_APP_DRAFTS = "1"` for local draft testing).
 
 ## 6. Next steps, in order
 
-Steps 1 and 2 turn the scaffold into the real app, one stand-in at a time.
+Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026).md`** (Part E):
 
-1. **Don't use the app's placeholder engine.** `apps/web/utils/planEngine.ts` is a 63-line placeholder:
-   - **a missing date of birth becomes age 30;**
-   - **it has no safety gates, filters or templates.**
-
-   It must be replaced by a faithful TypeScript port of `plan_picker.py` and `template_tools.py`, checked against the same test cases (or the app asks the API, which runs the Python engine). Until then, it must never produce plans for real people.
-2. **Serve the real content:**
-   - `/v1/content/bundle` should return `Exercise library/exercises.json` (58 exercises) and the lessons;
-   - it now returns 4 hand-typed exercises whose IDs don't match the library (`wall_push_up` vs `wall-push-up`);
-   - `apps/web/data/exercisesData.ts` is another hand-made copy, and should load the same bundle.
-3. **Backend foundation** (`Backend and database.md`, section 13): database migrations, then accounts and sync, events, points and the leaderboard.
-4. **Goal focus** isn't built: the picker ignores goals today. The draft rules are in `Plan engine.md` section 6. The four safe rules (strength, shape an area, stiffness, and leaving health and fat loss as they are) can be built marked "pending trainer review"; the stamina +5-minute ramp waits for the trainer. Until then, tell people honestly that the plan is balanced for the whole body.
-5. **The 1-day plans,** once the trainer approves them. Two designs need a lower-back move (`Plan templates/1-day plans (proposal, 12 Nov 2026).md`).
-6. **Trainer profiles:** design them.
+1. **Task 1 — Bring back the report tools:** restore `profile_text()`, `write_report()`, and `main()` in `Plan templates/plan_picker.py` (`Plan picker test.md`), and restore the full explanatory report in `template_tools.py`.
+2. **Task 2 — Measure before changing:** run `Decision Model/model_test_report.py` and write `Decision Model/goal_effect_report.py` to record baseline variety and goal-effect numbers.
+3. **Task 3 — Rework "Focused-only" (after owner decision):** decide between Option A (`focused` mode keeping a whole-body base) or Option B (removing `focused_only` for V1).
+4. **Task 4 — Goal-shaped weekly plans (draft for trainer):** build `Plan templates/goal_variants.json` (`glutes_legs`, `core`, `upper_body`, `stamina`, `mobility`) behind release gating, plus `Goal variants.md` for trainer review.
+5. **Task 5 — Variety without randomness:** deterministic slot rotation using `variant_seed` and `Plan templates/equivalents.json` (draft for trainer).
+6. **Task 6 — Library cleanup and gap report:** split reviewer notes from user `cautions` (after owner/trainer confirmation) and generate `Exercise library/Library gaps.md`.
+7. **Task 7 — Backend foundation (later):** PostgreSQL migrations, accounts, offline sync, and weekly points (max 117) per `Backend and database.md`.
+8. **Offline app parity & remaining approvals:** finish offline TypeScript parity in `apps/web`, 1-day plans (once trainer-approved), and trainer profiles.
 
 ## 7. Gates and open questions
 

@@ -223,9 +223,10 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 | --- | --- | --- |
 | `Exercise library/library_tools.py check` | Tags are valid, dataset links exist, and coverage for 10 user types | 58 exercises, 0 problems; all 58 `approved` |
 | `Plan templates/template_tools.py` | Every plan: muscle groups, minutes, cardio, 65+ balance, swaps for 13 user types, and trimming at 10/20/30/45 minutes | 24 plans, 0 issues, 0 swap gaps, 0 trimming problems |
-| `Plan templates/plan_picker.py` | 10 test users (the v12 fixture plus the 9 hand-made users): every exercise allowed, groups covered, minutes respected | see `Plan picker test.md` |
-| `Plan templates/` tests (`python -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety | 35 tests pass |
-| `Decision Model/` tests (`python -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including the Gentle Step 1 fix | 38 tests pass |
+| `Plan templates/plan_picker.py` | 10 test users (the v12 fixture plus the 9 hand-made users): every exercise allowed, groups covered, minutes respected | see `Plan picker test.md` (report script restoration tracked in Task 1) |
+| `Plan templates/focus_workouts.py` | Single-area focus workouts across levels and profiles | writes `Focus workouts.md` (draft for trainer review) |
+| `Plan templates/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety, goal focus, focus workouts | 117 tests pass (as of 17 Nov 2026) |
+| `Decision Model/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including the Gentle Step 1 fix | 49 tests pass (as of 17 Nov 2026) |
 | `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 380 plans, 0 crashes, no leaks between users, 0 unsafe exercises, nobody blocked by coverage (the 16 unsafe warm-ups and the 13 people without a plan were fixed 12 Nov, section 12) |
 
 **Additional fallback test before launch:** combine injury, age/ability, pregnancy, space, noise, and equipment restrictions. Verify that swaps and fallbacks never reintroduce an excluded exercise; when no reviewed safe alternative exists, the session is shortened or rest is recommended, and the user's time limit is still respected.
