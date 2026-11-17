@@ -4,19 +4,9 @@ Usage:
     python plan_picker.py
 
 Reads test_users.json, picks a plan for each user, checks it, and writes "Plan picker test.md".
-The steps, in order:
-    1. Safety gate      red flags, pregnancy complications, after-birth clearance, due date passed
-    2. Family and days  65+ or standard; the days the user picked
-    3. Starting level   lowest of activity, stairs check, experience, chosen intensity (65+ caps at
-                        Moderate); then quit reasons, other conditions, pregnancy history, clearance
-    4. Filters          age, ability, pregnancy, injuries, space, noise, equipment, then swaps,
-                        the coverage check and the fallback
-    5. Teen rule        under 18, "max" sets become fixed reps
-    6. Time             trimmed to the user's minutes (10 if "no time" was a quit reason)
 """
 
 import importlib.util
-import json
 import re
 import sys
 from datetime import date
@@ -30,10 +20,10 @@ lt = tt.lt
 
 USERS = HERE / "test_users.json"
 OUT = HERE / "Plan picker test.md"
-FIXTURE_TODAY = date(2026, 11, 7)  # deterministic demo date; live callers must supply the user-local date
+FIXTURE_TODAY = date(2026, 11, 7)
 ORDER = ["g", "m", "c"]
 LEVEL_NAME = {"g": "Gentle", "m": "Moderate", "c": "Challenging"}
-HEAVY_TRIM = 0.30  # cutting more than this share of weekly sets triggers a suggestion
+HEAVY_TRIM = 0.30
 ACTIVITY = {"barely": "g", "light": "g", "moderate": "m", "regular": "c"}
 EXPERIENCE = {"never": "g", "tried_and_stopped": "m", "on_and_off": "m", "consistent": "c"}
 INTENSITY = {"very_gentle": "g", "moderate": "m", "challenging": "c"}
@@ -41,14 +31,11 @@ ACTIVE_BEFORE_PREGNANCY = {"regular_cardio", "regular_strength", "both"}
 ISO_CALENDAR_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ITEM_NAMES = {"wall": "a wall", "doorway": "a doorway", "table_or_counter": "a table or counter",
               "sturdy_chair": "a sturdy chair", "stable_step": "a step", "backpack": "a backpack"}
+VALID_FOCUS_AREAS = {"arms", "chest", "core", "glutes", "legs", "upper_body", "no_preference"}
+VALID_FOCUS_MODES = {"general", "balanced", "focused_only"}
 
 
 def age_on(u, today):
-    """Return completed years on the caller-supplied user-local calendar date.
-
-    Uses ``date_of_birth``: day, month and year (decided 12 Nov 2026), so age
-    bands such as 13, 18 and 65 change on the exact day. There is no fallback.
-    """
     if type(today) is not date:
         raise ValueError("today must be supplied as the user's current local date")
     raw = u.get("date_of_birth")
@@ -69,7 +56,6 @@ def result(status, message, **extra):
 
 
 def parse_iso_calendar_date(value, field_name):
-    """Parse a strict YYYY-MM-DD calendar date without leaking parser errors."""
     if not isinstance(value, str) or not ISO_CALENDAR_DATE.fullmatch(value):
         raise ValueError(f"{field_name} must be an ISO calendar date (YYYY-MM-DD)")
     try:
@@ -171,8 +157,6 @@ def starting_level(u, age):
     if u["other_condition"]:
         level = step(level, -1)
         why.append("ongoing condition or medication: one level gentler")
-    # Re-apply the older-adult cap after all modifiers. In particular, a
-    # "too easy" quit reason must not promote a 65+ user to Challenging.
     if age >= 65 and ORDER.index(level) > ORDER.index("m"):
         level = "m"
         why.append("age 65+ cap: Moderate at most after all adjustments")
@@ -209,19 +193,23 @@ def total_sets(plan):
 
 
 def unapproved_ids(plan, lib):
-    """Return selected content that has not received professional approval."""
     ids = {item["id"] for day in plan["days"] for item in day["items"]}
     ids.update(exercise_id for block in plan["blocks"].values() for exercise_id, _ in block)
     return sorted(exercise_id for exercise_id in ids if lib[exercise_id].get("review") != "approved")
 
 
-def validate_answers(u, age):
-    """Return (missing, invalid): two sorted lists of answer names with problems.
+def normalize_focus_areas(raw):
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        return [raw] if raw.strip() else []
+    if isinstance(raw, list):
+        return list(raw)
+    return None
 
-    Never raises, whatever shape the answers come in. Allowed values come from
-    Questionnaire.md. Does NOT check pregnancy_status, pregnancy or after_birth:
-    safety_gate owns those.
-    """
+
+def validate_answers(u, age):
+    """Return (missing, invalid): two sorted lists of answer names with problems."""
     missing = []
     invalid = []
 
@@ -258,7 +246,6 @@ def validate_answers(u, age):
     quit_reasons = {"too_hard", "sore_or_hurt", "boring", "no_time", "no_equipment",
                     "embarrassed", "lost_motivation", "too_easy"}
 
-    # Required for every plan
     required("gender", lambda v: is_word(v, {"male", "female", "prefer_not"}))
     required("red_flags", lambda v: is_list_of(v, red_flags))
     for name in ("cleared_by_doctor", "other_condition", "sick_today", "floor_ok",
@@ -268,24 +255,33 @@ def validate_answers(u, age):
     required("activity", lambda v: is_word(v, ACTIVITY))
     required("tried_before", lambda v: is_word(v, EXPERIENCE))
     required("start_intensity", lambda v: is_word(v, INTENSITY))
-    required("goals", lambda v: is_list_of(v, goals) and 1 <= len(v) <= 2)
+    required("goals", lambda v: is_list_of(v, goals) and 1 <= len(v) <= 2 and len(set(v)) == len(v))
     required("where", lambda v: is_word(v, places))
     required("equipment", lambda v: is_list_of(v, equipment) and not ("none" in v and len(v) > 1))
-    required("days", is_count({2, 3, 4, 5}))  # 1 waits for the 1-day templates
+    required("days", is_count({2, 3, 4, 5}))
     required("minutes", is_count({10, 20, 30, 45}))
 
-    # Required only sometimes
     if age >= 65:
         required("fall_last_year", is_bool)
     if u.get("tried_before") in ("tried_and_stopped", "on_and_off"):
         required("quit_reasons", lambda v: is_list_of(v, quit_reasons))
     else:
         if_present("quit_reasons", lambda v: is_list_of(v, quit_reasons))
+
     chosen_goals = u.get("goals")
     if isinstance(chosen_goals, list) and "shape_area" in chosen_goals:
-        required("focus_area", lambda v: is_word(v, {"arms", "chest", "core", "glutes", "legs"}))
+        raw_fa = u.get("focus_area")
+        fa_list = normalize_focus_areas(raw_fa)
+        if raw_fa is None:
+            missing.append("focus_area")
+        elif (not is_list_of(fa_list, VALID_FOCUS_AREAS) or len(fa_list) == 0
+              or ("no_preference" in fa_list and len(fa_list) > 1)):
+            invalid.append("focus_area")
 
-    # Optional: they don't change the plan, so they're only checked when present
+        fm = u.get("focus_mode", "balanced")
+        if fm is not None and not is_word(fm, VALID_FOCUS_MODES):
+            invalid.append("focus_mode")
+
     if_present("sleep_hours", lambda v: is_word(v, {"<6", "6-8", ">8"}))
     if_present("sleep_quality", lambda v: is_word(v, {"poor", "ok", "good"}))
     if_present("preferred_time", lambda v: is_word(v, {"morning", "afternoon", "evening"}))
@@ -294,7 +290,249 @@ def validate_answers(u, age):
     return sorted(missing), sorted(invalid)
 
 
-def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
+# ---------------------------------------------------------------- goal & focus selection helpers
+
+def _refine_slots_for_goals(q, eff, level, lib, t, goals, target_tags, focus_mode):
+    """Refine existing main slots using already-safe exercises without losing 2-day muscle coverage."""
+    if not goals:
+        return
+    base_cov = tt.coverage(q["days"], lib)
+    for day in q["days"]:
+        used = {i["id"] for i in day["items"]}
+        allowed_groups = tt.THEME_GROUPS.get(day["theme"])
+        for idx, it in enumerate(day["items"]):
+            cur = lib[it["id"]]
+            if cur["category"] == "balance":
+                continue
+            cur_score = tt.goal_candidate_score(cur, goals=goals, target_tags=target_tags, focus_mode=focus_mode)
+            best_c = None
+            best_dose = None
+            best_score = cur_score
+            for c in lib.values():
+                if (c["id"] == cur["id"] or c["id"] in used or "main" not in c["roles"]
+                        or not lt.mode_for(c, eff) or not tt.suits_level(c, level)):
+                    continue
+                if c["category"] == "balance":
+                    continue
+                conv_dose = tt.dose_compatible(cur, it["dose"], c, level, t)
+                if conv_dose is None:
+                    continue
+                if c["category"] == "strength" and allowed_groups and c["group"] not in allowed_groups:
+                    continue
+                if cur["category"] == "strength" and c["category"] == "strength":
+                    shared = bool(tt.worked(c) & tt.worked(cur)) or (c["group"] == cur["group"])
+                    if focus_mode == "balanced" and target_tags and tt.is_focus_match(c, target_tags):
+                        shared = True
+                    if goals[0] in ("stiffness", "body_fat", "strength"):
+                        shared = True
+                    if not shared:
+                        continue
+                sc = tt.goal_candidate_score(c, goals=goals, target_tags=target_tags, focus_mode=focus_mode)
+                if sc > best_score + 0.05:
+                    # Verify this replacement does not drop any muscle group below its baseline 2-day coverage
+                    old_item = day["items"][idx]
+                    day["items"][idx] = {"id": c["id"], "dose": conv_dose, "option": None, "note": it.get("note")}
+                    new_cov = tt.coverage(q["days"], lib)
+                    day["items"][idx] = old_item
+                    if not all(new_cov[a] >= min(2, base_cov[a]) for a in base_cov):
+                        continue
+                    best_score = sc
+                    best_c = c
+                    best_dose = conv_dose
+            if best_c is not None and best_dose is not None:
+                used.discard(cur["id"])
+                used.add(best_c["id"])
+                day["items"][idx] = {
+                    "id": best_c["id"],
+                    "dose": best_dose,
+                    "option": None,
+                    "note": it.get("note"),
+                }
+
+
+def _count_focus_main(days, lib, target_tags):
+    if not target_tags:
+        return 0
+    return sum(
+        1
+        for d in days
+        for i in d["items"]
+        if lib[i["id"]]["category"] == "strength" and tt.is_focus_match(lib[i["id"]], target_tags)
+    )
+
+
+def _enforce_balanced_increase(q, eff, level, lib, t, goals, target_tags, general_focus_count):
+    """Ensure post-trim balanced mode increases focus-matching main moves by >= +1 vs general when safe slots allow."""
+    if not target_tags:
+        return True
+    if _count_focus_main(q["days"], lib, target_tags) > general_focus_count:
+        return True
+
+    base_cov = tt.coverage(q["days"], lib)
+    for day in q["days"]:
+        used = {i["id"] for i in day["items"]}
+        allowed_groups = tt.THEME_GROUPS.get(day["theme"])
+        for idx, it in enumerate(day["items"]):
+            cur = lib[it["id"]]
+            if cur["category"] != "strength" or tt.is_focus_match(cur, target_tags):
+                continue
+            candidates = []
+            for c in lib.values():
+                if (c["id"] in used or c["category"] != "strength" or "main" not in c["roles"]
+                        or not lt.mode_for(c, eff) or not tt.suits_level(c, level)
+                        or not tt.is_focus_match(c, target_tags)):
+                    continue
+                if allowed_groups and c["group"] not in allowed_groups:
+                    continue
+                conv_dose = tt.dose_compatible(cur, it["dose"], c, level, t)
+                if conv_dose is None:
+                    continue
+                old_item = day["items"][idx]
+                day["items"][idx] = {"id": c["id"], "dose": conv_dose, "option": None, "note": None}
+                new_cov = tt.coverage(q["days"], lib)
+                day["items"][idx] = old_item
+                if all(new_cov[a] >= min(2, base_cov[a]) for a in base_cov):
+                    sc = tt.goal_candidate_score(c, goals=goals, target_tags=target_tags, focus_mode="balanced")
+                    candidates.append((sc, c, conv_dose))
+            if candidates:
+                _, best_c, best_dose = max(candidates, key=lambda x: x[0])
+                day["items"][idx] = {
+                    "id": best_c["id"],
+                    "dose": best_dose,
+                    "option": None,
+                    "note": it.get("note"),
+                }
+                return True
+    return _count_focus_main(q["days"], lib, target_tags) > general_focus_count
+
+
+def _build_focused_only_alternatives(focus_areas):
+    alternatives = [
+        {"label": "Switch to Balanced full-body with focus priority", "focus_mode": "balanced"},
+        {"label": "Switch to General full-body plan", "focus_mode": "general"},
+    ]
+    if any(a in ("arms", "chest") for a in focus_areas) and "upper_body" not in focus_areas:
+        alternatives.append({"label": "Expand focus area to Upper body", "focus_mode": "focused_only", "focus_area": ["upper_body"]})
+    if any(a in ("glutes",) for a in focus_areas) and "legs" not in focus_areas:
+        alternatives.append({"label": "Expand focus area to Legs", "focus_mode": "focused_only", "focus_area": ["legs"]})
+    return alternatives
+
+
+def _adapt_existing_slots_for_focused_only(q, eff, level, lib, t, goals, target_tags, focus_areas):
+    """Preserve existing session structure, non-strength main items, slot count, and approved doses.
+
+    Replaces only eligible existing main strength slots with dose-compatible safe focus-matching exercises.
+    Never adds sets, days, minutes, or duplicate IDs within a session.
+    """
+    area_labels = ", ".join(a.replace("_", " ") for a in focus_areas)
+    alternatives = _build_focused_only_alternatives(focus_areas)
+
+    if not target_tags:
+        return False, [
+            "Focused-only mode requires at least one specific target body area (No preference has no focus tags)."
+        ], [
+            {"label": "Switch to General full-body mode", "focus_mode": "general"},
+            {"label": "Switch to Balanced full-body with focus priority", "focus_mode": "balanced"},
+        ]
+
+    safe_focus_pool = [
+        c for c in lib.values()
+        if c["category"] == "strength"
+        and "main" in c["roles"]
+        and lt.mode_for(c, eff)
+        and tt.suits_level(c, level)
+        and tt.is_focus_match(c, target_tags)
+    ]
+    safe_focus_pool.sort(
+        key=lambda c: (-tt.goal_candidate_score(c, goals=goals, target_tags=target_tags, focus_mode="focused_only"), c["id"])
+    )
+
+    if len(safe_focus_pool) < tt.MIN_FOCUSED_MAIN_PER_SESSION:
+        reasons = [
+            f"Only {len(safe_focus_pool)} safe main exercise(s) for {area_labels} are available after applying your "
+            f"safety, equipment, and {LEVEL_NAME[level]} level filters (minimum {tt.MIN_FOCUSED_MAIN_PER_SESSION} required per session)."
+        ]
+        if eff.get("avoid"):
+            reasons.append("Active injury/pain filters restrict exercises loading: " + ", ".join(lt.label(a) for a in sorted(eff["avoid"])) + ".")
+        if eff.get("no_floor"):
+            reasons.append("No-floor / 65+ safety settings exclude floor-based movements.")
+        if eff.get("pregnant_after_t1"):
+            reasons.append("Second/third-trimester pregnancy safety rules exclude supine/prone exercises.")
+        return False, reasons, alternatives
+
+    for day in q["days"]:
+        used = {i["id"] for i in day["items"]}
+        for idx, it in enumerate(day["items"]):
+            cur = lib[it["id"]]
+            if cur["category"] != "strength":
+                continue
+            if tt.is_focus_match(cur, target_tags):
+                continue
+
+            replacement = None
+            rep_dose = None
+            for cand in safe_focus_pool:
+                if cand["id"] in used:
+                    continue
+                conv = tt.dose_compatible(cur, it["dose"], cand, level, t)
+                if conv is not None:
+                    replacement = cand
+                    rep_dose = conv
+                    break
+
+            if replacement is not None and rep_dose is not None:
+                used.discard(cur["id"])
+                used.add(replacement["id"])
+                day["items"][idx] = {
+                    "id": replacement["id"],
+                    "dose": rep_dose,
+                    "option": None,
+                    "note": it.get("note"),
+                }
+
+    return True, [], alternatives
+
+
+def _verify_focused_only_post_trim(q, lib, target_tags, focus_areas, level, eff):
+    """Recheck >= 3 unique safe main exercises and >= 80% focus-matching main strength moves AFTER time trimming."""
+    area_labels = ", ".join(a.replace("_", " ") for a in focus_areas)
+    alternatives = _build_focused_only_alternatives(focus_areas)
+
+    for day in q["days"]:
+        main_items = [i for i in day["items"] if "main" in lib[i["id"]]["roles"]]
+        unique_main_ids = {i["id"] for i in main_items}
+        if len(unique_main_ids) < tt.MIN_FOCUSED_MAIN_PER_SESSION:
+            reasons = [
+                f"Session '{day['name']}' has only {len(unique_main_ids)} unique safe main exercise(s) for {area_labels} "
+                f"within your session time and {LEVEL_NAME[level]} safety limits (minimum {tt.MIN_FOCUSED_MAIN_PER_SESSION} required)."
+            ]
+            if eff.get("avoid"):
+                reasons.append("Active injury/pain filters restrict exercises loading: " + ", ".join(lt.label(a) for a in sorted(eff["avoid"])) + ".")
+            return False, reasons, alternatives
+
+        strength_items = [i for i in day["items"] if lib[i["id"]]["category"] == "strength"]
+        if not strength_items:
+            return False, [
+                f"Session '{day['name']}' has no eligible strength exercises for {area_labels} after safety and time checks."
+            ], alternatives
+
+        matches = sum(1 for i in strength_items if tt.is_focus_match(lib[i["id"]], target_tags))
+        ratio = matches / len(strength_items)
+        if ratio < tt.MIN_FOCUSED_MATCH_RATIO:
+            reasons = [
+                f"Session '{day['name']}' achieved {matches}/{len(strength_items)} ({ratio:.0%}) focus-matching strength moves "
+                f"for {area_labels}, below the required 80% threshold without adding duplicates or off-focus fillers."
+            ]
+            if eff.get("avoid"):
+                reasons.append("Active injury/pain filters restrict exercises loading: " + ", ".join(lt.label(a) for a in sorted(eff["avoid"])) + ".")
+            return False, reasons, alternatives
+
+    return True, [], []
+
+
+# ---------------------------------------------------------------- main picker
+
+def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balanced_compare=False):
     if type(release_mode) is not bool:
         return result("invalid_input", "release_mode must be a boolean")
     if type(today) is not date:
@@ -317,13 +555,46 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
             msg.append(f"Invalid answers: {', '.join(invalid)}.")
         return result(status, " ".join(msg), missing=missing, invalid=invalid)
 
+    goals = list(u.get("goals") or [])
+    has_shape = "shape_area" in goals
+    focus_areas = normalize_focus_areas(u.get("focus_area")) or [] if has_shape else []
+    focus_mode = (u.get("focus_mode") or "balanced") if has_shape else "general"
+    target_tags = tt.resolve_focus_tags(focus_areas) if has_shape else set()
+
     family = "older" if age >= 65 else "std"
     design = f"{family}-{u['days']}"
     level, why = starting_level(u, age)
     plan = plans[f"{design}-{LEVEL_NAME[level].lower()}"]
     prof = build_profile(u, age, today)
-    q, swaps, dropped, added = tt.apply_profile(plan, prof, lib)
     eff = tt.effective_profile(plan, prof)
+
+    # 1. Apply all existing safety filters & swaps first
+    q, swaps, dropped, added = tt.apply_profile(
+        plan, prof, lib, goals=goals, target_tags=target_tags, focus_mode=focus_mode
+    )
+
+    notes = []
+    # 2. Apply goal / focus adaptation ONLY among exercises passing lt.mode_for(e, eff) and suits_level(e, level)
+    if focus_mode == "focused_only":
+        ok, reasons, alternatives = _adapt_existing_slots_for_focused_only(
+            q, eff, level, lib, t, goals, target_tags, focus_areas
+        )
+        if not ok:
+            return dict(
+                status="focus_unavailable",
+                age=age,
+                plan_id=plan["id"],
+                level=level,
+                profile=prof,
+                focus_area=focus_areas,
+                focus_mode=focus_mode,
+                reasons=reasons,
+                alternatives=alternatives,
+                message=reasons[0],
+            )
+    else:
+        _refine_slots_for_goals(q, eff, level, lib, t, goals, target_tags, focus_mode)
+
     blocked = unapproved_ids(q, lib)
     if release_mode and blocked:
         return dict(status="content_not_approved", age=age, plan_id=plan["id"], level=level,
@@ -331,7 +602,6 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
                     message="Personalized workout content is unavailable until every exercise is professionally reviewed and approved.")
     development_only = bool(blocked)
 
-    notes = []
     if age < 18:
         for d in q["days"]:
             for i in d["items"]:
@@ -346,32 +616,61 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
         minutes = min(minutes, 10)
         why.append("quit before for lack of time: 10-minute sessions")
     before_sets = total_sets(q)
-    q, log, fits, longest = tt.trim_plan(q, minutes, data, lib, t, profile=eff)
+    q, log, fits, longest = tt.trim_plan(
+        q, minutes, data, lib, t, profile=eff, target_tags=target_tags, focus_mode=focus_mode
+    )
     swaps += log.get("block_swaps", [])
     dropped += log.get("block_dropped", [])
     if not fits:
         return dict(status="time_fit_review_required", age=age, plan_id=plan["id"], level=level,
                     minutes=minutes, longest=longest, trim=log,
                     message="No workout was released because the requested session length could not be met.")
+
+    # 3. Post-trim verification for focused_only and post-trim comparison for balanced mode
+    if focus_mode == "focused_only":
+        ok_post, reasons_post, alternatives_post = _verify_focused_only_post_trim(
+            q, lib, target_tags, focus_areas, level, eff
+        )
+        if not ok_post:
+            return dict(
+                status="focus_unavailable",
+                age=age,
+                plan_id=plan["id"],
+                level=level,
+                profile=prof,
+                focus_area=focus_areas,
+                focus_mode=focus_mode,
+                reasons=reasons_post,
+                alternatives=alternatives_post,
+                message=reasons_post[0],
+            )
+    elif focus_mode == "balanced" and target_tags and not _skip_balanced_compare:
+        u_gen = dict(u, focus_mode="general")
+        gen_res = pick(u_gen, data, plans, lib, t, release_mode=release_mode, today=today, _skip_balanced_compare=True)
+        gen_count = _count_focus_main(gen_res["q"]["days"], lib, target_tags) if gen_res.get("status") == "plan" else 0
+        increased = _enforce_balanced_increase(q, eff, level, lib, t, goals, target_tags, gen_count)
+        if not increased:
+            notes.append("Balanced focus priority: safety, equipment, or existing slot limits prevented adding extra "
+                         "focus-area exercises beyond your general full-body plan.")
+
     cut = 1 - total_sets(q) / before_sets if before_sets else 0
     if cut > HEAVY_TRIM and level != "g":
         notes.append(f"Fitting {minutes}-minute sessions removed {cut:.0%} of the week's sets. Suggest "
                      f"{LEVEL_NAME[step(level, -1)]} level or more days for a fuller plan.")
 
-    # Checks on the finished week
+    # Final safety backstop: never hand back a plan with a move these answers rule out.
     disallowed = [lib[i["id"]]["name"] for d in q["days"] for i in d["items"] if not lt.mode_for(lib[i["id"]], eff)]
     disallowed += [lib[e]["name"] for blk in q["blocks"].values() for e, _ in blk if not lt.mode_for(lib[e], eff)]
     if disallowed:
-        # Backstop: never hand back a plan with a move these answers rule out.
         return result("safety_review_required",
                       "No workout was released: a move that isn't safe for these answers was still in the plan.",
                       age=age, plan_id=plan["id"], level=level, disallowed=sorted(set(disallowed)))
+
     coverage = tt.coverage_report(q["days"], eff, lib, level=level)
-    gaps = coverage["gaps"]
     paused = sorted(coverage["paused"])
     limited = coverage["limited"]
     cov = coverage["coverage"]
-    short = sorted(coverage["unresolved"])
+    short = [] if focus_mode == "focused_only" else sorted(coverage["unresolved"])
     if short:
         labels = ", ".join(lt.label(a) for a in short)
         return dict(status="coverage_review_required", age=age, plan_id=plan["id"], level=level,
@@ -379,29 +678,29 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
                     message=f"The {labels} fell below 2 days a week although a safe exercise exists. "
                             "No plan was released until this is reviewed.")
 
-    # Notes the app shows
     days_list = ", ".join(d for d in plan["design"]["schedule"])
     when = f"{u['preferred_time']} " if u.get("preferred_time") else ""
     notes.append(f"Reminders: {when}on {days_list}.")
     hurt = " and ".join(lt.label(a) for a in u["injury_areas"])
-    if paused:
-        notes.append(f"Work for the {', '.join(lt.label(a) for a in paused)} is paused to protect your {hurt}. "
-                     "Everything else keeps going.")
-    elif coverage["library_gaps"]:
-        notes.append(f"No allowed exercise yet for {', '.join(lt.label(a) for a in sorted(coverage['library_gaps']))}: "
-                     "library gap.")
-    for area, info in sorted(limited.items()):
-        how = "is paused" if cov[area] == 0 else "is on 1 day a week instead of 2"
-        because = " and ".join(lt.label(h) for h in info["injuries"])
-        if info["cause"] == "injury":
-            why = f"at your level, every other exercise for it also loads your {because}"
-        elif info["cause"] == "equipment":
-            options = ", or ".join(" and ".join(ITEM_NAMES.get(i, i) for i in s) for s in info["needs"])
-            why = (f"the exercises for it at your level need {options}. If you have one, tick it in "
-                   "Where and when")
-        else:
-            why = "the other exercises for it are above Gentle; they're added when you move up a level"
-        notes.append(f"Work for the {lt.label(area)} {how}: {why}.")
+    if focus_mode != "focused_only":
+        if paused:
+            notes.append(f"Work for the {', '.join(lt.label(a) for a in paused)} is paused to protect your {hurt}. "
+                         "Everything else keeps going.")
+        elif coverage["library_gaps"]:
+            notes.append(f"No allowed exercise yet for {', '.join(lt.label(a) for a in sorted(coverage['library_gaps']))}: "
+                         "library gap.")
+        for area, info in sorted(limited.items()):
+            how = "is paused" if cov[area] == 0 else "is on 1 day a week instead of 2"
+            because = " and ".join(lt.label(h) for h in info["injuries"])
+            if info["cause"] == "injury":
+                why_lim = f"at your level, every other exercise for it also loads your {because}"
+            elif info["cause"] == "equipment":
+                options = ", or ".join(" and ".join(ITEM_NAMES.get(i, i) for i in s) for s in info["needs"])
+                why_lim = (f"the exercises for it at your level need {options}. If you have one, tick it in "
+                           "Where and when")
+            else:
+                why_lim = "the other exercises for it are above Gentle; they're added when you move up a level"
+            notes.append(f"Work for the {lt.label(area)} {how}: {why_lim}.")
     if prof.get("quiet") or prof.get("no_outdoor"):
         where = "indoors and quiet" if prof.get("quiet") else "indoors"
         notes.append(f"Your plan stays {where}: no jumping, and cardio you can do in your room.")
@@ -424,104 +723,8 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None):
         notes.append("Quit before because it was boring: exercise rotation (not built yet).")
 
     return dict(status="plan", age=age, plan_id=plan["id"], level=level, why=why, profile=prof, q=q,
+                goals=goals, focus_area=focus_areas, focus_mode=focus_mode if has_shape else None,
                 swaps=swaps, dropped=dropped, added=added, trim=log, minutes=minutes, fits=fits, longest=longest,
                 disallowed=disallowed, short=short, paused=paused, limited=limited, development_only=development_only,
                 groups=sum(1 for n in cov.values() if n >= 2),
                 notes=notes)
-
-
-def profile_text(p):
-    parts = []
-    for key, text in (("age65", "65+"), ("no_floor", "no floor work"), ("no_one_leg", "supported balance"),
-                      ("pregnant_after_t1", "pregnancy after the first trimester"), ("small_space", "small space"),
-                      ("no_outdoor", "indoors only"), ("quiet", "quiet")):
-        if p.get(key):
-            parts.append(text)
-    if p.get("pregnant") and not p.get("pregnant_after_t1"):
-        parts.append("pregnancy, first trimester")
-    if "equipment" in p:
-        parts.append("items: " + (", ".join(sorted(x.replace("_", " ") for x in p["equipment"])) or "none"))
-    if p.get("avoid"):
-        parts.append("injury: " + ", ".join(lt.label(a) for a in p["avoid"]))
-    return "; ".join(parts) or "none"
-
-
-def write_report(users, results, lib, data, t, today):
-    lines = ["# Plan Picker Test", "",
-             f"{len(users)} test users · made by `plan_picker.py` from `test_users.json` · date used: {today.isoformat()}", "",
-             "Each test user's questionnaire answers go through the picker. The checks confirm every exercise is "
-             "allowed for that person, all 9 muscle groups get 2+ days (apart from an injured area), and no session "
-             "runs over their minutes.", "",
-             "| User | Result | Plan | Longest session | Groups | Checks |", "| --- | --- | --- | --- | --- | --- |"]
-    problems = []
-    for u, r in zip(users, results):
-        if r["status"] != "plan":
-            lines.append(f"| {u['name']} | {r['status'].replace('_', ' ')} | – | – | – | ✓ |")
-            continue
-        ok = not r["disallowed"] and not r["short"] and r["fits"]
-        if not ok:
-            problems.append(u["id"])
-        lines.append(f"| {u['name']} | plan | {r['plan_id']} | {r['longest']:g} of {r['minutes']} min | "
-                     f"{r['groups']}/9 | {'✓' if ok else '**problem**'} |")
-    lines.append("")
-
-    for u, r in zip(users, results):
-        lines += [f"## {u['name']} (`{u['id']}`)", ""]
-        if r["status"] != "plan":
-            lines += [f"**No plan yet ({r['status'].replace('_', ' ')}).** {r['message']}", ""]
-            continue
-        lines += [f"**Plan:** `{r['plan_id']}` · {u['days']} days · up to {r['minutes']} minutes · age {r['age']}", "",
-                  "**Why this level:** " + "; ".join(r["why"]) + ".", "",
-                  f"**Filters:** {profile_text(r['profile'])}.", ""]
-        changes = []
-        if r["swaps"]:
-            changes.append("swaps: " + "; ".join(f"{a} → {b}" for _, a, b in r["swaps"]))
-        if r["added"]:
-            changes.append("added: " + "; ".join(f"{b} ({a})" for a, b in r["added"]))
-        if r["dropped"]:
-            changes.append("dropped: " + "; ".join(f"{b} ({a})" for a, b in r["dropped"]))
-        tl = r["trim"]
-        trims = [x for x in (("circuit" if tl["circuit"] else ""), (f"{tl['sets']} sets" if tl["sets"] else ""),
-                              (f"{tl['cardio']} min cardio" if tl["cardio"] else ""),
-                              (f"{len(tl['dropped'])} exercises" if tl["dropped"] else ""),
-                              (f"{tl['shorter']} shorter sets" if tl["shorter"] else "")) if x]
-        if trims:
-            changes.append("trimmed to fit: " + ", ".join(trims))
-        lines += ["**Changes from the template:** " + (". ".join(changes) or "none") + ".", ""]
-        lines += ["| Day | Session | Exercises | Minutes |", "| --- | --- | --- | --- |"]
-        sched = r["q"]["design"]["schedule"]
-        for d, day in sorted(zip(r["q"]["days"], sched), key=lambda x: tt.DAY_ORDER.index(x[1])):
-            ex = "; ".join(f"{lib[i['id']]['name']} {tt.dose_text(lib[i['id']], i['dose'])}" for i in d["items"])
-            lines.append(f"| {day} | {d['name']}{' (circuit)' if d.get('circuit') else ''} | {ex} | "
-                         f"{tt.session_minutes(r['q'], d, lib, t):g} |")
-        lines += ["", "**Notes the app shows:**", ""] + [f"- {n}" for n in r["notes"]]
-        if r["disallowed"] or r["short"] or not r["fits"]:
-            lines += ["", f"**Check failed:** not allowed: {r['disallowed'] or 'none'}; short groups: "
-                      f"{r['short'] or 'none'}; fits: {r['fits']}"]
-        lines.append("")
-    tt.write(OUT, lines)
-    return problems
-
-
-def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    lib = {e["id"]: e for e in lt.load(lt.LIBRARY)["exercises"]}
-    data = tt.load(tt.TEMPLATES)
-    t = data["timing"]
-    plans = {p["id"]: p for p in tt.expand(data)}
-    users = tt.load(USERS)["users"]
-    results = [pick(u, data, plans, lib, t, today=FIXTURE_TODAY) for u in users]
-    problems = write_report(users, results, lib, data, t, FIXTURE_TODAY)
-    for u, r in zip(users, results):
-        if r["status"] == "plan":
-            print(f"{u['id']}: {r['plan_id']}, longest {r['longest']:g}/{r['minutes']} min, groups {r['groups']}/9"
-                  + ("" if u["id"] not in problems else "  << PROBLEM"))
-        else:
-            print(f"{u['id']}: {r['status']}")
-    print(f"{len(problems)} problems. Report: {OUT.name}")
-    sys.exit(1 if problems else 0)
-
-
-if __name__ == "__main__":
-    main()

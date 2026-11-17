@@ -1,64 +1,78 @@
-// Rule-based plan generator matching the project specs
+import { saveData } from './storage';
 
-export interface UserAnswers {
-  nickname?: string;
-  date_of_birth?: string;
-  gender?: string;
-  activity?: string;
-  floor_ok?: boolean;
-  start_intensity?: string;
-  days?: number;
-  minutes?: number;
-  [key: string]: any;
+export const PLAN_CACHE_KEY = '@workout_app_verified_plan';
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000';
+
+const LEVEL_NAMES: Record<string, string> = {
+  g: 'Gentle',
+  m: 'Moderate',
+  c: 'Challenging',
+};
+
+function getLocalIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
-export function calculateAge(dobString: string): number {
-  if (!dobString) return 30; // default adult age if missing
-  const today = new Date();
-  const birthDate = new Date(dobString);
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const m = today.getMonth() - birthDate.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
+export function normalizeAnswersPayload(rawAnswers: Record<string, any>): Record<string, any> {
+  const answers = { ...rawAnswers };
+  if (typeof answers.focus_area === 'string') {
+    answers.focus_area = answers.focus_area.trim() ? [answers.focus_area.trim()] : [];
   }
-  return age;
+  if (Array.isArray(answers.goals) && answers.goals.includes('shape_area')) {
+    if (!answers.focus_mode) {
+      answers.focus_mode = 'balanced';
+    }
+  }
+  return answers;
 }
 
-export function generatePlan(answers: UserAnswers) {
-  const age = calculateAge(answers.date_of_birth || '');
-  const family = age >= 65 ? '65+ (Seated & Balance)' : 'Standard Bodyweight';
-  
-  // Determine level based on activity and start intensity
-  let level = 'Moderate';
-  if (answers.start_intensity === 'very_gentle' || answers.activity === 'barely' || answers.activity === 'light') {
-    level = 'Gentle';
-  } else if (answers.start_intensity === 'challenging' || answers.activity === 'regular') {
-    level = 'Challenging';
+export async function generatePlan(rawAnswers: Record<string, any>) {
+  const answers = normalizeAnswersPayload(rawAnswers);
+  const local_date = getLocalIsoDate();
+
+  const response = await fetch(`${API_BASE_URL}/v1/plan/pick`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers, local_date }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Plan API returned HTTP ${response.status}`);
   }
 
-  const days = answers.days || 3;
-  const minutes = answers.minutes || 20;
+  const data = await response.json();
 
-  // Mocking session titles based on days and family rules
-  let sessions: string[] = [];
-  if (days === 1) {
-    sessions = ['Full Body Session'];
-  } else if (days === 2) {
-    sessions = ['Full Body A', 'Full Body B'];
-  } else if (days === 3) {
-    sessions = ['Full Body A', 'Full Body B', 'Cardio & Full Body'];
-  } else if (days === 4) {
-    sessions = ['Push Day', 'Legs Day', 'Pull & Core', 'Cardio & Full Body'];
-  } else {
-    sessions = ['Push Day', 'Legs Day', 'Active Recovery & Core', 'Pull & Core', 'Cardio & Full Body'];
+  if (data.status === 'plan') {
+    const familyLabel = data.plan_id?.startsWith('older') ? '65+ Supported' : 'Standard';
+    const levelLabel = LEVEL_NAMES[data.level] || data.level || 'Gentle';
+    const formatted = {
+      status: 'plan',
+      plan_id: data.plan_id,
+      family: familyLabel,
+      level: levelLabel,
+      days: answers.days || data.formatted_schedule?.length || 3,
+      minutes: data.minutes || answers.minutes || 20,
+      focus_mode: data.focus_mode || null,
+      focus_area: data.focus_area || [],
+      summary: Array.isArray(data.why) && data.why.length > 0 ? data.why.join('; ') + '.' : '',
+      schedule: data.formatted_schedule || [],
+      notes: data.notes || [],
+      raw: data,
+    };
+    await saveData(PLAN_CACHE_KEY, formatted);
+    return formatted;
   }
 
+  // Pass through safety gates AND focus_unavailable (with reasons & explicit alternatives) untouched
   return {
-    family,
-    level,
-    days,
-    minutes,
-    sessions,
-    summary: `${level} plan tailored for ${days} days a week (${minutes} mins/session).`
+    status: data.status,
+    message: data.message || 'Personalized plan unavailable.',
+    reasons: Array.isArray(data.reasons) ? data.reasons : [],
+    alternatives: Array.isArray(data.alternatives) ? data.alternatives : [],
+    raw: data,
   };
 }

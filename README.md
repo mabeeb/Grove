@@ -7,6 +7,16 @@ A home-first workout app for Nigeria, for phone and laptop. It builds a safe wee
 - **Started (13 Nov):** the app (`apps/web`, React Native with Expo) and the server (`apps/api`, FastAPI). The app's `utils/planEngine.ts` is only a placeholder, not the real engine: see `APP OVERVIEW (for new agents).md`, section 6.
 - **Not yet approved:** nothing here that gives health or exercise advice is approved until the trainer review and the legal review.
 
+## Start the local app (Windows)
+
+Run this once from the project root in PowerShell:
+
+```powershell
+.\Start-WorkoutApp.ps1
+```
+
+The launcher creates the Python 3.14 environment and installs missing dependencies if needed, starts the API and Expo web app in separate terminals, reuses them if they are already responding, and opens `http://localhost:8081/`. Keep the two server terminals open while using the app.
+
 ## If you're an AI helping with this project
 
 1. Read `APP OVERVIEW (for new agents).md` (the full picture: what the app does, the end goal, what's done and what's next), then `AI_HANDOFF.txt` (a one-page summary).

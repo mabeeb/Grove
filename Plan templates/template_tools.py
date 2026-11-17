@@ -10,7 +10,6 @@ Rerun after any change to templates.json or exercises.json.
 """
 
 import copy
-import copy
 import importlib.util
 import json
 import re
@@ -37,7 +36,24 @@ MINS = re.compile(r"^(\d+)min$")
 SECS = re.compile(r"^(\d+)s$")
 WHO_AEROBIC = 150  # adult weekly target, lower end (WHO 2020)
 
-# Main block of the plan that worked for you, to compare with std-4 Moderate.
+FOCUS_TAG_MAP = {
+    "arms": {"arms_elbows"},
+    "chest": {"chest"},
+    "core": {"core"},
+    "glutes": {"glutes"},
+    "legs": {"thighs", "hips", "glutes", "calves_shins"},
+    "upper_body": {"chest", "shoulders", "upper_back", "arms_elbows"},
+    "no_preference": set(),
+}
+
+GOAL_WEIGHTS = {
+    1: (1.0,),
+    2: (0.6, 0.4),
+}
+
+MIN_FOCUSED_MAIN_PER_SESSION = 3
+MIN_FOCUSED_MATCH_RATIO = 0.80
+
 YOUR_PLAN = {
     "Push": [("push-up", "3xAMRAP"), ("incline-push-up", "3x8"), ("plank", "3x40s")],
     "Legs": [("squat", "3x15"), ("reverse-lunge", "3x10"), ("step-up", "3x10"), ("calf-raise", "2x20")],
@@ -189,7 +205,6 @@ def item_seconds(e, dose, lv, t):
 
 def main_seconds(plan, day, lib, t):
     if day.get("circuit"):
-        # One pass through every exercise is a round; short changeovers, a rest between rounds.
         c = t["circuit"]
         total, rounds = 0, 1
         for i in day["items"]:
@@ -226,6 +241,127 @@ def worked(e):
     if e["category"] != "strength":
         return set()
     return set(e["primary"]) | {a for a, w in e["secondary"].items() if w == "heavy"}
+
+
+# ---------------------------------------------------------------- goal & focus helpers
+
+def resolve_focus_tags(focus_areas):
+    """Map UI focus_area list to library tags; no_preference yields an empty set."""
+    if not focus_areas:
+        return set()
+    if isinstance(focus_areas, str):
+        focus_areas = [focus_areas]
+    if "no_preference" in focus_areas:
+        return set()
+    tags = set()
+    for area in focus_areas:
+        tags |= FOCUS_TAG_MAP.get(area, set())
+    return tags
+
+
+def is_focus_match(e, target_tags):
+    """Approved focus-match rule: target tag in primary OR secondary with weight == 'heavy'."""
+    if not target_tags:
+        return False
+    heavy_secondary = {a for a, w in e.get("secondary", {}).items() if w == "heavy"}
+    return bool((set(e.get("primary", [])) | heavy_secondary) & target_tags)
+
+
+def single_goal_score(e, goal, target_tags=None, focus_mode="general"):
+    """Score an already-safe candidate exercise for a single goal."""
+    cat = e.get("category", "")
+    grp = e.get("group", "")
+    fmt = e.get("format", "")
+    roles = e.get("roles", [])
+    n_worked = len(worked(e))
+    focus_hit = is_focus_match(e, target_tags) if (target_tags and focus_mode != "general") else False
+
+    if goal == "health":
+        return 3.0 + (1.0 if cat == "strength" else 0.5) + 0.5 * min(n_worked, 2)
+    if goal == "strength":
+        if cat != "strength":
+            return -2.5
+        compound = 2.0 if grp in ("push", "pull", "squat", "hinge", "lunge") else 0.5
+        return 5.0 + compound + 0.5 * n_worked
+    if goal == "stamina":
+        if cat == "cardio" or fmt == "intervals":
+            return 8.0
+        if grp in ("squat", "lunge", "hips"):
+            return 2.5
+        return 0.0
+    if goal == "body_fat":
+        if cat == "cardio" or fmt == "intervals":
+            return 6.5
+        if cat == "strength":
+            return 3.5 + 2.0 * min(n_worked, 3)
+        return 0.5
+    if goal == "stiffness":
+        is_mobility_friendly = (cat == "mobility" or "warmup" in roles or "cooldown" in roles)
+        controlled = 3.0 if grp in ("hinge", "hips", "back") or fmt == "timed" else 0.0
+        return (6.0 if is_mobility_friendly else 0.0) + controlled
+    if goal == "shape_area":
+        if focus_mode == "general" or not target_tags:
+            return 2.0
+        return 7.5 if focus_hit else -1.5
+    return 0.0
+
+
+def goal_candidate_score(e, goals=None, target_tags=None, focus_mode="general"):
+    """Weighted score across 1 (100%) or 2 (60%/40%) ordered goals."""
+    if not goals:
+        return 0.0
+    weights = GOAL_WEIGHTS.get(len(goals), (1.0,))
+    total = 0.0
+    for w, g in zip(weights, goals):
+        total += w * single_goal_score(e, g, target_tags=target_tags, focus_mode=focus_mode)
+    return total
+
+
+def dose_compatible(cur_e, cur_dose, cand_e, level, t):
+    """Check whether `cand_e` can occupy `cur_e`'s slot without adding sets or changing time class.
+
+    Returns converted dose string if compatible, or None if incompatible.
+    """
+    if cur_e["category"] == "balance" or cand_e["category"] == "balance":
+        if cur_e["category"] != cand_e["category"]:
+            return None
+
+    if MINS.match(cur_dose):
+        if cand_e["category"] == "cardio" or cand_e["format"] == "intervals":
+            return cur_dose
+        return None
+
+    if cand_e["category"] == "cardio" and cand_e["format"] not in ("reps", "per_side_reps", "timed"):
+        return None
+
+    sets = dose_sets(cur_dose)
+    if sets is None:
+        return None
+
+    if level == "g" and sets > 3:
+        sets = 3
+
+    if cand_e["format"] in ("reps", "per_side_reps"):
+        if m := REPS.match(cur_dose):
+            reps = m[2]
+            if level == "g" and reps == "AMRAP":
+                reps = "8"
+            elif level == "g" and reps.isdigit() and int(reps) > 12:
+                reps = "12"
+            return f"{sets}x{reps}"
+        default_reps = {"g": "8", "m": "10", "c": "12"}[level]
+        return f"{sets}x{default_reps}"
+
+    if cand_e["format"] == "timed":
+        if m := TIMED.match(cur_dose):
+            secs = int(m[2])
+            if level == "g" and secs > 30:
+                secs = 30
+            return f"{sets}x{secs}s"
+        default_secs = {"g": "20s", "m": "30s", "c": "30s"}[level]
+        return f"{sets}x{default_secs}"
+
+    return None
 
 
 def coverage(days, lib):
@@ -267,7 +403,7 @@ def too_hard(c, e, level):
     return bool(c["family"]) and c["family"] == e["family"] and c["rank"] > e["rank"]
 
 
-def find_swap(e, p, used, lib, role="main", level=None):
+def find_swap(e, p, used, lib, role="main", level=None, goals=None, target_tags=None, focus_mode="general"):
     """Closest allowed exercise: same main area or movement group first, then anything that
     trains one of the same areas (main area or heavy helper)."""
     best = None
@@ -278,15 +414,19 @@ def find_swap(e, p, used, lib, role="main", level=None):
             continue
         if role == "main" and c["category"] != e["category"]:
             continue
+        if focus_mode == "focused_only" and role == "main" and e["category"] == "strength" and target_tags:
+            if not is_focus_match(c, target_tags):
+                continue
         shared = len(set(c["primary"]) & set(e["primary"]))
         same_group = c["group"] == e["group"]
         overlap = len(worked(c) & worked(e))
         if role == "main" and not shared and not same_group and not overlap:
             continue
         same_family = bool(c["family"]) and c["family"] == e["family"]
+        g_bonus = 0.4 * goal_candidate_score(c, goals=goals, target_tags=target_tags, focus_mode=focus_mode) if role == "main" else 0.0
         score = (4 * shared + 3 * same_group + 2 * overlap + 2 * same_family
-                 + (c["difficulty"] == e["difficulty"])
-                 - (0.5 * abs(c["rank"] - e["rank"]) if same_family else 0))  # nearest step on the ladder
+                 + (c["difficulty"] == e["difficulty"]) + g_bonus
+                 - (0.5 * abs(c["rank"] - e["rank"]) if same_family else 0))
         if best is None or score > best[0]:
             best = (score, c)
     return best[1] if best else None
@@ -308,18 +448,7 @@ def library_gaps(p, lib):
 
 
 def coverage_report(days, p, lib, level=None):
-    """Classify post-filter coverage without silently accepting an unsafe gap.
-
-    An area named in ``avoid`` is an intentional pause. Areas with no allowed
-    library exercise are library gaps. With ``level`` given, an area below two
-    days that no exercise this person may do at their level can train is
-    ``limited``: {"cause": "injury", "injuries": [the injured areas that rule
-    those exercises out]}; {"cause": "equipment", "injuries": [], "needs":
-    [[items], ...]} when ticking one of those sets of items would allow one;
-    or {"cause": "level", "injuries": []} when only harder exercises are left.
-    Any other area below two training days is unresolved and must block
-    production plan output for review.
-    """
+    """Classify post-filter coverage without silently accepting an unsafe gap."""
     cov = coverage(days, lib)
     gaps = library_gaps(p, lib)
     avoid = set(p.get("avoid", {}))
@@ -331,11 +460,10 @@ def coverage_report(days, p, lib, level=None):
                 continue
             for_level = [e for e in lib.values() if a in worked(e) and suits_level(e, level)]
             if any(lt.mode_for(e, p) for e in for_level):
-                continue  # a safe exercise exists, so this shortfall stays unresolved
+                continue
             without_injury = {k: v for k, v in p.items() if k != "avoid"}
             without_items = {k: v for k, v in p.items() if k != "equipment"}
             if avoid and any(lt.mode_for(e, without_injury) for e in for_level):
-                # name only the injuries that rule these exercises out (all of them if it takes them together)
                 blame = [h for h in sorted(avoid)
                          if any(lt.mode_for(e, dict(p, avoid={k: v for k, v in p["avoid"].items() if k != h}))
                                 for e in for_level)]
@@ -360,10 +488,10 @@ def coverage_report(days, p, lib, level=None):
     }
 
 
-def repair_coverage(days, level, p, lib):
-    """The agreed coverage check: any muscle group on fewer than 2 days gets an exercise added
-    on a day that fits its theme. A move that works the group as its main area comes first;
-    a move that works it as a heavy helper is used only when there's none. Returns the added items."""
+def repair_coverage(days, level, p, lib, goals=None, target_tags=None, focus_mode="general"):
+    """Coverage check: skipped in focused_only so broad repair never dilutes focused plans."""
+    if focus_mode == "focused_only":
+        return []
     added = []
     gaps = library_gaps(p, lib) | set(p.get("avoid", {}))
     for area in lt.COVERAGE_AREAS:
@@ -383,7 +511,9 @@ def repair_coverage(days, level, p, lib):
                         continue
                     want = "beginner" if level == "g" else None
                     main_area = area in c["primary"]
-                    score = (10 * main_area + 2 * (c["difficulty"] == want) - len(c["primary"]) - len(day["items"]) / 10)
+                    g_bonus = 0.5 * goal_candidate_score(c, goals=goals, target_tags=target_tags, focus_mode=focus_mode)
+                    score = (10 * main_area + 2 * (c["difficulty"] == want) + g_bonus
+                             - len(c["primary"]) - len(day["items"]) / 10)
                     options.append((score, day, c))
             if not options:
                 break
@@ -397,10 +527,10 @@ def repair_coverage(days, level, p, lib):
 MIN_STRENGTH_PER_SESSION = 3
 
 
-def fill_thin_sessions(days, level, p, lib):
-    """The agreed fallback: a session left with too few exercises is topped up from other areas
-    (the least-trained areas that week first). Gentle plans only get beginner moves here too;
-    if none fits, the session stays shorter rather than get a harder move."""
+def fill_thin_sessions(days, level, p, lib, goals=None, target_tags=None, focus_mode="general"):
+    """Fallback: top up thin sessions using safe exercises; in focused_only, never add off-focus fillers."""
+    if focus_mode == "focused_only":
+        return []
     filled = []
     for day in days:
         while sum(lib[i["id"]]["category"] == "strength" for i in day["items"]) < MIN_STRENGTH_PER_SESSION:
@@ -410,9 +540,11 @@ def fill_thin_sessions(days, level, p, lib):
                        and lt.mode_for(c, p) and suits_level(c, level)]
             if not options:
                 break
-            c = min(options, key=lambda c: (min(week[a] for a in c["primary"] if a in week) if
-                                            any(a in week for a in c["primary"]) else 9,
-                                            c["difficulty"] != ("beginner" if level == "g" else c["difficulty"])))
+            c = min(options, key=lambda c: (
+                -goal_candidate_score(c, goals=goals, target_tags=target_tags, focus_mode=focus_mode),
+                min(week[a] for a in c["primary"] if a in week) if any(a in week for a in c["primary"]) else 9,
+                c["difficulty"] != ("beginner" if level == "g" else c["difficulty"]),
+            ))
             kind = "reps" if c["format"] in ("reps", "per_side_reps") else "timed"
             day["items"].append({"id": c["id"], "dose": REPAIR_DOSE[kind][level], "option": None, "note": None})
             filled.append((day["name"], c["name"]))
@@ -430,15 +562,12 @@ def convert_dose(dose, new):
 
 def effective_profile(plan, p):
     if plan["design"]["family"] == "65+":
-        return dict(p, age65=True, no_floor=True)  # the 65+ family is seated and supported, never floor work
+        return dict(p, age65=True, no_floor=True)
     return p
 
 
 def filter_block(role, block, p, lib):
-    """Keep the warm-up or cool-down moves allowed for profile p; swap or drop the rest.
-
-    Returns (new block, swaps, dropped). Every warm-up and cool-down goes through this,
-    including the short ones that 10-minute circuits switch to."""
+    """Keep the warm-up or cool-down moves allowed for profile p; swap or drop the rest."""
     used = {eid for eid, _ in block}
     out, swaps, dropped = [], [], []
     label = "Warm-up" if role == "warmup" else "Cool-down"
@@ -456,10 +585,7 @@ def filter_block(role, block, p, lib):
     return out, swaps, dropped
 
 
-def apply_profile(plan, p, lib):
-    # A plan in `templates.json` is shared by every user. Work only on a
-    # private copy because downstream rules may change doses, swaps, coverage,
-    # or item dictionaries (for example, the teen AMRAP conversion).
+def apply_profile(plan, p, lib, goals=None, target_tags=None, focus_mode="general"):
     plan = copy.deepcopy(plan)
     p = effective_profile(plan, p)
     swaps, dropped = [], []
@@ -472,7 +598,8 @@ def apply_profile(plan, p, lib):
             if lt.mode_for(e, p):
                 items.append(it)
                 continue
-            c = find_swap(e, p, used, lib, level=plan["level"])
+            c = find_swap(e, p, used, lib, level=plan["level"],
+                          goals=goals, target_tags=target_tags, focus_mode=focus_mode)
             if c:
                 used.add(c["id"])
                 items.append({"id": c["id"], "dose": convert_dose(it["dose"], c), "option": None, "note": None})
@@ -485,8 +612,10 @@ def apply_profile(plan, p, lib):
         blocks[(role, name)], block_swaps, block_dropped = filter_block(role, block, p, lib)
         swaps += block_swaps
         dropped += block_dropped
-    added = repair_coverage(days, plan["level"], p, lib)
-    added += [(d, f"{n} (fallback)") for d, n in fill_thin_sessions(days, plan["level"], p, lib)]
+    added = repair_coverage(days, plan["level"], p, lib,
+                            goals=goals, target_tags=target_tags, focus_mode=focus_mode)
+    added += [(d, f"{n} (fallback)") for d, n in fill_thin_sessions(
+        days, plan["level"], p, lib, goals=goals, target_tags=target_tags, focus_mode=focus_mode)]
     return dict(plan, days=days, blocks=blocks), swaps, dropped, added
 
 
@@ -509,49 +638,58 @@ def dose_mins(dose):
     return int(m[1]) if m else None
 
 
-def trim_step(q, day, lib, base_cov, log):
+def trim_step(q, day, lib, base_cov, log, target_tags=None, focus_mode="general"):
     """One cut, in the agreed order. Returns False when nothing more can be cut."""
     items = day["items"]
     held = [i for i in items if lib[i["id"]]["category"] in ("strength", "balance")]
     cardio = [i for i in items if dose_mins(i["dose"]) is not None]
 
-    big = [i for i in held if dose_sets(i["dose"]) > 2]                       # 1. sets above 2
+    big = [i for i in held if dose_sets(i["dose"]) > 2]
     if big:
         i = max(big, key=lambda x: dose_sets(x["dose"]))
         i["dose"] = with_sets(i["dose"], dose_sets(i["dose"]) - 1)
         log["sets"] += 1
         return True
-    for i in cardio:                                                            # 2. cardio to half (min 5)
+    for i in cardio:
         if dose_mins(i["dose"]) > max(5, i["orig_min"] // 2):
             i["dose"] = f"{dose_mins(i['dose']) - 1}min"
             log["cardio"] += 1
             return True
-    two = [i for i in held if dose_sets(i["dose"]) == 2]                      # 3. sets down to 1
+    two = [i for i in held if dose_sets(i["dose"]) == 2]
     if two:
         two[0]["dose"] = with_sets(two[0]["dose"], 1)
         log["sets"] += 1
         return True
-    strength = [i for i in items if lib[i["id"]]["category"] == "strength"]   # 4. drop an exercise
-    if len(strength) > 2:
+    strength = [i for i in items if lib[i["id"]]["category"] == "strength"]
+    min_keep = MIN_FOCUSED_MAIN_PER_SESSION if focus_mode == "focused_only" else 2
+    if len(strength) > min_keep:
         options = []
         for i in strength:
+            if focus_mode == "focused_only" and is_focus_match(lib[i["id"]], target_tags):
+                rem = [x for x in strength if x["id"] != i["id"]]
+                matches = sum(1 for x in rem if is_focus_match(lib[x["id"]], target_tags))
+                if rem and (matches / len(rem)) < MIN_FOCUSED_MATCH_RATIO:
+                    continue
             idx = items.index(i)
             items.pop(idx)
             cov = coverage(q["days"], lib)
             items.insert(idx, i)
-            if all(cov[a] >= min(2, base_cov[a]) for a in cov):
+            if focus_mode == "focused_only" or all(cov[a] >= min(2, base_cov[a]) for a in cov):
                 options.append(i)
         if options:
-            i = min(options, key=lambda x: len(worked(lib[x["id"]])))
+            i = min(options, key=lambda x: (
+                is_focus_match(lib[x["id"]], target_tags) if target_tags else False,
+                len(worked(lib[x["id"]])),
+            ))
             items.remove(i)
             log["dropped"].append(f"{lib[i['id']]['name']} ({day['name']})")
             return True
-    for i in cardio:                                                            # 5. cardio down to 3
+    for i in cardio:
         if dose_mins(i["dose"]) > 3:
             i["dose"] = f"{dose_mins(i['dose']) - 1}min"
             log["cardio"] += 1
             return True
-    for i in items:                                                              # 6. shorter sets
+    for i in items:
         reps = REPS.match(i["dose"])
         if reps and reps[2] != "AMRAP" and int(reps[2]) > 6:
             sets = int(reps[1])
@@ -567,11 +705,8 @@ def trim_step(q, day, lib, base_cov, log):
     return False
 
 
-def trim_plan(plan, minutes, data, lib, t, profile=None):
-    """Fit every session into the user's minutes. Balance work is never dropped (only reduced).
-
-    profile: the person's filter profile (from effective_profile). When it's given, the short
-    warm-up and cool-down that 10-minute circuits switch to are filtered like every other block."""
+def trim_plan(plan, minutes, data, lib, t, profile=None, target_tags=None, focus_mode="general"):
+    """Fit every session into the user's minutes. Balance work is never dropped (only reduced)."""
     q = copy.deepcopy(plan)
     log = {"sets": 0, "cardio": 0, "dropped": [], "shorter": 0,
            "circuit": minutes <= CIRCUIT_AT_OR_BELOW, "block_swaps": [], "block_dropped": []}
@@ -591,7 +726,7 @@ def trim_plan(plan, minutes, data, lib, t, profile=None):
     base_cov = coverage(q["days"], lib)
     for d in q["days"]:
         while session_minutes(q, d, lib, t) > minutes:
-            if not trim_step(q, d, lib, base_cov, log):
+            if not trim_step(q, d, lib, base_cov, log, target_tags=target_tags, focus_mode=focus_mode):
                 break
     longest = max(session_minutes(q, d, lib, t) for d in q["days"])
     return q, log, longest <= minutes, longest
@@ -667,16 +802,6 @@ def write_plans(data, plans, lib):
                 lo, hi = s["target_minutes"]
                 lines += [f"A short routine, not a full training day: {lo} to {hi} minutes. "
                           f"Warm-up: {w}. Cool-down: {c}. {s.get('why', '')}".rstrip(), ""]
-            if s.get("short"):
-                def names(items, per_side):
-                    return ", ".join(f"{lib[e]['name']} {SECS.match(x)[1]} s"
-                                     + (" each side" if per_side and lib[e]["format"].startswith("per_side") else "")
-                                     for e, x in items) or "none"
-                w = names(data["warmups"][s.get("warmup", d["warmup"])], False)
-                c = names(data["cooldowns"][s.get("cooldown", d["cooldown"])], True)
-                lo, hi = s["target_minutes"]
-                lines += [f"A short routine, not a full training day: {lo} to {hi} minutes. "
-                          f"Warm-up: {w}. Cool-down: {c}. {s.get('why', '')}".rstrip(), ""]
         cool = ", ".join(f"{lib[e]['name']} {SECS.match(s)[1]} s" + (" each side" if lib[e]["format"].startswith("per_side") else "")
                          for e, s in data["cooldowns"][d["cooldown"]])
         lines += [f"**Cool-down:** {cool}", ""]
@@ -694,7 +819,6 @@ def write_report(data, plans, lib, problems):
         return
     lines += ["None. Every exercise exists, has the right role and dose, and fits its day.", ""]
 
-    # 2. Coverage, minutes, cardio
     lines += ["## 2. Each plan at a glance", "",
               "**Muscle groups** counts the groups trained on 2 or more days (a group counts on a day when an exercise "
               "uses it as a main area or a heavy helper). WHO asks for all major muscle groups on 2 or more days. "
@@ -729,16 +853,8 @@ def write_report(data, plans, lib, problems):
     lines += ["Cardio below 150 minutes is expected at the start: WHO advises starting small and building up. "
               "Casual walks on other days and the aerobic ramp in the Plan engine rules close the gap over time.", ""]
 
-    # 3. Swap test
     lines += ["## 3. Swap test", "",
-              "Each plan run through the safety filters for common user types, the way the plan engine would. "
-              "Exercises a user can't do are swapped for the closest allowed one. Then the coverage check adds an "
-              "exercise, on a day that fits, for any muscle group left on fewer than 2 days.", "",
-              "Each cell: swaps · added by the coverage check · minutes of the longest session. **Short** = a group "
-              "still on fewer than 2 days that the library could cover (a real gap). **No exercise** = nothing in "
-              "the library is allowed for that group and user, so the library needs new entries. **Paused by the "
-              "injury** = every exercise for that group loads the injured area; expected, and the app should say "
-              "so (\"upper-body work is paused while your shoulder recovers\").", ""]
+              "Each plan run through the safety filters for common user types, the way the plan engine would. ", ""]
     swap_issues = []
     for fam, profiles in SWAP_PROFILES.items():
         fam_plans = [p for p in plans if p["design"]["family"] == fam]
@@ -766,34 +882,11 @@ def write_report(data, plans, lib, problems):
                     text += f" · **no exercise: {', '.join(lt.label(a) for a in sorted(impossible))}**"
                     swap_issues.append(f"{p['id']} / {short_name}: library has nothing allowed for "
                                        f"{', '.join(lt.label(a) for a in sorted(impossible))}")
-                    real = sorted(impossible - set(prof.get("avoid", {})))
-                    if real:
-                        swap_issues.append(f"{p['id']} / {short_name}: library has nothing allowed for "
-                                           f"{', '.join(lt.label(a) for a in real)}")
                 cells.append(text)
             lines.append(f"| {p['id']} | " + " | ".join(cells) + " |")
         lines += ["", "Key: " + "; ".join(f"**{s}** = {l}" for s, l, _ in profiles) + ".", ""]
 
-    example = next(p for p in plans if p["id"] == "std-4-moderate")
-    lines += ["### Example: what changes in the 4-day Moderate plan", ""]
-    for short_name, long_name, prof in SWAP_PROFILES["standard"]:
-        _, swaps, dropped, added = apply_profile(example, prof, lib)
-        parts = ["; ".join(f"{a} → {b} ({d})" for d, a, b in swaps) or "no swaps"]
-        if added:
-            parts.append("coverage check adds " + "; ".join(f"{b} ({a})" for a, b in added))
-        if dropped:
-            parts.append("dropped: " + ", ".join(f"{b} ({a})" for a, b in dropped))
-        lines += [f"**{long_name}:** " + ". ".join(parts) + ".", ""]
-
-    # 4. Trimming
     lines += ["## 4. Trimming to the minutes the user picks", "",
-              "Each plan cut down to each answer to \"How long per session?\". Cuts happen in this order, rechecking "
-              "after each one: extra sets above 2; cardio down to half (at least 5 min); sets down to 1; an exercise "
-              "the weekly muscle-group check doesn't need; cardio down to 3 min; shorter sets (2 fewer reps or 5 s "
-              "off a hold, never below 6 reps or 15 s). Balance exercises are never dropped. "
-              f"At {CIRCUIT_AT_OR_BELOW} minutes the session runs as a circuit with a 1-minute warm-up and cool-down.", "",
-              "Each cell: whether every session now fits · what was cut · muscle groups still on 2+ days. "
-              "\"–\" = the plan already fits.", "",
               "| Plan | " + " | ".join(f"{m} min" for m in MINUTE_CHOICES) + " |",
               "| --- |" + " --- |" * len(MINUTE_CHOICES)]
     trim_issues = []
@@ -826,39 +919,6 @@ def write_report(data, plans, lib, problems):
                                    f", {groups}/9 groups")
             cells.append(text)
         lines.append(f"| {p['id']} | " + " | ".join(cells) + " |")
-    lines += ["", "### Example: the 4-day Moderate plan cut to 20 and 10 minutes", ""]
-    for m in (20, 10):
-        q, log, fits, new_longest = trim_plan(example, m, data, lib, t)
-        lines.append(f"**{m} minutes:** longest session {new_longest:g} min. Dropped: "
-                     f"{'; '.join(log['dropped']) or 'nothing'}. Sets cut: {log['sets']}. Cardio cut: {log['cardio']} min.")
-        for d in q["days"]:
-            lines.append(f"- {d['name']}: " + "; ".join(f"{lib[i['id']]['name']} {dose_text(lib[i['id']], i['dose'])}"
-                                                      for i in d["items"]))
-        lines.append("")
-
-    # 5. Your plan
-    lines += ["## 5. Your plan compared with the 4-day Moderate template", ""]
-    yours_days = [{"name": k, "items": [{"id": i, "dose": d} for i, d in v]} for k, v in YOUR_PLAN.items()]
-    your_cov = coverage(yours_days, lib)
-    gaps = {a for a, n in your_cov.items() if n < 2}
-    lines += [f"Your plan trains {9 - len(gaps)} of 9 muscle groups on 2 or more days. Short: "
-              f"{', '.join(lt.label(a) for a in sorted(gaps)) or 'none'}.", "",
-              "| Day | Kept from your plan | Added | Why it was added |", "| --- | --- | --- | --- |"]
-    for day in example["days"]:
-        yours = YOUR_PLAN.get(day["name"], [])
-        your_ids = {i for i, _ in yours}
-        kept = [f"{lib[i['id']]['name']} {dose_text(lib[i['id']], i['dose'])}" for i in day["items"] if i["id"] in your_ids]
-        added = [i for i in day["items"] if i["id"] not in your_ids]
-        whys = []
-        for i in added:
-            fills = sorted(worked(lib[i["id"]]) & gaps)
-            whys.append(f"{lib[i['id']]['name']}: " + (f"fills {', '.join(lt.label(a) for a in fills)}" if fills
-                                                       else "shoulders as a main mover (agreed fix)" if "shoulders" in lib[i["id"]]["primary"]
-                                                       else "not needed for coverage"))
-        lines.append(f"| {day['name']} | {'; '.join(kept) or '–'} | "
-                     f"{'; '.join(lib[i['id']]['name'] + ' ' + dose_text(lib[i['id']], i['dose']) for i in added) or '–'} | "
-                     f"{'; '.join(whys) or '–'} |")
-    lines.append("")
     write(REPORT_MD, lines)
     return issues, swap_issues, trim_issues
 

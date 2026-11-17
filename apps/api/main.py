@@ -1,5 +1,36 @@
-from fastapi import FastAPI
+import importlib.util
+from datetime import date
+from pathlib import Path
+from typing import Any, Dict
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+# Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
+ROOT_DIR = Path(__file__).resolve().parents[2]
+LIB_DIR = ROOT_DIR / "Exercise library"
+TEMPLATES_DIR = ROOT_DIR / "Plan templates"
+
+
+# Dynamically load the tested Python reference modules without altering them
+def _load_module(name: str, file_path: Path):
+    spec = importlib.util.spec_from_file_location(name, file_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+pp = _load_module("plan_picker", TEMPLATES_DIR / "plan_picker.py")
+tt = pp.tt
+lt = pp.lt
+
+# Load real data once on server startup
+LIBRARY_DATA = lt.load(LIB_DIR / "exercises.json")
+LIB_BY_ID = {e["id"]: e for e in LIBRARY_DATA["exercises"]}
+TEMPLATES_DATA = tt.load(TEMPLATES_DIR / "templates.json")
+TIMING_DATA = TEMPLATES_DATA["timing"]
+PLANS_BY_ID = {p["id"]: p for p in tt.expand(TEMPLATES_DATA)}
 
 app = FastAPI(
     title="Workout App API",
@@ -16,44 +47,96 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+class PlanRequest(BaseModel):
+    answers: Dict[str, Any]
+    local_date: str | None = None  # YYYY-MM-DD from the user's device
+
+
+def _to_json_safe(obj: Any) -> Any:
+    """Recursively converts tuple dict keys and sets into JSON-serializable structures."""
+    if isinstance(obj, dict):
+        return {
+            (":".join(str(part) for part in k) if isinstance(k, tuple) else str(k)): _to_json_safe(v)
+            for k, v in obj.items()
+        }
+    if isinstance(obj, (list, tuple, set)):
+        return [_to_json_safe(v) for v in obj]
+    return obj
+
+
 @app.get("/")
 def read_root():
-    return {"status": "online", "message": "Workout App FastAPI server is running."}
+    return {
+        "status": "online",
+        "message": "Workout App FastAPI server is running.",
+        "library_version": LIBRARY_DATA.get("version"),
+        "exercises_loaded": len(LIB_BY_ID),
+        "templates_loaded": len(PLANS_BY_ID),
+    }
+
 
 @app.get("/v1/content/bundle")
 def get_content_bundle():
-    """Serves the exercise library and rules to the client app (offline-first sync)."""
+    """Serves the real 58-exercise library and review metadata to the client app."""
     return {
-        "version": "1.0.0",
-        "exercises_count": 4,
-        "exercises": [
-            {
-                "id": "chair_squat",
-                "name": "Chair Squat",
-                "primaryArea": "Thighs & Glutes",
-                "equipment": ["sturdy_chair"],
-                "level": "Beginner / Gentle"
-            },
-            {
-                "id": "wall_push_up",
-                "name": "Wall Push-up",
-                "primaryArea": "Chest & Shoulders",
-                "equipment": ["wall"],
-                "level": "Beginner / Gentle"
-            },
-            {
-                "id": "glute_bridge",
-                "name": "Glute Bridge",
-                "primaryArea": "Glutes & Lower Back",
-                "equipment": ["none"],
-                "level": "All Levels"
-            },
-            {
-                "id": "march_in_place",
-                "name": "March in Place",
-                "primaryArea": "Cardio & Stamina",
-                "equipment": ["none"],
-                "level": "Gentle"
-            }
-        ]
+        "version": LIBRARY_DATA.get("version", "0.1-approved"),
+        "updated": LIBRARY_DATA.get("updated"),
+        "review_record": LIBRARY_DATA.get("review_record"),
+        "exercises_count": len(LIBRARY_DATA["exercises"]),
+        "exercises": LIBRARY_DATA["exercises"],
     }
+
+
+@app.post("/v1/plan/pick")
+def pick_user_plan(payload: PlanRequest):
+    """Runs the tested Python reference plan_picker on user questionnaire answers."""
+    if payload.local_date:
+        try:
+            user_today = date.fromisoformat(payload.local_date)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="local_date must be YYYY-MM-DD")
+    else:
+        user_today = date.today()
+
+    answers = dict(payload.answers)
+    if isinstance(answers.get("focus_area"), str):
+        fa = answers["focus_area"].strip()
+        answers["focus_area"] = [fa] if fa else []
+
+    result = pp.pick(
+        answers,
+        TEMPLATES_DATA,
+        PLANS_BY_ID,
+        LIB_BY_ID,
+        TIMING_DATA,
+        release_mode=True,
+        today=user_today,
+    )
+
+    # Enrich session items with human-readable names and formatted doses for the UI
+    if result.get("status") == "plan" and "q" in result:
+        plan_q = result["q"]
+        sched = plan_q["design"]["schedule"]
+        formatted_days = []
+        for d, weekday in sorted(zip(plan_q["days"], sched), key=lambda x: tt.DAY_ORDER.index(x[1])):
+            items_detail = []
+            for item in d["items"]:
+                ex = LIB_BY_ID[item["id"]]
+                items_detail.append({
+                    "id": item["id"],
+                    "name": ex["name"],
+                    "dose": item["dose"],
+                    "dose_text": tt.dose_text(ex, item["dose"]),
+                    "cautions": ex.get("cautions", []),
+                })
+            formatted_days.append({
+                "weekday": weekday,
+                "name": d["name"],
+                "circuit": bool(d.get("circuit")),
+                "minutes": tt.session_minutes(plan_q, d, LIB_BY_ID, TIMING_DATA),
+                "items": items_detail,
+            })
+        result["formatted_schedule"] = formatted_days
+
+    return _to_json_safe(result)

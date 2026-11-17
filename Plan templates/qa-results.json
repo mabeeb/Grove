@@ -1,0 +1,26 @@
+{
+  "suite": "test_goal_focus",
+  "tests_run": 7,
+  "failures": 0,
+  "errors": 0,
+  "all_passed": true,
+  "balanced_sample_status": "plan",
+  "focused_unavailable_sample_status": "focus_unavailable",
+  "focused_unavailable_alternatives": [
+    {
+      "label": "Switch to Balanced full-body with focus priority",
+      "focus_mode": "balanced"
+    },
+    {
+      "label": "Switch to General full-body plan",
+      "focus_mode": "general"
+    },
+    {
+      "label": "Expand focus area to Upper body",
+      "focus_mode": "focused_only",
+      "focus_area": [
+        "upper_body"
+      ]
+    }
+  ]
+}

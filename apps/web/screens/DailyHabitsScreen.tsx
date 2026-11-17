@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
+import { PLAN_CACHE_KEY } from '../utils/planEngine';
 
 const OptionGroup = ({ label, options, selected, onSelect }: any) => (
   <View style={styles.questionBlock}>
@@ -24,18 +25,21 @@ export default function DailyHabitsScreen({ navigation }: any) {
   const [sleepQuality, setSleepQuality] = useState('ok');
 
   const handleFinishOnboarding = async () => {
-    const existingAnswers = await getData(STORAGE_KEYS.USER_ANSWERS) || {};
+    const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
     const updatedAnswers = {
       ...existingAnswers,
       mostly_sitting: mostlySitting === 'mostly_sitting',
       sleep_hours: sleepHours,
-      sleep_quality: sleepQuality
+      sleep_quality: sleepQuality,
     };
-    
+
     await saveData(STORAGE_KEYS.USER_ANSWERS, updatedAnswers);
-    
-    // Onboarding complete! For now, route back to Home where we will display the saved plan next.
-    navigation.navigate('Home'); 
+    await saveData(PLAN_CACHE_KEY, null);
+
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Home' }],
+    });
   };
 
   return (
