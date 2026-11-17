@@ -19,6 +19,8 @@ The launcher creates the Python 3.14 environment and installs missing dependenci
 
 The API starts without auto-reload, which is lightest on the laptop: after changing API code, press Ctrl+C in its terminal and run the launcher again. To have it restart itself on save, run `.\Start-WorkoutApp.ps1 -Reload` (it watches only `apps\api`, `Plan templates` and `Exercise library`). The web app builds with 2 workers to keep memory down, and the launcher warns if less than 1.5 GB of memory is free.
 
+The launcher also starts the API with `WORKOUT_APP_DRAFTS=1`, so the Library shows the **focus workouts** (Core, Glutes, Legs, Arms, Upper body), marked "Draft" because they're waiting for the trainer's review. Without it, the API hides them. See `Plan engine.md`, section 6.
+
 ## If you're an AI helping with this project
 
 1. Read `APP OVERVIEW (for new agents).md` (the full picture: what the app does, the end goal, what's done and what's next), then `AI_HANDOFF.txt` (a one-page summary).

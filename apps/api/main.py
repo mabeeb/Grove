@@ -1,4 +1,5 @@
 import importlib.util
+import os
 from datetime import date
 from pathlib import Path
 from typing import Any, Dict
@@ -24,6 +25,11 @@ def _load_module(name: str, file_path: Path):
 pp = _load_module("plan_picker", TEMPLATES_DIR / "plan_picker.py")
 tt = pp.tt
 lt = pp.lt
+fw = _load_module("focus_workouts", TEMPLATES_DIR / "focus_workouts.py")
+FOCUS_DATA = fw.load_focus()
+# Focus workouts wait for the trainer's review. They're hidden unless the server is started with
+# WORKOUT_APP_DRAFTS=1, which Start-WorkoutApp.ps1 sets for local testing only.
+SHOW_DRAFTS = os.environ.get("WORKOUT_APP_DRAFTS") == "1"
 
 # Load real data once on server startup
 LIBRARY_DATA = lt.load(LIB_DIR / "exercises.json")
@@ -51,6 +57,24 @@ app.add_middleware(
 class PlanRequest(BaseModel):
     answers: Dict[str, Any]
     local_date: str | None = None  # YYYY-MM-DD from the user's device
+
+
+class FocusRequest(BaseModel):
+    answers: Dict[str, Any]
+    minutes: int
+    local_date: str | None = None  # YYYY-MM-DD from the user's device
+    rest_day: bool = False  # today has no session in the person's weekly plan
+    pain_areas: list[str] = []  # areas that hurt in today's check-in
+    level: str | None = None  # "g", "m" or "c"; never above the person's own level
+
+
+def _user_today(local_date: str | None) -> date:
+    if not local_date:
+        return date.today()
+    try:
+        return date.fromisoformat(local_date)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="local_date must be YYYY-MM-DD")
 
 
 def _to_json_safe(obj: Any) -> Any:
@@ -86,6 +110,33 @@ def get_content_bundle():
         "exercises_count": len(LIBRARY_DATA["exercises"]),
         "exercises": LIBRARY_DATA["exercises"],
     }
+
+
+@app.get("/v1/focus-workouts")
+def list_focus_workouts():
+    """The focus workouts the library offers (one-off sessions for one body area)."""
+    return {
+        "review_status": FOCUS_DATA.get("review"),
+        "available": FOCUS_DATA.get("review") == "approved" or SHOW_DRAFTS,
+        "draft": FOCUS_DATA.get("review") != "approved",
+        "minutes": FOCUS_DATA["minutes"],
+        "workouts": [{k: w[k] for k in ("id", "name", "focus_area", "blurb")} for w in FOCUS_DATA["workouts"]],
+    }
+
+
+@app.post("/v1/focus-workouts/{workout_id}")
+def build_focus_workout(workout_id: str, payload: FocusRequest):
+    """Builds one focus workout with the weekly plan's safety rules. It never changes the plan."""
+    answers = dict(payload.answers)
+    if isinstance(answers.get("focus_area"), str):
+        fa = answers["focus_area"].strip()
+        answers["focus_area"] = [fa] if fa else []
+    result = fw.build(
+        answers, workout_id, payload.minutes, TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA, FOCUS_DATA,
+        today=_user_today(payload.local_date), release_mode=not SHOW_DRAFTS,
+        rest_day=payload.rest_day, pain_areas=payload.pain_areas, level=payload.level,
+    )
+    return _to_json_safe(result)
 
 
 @app.post("/v1/plan/pick")

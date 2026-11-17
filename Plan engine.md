@@ -128,6 +128,20 @@ Users may choose up to two goals. Apply both only within the existing plan and t
 - Use age- and condition-appropriate templates. Do not apply an adult target or the provisional increment automatically to teens, pregnancy or after-birth plans, red-flag users, or users with exercise restrictions; those need reviewer-approved rules. Preserve the 65+ balance and support requirements.
 - WHO guidance is for total activity, not just app workouts: ages 5–17 should average 60 minutes a day of moderate-to-vigorous activity and include muscle- and bone-strengthening activity at least 3 days a week. Adults 18–64 and adults 65+ should aim for 150–300 minutes of moderate activity or 75–150 minutes of vigorous activity weekly; older adults with poor mobility should also do balance-focused activity 3 or more days a week. Treat these as context for education, not as a claim that the app's scheduled cardio alone meets them. The 2-day teen plan remains available by user choice but should not be presented as meeting the 3-day strengthening guidance. [^https://www.who.int/initiatives/behealthy/physical-activity]
 
+### Focus workouts (17 Nov 2026, draft for the trainer's review)
+
+The goal barely changes the weekly plan today: one person with 13 different goal choices got the same 3-day plan every time, with only 2 glute moves a week for "shape my glutes". Focus workouts are the first answer for people who want to work one area. They're the Quick workout of `Home equipment and new features (9 Nov 2026).md`, section 5.3: a one-off session that never changes the plan, the level or the progression, and earns no points.
+
+- **Areas:** Core, Glutes, Legs, Arms, Upper body (`Plan templates/focus_workouts.json`), for 10, 20 or 30 minutes. They're in the app's Library.
+- **Same safety as the plan:** the same gates (age, red flags, pregnancy, after birth, missing answers), the same filters (floor, balance, pregnancy, injuries, space, noise, ticked items), plus today's sore areas from the check-in. Never above the person's own level; Gentle gets beginner moves only.
+- **No new exercises or numbers:** moves come from the approved library (strength moves that train the area). Each dose is the dose the approved templates give that move at that level, or the engine's standard added-move dose. At 10 minutes the workout is a circuit.
+- **Same answers, same workout:** the moves are picked in a fixed order, so the workout is explainable and testable.
+- **Rest days:** at Gentle and Moderate, a rest day offers a walk or gentle mobility instead (section 5.4 of the 9 Nov file).
+- **Hidden until approved:** the API only serves them when started with `WORKOUT_APP_DRAFTS=1` (the launcher sets it for local testing), and the app marks them "Draft".
+- **Code and tests:** `focus_workouts.py`, `test_focus_workouts.py` (16 tests). `python focus_workouts.py` writes `Focus workouts.md`, the review sheet.
+- **For the trainer:** check each workout and dose in `Focus workouts.md`. Several are short or unavailable at Gentle, because the library has few beginner moves for some areas (Arms at Gentle with only Wall and Doorway: none). New beginner arm, core and glute moves would fix that.
+- **For the owner:** may someone do a focus workout on a training day as well as the planned session? It's allowed now; the rest-day rule is the only limit.
+
 ### Fitting the user's minutes
 
 No session runs longer than the user's answer (decision 12). Cuts happen in this order, rechecking after each, starting from the end of the session:

@@ -1,7 +1,7 @@
 import { saveData } from './storage';
 
 export const PLAN_CACHE_KEY = '@workout_app_verified_plan';
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000';
+export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000';
 
 const LEVEL_NAMES: Record<string, string> = {
   g: 'Gentle',

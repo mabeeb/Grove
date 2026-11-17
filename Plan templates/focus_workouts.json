@@ -1,0 +1,41 @@
+{
+  "version": "0.1-draft",
+  "updated": "2026-11-17",
+  "review": "pending_trainer_review",
+  "note": "Focus workouts: one-off sessions for one body area (the Quick workout in 'Home equipment and new features (9 Nov 2026).md', section 5.3). They never change the weekly plan, the level or the progression, and earn no points. Moves are picked by rule from the approved library: strength moves that train the area (main area, or a heavy helper), that pass the same safety filters as the weekly plan, and that suit the person's level. Each move's dose is the dose the approved templates give that move at that level (the most common one; on a tie, the smaller one). A move the templates never use at that level gets the plan engine's standard added-move dose (REPAIR_DOSE in template_tools.py). Nothing here is a new exercise or a new number. Waiting for the trainer's review: until 'review' is 'approved', the API hides these unless it runs with WORKOUT_APP_DRAFTS=1 (local testing only).",
+  "minutes": [10, 20, 30],
+  "max_moves": 7,
+  "min_moves": 2,
+  "workouts": [
+    {
+      "id": "core",
+      "name": "Core",
+      "focus_area": "core",
+      "blurb": "The muscles around your middle that hold you up and protect your back. A stronger core can't burn belly fat in one spot: that comes from your whole week of activity and food."
+    },
+    {
+      "id": "glutes",
+      "name": "Glutes",
+      "focus_area": "glutes",
+      "blurb": "Your bottom: the glute muscles that power standing up, climbing and walking. Training them does make them stronger and firmer."
+    },
+    {
+      "id": "legs",
+      "name": "Legs",
+      "focus_area": "legs",
+      "blurb": "Thighs, hips, glutes and calves: the muscles you use for stairs, squatting down and getting up."
+    },
+    {
+      "id": "arms",
+      "name": "Arms",
+      "focus_area": "arms",
+      "blurb": "The fronts and backs of your upper arms, for carrying, lifting and pushing."
+    },
+    {
+      "id": "upper_body",
+      "name": "Upper body",
+      "focus_area": "upper_body",
+      "blurb": "Chest, shoulders, upper back and arms."
+    }
+  ]
+}

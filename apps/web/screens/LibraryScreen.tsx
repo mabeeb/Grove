@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { loadExerciseLibrary, Exercise } from '../data/exercisesData';
+import { loadFocusList, FocusList } from '../utils/focusWorkouts';
 
 export default function LibraryScreen({ navigation }: any) {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [focus, setFocus] = useState<FocusList | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -14,6 +16,9 @@ export default function LibraryScreen({ navigation }: any) {
         setExercises(list);
         setLoading(false);
       }
+    });
+    loadFocusList().then((list) => {
+      if (active) setFocus(list);
     });
     return () => {
       active = false;
@@ -35,6 +40,29 @@ export default function LibraryScreen({ navigation }: any) {
           ? 'Loading approved exercises...'
           : `${filteredExercises.length} of ${exercises.length} trainer-approved movements`}
       </Text>
+
+      {focus && focus.workouts.length > 0 && (
+        <View style={styles.focusSection}>
+          <Text style={styles.focusTitle}>Focus workouts</Text>
+          <Text style={styles.focusSub}>
+            {focus.available
+              ? "A short extra workout for one area. It doesn't change your weekly plan."
+              : "Coming soon: waiting for the trainer's review."}
+          </Text>
+          {focus.available && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {focus.workouts.map((w) => (
+                <TouchableOpacity
+                  key={w.id}
+                  style={styles.focusCard}
+                  onPress={() => navigation.navigate('FocusWorkout', { workoutId: w.id, name: w.name, blurb: w.blurb })}>
+                  <Text style={styles.focusCardText}>{w.name}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
+        </View>
+      )}
 
       <TextInput
         style={styles.searchBar}
@@ -84,6 +112,19 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     backgroundColor: '#f9f9f9',
   },
+  focusSection: { marginBottom: 16 },
+  focusTitle: { fontSize: 17, fontWeight: '600', color: '#17201B', marginBottom: 2 },
+  focusSub: { fontSize: 13, color: '#58645D', marginBottom: 8 },
+  focusCard: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#1E6B4A',
+    backgroundColor: '#E2F1E8',
+  },
+  focusCardText: { color: '#1E6B4A', fontWeight: '600', fontSize: 15 },
   listContainer: { paddingBottom: 40 },
   emptyText: { fontSize: 15, color: '#c93b2b', textAlign: 'center', marginTop: 30 },
   card: {

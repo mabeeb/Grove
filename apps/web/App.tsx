@@ -13,6 +13,7 @@ import CheckinScreen from './screens/CheckinScreen';
 import WorkoutScreen from './screens/WorkoutScreen';
 import LibraryScreen from './screens/LibraryScreen';
 import ExerciseDetailScreen from './screens/ExerciseDetailScreen';
+import FocusWorkoutScreen from './screens/FocusWorkoutScreen';
 import { getData, saveData, STORAGE_KEYS } from './utils/storage';
 import { generatePlan } from './utils/planEngine';
 
@@ -241,6 +242,7 @@ export default function App() {
         <Stack.Screen name="Workout" component={WorkoutScreen} options={{ title: 'Workout Session' }} />
         <Stack.Screen name="Library" component={LibraryScreen} options={{ title: 'Exercise Library' }} />
         <Stack.Screen name="ExerciseDetail" component={ExerciseDetailScreen} options={{ title: 'Exercise Details' }} />
+        <Stack.Screen name="FocusWorkout" component={FocusWorkoutScreen} options={{ title: 'Focus Workout' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
