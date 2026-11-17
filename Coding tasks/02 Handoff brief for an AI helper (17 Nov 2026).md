@@ -9,7 +9,7 @@ Written 17 Nov 2026 for an AI helper that **cannot see the owner's computer**. T
 ### A1. Who you're working with
 
 - The **owner** builds the app by step-by-step "vibe coding". You write the code one small step at a time; the owner pastes or runs it in **VS Code on Windows**, runs the tests, and sends you the results. They are not a professional programmer, so explain each step in plain words.
-- **Claude** (another AI with access to the files) reviews your work later and does the screen design work. **Do not change how any screen looks** (see A5).
+- **Claude** (another AI with access to the files) reviews your work later.
 - Answer in plain English. Short sentences. No jargon without a one-line explanation.
 
 ### A2. You can't see files: rules that follow from that
@@ -27,7 +27,7 @@ Written 17 Nov 2026 for an AI helper that **cannot see the owner's computer**. T
 - **Project folder:** `C:\Users\HP\Downloads\Workout App\Workout App Project`
 - **Python:** use the **Python 3.14** environment in `.venv314`. Python 3.15 is installed and is the default `python`, but it's too new: pip tries to compile packages and fails. Always give commands with `.\.venv314\Scripts\python.exe`, or `..\.venv314\Scripts\python.exe` from a subfolder.
 - **Shell:** Windows PowerShell 5.1. Don't use `&&` (it's an error there); use `;` or separate lines.
-- **The laptop has 8 GB of memory and has frozen** when too much was running. Don't suggest running extra heavy tools. The web app builds with `--max-workers 2`. Never run `uvicorn --reload` over the whole project folder (see Part C).
+- **The laptop has 8 GB of memory and has frozen** when too much was running. Don't suggest running extra heavy tools. Never run `uvicorn --reload` over the whole project folder (see Part C).
 
 **Test commands** (run these before every commit):
 
@@ -39,11 +39,9 @@ cd "C:\Users\HP\Downloads\Workout App\Workout App Project\Plan templates"
 cd "..\Decision Model"
 ..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"
 # Pass today: "Ran 49 tests ... OK"
-
-cd "..\apps\web"
-npx.cmd tsc --noEmit
-# Pass: no output, exit code 0 (only needed when app code changed)
 ```
+
+When you change the API (`apps/api/main.py`), also ask the owner to start it (see "Starting the API" below) and open `http://127.0.0.1:8000/docs`, which lists every endpoint. Try the changed endpoint there and check the reply.
 
 **Report tools** (each writes a Markdown report next to it):
 
@@ -59,7 +57,14 @@ cd "C:\Users\HP\Downloads\Workout App\Workout App Project\Decision Model"
 ..\.venv314\Scripts\python.exe model_test_report.py  # writes Reports\Model test report.md (400 made-up people)
 ```
 
-**Starting the app:** `.\Start-WorkoutApp.ps1` from the project folder. It starts the API (port 8000, no auto-reload; add `-Reload` to watch only `apps\api`, `Plan templates` and `Exercise library`) and the Expo web app (port 8081, 2 workers), then opens the browser. It sets `WORKOUT_APP_DRAFTS=1` so draft content shows during local testing.
+**Starting the API** (port 8000), from the project folder in PowerShell:
+
+```powershell
+$env:WORKOUT_APP_DRAFTS = "1"   # local testing only: also serves draft content waiting for the trainer
+.\.venv314\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Stop it with Ctrl+C. If you want it to restart itself when a file is saved, add `--reload --reload-dir apps/api --reload-dir "Plan templates" --reload-dir "Exercise library"`. Never use a bare `--reload`: it rescans the whole project 4 times a second.
 
 ### A4. Safety rules: never break these
 
@@ -68,7 +73,7 @@ These come from the owner's specs and decisions. If a task seems to need breakin
 1. **A skipped or declined safety answer is never a "No".** Missing answers keep the plan locked (`incomplete_answers`). "Prefer not to say" on pregnancy keeps it locked.
 2. **Never improvise a plan.** Every exercise comes from the approved library (`"review": "approved"`). **Never invent an exercise or a dose.** Doses come from the approved templates, or the engine's standard added-move dose (`REPAIR_DOSE` in `template_tools.py`).
 3. **Safety gates come first,** in this order: under 13 means no account; red flags without a doctor's clearance mean "see a doctor"; pregnancy and after-birth rules apply; missing or invalid answers lock the plan. All of this is in `plan_picker.safety_gate()` and `validate_answers()`. **Reuse those functions; never copy or loosen them.**
-4. **Filters:** age (65+), floor, balance, pregnancy (no lying on the back after the first trimester; no head-below-hips moves), injuries (nothing that loads an injured area, warm-ups and cool-downs included), space, noise, and **equipment: only the items the person ticked**. Wall and Doorway are ticked by default on the screens, but the engine only uses what's ticked. All of this is `library_tools.mode_for(exercise, profile)`.
+4. **Filters:** age (65+), floor, balance, pregnancy (no lying on the back after the first trimester; no head-below-hips moves), injuries (nothing that loads an injured area, warm-ups and cool-downs included), space, noise, and **equipment: only the items the person ticked**. All of this is `library_tools.mode_for(exercise, profile)`.
 5. **Gentle level:** beginner moves only, and the caps are at most 3 sets, 12 reps and 30 seconds, never "max". This is `weekly_progression.GENTLE_CAPS` / `progressed_dose()`.
 6. **Under 18:** "max" sets become fixed reps (stop 2 short), and teens get no leaderboard or community.
 7. **65+:** capped at Moderate, no floor work, and the older warm-up.
@@ -81,21 +86,18 @@ These come from the owner's specs and decisions. If a task seems to need breakin
 14. **Never put real people's health data** in the repo or in prompts. Never commit secrets (`.env`, keys, tokens).
 15. **The 1-day plans are not to be built** until the owner confirms the trainer approved them.
 
-### A5. Don't touch the screens' look
+### A5. Where you work
 
-The app is a **scaffold** (a working skeleton). The owner will have Claude redo the screens later, so **don't restyle, redesign or add screens**.
+**Your work stays in these folders:**
+- the engine: `Plan templates/`, `Decision Model/`, `Exercise library/`;
+- the API: `apps/api/`;
+- the docs (the `.md` files in the project folder and in `Coding tasks/`);
+- new tool scripts, in the folder of the code they check.
 
-- **What you may change in `apps/web`:** non-visual logic, such as which API is called, what data is saved, how dates are worked out, or a bug that stops something working.
-- **If a task would need a visible change,** like a new button, new wording or a removed option, **don't make it**. Write it under "UI later" in your write-up (A7).
-
-Already parked for later (don't do these):
-- the colours (the app should use the "Fresh green" tokens in `Look and feel.md`);
-- black buttons;
-- "Welcome back" for new users;
-- times shown with decimals ("19.9 mins");
-- warm-ups and cool-downs not shown in the weekly plan;
-- the "Main goal (100%)" and "60% / 40%" wording;
-- the "Focused-only" option on the goal screen.
+**Keep the API backwards-compatible.** Other code already relies on today's endpoints, fields, statuses and answer values (Parts B1 and B3).
+- **Never remove or rename** a field, status or answer value. Add new ones alongside.
+- **If an old value must go,** keep accepting it and map it to the new one. Example: old saved answers with `focus_mode: "focused_only"`.
+- **List every change** under "API changes" in your write-up (A7): the endpoint and field, the possible values, and a short JSON example.
 
 ### A6. Patch script template
 
@@ -163,8 +165,9 @@ Ordered by importance, with why.
 ## 8. Waiting for a decision
 Questions for the owner, the trainer or the legal review. Nothing here gets built until answered.
 
-## 9. UI later
-Visible changes this work will need, for Claude to do in the screen redesign.
+## 9. API changes
+Every new or changed endpoint, field, status, answer key or value: what it is, the possible
+values, and a short JSON example. Say "No API changes" if there were none.
 
 ## 10. Next steps
 Exactly what to do next, and which files the next helper will need.
@@ -184,9 +187,8 @@ Exactly what to do next, and which files the next helper will need.
 - **Version 1** is free and rule-based. AI-made plans wait for version 2.
 
 **Technology:**
-- **The app:** React Native with Expo (TypeScript), in `apps/web`. It runs in a browser now and on phones later, and is meant to work offline first.
 - **The backend:** Python **FastAPI**, in `apps/api`, with PostgreSQL later (driver: `psycopg[binary]`, i.e. psycopg 3). The admin site comes later.
-- **The plan engine:** Python, in `Plan templates/` and `Decision Model/`. It's the "reference engine": tested, and the source of truth. The app currently **asks the API**, which runs the Python engine. A TypeScript copy for offline use comes later (Task 9).
+- **The plan engine:** Python, in `Plan templates/` and `Decision Model/`. It's the "reference engine": tested, and the source of truth. The API runs it.
 
 ### B1. The questionnaire answers (the engine's input)
 
@@ -253,23 +255,6 @@ The code is `plan_picker.pick()`; the rules are in `Plan engine.md`.
 - `GET /v1/focus-workouts`: the list of focus workouts, and whether they're available (drafts need `WORKOUT_APP_DRAFTS=1`).
 - `POST /v1/focus-workouts/{id}` with `{answers, minutes, local_date, rest_day, pain_areas, level}`: one focus workout.
 
-### B4. The app today (`apps/web`, a scaffold)
-
-**Screens:**
-- the questionnaire: About you, Health check, Starting point, Your goal, Where and when, Daily habits;
-- Today (the weekly plan);
-- Daily check-in;
-- Workout;
-- Library, with the new Focus workouts row;
-- Exercise detail;
-- Focus workout.
-
-**How it's wired:**
-- `utils/planEngine.ts` calls the API and saves the plan on the device (key `@workout_app_verified_plan`).
-- `utils/focusWorkouts.ts` calls the focus workout API, works out whether today is a rest day, and keeps its own log (`@workout_app_quick_log`).
-- `data/exercisesData.ts` loads the library from the API and keeps an offline copy.
-- Answers are saved under `@workout_app_answers`.
-
 ---
 
 ## Part C. Where things stand (17 Nov 2026)
@@ -279,10 +264,10 @@ The code is `plan_picker.pick()`; the rules are in `Plan engine.md`.
 - **Repository:** private, https://github.com/mabeeb/workout-app.
 - **`main` on GitHub is at `cc49676`.** It does **not** have the work below yet.
 - **All newer work is on the branch `backup/2026-11-17`.** Its last commit adds this brief. The commits before it, oldest first:
-  1. `f234ed8`: the snapshot of the 14 Nov goal-focus work and app screens.
+  1. `f234ed8`: the snapshot of the 14 Nov goal-focus work.
   2. `9304282`: the launcher no longer uses whole-project reload.
-  3. `acf0537`: Expo builds with 2 workers, plus a low-memory warning.
-  4. `5ed3e48`: no pre-answered safety questions, the empty workout screen fixed, the approved templates restored.
+  3. `acf0537`: the launcher uses less memory, and warns when memory is low.
+  4. `5ed3e48`: fixes, and the approved templates restored.
   5. `f7c5b99`: focus workouts.
 - **On the owner's laptop,** the working folder is still on `main`, with the same files as the backup branch as uncommitted changes. The one exception: `APP OVERVIEW (for new agents).md` shows as deleted there (nobody knows who deleted it; it's safe in Git).
 - **`main` is waiting:** the work won't go onto `main` until the owner decides about "Focused-only" (Task 3).
@@ -291,17 +276,15 @@ The code is `plan_picker.pick()`; the rules are in `Plan engine.md`.
 
 - Plan templates: **117 tests OK**, including 7 goal-focus tests and 16 focus-workout tests.
 - Decision Model: **49 tests OK**.
-- `tsc --noEmit`: OK.
 - Template checker: 24 plans, 0 plan issues, 0 swap-test gaps, 0 trimming problems.
 - **No failing tests or open errors right now.**
 
 ### C3. How we got here (the history)
 
 - **7–12 Nov:** the owner and Claude designed everything:
-  - the specs and 194 screen designs;
-  - the Fresh green look;
+  - the specs;
   - the reference engine, fixed and tested on 12 Nov: answers checked, injuries filtered in warm-ups and cool-downs, short muscle groups filled or explained, Gentle caps, wall and doorway only when ticked, one `date_of_birth` key, old messages removed.
-- **13 Nov:** the app and API scaffolds were started (Expo and FastAPI).
+- **13 Nov:** the API was started (FastAPI).
 - **14 Nov:**
   - GitHub set up;
   - `APP OVERVIEW (for new agents).md` written;
@@ -309,19 +292,16 @@ The code is `plan_picker.pick()`; the rules are in `Plan engine.md`.
 - **14 Nov, later (Gemini, uncommitted):**
   - goal focus added to `plan_picker.py` and `template_tools.py` (`balanced` and `focused_only` modes, goal scoring with 60/40 weights for two goals);
   - the API now runs the real engine and serves the real library;
-  - the app screens were expanded;
   - `templates.json` was rewritten: Gentle cut to 3–4 moves, doses lowered, moves swapped;
   - the report-writing code was removed from `plan_picker.py`, and the report in `template_tools.py` shortened.
 - **17 Nov, morning:** the laptop froze and was force-restarted.
-  - **What the logs showed:** 5 unexpected shutdowns in 9 days, some before the app existed. 8 GB of memory, very little free.
-  - **Likely trigger:** heavy memory use while Expo built the web app, plus the API's whole-project reload (the uvicorn reloader rescans 5,559 folders 4 times a second, because `watchfiles` isn't installed).
-  - **Fixes:** the launcher now starts the API without reload, and Expo with 2 workers, with a low-memory warning.
+  - **What the logs showed:** 5 unexpected shutdowns in 9 days. 8 GB of memory, very little free.
+  - **Likely trigger:** low memory with many programs open, plus the API's whole-project reload (the uvicorn reloader rescans 5,559 folders 4 times a second, because `watchfiles` isn't installed).
+  - **Fixes:** the API now starts without reload, and the launcher warns when memory is low.
   - **Separately:** the battery is worn, holding 58% of its design capacity after 533 cycles.
-- **17 Nov, review of Gemini's work** (Claude, in the app):
-  1. The health questions came **pre-answered "No"**, the ability questions **"Yes"**, and the date of birth **pre-filled 15 June 1995**. **Fixed:** they start unanswered, unanswered questions are left out (the plan stays locked), and Next lists what's open.
-  2. **The workout screen was always empty:** it read `formatted_schedule`, but the plan is saved as `schedule`. **Fixed,** and rest days now show "Rest day" and the next session.
-  3. **The rewritten `templates.json` broke 8 tests** (Gentle 10-minute plans lost coverage) and changed trainer-approved content. **Fixed:** restored to the approved version.
-  4. **"Focused-only" drops whole-body training:** 3–4 of 9 groups. **Not fixed:** waiting for the owner's decision (Task 3).
+- **17 Nov, review of Gemini's work** (Claude):
+  1. **The rewritten `templates.json` broke 8 tests** (Gentle 10-minute plans lost coverage) and changed trainer-approved content. **Fixed:** restored to the approved version.
+  2. **"Focused-only" drops whole-body training:** 3–4 of 9 groups. **Not fixed:** waiting for the owner's decision (Task 3).
 - **17 Nov, measurement** (one person, only the goal changed): every goal gave **the same template**. "Shape my glutes" added only 2 glute moves a week, and "Stamina" added no cardio. Across 400 made-up people, there were 360 different plans for 380 people: different answers do give different plans, but **the goal barely matters**.
 - **17 Nov, focus workouts** built (Core, Glutes, Legs, Arms, Upper body), as a draft for the trainer. See Part D.
 
@@ -330,14 +310,11 @@ The code is `plan_picker.pick()`; the rules are in `Plan engine.md`.
 1. "Focused-only" drops whole-body coverage (Task 3).
 2. Report code removed from `plan_picker.py` (`profile_text`, `write_report`, `main`, `if __name__ == "__main__"`), and `template_tools.write_report()` shortened (Task 1).
 3. `APP OVERVIEW (for new agents).md` is deleted on the laptop (Task 0).
-4. **Library "cautions" mix user tips with notes for reviewers** (for example "Fills the 'Lunges' slot in the sample plan"), and the app shows them as tips (Task 6).
+4. **Library "cautions" mix user tips with notes for reviewers** (for example "Fills the 'Lunges' slot in the sample plan"), and the API sends them to users as tips (Task 6).
 5. **The goal barely changes the weekly plan** (Task 4).
-6. **The API address is written two ways:** `planEngine.ts` uses `http://localhost:8000` (or `EXPO_PUBLIC_API_URL`), while `exercisesData.ts` uses `http://127.0.0.1:8000` (Task 7).
-7. **The check-in saves the date in UTC** (`toISOString`), not the person's local date (Task 7).
-8. **`apps/web/AGENTS.md` says to use Expo Router,** but the app uses React Navigation (Task 7).
-9. **The library has few beginner moves for some areas.** For example, there's no Gentle arms focus workout with only a wall and a doorway, and no core workout without floor work or a chair or table (Task 6).
-10. **Extra unused Python environments** (`.venv`, `.venv-1`, `.venv-2`, `apps/api/venv`) take space. Leave them unless the owner asks.
-11. **`library_tools.mode_for()` has two blocks copied twice** (harmless; leave it unless you're changing that function anyway).
+6. **The library has few beginner moves for some areas.** For example, there's no Gentle arms focus workout with only a wall and a doorway, and no core workout without floor work or a chair or table (Task 6).
+7. **Extra unused Python environments** (`.venv`, `.venv-1`, `.venv-2`, `apps/api/venv`) take space. Leave them unless the owner asks.
+8. **`library_tools.mode_for()` has two blocks copied twice** (harmless; leave it unless you're changing that function anyway).
 
 ---
 
@@ -493,7 +470,7 @@ They can also open old files on GitHub: `https://github.com/mabeeb/workout-app/b
 - `apps/api/main.py` (to check what it passes through).
 
 **Steps for A:**
-1. Add a new mode value, `focused`. **Keep accepting `focused_only`** from older saved answers, and treat it as `focused`; the screen change comes later (UI later).
+1. Add a new mode value, `focused`. **Keep accepting `focused_only`** from older saved answers, and treat it as `focused`. List the new value under "API changes" in your write-up.
 2. **Coverage stays on:** `repair_coverage()` runs, with the base set by the trainer. Until then, use the current rule of 2 days, as a constant like `FOCUSED_BASE_DAYS = 2`, marked "pending trainer review".
 3. Raise the focus share in this order:
    - (a) swap eligible slots for focus moves (as `_adapt_existing_slots_for_focused_only` does now), but never take a group below its base;
@@ -513,8 +490,7 @@ They can also open old files on GitHub: `https://github.com/mabeeb/workout-app/b
 **Steps for B:**
 1. Map `focused_only` to `balanced` in `pick()`.
 2. Remove the focused-only paths, and update `test_goal_focus.py`.
-3. Update the docs.
-4. Note the screen change under UI later.
+3. Update the docs, and list the change under "API changes".
 
 **Done when:** all tests pass, every plan keeps whole-body coverage (or pauses a group with a reason), and the docs match the code.
 
@@ -583,7 +559,7 @@ They can also open old files on GitHub: `https://github.com/mabeeb/workout-app/b
 
 **What to build:**
 - **Equal alternatives per slot:** `templates.json` slots can already carry a third value, an "optional alternative" (`"option"` in `expand()`). Collect these, plus any the trainer adds, into **equivalence groups**: same muscles, same difficulty, same safety tags, a dose from the templates. Keep them in a new file, `Plan templates/equivalents.json`, `review: pending_trainer_review`.
-- **A per-person choice:** a stable `variant_seed`, a whole number saved with the answers once at onboarding. The app part is UI later: until then the engine treats a missing seed as 0, which means "the first option". The engine picks `options[(seed + step_number) % len(options)]` among the options **that pass the person's filters**. So:
+- **A per-person choice:** a stable `variant_seed`, a new optional answer key holding a whole number that stays the same for that person. List it under "API changes". A missing seed counts as 0, which means "the first option". The engine picks `options[(seed + step_number) % len(options)]` among the options **that pass the person's filters**. So:
   - it's fixed for the person;
   - it changes every progression step (about every 4 weeks), keeping things fresh;
   - it's explainable ("we rotate between equal moves every 4 weeks").
@@ -608,7 +584,7 @@ They can also open old files on GitHub: `https://github.com/mabeeb/workout-app/b
 ### Task 6. Library: split reviewer notes from user tips, and list the gaps for the trainer
 
 **Why:**
-- Some `cautions` are notes for reviewers, not user tips (for example "Fills the 'Lunges' slot in the sample plan", or "Holding a chair or wall makes it a common older-adult exercise"). The app shows them as "Tip:".
+- Some `cautions` are notes for reviewers, not user tips (for example "Fills the 'Lunges' slot in the sample plan", or "Holding a chair or wall makes it a common older-adult exercise"). The API sends them to users as tips.
 - Some areas lack beginner moves, which limits focus workouts and goal variants.
 
 **Files to ask for:**
@@ -622,7 +598,7 @@ They can also open old files on GitHub: `https://github.com/mabeeb/workout-app/b
 2. **After confirmation:**
    - move the reviewer notes to a new field, `review_notes`;
    - update `library_tools.py` validation and `Library fields.md`;
-   - make `GET /v1/content/bundle` and the plan and focus responses **leave out `review_notes`**. The app then shows only real tips, with no UI change needed.
+   - make `GET /v1/content/bundle` and the plan and focus responses **leave out `review_notes`**.
 3. **The gap report:** a script, or an addition to `library_tools.py`, that writes `Exercise library/Library gaps.md`:
    - for each focus area × level (g/m/c) × common profile (Wall and Doorway only; no floor; pregnant after the first trimester; 65+; quiet small room), how many safe strength moves exist;
    - flag anything under 3.
@@ -638,25 +614,7 @@ They can also open old files on GitHub: `https://github.com/mabeeb/workout-app/b
 - the gap report exists;
 - `library_tools.py` reports 0 problems.
 
-### Task 7. Small fixes behind the scenes (no visible change)
-
-**Files to ask for:**
-- `apps/web/utils/planEngine.ts`, `apps/web/utils/focusWorkouts.ts`, `apps/web/data/exercisesData.ts`;
-- `apps/web/screens/CheckinScreen.tsx`, `apps/web/screens/WorkoutScreen.tsx`;
-- `apps/web/AGENTS.md`.
-
-**Steps:**
-1. **One API address:** export `API_BASE_URL` from `planEngine.ts` (it already is), and use it in `exercisesData.ts` instead of its own `http://127.0.0.1:8000`. Keep the `EXPO_PUBLIC_API_URL` override.
-2. **Local dates:** the check-in saves `date: new Date().toISOString().split('T')[0]`, which is the UTC date. Add one helper, `localIsoDate()` (it already exists in `focusWorkouts.ts`; move it to a shared `utils/dates.ts`), and use it:
-   - in `CheckinScreen.tsx` (the saved check-in date);
-   - in `focusWorkouts.ts` (comparing with today);
-   - in `WorkoutScreen.tsx` and `FocusWorkoutScreen.tsx` (log dates).
-   Don't change anything visible.
-3. **`apps/web/AGENTS.md`:** it tells AI helpers to use Expo Router and a `src/app/` folder, but the app uses `@react-navigation/native-stack` with screens in `screens/`. Correct that section to match the app (keep the rest).
-
-**Tests:** `npx.cmd tsc --noEmit`. Ask the owner to complete a check-in and confirm the saved date is today's local date. In the browser console, `localStorage.getItem('@workout_app_last_checkin')` shows it.
-
-### Task 8. The backend foundation (later: start only when the owner says so)
+### Task 7. The backend foundation (later: start only when the owner says so)
 
 **Why:** accounts, sync, points and the leaderboard need a database. `Backend and database.md`, section 13, gives the build order.
 
@@ -680,10 +638,6 @@ They can also open old files on GitHub: `https://github.com/mabeeb/workout-app/b
 - migrations first;
 - never commit `.env`;
 - legal review items (teens, consent, data location) stay flagged.
-
-### Task 9. The offline engine (later)
-
-The specs want the plan engine on the phone too (offline-first): a **faithful TypeScript port** of `plan_picker.py`, `template_tools.py`, `library_tools.py` (the filters) and `focus_workouts.py`, checked against the **same test cases**. Until it exists, the app needs the API, and must never invent plans itself. Start only when the owner asks.
 
 ---
 
@@ -709,7 +663,7 @@ The specs want the plan engine on the phone too (offline-first): a **faithful Ty
 
 **Start here (docs):**
 - `APP OVERVIEW (for new agents).md`: the full picture.
-- `README.md`: how to start the app.
+- `README.md`: how to start everything.
 - `AI_HANDOFF.txt`: a one-page summary.
 - `Start here.md`: the file map and open questions.
 - `HANDOVER PROCESS.md`.
@@ -723,7 +677,6 @@ The specs want the plan engine on the phone too (offline-first): a **faithful Ty
 - `Design decisions (7 Nov 2026).md`.
 - `Backend and database.md`.
 - `Community (12 Nov 2026).md`.
-- `Look and feel.md`: colours and type (for the later UI work).
 - `Decisions and pre-build (11 Nov 2026)/`: decisions and the backend review.
 
 **The engine:**
@@ -751,17 +704,9 @@ The specs want the plan engine on the phone too (offline-first): a **faithful Ty
   - `Writing brief.md`.
 - **`Written content/`:** exercise write-ups and lessons (JSON and Markdown).
 
-**The apps:**
+**The API:**
 - **`apps/api/`:** `main.py` (FastAPI), `requirements.txt` (fastapi 0.162.7, uvicorn 0.54.0, pydantic 2.14.3).
-- **`apps/web/`:**
-  - `App.tsx`: navigation and the Today screen;
-  - `screens/*.tsx`;
-  - `utils/planEngine.ts`, `utils/focusWorkouts.ts`, `utils/storage.ts`;
-  - `data/exercisesData.ts`;
-  - `package.json`: Expo 58, React Native 0.88.1, React 19.3, React Navigation.
-- **`Start-WorkoutApp.ps1`:** the launcher.
 
 **Not needed for coding:**
-- `Design source/` (the screen designs, for the UI work later);
 - `Sources/` (research PDFs);
 - `Full chat - workout app.md` (the original chat, very long).
