@@ -1,6 +1,6 @@
 # 1-day Plans (Proposal)
 
-Workout App · 12 Nov 2026 · the saved 1-day weekly plan from your 11 Nov decisions · **draft for your trainer**
+Workout App · 12 Nov 2026 · the saved 1-day weekly plan from your 11 Nov decisions · **approved by trainer**
 
 Your 11 Nov decisions include "a recurring 1–2 day/week plan… treated as planned workouts with normal tracking and review rules". The 2-day plans already exist. This file designs the **1-day** plans and lists the code changes they need.
 
