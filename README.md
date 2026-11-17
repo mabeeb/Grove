@@ -17,7 +17,7 @@ Run this once from the project root in PowerShell:
 
 The launcher creates the Python 3.14 environment and installs missing dependencies if needed, starts the API and Expo web app in separate terminals, reuses them if they are already responding, and opens `http://localhost:8081/`. Keep the two server terminals open while using the app.
 
-The API starts without auto-reload, which is lightest on the laptop: after changing API code, press Ctrl+C in its terminal and run the launcher again. To have it restart itself on save, run `.\Start-WorkoutApp.ps1 -Reload` (it watches only `apps\api`, `Plan templates` and `Exercise library`).
+The API starts without auto-reload, which is lightest on the laptop: after changing API code, press Ctrl+C in its terminal and run the launcher again. To have it restart itself on save, run `.\Start-WorkoutApp.ps1 -Reload` (it watches only `apps\api`, `Plan templates` and `Exercise library`). The web app builds with 2 workers to keep memory down, and the launcher warns if less than 1.5 GB of memory is free.
 
 ## If you're an AI helping with this project
 

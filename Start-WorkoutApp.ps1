@@ -118,7 +118,13 @@ if (Test-TcpPort $webPort) {
     }
 }
 else {
-    $webCommand = "Set-Location -LiteralPath '$webDir'; & npm.cmd run web -- --port $webPort"
+    # Expo's bundler (Metro) starts several worker processes by default, and the first web build
+    # is the heaviest moment. 2 workers keeps memory down on an 8 GB laptop; builds are a bit slower.
+    $freeGB = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
+    if ($freeGB -lt 1.5) {
+        Write-Host "Warning: only $freeGB GB of memory is free. Close browsers and other apps you don't need before the web app builds." -ForegroundColor Yellow
+    }
+    $webCommand = "Set-Location -LiteralPath '$webDir'; & npm.cmd run web -- --port $webPort --max-workers 2"
     Start-Process -FilePath "powershell.exe" -ArgumentList "-NoExit -ExecutionPolicy Bypass -Command `"$webCommand`""
     Write-Host "Starting web app in a new terminal..."
 }
