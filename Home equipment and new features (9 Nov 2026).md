@@ -15,7 +15,7 @@ Your 11 Nov decisions (`Decisions and pre-build (11 Nov 2026)/Product decisions 
   - Section 2 has the new list. In sections 3 and 4, read "weights" as "a loaded backpack"; the dumbbell, bottle and band rows apply only if home kit returns in a later version.
 - **"Make it harder"** (section 5.1): choices are saved as a pending request, and start only when the weekly review allows a step-up.
 - **Change my plan, less time** (section 5.2): changes today's workout only.
-- **Gentle doses:** at most 3 sets; fixed reps or seconds, never "max"; caps pending your trainer (`Gentle dose rules (trainer review).md`).
+- **Gentle doses:** at most 3 sets; fixed reps or seconds, never "max"; caps approved by trainer 17 Nov 2026 (`Gentle dose rules (trainer review).md`).
 - **Teens:** a parent or guardian consent checkbox before account data syncs; no leaderboard or community for now.
 - **Moved into V1** (section 10): a community without messaging between members, trainer profiles, and a saved 1- or 2-day plan.
 - **Unchanged:** quick workouts, rest days, the beginner course, daily sign-in points (117 a week), and data for a future AI (still V2).

@@ -234,7 +234,7 @@ Each table shows one session at all three levels. "max" means as many as you can
 | 2 | Sit to stand (chair squat) 1 × 8 | Sit to stand (chair squat) 2 × 10 | Bodyweight squat 2 × 12 |
 | 3 | Wall push-up 1 × 8 | Incline push-up 1 × 10 | Incline push-up 2 × 12 |
 | 4 | Backpack row 1 × 8 | Backpack row 1 × 10 | Backpack row 2 × 10 |
-| 5 | Bottle side raise 1 × 8 | Bottle side raise 1 × 10 | Bottle side raise 2 × 10 |
+| 5 | Backpack side raise 1 × 8 | Backpack side raise 1 × 10 | Backpack side raise 2 × 10 |
 | 6 | Standing bird dog 1 × 6 each side, with support | Standing bird dog 1 × 8 each side, with support | Standing bird dog 2 × 8 each side, with support |
 | 7 | Seated heel raise 1 × 12 | Calf raise 1 × 12, with support | Calf raise 2 × 15, with support |
 | 8 | Heel-to-toe stance 2 × 20 s each side, with support | Heel-to-toe walk 2 × 45 s, with support | One-leg stand 2 × 20 s each side, with support |
@@ -287,8 +287,6 @@ Each table shows one session at all three levels. "max" means as many as you can
 
 A short routine, not a full training day: 5 to 12 minutes. Warm-up: March in place 60 s. Cool-down: none. It gives balance and strength work on a third day, which WHO asks of older adults, without a third full session.
 
-A short routine, not a full training day: 5 to 12 minutes. Warm-up: March in place 60 s. Cool-down: none. It gives balance and strength work on a third day, which WHO asks of older adults, without a third full session.
-
 **Cool-down:** Wall calf stretch 30 s each side, Seated hamstring stretch 30 s each side, Doorway chest stretch 30 s
 
 ## 65+, 4 days a week (`older-4`)
@@ -331,7 +329,7 @@ A short routine, not a full training day: 5 to 12 minutes. Warm-up: March in pla
 | 2 | Sit to stand (chair squat) 1 × 8 | Sit to stand (chair squat) 2 × 10 | Bodyweight squat 2 × 12 |
 | 3 | Wall push-up 1 × 8 | Incline push-up 1 × 10 | Incline push-up 2 × 12 |
 | 4 | Backpack row 1 × 8 | Backpack row 1 × 10 | Backpack row 2 × 10 |
-| 5 | Bottle side raise 1 × 8 | Bottle side raise 1 × 10 | Bottle side raise 2 × 10 |
+| 5 | Backpack side raise 1 × 8 | Backpack side raise 1 × 10 | Backpack side raise 2 × 10 |
 | 6 | Standing bird dog 1 × 6 each side, with support | Standing bird dog 1 × 8 each side, with support | Standing bird dog 2 × 8 each side, with support |
 | 7 | Seated heel raise 1 × 12 | Calf raise 1 × 12, with support | Calf raise 2 × 15, with support |
 | 8 | Heel-to-toe stance 2 × 20 s each side, with support | Heel-to-toe walk 2 × 45 s, with support | One-leg stand 2 × 20 s each side, with support |
@@ -345,7 +343,7 @@ A short routine, not a full training day: 5 to 12 minutes. Warm-up: March in pla
 | 2 | Heel-to-toe stance 2 × 20 s each side, with support | Heel-to-toe walk 2 × 45 s, with support | Heel-to-toe walk 3 × 60 s, with support |
 | 3 | One-leg stand 2 × 15 s each side, with support | One-leg stand 2 × 20 s each side, with support | One-leg stand 3 × 20 s each side, with support |
 | 4 | Toe raise 2 × 10, with support | Toe raise 2 × 12, with support | Toe raise 3 × 15, with support |
-| 5 | Bottle side raise 2 × 8 | Bottle side raise 2 × 10 | Bottle side raise 3 × 10 |
+| 5 | Backpack side raise 2 × 8 | Backpack side raise 2 × 10 | Backpack side raise 3 × 10 |
 | 6 | Seated knee lift 1 × 8 each side | Seated knee lift 2 × 10 each side | Seated knee lift 3 × 10 each side |
 | 7 | – | March in place 5 min | March in place 5 min |
 | Minutes (with warm-up and cool-down) | 18.7 | 29 | 43.8 |
@@ -402,7 +400,7 @@ A short routine, not a full training day: 5 to 12 minutes. Warm-up: March in pla
 | 2 | Sit to stand (chair squat) 1 × 8 | Sit to stand (chair squat) 2 × 10 | Bodyweight squat 2 × 12 |
 | 3 | Wall push-up 1 × 8 | Incline push-up 1 × 10 | Incline push-up 2 × 12 |
 | 4 | Backpack row 1 × 8 | Backpack row 1 × 10 | Backpack row 2 × 10 |
-| 5 | Bottle side raise 1 × 8 | Bottle side raise 1 × 10 | Bottle side raise 2 × 10 |
+| 5 | Backpack side raise 1 × 8 | Backpack side raise 1 × 10 | Backpack side raise 2 × 10 |
 | 6 | Standing bird dog 1 × 6 each side, with support | Standing bird dog 1 × 8 each side, with support | Standing bird dog 2 × 8 each side, with support |
 | 7 | Seated heel raise 1 × 12 | Calf raise 1 × 12, with support | Calf raise 2 × 15, with support |
 | 8 | Heel-to-toe stance 2 × 20 s each side, with support | Heel-to-toe walk 2 × 45 s, with support | One-leg stand 2 × 20 s each side, with support |
@@ -416,7 +414,7 @@ A short routine, not a full training day: 5 to 12 minutes. Warm-up: March in pla
 | 2 | Heel-to-toe stance 2 × 20 s each side, with support | Heel-to-toe walk 2 × 45 s, with support | Heel-to-toe walk 3 × 60 s, with support |
 | 3 | One-leg stand 2 × 15 s each side, with support | One-leg stand 2 × 20 s each side, with support | One-leg stand 3 × 20 s each side, with support |
 | 4 | Toe raise 2 × 10, with support | Toe raise 2 × 12, with support | Toe raise 3 × 15, with support |
-| 5 | Bottle side raise 2 × 8 | Bottle side raise 2 × 10 | Bottle side raise 3 × 10 |
+| 5 | Backpack side raise 2 × 8 | Backpack side raise 2 × 10 | Backpack side raise 3 × 10 |
 | 6 | Seated knee lift 1 × 8 each side | Seated knee lift 2 × 10 each side | Seated knee lift 3 × 10 each side |
 | 7 | – | March in place 5 min | March in place 5 min |
 | Minutes (with warm-up and cool-down) | 18.7 | 29 | 43.8 |

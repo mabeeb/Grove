@@ -50,7 +50,9 @@ class AgeRoutingTests(unittest.TestCase):
         level, _ = PICKER.starting_level(user, 65)
         self.assertEqual(level, "m")
 
-    def test_too_easy_modifier_can_still_raise_under_65_user(self):
+    def test_quit_reasons_no_longer_change_the_chosen_level(self):
+        # Owner decision, 21 Nov 2026: the level the person chooses is the level they get,
+        # so "too easy" or "too hard" from an old attempt no longer moves it.
         user = {
             "activity": "regular",
             "tried_before": "consistent",
@@ -61,8 +63,41 @@ class AgeRoutingTests(unittest.TestCase):
             "quit_reasons": ["too_easy"],
             "other_condition": False,
         }
-        level, _ = PICKER.starting_level(user, 64)
-        self.assertEqual(level, "c")
+        self.assertEqual(PICKER.starting_level(user, 64)[0], "m")
+        self.assertEqual(PICKER.starting_level(dict(user, quit_reasons=["too_hard"]), 64)[0], "m")
+
+    def test_the_chosen_level_is_the_level_you_get(self):
+        # Owner decision, 21 Nov 2026: activity and experience no longer pull the level down.
+        base = {"stairs_ok": True, "red_flags": [], "cleared_by_doctor": False,
+                "quit_reasons": [], "other_condition": False}
+        for activity in ("barely", "light", "moderate", "regular"):
+            for tried in ("never", "tried_and_stopped", "on_and_off", "consistent"):
+                for chosen, expected in (("very_gentle", "g"), ("moderate", "m"), ("challenging", "c")):
+                    # No beginner guard (removed 21 Nov 2026, owner decision): Challenging is Challenging.
+                    user = dict(base, activity=activity, tried_before=tried, start_intensity=chosen)
+                    with self.subTest(activity=activity, tried=tried, chosen=chosen):
+                        self.assertEqual(PICKER.starting_level(user, 30)[0], expected)
+
+    def test_safety_limits_still_lower_the_chosen_level(self):
+        veteran = {"activity": "regular", "tried_before": "consistent", "start_intensity": "challenging",
+                   "stairs_ok": True, "red_flags": [], "cleared_by_doctor": False,
+                   "quit_reasons": [], "other_condition": False}
+        cases = [
+            ("stairs check", dict(stairs_ok=False), 30, "g"),
+            ("ongoing condition", dict(other_condition=True), 30, "m"),
+            ("red flag cleared by a doctor", dict(red_flags=["dizziness"], cleared_by_doctor=True), 30, "g"),
+            ("pregnant, little exercise before", dict(pregnancy={"due_date": "2027-03-01", "complication": False,
+                                                                 "before": "light"}), 30, "g"),
+            ("pregnant, active before", dict(pregnancy={"due_date": "2027-03-01", "complication": False,
+                                                        "before": "regular_strength"}), 30, "c"),
+            ("age 65+", {}, 70, "m"),
+        ]
+        for name, change, age, expected in cases:
+            level, why = PICKER.starting_level(dict(veteran, **change), age)
+            with self.subTest(name):
+                self.assertEqual(level, expected)
+                if expected != "c":
+                    self.assertGreater(len(why), 1, "the plan must say why it's lower than chosen")
 
     def test_age_changes_at_birthday_using_the_supplied_local_date(self):
         user = {"date_of_birth": "2000-11-11"}

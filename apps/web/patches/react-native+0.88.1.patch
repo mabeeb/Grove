@@ -1,0 +1,36 @@
+# This patch fixes the missing ReactDevToolsSettingsManager module for web builds
+# The react-native package tries to import a module that doesn't exist in the package
+
+diff --git a/Libraries/Core/setUpReactDevTools.js b/Libraries/Core/setUpReactDevTools.js
+index 1234567..abcdefg 100644
+--- a/Libraries/Core/setUpReactDevTools.js
++++ b/Libraries/Core/setUpReactDevTools.js
+@@ -37,11 +37,20 @@ if (__DEV__) {
+   } = require('react-devtools-core');
+ 
+-  const reactDevToolsSettingsManager = require('../../src/private/devsupport/rndevtools/ReactDevToolsSettingsManager');
+-  const serializedHookSettings =
+-    reactDevToolsSettingsManager.getGlobalHookSettings();
+-  const maybeReactDevToolsRuntimeSettingsModuleModule =
+-    require('../../src/private/devsupport/rndevtools/specs/NativeReactDevToolsRuntimeSettingsModule').default;
++  let reactDevToolsSettingsManager;
++  let serializedHookSettings;
++  let maybeReactDevToolsRuntimeSettingsModuleModule;
++  
++  try {
++    reactDevToolsSettingsManager = require('../../src/private/devsupport/rndevtools/ReactDevToolsSettingsManager');
++    serializedHookSettings = reactDevToolsSettingsManager.getGlobalHookSettings();
++    maybeReactDevToolsRuntimeSettingsModuleModule =
++      require('../../src/private/devsupport/rndevtools/specs/NativeReactDevToolsRuntimeSettingsModule').default;
++  } catch (e) {
++    // Web fallback: React DevTools browser extension handles this
++    reactDevToolsSettingsManager = {
++      getGlobalHookSettings: () => null,
++      setGlobalHookSettings: () => {},
++    };
++    serializedHookSettings = null;
++    maybeReactDevToolsRuntimeSettingsModuleModule = null;
++  }
+ 
+   let hookSettings = null;
+   if (serializedHookSettings != null) {

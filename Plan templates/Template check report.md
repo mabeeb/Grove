@@ -133,8 +133,8 @@ Each cell: whether every session now fits · what was cut · muscle groups still
 | older-4-moderate | fits · circuit, −21 sets, −10 min cardio, −5 exercises · 9/9 | fits · −16 sets, −6 min cardio · 9/9 | – | – |
 | older-4-challenging | fits · circuit, −44 sets, −13 min cardio, −5 exercises, 5 shorter sets · 9/9 | fits · −40 sets, −8 min cardio, −1 exercises · 9/9 | fits · −20 sets, −8 min cardio · 9/9 | – |
 | older-5-gentle | fits · circuit, −9 sets, −3 min cardio, −4 exercises · 9/9 | – | – | – |
-| older-5-moderate | fits · circuit, −24 sets, −17 min cardio, −5 exercises, 5 shorter sets · 9/9 | fits · −16 sets, −12 min cardio · 9/9 | – | – |
-| older-5-challenging | fits · circuit, −47 sets, −24 min cardio, −5 exercises, 8 shorter sets · 9/9 | fits · −42 sets, −16 min cardio, −1 exercises · 9/9 | fits · −20 sets, −9 min cardio · 9/9 | – |
+| older-5-moderate | fits · circuit, −24 sets, −17 min cardio, −5 exercises · 9/9 | fits · −16 sets, −12 min cardio · 9/9 | – | – |
+| older-5-challenging | fits · circuit, −47 sets, −24 min cardio, −5 exercises, 5 shorter sets · 9/9 | fits · −42 sets, −16 min cardio, −1 exercises · 9/9 | fits · −20 sets, −9 min cardio · 9/9 | – |
 
 ### Example: the 4-day Moderate plan cut to 20 and 10 minutes
 

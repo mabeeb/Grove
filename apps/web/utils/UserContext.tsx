@@ -1,0 +1,387 @@
+import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import { getData, saveData, STORAGE_KEYS } from './storage';
+import { fetchPlan, PlanResult, UserAnswers, PlanMetadata, CachedPlan } from './planEngine';
+
+// ============================================================
+// Types
+// ============================================================
+
+export interface TeenConsent {
+  given: boolean;
+  guardian_name?: string;
+  guardian_email?: string;
+  consent_date?: string;
+  sync_allowed: boolean;
+}
+
+// Extend UserAnswers to include teen_consent
+export interface UserAnswersWithConsent extends UserAnswers {
+  teen_consent?: TeenConsent;
+}
+
+export interface UserState {
+  answers: UserAnswersWithConsent | null;
+  plan: PlanResult | null;
+  planMetadata: PlanMetadata | null;
+  loading: boolean;
+  error: string | null;
+  teenConsent: TeenConsent | null;
+  syncAllowed: boolean;
+  userId: string | null;
+  accessToken: string | null;
+  regenerationError: string | null;
+}
+
+type Action =
+  | { type: 'SET_LOADING'; payload: boolean }
+  | { type: 'SET_ERROR'; payload: string | null }
+  | { type: 'SET_ANSWERS'; payload: UserAnswersWithConsent }
+  | { type: 'SET_PLAN'; payload: { plan: PlanResult; metadata: PlanMetadata } }
+  | { type: 'SET_TEEN_CONSENT'; payload: TeenConsent }
+  | { type: 'SET_AUTH'; payload: { userId: string; accessToken: string; syncAllowed: boolean } }
+  | { type: 'CLEAR_USER' }
+  | { type: 'HYDRATE'; payload: Partial<UserState> }
+  | { type: 'SET_REGENERATION_ERROR'; payload: string | null };
+
+// ============================================================
+// Helpers
+// ============================================================
+
+// Increment when plan engine logic changes: every saved plan with an older version is rebuilt
+// on the next app load. 1.2 (21 Nov 2026): the chosen level decides; new focus options.
+const PLAN_VERSION = '1.3'; // 21 Nov 2026: up to 5 extra minutes, progression-built plans
+
+function stableSerialize(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(stableSerialize).join(',')}]`;
+  }
+
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const entries = Object.keys(record)
+      .sort()
+      .map(key => `${JSON.stringify(key)}:${stableSerialize(record[key])}`);
+    return `{${entries.join(',')}}`;
+  }
+
+  return JSON.stringify(value) ?? 'null';
+}
+
+function hashAnswers(answers: UserAnswersWithConsent): string {
+  const planAnswers = { ...answers };
+  delete planAnswers.teen_consent;
+
+  const serialized = stableSerialize(planAnswers);
+  let hash = 0x811c9dc5;
+
+  for (let i = 0; i < serialized.length; i++) {
+    hash ^= serialized.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function isPlanValid(metadata: PlanMetadata | null, answers: UserAnswersWithConsent): boolean {
+  if (!metadata) return false;
+  if (metadata.version !== PLAN_VERSION) return false;
+  if (metadata.answersHash !== hashAnswers(answers)) return false;
+  return true;
+}
+
+function createPlanMetadata(answers: UserAnswersWithConsent): PlanMetadata {
+  return {
+    version: PLAN_VERSION,
+    answersHash: hashAnswers(answers),
+    timestamp: Date.now(),
+  };
+}
+
+// ============================================================
+// Reducer
+// ============================================================
+
+const initialState: UserState = {
+  answers: null,
+  plan: null,
+  planMetadata: null,
+  loading: true,
+  error: null,
+  teenConsent: null,
+  syncAllowed: true,
+  userId: null,
+  accessToken: null,
+  regenerationError: null,
+};
+
+function userReducer(state: UserState, action: Action): UserState {
+  switch (action.type) {
+    case 'SET_LOADING':
+      return { ...state, loading: action.payload };
+    case 'SET_ERROR':
+      return { ...state, error: action.payload, loading: false };
+    case 'SET_ANSWERS': {
+      const keepPlan = isPlanValid(state.planMetadata, action.payload);
+
+      return {
+        ...state,
+        answers: action.payload,
+        plan: keepPlan ? state.plan : null,
+        planMetadata: keepPlan ? state.planMetadata : null,
+        loading: false,
+      };
+    }
+    case 'SET_PLAN':
+      return { ...state, plan: action.payload.plan, planMetadata: action.payload.metadata, loading: false, regenerationError: null };
+    case 'SET_TEEN_CONSENT':
+      return { ...state, teenConsent: action.payload };
+    case 'SET_AUTH':
+      return {
+        ...state,
+        userId: action.payload.userId,
+        accessToken: action.payload.accessToken,
+        syncAllowed: action.payload.syncAllowed,
+      };
+    case 'CLEAR_USER':
+      return initialState;
+    case 'HYDRATE':
+      return { ...state, ...action.payload, loading: false };
+    case 'SET_REGENERATION_ERROR':
+      return { ...state, regenerationError: action.payload, loading: false };
+    default:
+      return state;
+  }
+}
+
+// ============================================================
+// Context
+// ============================================================
+
+interface UserContextType extends UserState {
+  // Actions
+  loadUserData: () => Promise<void>;
+  saveAnswers: (answers: Partial<UserAnswersWithConsent>) => Promise<void>;
+  regeneratePlan: (newAnswers?: Partial<UserAnswersWithConsent>) => Promise<void>;
+  registerUser: (answers: UserAnswersWithConsent, teenConsent?: TeenConsent) => Promise<void>;
+  loginUser: (userId: string, accessToken: string, syncAllowed: boolean) => void;
+  logoutUser: () => Promise<void>;
+  clearError: () => void;
+  clearRegenerationError: () => void;
+}
+
+const UserContext = createContext<UserContextType | null>(null);
+
+// ============================================================
+// Provider
+// ============================================================
+
+export function UserProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(userReducer, initialState);
+
+  // Hydrate from local storage on mount
+  useEffect(() => {
+    const hydrate = async () => {
+      try {
+        const [savedAnswers, savedPlan, savedMetadata] = await Promise.all([
+          getData<UserAnswersWithConsent>(STORAGE_KEYS.USER_ANSWERS),
+          getData<PlanResult>(STORAGE_KEYS.CURRENT_PLAN),
+          getData<PlanMetadata>(STORAGE_KEYS.PLAN_METADATA),
+        ]);
+
+        if (savedAnswers) {
+          const teenConsent = (savedAnswers as UserAnswersWithConsent).teen_consent || null;
+          
+          // Check if cached plan is valid for current answers
+          const savedPlanData = await getData<PlanResult>(STORAGE_KEYS.CURRENT_PLAN);
+          const savedMetadata = await getData<PlanMetadata>(STORAGE_KEYS.PLAN_METADATA);
+          
+          const planIsValid = savedPlanData && savedMetadata && isPlanValid(savedMetadata, savedAnswers as UserAnswersWithConsent);
+          
+          dispatch({
+            type: 'HYDRATE',
+            payload: {
+              answers: savedAnswers as UserAnswersWithConsent,
+              plan: planIsValid ? savedPlanData : null,
+              planMetadata: planIsValid ? savedMetadata : null,
+              teenConsent,
+              syncAllowed: (savedAnswers as UserAnswersWithConsent).teen_consent?.sync_allowed ?? true,
+            },
+          });
+
+          // Regenerate plan if we have answers but no valid plan
+          if (!planIsValid) {
+            try {
+              const generated = await fetchPlan(savedAnswers as UserAnswersWithConsent, null);
+              const metadata = createPlanMetadata(savedAnswers as UserAnswersWithConsent);
+              await Promise.all([
+                saveData(STORAGE_KEYS.CURRENT_PLAN, generated),
+                saveData(STORAGE_KEYS.PLAN_METADATA, metadata),
+              ]);
+              dispatch({ type: 'SET_PLAN', payload: { plan: generated, metadata } });
+            } catch (e) {
+              console.error('Failed to fetch plan on hydrate:', e);
+              dispatch({ type: 'SET_REGENERATION_ERROR', payload: e instanceof Error ? e.message : 'Failed to generate plan' });
+            }
+          }
+        } else {
+          dispatch({ type: 'SET_LOADING', payload: false });
+        }
+      } catch (e) {
+        console.error('Failed to hydrate user state:', e);
+        dispatch({ type: 'SET_LOADING', payload: false });
+      }
+    };
+    hydrate();
+  }, []);
+
+  const loadUserData = async () => {
+    dispatch({ type: 'SET_LOADING', payload: true });
+    try {
+      const [savedAnswers, savedPlan, savedMetadata] = await Promise.all([
+        getData<UserAnswersWithConsent>(STORAGE_KEYS.USER_ANSWERS),
+        getData<PlanResult>(STORAGE_KEYS.CURRENT_PLAN),
+        getData<PlanMetadata>(STORAGE_KEYS.PLAN_METADATA),
+      ]);
+
+      if (savedAnswers) {
+        const teenConsent = (savedAnswers as UserAnswersWithConsent).teen_consent || null;
+        const planIsValid = savedPlan && savedMetadata && isPlanValid(savedMetadata, savedAnswers);
+        
+        dispatch({
+          type: 'HYDRATE',
+          payload: {
+            answers: savedAnswers,
+            plan: planIsValid ? savedPlan : null,
+            planMetadata: planIsValid ? savedMetadata : null,
+            teenConsent,
+            syncAllowed: (savedAnswers as UserAnswersWithConsent).teen_consent?.sync_allowed ?? true,
+          },
+        });
+      } else {
+        dispatch({ type: 'SET_LOADING', payload: false });
+      }
+    } catch (e) {
+      dispatch({ type: 'SET_ERROR', payload: 'Failed to load user data' });
+    }
+  };
+
+  const saveAnswers = async (newAnswers: Partial<UserAnswersWithConsent>) => {
+    if (!state.answers) return;
+
+    const merged = { ...state.answers, ...newAnswers };
+    try {
+      await saveData(STORAGE_KEYS.USER_ANSWERS, merged);
+    } catch (e) {
+      console.error('Failed to save answers:', e);
+      dispatch({ type: 'SET_ERROR', payload: 'Failed to save answers' });
+      return;
+    }
+    dispatch({ type: 'SET_ANSWERS', payload: merged });
+  };
+
+  const regeneratePlan = async (newAnswers?: Partial<UserAnswersWithConsent>) => {
+    const baseAnswers = state.answers;
+    if (!baseAnswers) return;
+
+    // Ensure we have a complete set of answers by merging with base
+    // Use a helper to ensure all required fields are present
+    const answersToUse = newAnswers
+      ? ({ ...state.answers, ...newAnswers } as UserAnswersWithConsent)
+      : state.answers!;
+
+    // Persist and dispatch changed answers BEFORE calling fetchPlan
+    // so that if generation fails, the old plan won't remain displayed
+    await saveData(STORAGE_KEYS.USER_ANSWERS, answersToUse);
+    dispatch({ type: 'SET_ANSWERS', payload: answersToUse });
+
+    dispatch({ type: 'SET_LOADING', payload: true });
+    dispatch({ type: 'SET_REGENERATION_ERROR', payload: null });
+    try {
+      const generated = await fetchPlan(answersToUse, state.accessToken);
+      const metadata = createPlanMetadata(answersToUse);
+      await Promise.all([
+        saveData(STORAGE_KEYS.CURRENT_PLAN, generated),
+        saveData(STORAGE_KEYS.PLAN_METADATA, metadata),
+      ]);
+      dispatch({ type: 'SET_PLAN', payload: { plan: generated, metadata } });
+    } catch (e) {
+      const errorMsg = e instanceof Error ? e.message : 'Failed to generate plan';
+      dispatch({ type: 'SET_REGENERATION_ERROR', payload: errorMsg });
+    }
+  };
+
+  const registerUser = async (answers: UserAnswersWithConsent, teenConsent?: TeenConsent) => {
+    dispatch({ type: 'SET_LOADING', payload: true });
+    try {
+      // Save answers locally first
+      await saveData(STORAGE_KEYS.USER_ANSWERS, answers);
+      dispatch({ type: 'SET_ANSWERS', payload: answers });
+
+      if (teenConsent) {
+        dispatch({ type: 'SET_TEEN_CONSENT', payload: teenConsent });
+      }
+
+      // Generate plan
+      const generated = await fetchPlan(answers, null);
+      const metadata = createPlanMetadata(answers);
+      await Promise.all([
+        saveData(STORAGE_KEYS.CURRENT_PLAN, generated),
+        saveData(STORAGE_KEYS.PLAN_METADATA, metadata),
+      ]);
+      dispatch({ type: 'SET_PLAN', payload: { plan: generated, metadata } });
+
+      dispatch({ type: 'SET_LOADING', payload: false });
+    } catch (e) {
+      dispatch({
+        type: 'SET_ERROR',
+        payload: e instanceof Error ? e.message : 'Failed to generate plan',
+      });
+      throw e;
+    }
+  };
+
+  const loginUser = (userId: string, accessToken: string, syncAllowed: boolean) => {
+    dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed } });
+  };
+
+  const logoutUser = async () => {
+    await saveData(STORAGE_KEYS.USER_ANSWERS, null);
+    await saveData(STORAGE_KEYS.CURRENT_PLAN, null);
+    await saveData(STORAGE_KEYS.PLAN_METADATA, null);
+    dispatch({ type: 'CLEAR_USER' });
+  };
+
+  const clearError = () => {
+    dispatch({ type: 'SET_ERROR', payload: null });
+  };
+
+  const clearRegenerationError = () => {
+    dispatch({ type: 'SET_REGENERATION_ERROR', payload: null });
+  };
+
+  const value: UserContextType = {
+    ...state,
+    loadUserData,
+    saveAnswers,
+    regeneratePlan,
+    registerUser,
+    loginUser,
+    logoutUser,
+    clearError,
+    clearRegenerationError,
+  };
+
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
+}
+
+// ============================================================
+// Hook
+// ============================================================
+
+export function useUser() {
+  const context = useContext(UserContext);
+  if (!context) {
+    throw new Error('useUser must be used within a UserProvider');
+  }
+  return context;
+}

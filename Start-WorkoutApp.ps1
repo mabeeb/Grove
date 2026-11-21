@@ -11,6 +11,7 @@ $apiPython = Join-Path $root ".venv314\Scripts\python.exe"
 $apiPort = 8000
 $webPort = 8081
 $webDir = Join-Path $root "apps\web"
+$apiBaseUrl = "http://127.0.0.1:$apiPort"
 
 function Test-TcpPort([int]$Port) {
     $client = New-Object System.Net.Sockets.TcpClient
@@ -31,13 +32,135 @@ function Test-TcpPort([int]$Port) {
 }
 
 function Test-ApiOnline {
+    $openApiFile = Join-Path $env:TEMP "workout_app_openapi.json"
+
     try {
-        $response = Invoke-RestMethod -Uri "http://127.0.0.1:$apiPort/" -TimeoutSec 3
-        return $response.status -eq "online"
+        $status = (& curl.exe -s --max-time 5 `
+            -o "$openApiFile" `
+            -w "%{http_code}" `
+            "$apiBaseUrl/openapi.json").Trim()
+
+        if ($status -ne "200") {
+            return $false
+        }
+
+        $openApi = Get-Content $openApiFile -Raw | ConvertFrom-Json
+        $planPath = $openApi.paths.PSObject.Properties |
+            Where-Object { $_.Name -eq "/v1/plan/pick" }
+
+        if (-not $planPath) {
+            return $false
+        }
+
+        $planPost = $planPath.Value.post
+        return $null -ne $planPost
     }
     catch {
         return $false
     }
+    finally {
+        Remove-Item $openApiFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Test-WebOnline {
+    try {
+        $status = (& curl.exe -s --max-time 5 `
+            -o NUL `
+            -w "%{http_code}" `
+            "http://127.0.0.1:$webPort/").Trim()
+
+        return $status -eq "200"
+    }
+    catch {
+        return $false
+    }
+}
+
+function Test-ApiPlanPick {
+    try {
+        $status = (& curl.exe -s --max-time 10 `
+            -o NUL `
+            -w "%{http_code}" `
+            -H "Content-Type: application/json" `
+            -d '{"answers":{}}' `
+            -X POST `
+            "$apiBaseUrl/v1/plan/pick").Trim()
+
+        return $status -eq "422" -or $status -eq "200"
+    }
+    catch {
+        return $false
+    }
+}
+
+function Get-ProcessOwningPort {
+    param([int]$Port)
+    try {
+        $connection = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+        if ($connection -and $connection.OwningProcess) {
+            $proc = Get-Process -Id $connection.OwningProcess -ErrorAction SilentlyContinue
+            if ($proc) {
+                return $proc
+            }
+        }
+    }
+    catch { }
+    return $null
+}
+
+function Is-WorkoutAppProcess {
+    param($proc)
+    if (-not $proc) { return $false }
+    try {
+        $cmd = $proc.Path
+        $cwd = $proc.StartInfo.WorkingDirectory
+        $wmi = Get-WmiObject Win32_Process -Filter "ProcessId = $($proc.Id)" -ErrorAction SilentlyContinue
+        $cmdline = if ($wmi) { $wmi.CommandLine } else { "" }
+        
+        if ($cmd -and $cmd -like "*venv314*") { return $true }
+        elseif ($cmdline -and ($cmdline -like "*apps.api.main*" -or $cmdline -like "*uvicorn*apps.api.main*")) { return $true }
+        elseif ($cwd -and $cwd -like "*Workout App Project*") { return $true }
+    }
+    catch { }
+    return $false
+}
+
+function Stop-ProcessAndWait {
+    param($proc, [int]$TimeoutSeconds = 10)
+    if (-not $proc) { return $true }
+    try {
+        $procId = $proc.Id
+        Stop-Process -Id $procId -Force -ErrorAction Stop
+        Write-Host "  Stopped process $procId ($($proc.ProcessName))"
+        
+        # Wait for process to exit
+        $start = Get-Date
+        while ((Get-Process -Id $procId -ErrorAction SilentlyContinue) -and ((Get-Date) - $start).TotalSeconds -lt $TimeoutSeconds) {
+            Start-Sleep -Milliseconds 200
+        }
+        if (Get-Process -Id $procId -ErrorAction SilentlyContinue) {
+            Write-Host "  Warning: Process $procId did not exit within ${TimeoutSeconds}s" -ForegroundColor Yellow
+            return $false
+        }
+        return $true
+    }
+    catch {
+        Write-Host "  Failed to stop process $($proc.Id): $_" -ForegroundColor Red
+        return $false
+    }
+}
+
+function Wait-PortFree {
+    param([int]$Port, [int]$TimeoutSeconds = 10)
+    $start = Get-Date
+    while (((Get-Date) - $start).TotalSeconds -lt $TimeoutSeconds) {
+        if (-not (Test-TcpPort $Port)) {
+            return $true
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    return $false
 }
 
 if (-not (Test-Path $apiPython)) {
@@ -71,13 +194,42 @@ if (-not (Test-Path (Join-Path $webDir "node_modules"))) {
     }
 }
 
-if (Test-ApiOnline) {
-    Write-Host "API is already running at http://127.0.0.1:$apiPort/"
-}
-elseif (Test-TcpPort $apiPort) {
-    throw "Port $apiPort is occupied, but the Workout App API did not respond. Close the other process or inspect it before retrying."
+# --- API STARTUP LOGIC ---
+# 1. Check what's on port 8000
+$portOwner = Get-ProcessOwningPort $apiPort
+
+if ($portOwner) {
+    Write-Host "Port $apiPort is owned by process $($portOwner.Id) ($($portOwner.ProcessName))"
+    
+    if (Is-WorkoutAppProcess $portOwner) {
+        Write-Host "  Owner is a Workout App API process."
+        
+        if (Test-ApiOnline -and Test-ApiPlanPick) {
+            Write-Host "Workout App API is already running at http://127.0.0.1:$apiPort/ with POST /v1/plan/pick"
+            # Healthy API found - skip startup, proceed to web app
+        }
+        else {
+            Write-Host "  Existing Workout App API is not healthy. Stopping it..."
+            Stop-ProcessAndWait $portOwner
+            if (-not (Wait-PortFree $apiPort)) {
+                throw "Port $apiPort did not become free after stopping old API."
+            }
+        }
+    }
+    else {
+        # Port occupied by unrelated process
+        $info = " (PID $($portOwner.Id), $($portOwner.ProcessName))"
+        throw "Port $apiPort is occupied by an unrelated process$info. Close the other process or inspect it before retrying."
+    }
 }
 else {
+    Write-Host "Port $apiPort is free."
+}
+
+# 2. At this point, port 8000 is free or was freed. Start fresh API only if needed.
+$apiHealthy = Test-ApiOnline -and Test-ApiPlanPick
+
+if (-not $apiHealthy) {
     # Never --reload on the whole project: without the watchfiles package, uvicorn rescans every
     # watched folder 4 times a second, and the project has over 5,000 folders (venvs, node_modules).
     $reloadArgs = ""
@@ -86,39 +238,45 @@ else {
         $reloadArgs = "--reload --reload-dir apps/api --reload-dir 'Plan templates' --reload-dir 'Exercise library' "
         $mode = "with auto-reload for apps\api, Plan templates and Exercise library"
     }
+
     # Local testing only: shows content still waiting for the trainer's review (focus workouts),
     # marked as a draft in the app. A real server never sets this.
     $env:WORKOUT_APP_DRAFTS = "1"
     $apiCommand = "Set-Location -LiteralPath '$root'; & '$apiPython' -m uvicorn apps.api.main:app $reloadArgs--host 127.0.0.1 --port $apiPort"
+    Write-Host "Starting API: $apiCommand"
     Start-Process -FilePath "powershell.exe" -ArgumentList "-NoExit -ExecutionPolicy Bypass -Command `"$apiCommand`""
     Write-Host "Starting API in a new terminal ($mode)..."
-}
 
-if (-not (Test-ApiOnline)) {
+    # Wait for API to bind to port and become fully ready (up to 60 seconds total)
+    Write-Host "Waiting for API to bind and become ready (up to 60 seconds)..."
     $apiReady = $false
-    for ($i = 0; $i -lt 30; $i++) {
-        Start-Sleep -Seconds 2
-        if (Test-ApiOnline) {
+    $deadline = (Get-Date).AddSeconds(60)
+
+    while ((Get-Date) -lt $deadline) {
+        if ((Test-ApiOnline) -and (Test-ApiPlanPick)) {
             $apiReady = $true
             break
         }
+
+        Start-Sleep -Seconds 1
     }
+
     if (-not $apiReady) {
-        throw "The API did not become ready. Check the API terminal for its startup error."
+        throw "The API did not become ready within 60 seconds. Check the API terminal for its startup error."
     }
+
+    Write-Host "API is ready at http://127.0.0.1:$apiPort/ with POST /v1/plan/pick"
+}
+else {
+    Write-Host "Workout App API is already running at http://127.0.0.1:$apiPort/ with POST /v1/plan/pick"
 }
 
-if (Test-TcpPort $webPort) {
-    try {
-        $webResponse = Invoke-WebRequest -Uri "http://127.0.0.1:$webPort/" -UseBasicParsing -TimeoutSec 3
-        if ($webResponse.StatusCode -ne 200) {
-            throw "The service on port $webPort did not return HTTP 200."
-        }
-        Write-Host "Web app is already running at http://localhost:$webPort/"
-    }
-    catch {
-        throw "Port $webPort is occupied, but the Workout App web app did not respond. Close the other process or inspect it before retrying."
-    }
+# --- WEB APP STARTUP LOGIC ---
+if (Test-WebOnline) {
+    Write-Host "Web app is already running at http://localhost:$webPort/"
+}
+elseif (Test-TcpPort $webPort) {
+    throw "Port $webPort is occupied, but the Workout App web app did not respond. Close the other process or inspect it before retrying."
 }
 else {
     # Expo's bundler (Metro) starts several worker processes by default, and the first web build
@@ -134,14 +292,9 @@ else {
 
 $webReady = $false
 for ($i = 0; $i -lt 45; $i++) {
-    try {
-        $webResponse = Invoke-WebRequest -Uri "http://127.0.0.1:$webPort/" -UseBasicParsing -TimeoutSec 3
-        if ($webResponse.StatusCode -eq 200) {
-            $webReady = $true
-            break
-        }
-    }
-    catch {
+    if (Test-WebOnline) {
+        $webReady = $true
+        break
     }
     Start-Sleep -Seconds 2
 }

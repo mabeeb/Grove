@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, Platform, Alert } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
 
 const MONTHS = [
@@ -16,6 +16,18 @@ const MONTHS = [
   { val: '11', label: 'Nov' },
   { val: '12', label: 'Dec' },
 ];
+
+function calculateAge(dob: string): number {
+  const [y, m, d] = dob.split('-').map(Number);
+  const today = new Date();
+  const birthDate = new Date(Date.UTC(y, m - 1, d));
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  return age;
+}
 
 export default function OnboardingScreen({ navigation }: any) {
   const [nickname, setNickname] = useState('');
@@ -50,6 +62,13 @@ export default function OnboardingScreen({ navigation }: any) {
       setError('Please select a gender option.');
       return;
     }
+
+    const age = calculateAge(finalDob);
+    if (age < 13) {
+      setError('This app is for ages 13 and over. We can\'t make an account or a personal plan for anyone under 13. Entered the wrong date? Go back and change it.');
+      return;
+    }
+
     setError('');
 
     const existing = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
@@ -60,7 +79,13 @@ export default function OnboardingScreen({ navigation }: any) {
       gender,
     };
     await saveData(STORAGE_KEYS.USER_ANSWERS, answers);
-    navigation.navigate('HealthCheck');
+
+    // Navigate to TeenConsentScreen for ages 13-17
+    if (age >= 13 && age < 18) {
+      navigation.navigate('TeenConsent');
+    } else {
+      navigation.navigate('HealthCheck');
+    }
   };
 
   const todayIso = new Date().toISOString().slice(0, 10);

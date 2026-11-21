@@ -637,7 +637,7 @@
       "seated_ok": false,
       "seated_version": null,
       "cautions": [
-        "Load with books or water bottles and start light",
+        "Load with a backpack and start light",
         "Flat back; one hand on a chair takes load off the lower back"
       ],
       "free_exercise_db": null,
@@ -706,7 +706,7 @@
       "noise": "quiet",
       "space": "small",
       "equipment": [
-        "backpack_or_bottles"
+        "backpack"
       ],
       "format": "reps",
       "seated_ok": true,
@@ -1580,7 +1580,7 @@
       "noise": "quiet",
       "space": "small",
       "equipment": [
-        "backpack_or_bottles"
+        "backpack"
       ],
       "format": "reps",
       "seated_ok": true,
@@ -1593,8 +1593,8 @@
       "review": "approved"
     },
     {
-      "id": "bottle-side-raise",
-      "name": "Bottle side raise",
+      "id": "backpack-side-raise",
+      "name": "Backpack side raise",
       "category": "strength",
       "roles": [
         "main"
@@ -1618,14 +1618,14 @@
       "noise": "quiet",
       "space": "small",
       "equipment": [
-        "backpack_or_bottles"
+        "backpack"
       ],
       "format": "reps",
       "seated_ok": true,
       "seated_version": null,
       "cautions": [
         "Lift to shoulder height only",
-        "Light bottles; no shrugging"
+        "Light backpack; no shrugging"
       ],
       "free_exercise_db": null,
       "review": "approved"
@@ -1699,7 +1699,7 @@
       "noise": "quiet",
       "space": "small",
       "equipment": [
-        "backpack_or_bottles"
+        "backpack"
       ],
       "format": "reps",
       "seated_ok": true,
@@ -1737,7 +1737,7 @@
       "noise": "quiet",
       "space": "small",
       "equipment": [
-        "backpack_or_bottles"
+        "backpack"
       ],
       "format": "reps",
       "seated_ok": true,
@@ -2228,6 +2228,620 @@
       ],
       "free_exercise_db": null,
       "review": "approved"
+    },
+    {
+      "id": "decline-push-up",
+      "name": "Decline push-up (feet on a chair)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "push-up",
+      "rank": 5,
+      "difficulty": "advanced",
+      "primary": [
+        "chest"
+      ],
+      "secondary": {
+        "shoulders": "heavy",
+        "arms_elbows": "heavy",
+        "core": "medium",
+        "wrists": "heavy"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Chair against a wall so it can't slide; body in one straight line",
+        "Sore wrists or shoulders: do regular push-ups instead"
+      ],
+      "free_exercise_db": null,
+      "review": "draft",
+      "head_below_hips": true
+    },
+    {
+      "id": "diamond-push-up",
+      "name": "Close-hands (diamond) push-up",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "arms",
+      "family": null,
+      "rank": null,
+      "difficulty": "advanced",
+      "primary": [
+        "arms_elbows"
+      ],
+      "secondary": {
+        "chest": "heavy",
+        "shoulders": "medium",
+        "core": "medium",
+        "wrists": "heavy"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Hands close together under the chest; elbows brush the ribs",
+        "Too hard? Do it with the knees down or the hands on a table"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "elevated-pike-push-up",
+      "name": "Pike push-up with feet on a chair",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "push",
+      "family": "overhead-push",
+      "rank": 3,
+      "difficulty": "advanced",
+      "primary": [
+        "shoulders"
+      ],
+      "secondary": {
+        "arms_elbows": "heavy",
+        "upper_back": "light",
+        "core": "medium",
+        "wrists": "heavy"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "The head goes below the hips: not for pregnancy, or if you get dizzy",
+        "Lower the top of your head slowly toward the floor, then press back up"
+      ],
+      "free_exercise_db": null,
+      "review": "draft",
+      "head_below_hips": true
+    },
+    {
+      "id": "doorway-row",
+      "name": "Doorway row (lean back)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "pull",
+      "family": "row",
+      "rank": 2,
+      "difficulty": "intermediate",
+      "primary": [
+        "upper_back"
+      ],
+      "secondary": {
+        "arms_elbows": "heavy",
+        "shoulders": "medium",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "doorway"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Grip both sides of a solid door frame firmly; start with a small lean",
+        "Walk the feet closer to the frame to make it harder; stop if your grip slips"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "swimmer",
+      "name": "Swimmers (alternating superman)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "back",
+      "family": null,
+      "rank": null,
+      "difficulty": "intermediate",
+      "primary": [
+        "lower_back"
+      ],
+      "secondary": {
+        "upper_back": "medium",
+        "glutes": "medium",
+        "shoulders": "light"
+      },
+      "position": "face_down",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Lift opposite arm and leg a little, slowly; neck long, eyes on the floor"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "lateral-lunge",
+      "name": "Side lunge",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "lunge",
+      "family": "lunge",
+      "rank": 2,
+      "difficulty": "intermediate",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "hips": "heavy",
+        "glutes": "medium",
+        "knees": "heavy",
+        "ankles_feet": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "medium",
+      "balance_supported": "low",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Sit back into one hip; the other leg stays straight",
+        "Knee follows the toes"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name": "Rear-foot-raised split squat (Bulgarian)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "lunge",
+      "family": "lunge",
+      "rank": 3,
+      "difficulty": "advanced",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "heavy",
+        "knees": "heavy",
+        "hips": "medium",
+        "ankles_feet": "medium",
+        "core": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "high",
+      "balance_supported": "medium",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Back foot on a sturdy chair against a wall; hold a wall with one hand if wobbly",
+        "Front knee over the foot; go only as low as feels fine"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "backpack-squat",
+      "name": "Backpack squat (backpack held at the chest)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "squat",
+      "family": "squat",
+      "rank": 3,
+      "difficulty": "intermediate",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "heavy",
+        "knees": "heavy",
+        "core": "medium",
+        "lower_back": "light"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "backpack"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Hug the backpack to your chest; chest up, heels down",
+        "Start light (books or water bottles) and add weight slowly"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "jump-squat",
+      "name": "Jump squat",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "squat",
+      "family": "squat",
+      "rank": 4,
+      "difficulty": "advanced",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "heavy",
+        "knees": "heavy",
+        "ankles_feet": "heavy",
+        "calves_shins": "medium"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "high",
+      "noise": "loud",
+      "space": "small",
+      "equipment": [],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Land softly through the whole foot, knees over the toes, then sink into the next squat",
+        "Skip it on a hard floor, or if knees or ankles complain"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "single-leg-sit-to-stand",
+      "name": "Single-leg sit to stand (chair)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "squat",
+      "family": "squat",
+      "rank": 5,
+      "difficulty": "advanced",
+      "primary": [
+        "thighs"
+      ],
+      "secondary": {
+        "glutes": "heavy",
+        "knees": "heavy",
+        "ankles_feet": "medium",
+        "core": "medium"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "high",
+      "balance_supported": "medium",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Sit down slowly on one leg, stand back up on the same leg",
+        "Use a higher seat, or push off lightly with the other foot, until you're strong enough"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "single-leg-hip-hinge",
+      "name": "Single-leg hip hinge (single-leg deadlift)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "hinge",
+      "family": null,
+      "rank": null,
+      "difficulty": "intermediate",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": {
+        "thighs": "heavy",
+        "lower_back": "medium",
+        "core": "medium",
+        "ankles_feet": "medium"
+      },
+      "position": "standing",
+      "floor_work": false,
+      "balance": "high",
+      "balance_supported": "medium",
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Back flat; hinge at the hip as the back leg lifts",
+        "Fingertips on a wall for balance"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "hip-thrust",
+      "name": "Hip thrust (shoulders on a chair)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "hinge",
+      "family": "bridge",
+      "rank": 3,
+      "difficulty": "intermediate",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": {
+        "thighs": "medium",
+        "lower_back": "light",
+        "core": "light"
+      },
+      "position": "on_back",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [
+        "sturdy_chair"
+      ],
+      "format": "reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Chair against a wall so it can't slide; upper back on the seat edge",
+        "Chin tucked, ribs down; squeeze the glutes at the top"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "side-plank",
+      "name": "Side plank",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": "plank",
+      "rank": 3,
+      "difficulty": "intermediate",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "shoulders": "heavy",
+        "hips": "medium",
+        "glutes": "light"
+      },
+      "position": "side_lying",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Elbow under the shoulder; body in one straight line",
+        "Knees bent makes it easier"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "hollow-hold",
+      "name": "Hollow hold",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": null,
+      "rank": null,
+      "difficulty": "intermediate",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "hips": "medium",
+        "lower_back": "light"
+      },
+      "position": "on_back",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Lower back stays pressed to the floor; bend the knees if it lifts"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "plank-shoulder-tap",
+      "name": "Plank with shoulder taps",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": "plank",
+      "rank": 4,
+      "difficulty": "intermediate",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "shoulders": "heavy",
+        "wrists": "heavy",
+        "arms_elbows": "medium"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "quiet",
+      "space": "small",
+      "equipment": [],
+      "format": "per_side_reps",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Feet wide; hips stay still while one hand taps the other shoulder"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
+    },
+    {
+      "id": "mountain-climber",
+      "name": "Mountain climbers (steady)",
+      "category": "strength",
+      "roles": [
+        "main"
+      ],
+      "group": "core",
+      "family": null,
+      "rank": null,
+      "difficulty": "intermediate",
+      "primary": [
+        "core"
+      ],
+      "secondary": {
+        "shoulders": "heavy",
+        "hips": "medium",
+        "thighs": "medium",
+        "wrists": "heavy"
+      },
+      "position": "plank",
+      "floor_work": true,
+      "balance": "low",
+      "balance_supported": null,
+      "impact": "low",
+      "noise": "some",
+      "space": "small",
+      "equipment": [],
+      "format": "timed",
+      "seated_ok": false,
+      "seated_version": null,
+      "cautions": [
+        "Steady knee drives, hips level; slow down rather than letting the hips bounce"
+      ],
+      "free_exercise_db": null,
+      "review": "draft"
     }
   ]
 }

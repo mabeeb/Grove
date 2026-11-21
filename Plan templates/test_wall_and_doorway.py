@@ -57,7 +57,8 @@ class WallAndDoorway(unittest.TestCase):
                     self.assertEqual(needs, set())
 
     def test_a_no_items_gentle_plan_says_which_item_would_help(self):
-        r = self.pick("shy-19")  # ticked nothing, not even a wall
+        # ticked nothing, not even a wall; Gentle chosen (since 21 Nov the chosen level is the level)
+        r = self.pick("shy-19", start_intensity="very_gentle")
         self.assertEqual(r["status"], "plan")
         equipment_limited = {a: info for a, info in r["limited"].items() if info["cause"] == "equipment"}
         self.assertTrue(equipment_limited, r["limited"])

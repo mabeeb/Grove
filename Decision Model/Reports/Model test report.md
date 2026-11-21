@@ -1,6 +1,6 @@
 # Model test report
 
-Workout App 1.0 · run on 2026-11-12 · made by `Decision Model/model_test_report.py` · 400 made-up people, random seed 2026
+Workout App 1.0 · run on 2026-11-21 · made by `Decision Model/model_test_report.py` · 400 made-up people, random seed 2026
 
 This report runs the decision model the way the app will: questionnaire answers in, a week's plan out; then the weekly review and the daily check-in. Everything here is synthetic. It shows the software follows the written rules. It is **not** clinical validation: a trainer or physiotherapist still has to approve the doses, thresholds and population allowlists. Since 11 Nov all 58 exercises are marked `approved` (your trainer's review, as you reported it), so plans are built with the release gate on, as the app will. This run uses the v12 picker and the V1 equipment list (no bottles, dumbbells or bands).
 
@@ -8,8 +8,8 @@ This report runs the decision model the way the app will: questionnaire answers 
 
 | Suite | Tests | Result |
 | --- | --- | --- |
-| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 94 | pass |
-| Daily check-in and weekly progression | 49 | pass |
+| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 162 | pass |
+| Daily check-in and weekly progression | 74 | pass |
 
 ## 2. 400 made-up people through the plan picker
 
@@ -17,55 +17,56 @@ Each person gets random but valid answers: age 13 to 88, gender, pregnancy or af
 
 | Outcome | People |
 | --- | --- |
-| plan | 380 |
+| plan | 361 |
+| time fit review required | 19 |
 | see doctor | 18 |
 | wait clearance | 2 |
 
 | Check on every plan | Result |
 | --- | --- |
-| Plans built | 380 |
-| Ages among plans | 13–17: 63, 18–64: 254, 65+: 63 |
+| Plans built | 361 |
+| Ages among plans | 13–17: 55, 18–64: 243, 65+: 63 |
 | Crashes | 0 |
 | Exercise not allowed for that person (age, ability, pregnancy, injury, space, noise, equipment) | 0 |
 | Session longer than the person's minutes | 0 |
 | Muscle group on fewer than 2 days (not explained by an injury) | 0 |
-| Same answers give the same plan when run again | 380 of 380 |
+| Same answers give the same plan when run again | 361 of 361 |
 | Templates changed by building other people's plans (should be 0) | 0 of 24 |
 
 People without a plan are mostly the safety gates working: red flags without clearance, pregnancy complications, after-birth without clearance. They still get the library and lessons.
 
 ## 3. Is every plan personal, or copy and paste?
 
-380 plans came out as **288 different weeks**. A week counts as different if any exercise, dose, day or circuit differs. 236 people have a week nobody else got; 144 share a week with at least one other person.
+361 plans came out as **351 different weeks**. A week counts as different if any exercise, dose, day or circuit differs. 344 people have a week nobody else got; 17 share a week with at least one other person.
 
 Sharing a week is expected when two people's answers lead to the same template and no filter changes it (for example two healthy adults who both picked Gentle, 3 days, 20 minutes and have the same items). The largest shared groups:
 
 | People | Template | Minutes | Why they match |
 | --- | --- | --- | --- |
-| 7 | std-4-gentle | 20, 30, 45 min | same swaps |
-| 6 | std-3-gentle | 20, 30, 45 min | same swaps |
-| 6 | std-2-gentle | 20, 30, 45 min | same swaps |
-| 5 | std-4-gentle | 20, 30 min | same swaps |
-| 4 | std-5-gentle | 20, 30, 45 min | no filters changed the template |
+| 3 | std-4-gentle | 20, 30 min | same swaps |
+| 3 | std-2-gentle | 10 min | same swaps |
+| 3 | std-2-challenging | 45 min | same swaps |
+| 2 | older-2-gentle | 30 min | same swaps |
+| 2 | std-4-gentle | 10 min | same swaps |
 
 ### Change one answer, see what happens
 
-One base person (28-year-old man, lightly active, never trained, 3 days × 30 minutes, chair and backpack: template `std-3-gentle`). Each row changes one answer and rebuilds the plan.
+One base person (28-year-old man, lightly active, never trained, 3 days × 30 minutes, chair and backpack: template `std-3-moderate`). Each row changes one answer and rebuilds the plan.
 
 | Changed answer | Plan changed? | What changed |
 | --- | --- | --- |
-| 3 days → 5 days | yes | template std-3-gentle → std-5-gentle; 1 exercises in, 1 out; longest session 22.4 → 22.9 min |
-| 30 minutes → 10 minutes | yes | 0 exercises in, 1 out; longest session 22.4 → 9.7 min |
-| Activity light → regular, experience consistent, wants challenging | yes | template std-3-gentle → std-3-challenging; 7 exercises in, 8 out; longest session 22.4 → 29.2 min |
-| Chair and backpack → no items | yes | 1 exercises in, 4 out; longest session 22.4 → 19.3 min |
-| Needs quiet workouts | no | expected: this Gentle plan has no noisy or jumping moves to remove |
+| 3 days → 5 days | yes | template std-3-moderate → std-5-moderate; 4 exercises in, 0 out; longest session 35 → 34.5 min |
+| 30 minutes → 10 minutes | yes | longest session 35 → 14.7 min |
+| Activity light → regular, experience consistent, wants challenging | yes | template std-3-moderate → std-3-challenging; 3 exercises in, 3 out; longest session 35 → 34.5 min |
+| Chair and backpack → no items | yes | 0 exercises in, 2 out; longest session 35 → 34 min |
+| Needs quiet workouts | yes | 1 exercises in, 1 out |
 | Small indoor space | yes | 1 exercises in, 1 out |
-| Knee injury | yes | 3 exercises in, 5 out; longest session 22.4 → 19.3 min |
-| Can't get down to the floor | yes | 3 exercises in, 5 out; longest session 22.4 → 20.3 min |
-| Age 28 → 70 | yes | template std-3-gentle → older-3-gentle; 9 exercises in, 7 out; longest session 22.4 → 19.9 min |
-| Age 28 → 15 | no | expected: the teen rule only changes 'max' sets, and Gentle has none |
-| Woman, 20 weeks pregnant | yes | 4 exercises in, 4 out |
-| Quit before: no time | yes | 0 exercises in, 1 out; longest session 22.4 → 9.7 min |
+| Knee injury | yes | 4 exercises in, 5 out |
+| Can't get down to the floor | yes | 3 exercises in, 4 out |
+| Age 28 → 70 | yes | template std-3-moderate → older-3-moderate; 7 exercises in, 6 out; longest session 35 → 34.3 min |
+| Age 28 → 15 | yes | doses only |
+| Woman, 20 weeks pregnant | yes | template std-3-moderate → std-3-gentle; 5 exercises in, 6 out; longest session 35 → 22.4 min |
+| Quit before: no time | yes | longest session 35 → 14.7 min |
 | Sleep poor and under 6 hours | no | expected: sleep never changes the plan |
 
 Every "no" is expected. Sleep is meant to change nothing: since 8 Nov it's kept for the person's own history only.
@@ -86,9 +87,9 @@ Numbers for the 24 templates as written, then for the 400 people's finished week
 
 | Level | Weeks | Sets per session | Exercises per session | 'Max' sets | Most sets on one exercise | Longest timed set (s) | Beginner exercises % | Minutes per session |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gentle | 300 | 7.2 | 4.7 | 0 | 2 | 45 | 100.0 | 13.5 |
-| Moderate | 68 | 8.5 | 5.0 | 73 | 3 | 60 | 89.9 | 17.8 |
-| Challenging | 12 | 10.4 | 4.9 | 14 | 4 | 60 | 70.5 | 24.0 |
+| Gentle | 191 | 7.4 | 4.7 | 0 | 2 | 45 | 100.0 | 13.9 |
+| Moderate | 108 | 11.1 | 5.1 | 99 | 3 | 60 | 84.8 | 20.5 |
+| Challenging | 62 | 13.2 | 4.4 | 71 | 4 | 60 | 63.5 | 29.0 |
 
 | Gentle check | Result |
 | --- | --- |
@@ -173,15 +174,15 @@ Story D checks the 9 Nov bug: after two "Too hard" answers at Gentle step 1, lat
 
 ## 6. Daily check-in on a real plan
 
-Full body A from `std-3-gentle`: Sit to stand (chair squat) 2x10; Backpack overhead press 2x8; Backpack row 2x10; Standing Y-T-W raise 2x8; Dead bug 2x10; Calf raise 2x12; Knee push-up 2x8.
+Full body A from `std-3-moderate`: Bodyweight squat 3x12; Push-up 3xAMRAP; Standing Y-T-W raise 3x10; Lying leg raise 3x10; Calf raise 2x15.
 
 | Check-in | Result | What changes today | Extra |
 | --- | --- | --- | --- |
 | Fine, energy 4 | unchanged | nothing changes | – |
 | Energy 1 | unchanged | nothing changes | offers "Go lighter today" |
 | Mild soreness: arms and elbows | unchanged | nothing changes | – |
-| Strong soreness: arms and elbows | adjustment required | Backpack overhead press: replace or drop; Backpack row: replace or drop; Knee push-up: replace or drop | – |
-| Knee pain for 8 days | adjustment required | Sit to stand (chair squat): replace or drop; Knee push-up: replace or drop | see a doctor or physiotherapist |
+| Strong soreness: arms and elbows | adjustment required | Push-up: replace or drop | – |
+| Knee pain for 8 days | adjustment required | Bodyweight squat: replace or drop | see a doctor or physiotherapist |
 | Unwell | rest recommended | nothing changes | – |
 | Something else feels wrong | safety stop | nothing changes | – |
 

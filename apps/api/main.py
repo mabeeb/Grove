@@ -1,18 +1,60 @@
 import importlib.util
+import logging
 import os
-from datetime import date
+import time
+import uuid
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import JWTError, jwt
 from pydantic import BaseModel
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
+import structlog
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
 LIB_DIR = ROOT_DIR / "Exercise library"
 TEMPLATES_DIR = ROOT_DIR / "Plan templates"
 
+# Security config
+SECRET_KEY = os.environ.get("WORKOUT_APP_SECRET_KEY", "dev-secret-change-in-production")
+# A real server must set WORKOUT_APP_SECRET_KEY: with the default, anyone could make valid tokens.
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+# Passwords aren't used yet. For password sign-in later, hash with the bcrypt package directly:
+# passlib 1.7.4 is unmaintained and fails with bcrypt 5 (removed 21 Nov 2026).
+security = HTTPBearer(auto_error=False)
+
+# Rate limiter
+limiter = Limiter(key_func=get_remote_address)
+
+# Structured logging
+structlog.configure(
+    processors=[
+        structlog.stdlib.filter_by_level,
+        structlog.stdlib.add_logger_name,
+        structlog.stdlib.add_log_level,
+        structlog.stdlib.PositionalArgumentsFormatter(),
+        structlog.processors.TimeStamper(fmt="iso"),
+        structlog.processors.StackInfoRenderer(),
+        structlog.processors.format_exc_info,
+        structlog.processors.UnicodeDecoder(),
+        structlog.processors.JSONRenderer(),
+    ],
+    context_class=dict,
+    logger_factory=structlog.stdlib.LoggerFactory(),
+    cache_logger_on_first_use=True,
+)
+audit_logger = structlog.get_logger("audit")
+if SECRET_KEY == "dev-secret-change-in-production":
+    audit_logger.warning("dev_secret_key_in_use",
+                         detail="WORKOUT_APP_SECRET_KEY isn't set: fine for local testing, never for a real server")
 
 # Dynamically load the tested Python reference modules without altering them
 def _load_module(name: str, file_path: Path):
@@ -26,7 +68,12 @@ pp = _load_module("plan_picker", TEMPLATES_DIR / "plan_picker.py")
 tt = pp.tt
 lt = pp.lt
 fw = _load_module("focus_workouts", TEMPLATES_DIR / "focus_workouts.py")
+ts = _load_module("today_session", TEMPLATES_DIR / "today_session.py")
+wp = pp.wp  # the weekly progression module the plan engine uses
 FOCUS_DATA = fw.load_focus()
+# Load daily adjustments for check-in evaluation
+DECISION_DIR = ROOT_DIR / "Decision Model"
+da = _load_module("daily_adjustments", DECISION_DIR / "daily_adjustments.py")
 # Focus workouts wait for the trainer's review. They're hidden unless the server is started with
 # WORKOUT_APP_DRAFTS=1, which Start-WorkoutApp.ps1 sets for local testing only.
 SHOW_DRAFTS = os.environ.get("WORKOUT_APP_DRAFTS") == "1"
@@ -41,31 +88,223 @@ PLANS_BY_ID = {p["id"]: p for p in tt.expand(TEMPLATES_DATA)}
 app = FastAPI(
     title="Workout App API",
     version="1.0.0",
-    description="Backend API for the home-first Nigerian workout app."
+    description="Backend API for the home-first Nigerian workout app.",
 )
 
-# Enable CORS for local development (Expo Web / React Native)
+# Rate limiting
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Enable CORS - restrict to allowed origins in production
+ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081,http://localhost:19006,exp://localhost:19000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
+# ============================================================
+# Auth helpers
+# ============================================================
+
+def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def verify_token(token: str) -> Optional[dict]:
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload
+    except JWTError:
+        return None
+
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    payload = verify_token(credentials.credentials)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return payload
+
+
+ANONYMOUS_USER = {"sub": "anonymous"}
+
+
+async def get_optional_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    """Sign-in is optional for endpoints that only work something out and store nothing
+    (the content bundle, focus workouts, the plan, check-in evaluation). The spec says a plan
+    must work without an account or sync: health answers are used on the device, and syncing
+    is a separate opt-in. Teens without a guardian's consent get no token at all, and they
+    still need a plan. A token that IS sent must be valid."""
+    if not credentials:
+        return ANONYMOUS_USER
+    payload = verify_token(credentials.credentials)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return payload
+
+
+# ============================================================
+# Request models
+# ============================================================
 
 class PlanRequest(BaseModel):
     answers: Dict[str, Any]
     local_date: str | None = None  # YYYY-MM-DD from the user's device
+    progression: Dict[str, Any] | None = None  # the person's weekly progression record
+    easier_week: bool = False
+    moved_sessions: list[Dict[str, Any]] | None = None  # this week only: [{"from": "Mon", "to": "Tue"}]
+
+
+class ProgressionStartRequest(BaseModel):
+    answers: Dict[str, Any]
+    local_date: str | None = None
+
+
+class CloseWeekRequest(BaseModel):
+    answers: Dict[str, Any]
+    state: Dict[str, Any]
+    rating: str | None = None  # too_easy, just_right, too_hard; None = no weekly review
+    region_ratings: Dict[str, str] = {}  # {"upper": "too_hard", ...}
+    local_date: str | None = None
+
+
+class MoveFeedbackRequest(BaseModel):
+    answers: Dict[str, Any]
+    state: Dict[str, Any]
+    exercise_id: str
+    rating: str
+    local_date: str | None = None
+
+
+class ReturnAfterBreakRequest(BaseModel):
+    state: Dict[str, Any]
+    last_workout_date: str  # YYYY-MM-DD
+    local_date: str | None = None
+
+
+class TodayRequest(BaseModel):
+    answers: Dict[str, Any]
+    local_date: str | None = None
+    weekday: str | None = None  # Mon..Sun; default: the weekday of local_date
+    progression: Dict[str, Any] | None = None
+    easier_week: bool = False
+    moved_sessions: list[Dict[str, Any]] | None = None
+    minutes: int | None = None  # short on time today
+    conditions: Dict[str, Any] | None = None  # today's equipment, quiet or where
+    swaps: list[Dict[str, Any]] | None = None  # [{"from": id, "to": id}] from /v1/today/swap-options
+    feeling_strong: bool = False
+    checkin: Dict[str, Any] | None = None
+    split: bool = False
+
+
+class SwapOptionsRequest(BaseModel):
+    answers: Dict[str, Any]
+    exercise_id: str
+    local_date: str | None = None
+    weekday: str | None = None
+    progression: Dict[str, Any] | None = None
+    easier_week: bool = False
+    moved_sessions: list[Dict[str, Any]] | None = None
+    conditions: Dict[str, Any] | None = None
 
 
 class FocusRequest(BaseModel):
     answers: Dict[str, Any]
     minutes: int
-    local_date: str | None = None  # YYYY-MM-DD from the user's device
-    rest_day: bool = False  # today has no session in the person's weekly plan
-    pain_areas: list[str] = []  # areas that hurt in today's check-in
-    level: str | None = None  # "g", "m" or "c"; never above the person's own level
+    local_date: str | None = None
+    rest_day: bool = False
+    pain_areas: list[str] = []
+    level: str | None = None
+
+
+class CheckInRequest(BaseModel):
+    user_id: str
+    plan_id: str
+    checkin: Dict[str, Any]
+
+
+class TeenConsent(BaseModel):
+    given: bool
+    guardian_name: str | None = None
+    guardian_email: str | None = None
+    consent_date: str | None = None
+    sync_allowed: bool = True
+
+
+class RegisterRequest(BaseModel):
+    answers: Dict[str, Any]
+    teen_consent: TeenConsent | None = None
+
+
+# ============================================================
+# Helpers
+# ============================================================
+
+def _visible_exercises() -> list:
+    return [e for e in LIBRARY_DATA["exercises"] if e.get("review") == "approved" or SHOW_DRAFTS]
+
+
+def _answers(raw: Dict[str, Any]) -> Dict[str, Any]:
+    answers = dict(raw)
+    if isinstance(answers.get("focus_area"), str):
+        fa = answers["focus_area"].strip()
+        answers["focus_area"] = [fa] if fa else []
+    return answers
+
+
+def _format_week(result: dict) -> list:
+    """Session items with names and readable doses for the app, in weekday order."""
+    plan_q = result["q"]
+    formatted_days = []
+    for d, weekday in sorted(zip(plan_q["days"], plan_q["design"]["schedule"]),
+                             key=lambda x: tt.DAY_ORDER.index(x[1])):
+        items_detail = []
+        for item in d["items"]:
+            ex = LIB_BY_ID[item["id"]]
+            items_detail.append({
+                "id": item["id"],
+                "name": ex["name"],
+                "dose": item["dose"],
+                "dose_text": tt.dose_text(ex, item["dose"]),
+                "cautions": ex.get("cautions", []),
+            })
+        formatted_days.append({
+            "weekday": weekday,
+            "name": d["name"],
+            "circuit": bool(d.get("circuit")),
+            "minutes": tt.session_minutes(plan_q, d, LIB_BY_ID, TIMING_DATA),
+            "chosen_minutes": (result.get("day_minutes") or {}).get(weekday, result.get("chosen_minutes")),
+            "extra_minutes": (result.get("extra_minutes") or {}).get(weekday, 0),
+            "items": items_detail,
+        })
+    return formatted_days
+
+
+def _pick(answers: dict, today: date, **kw) -> dict:
+    return pp.pick(answers, TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA,
+                   release_mode=not SHOW_DRAFTS, today=today, **kw)
 
 
 def _user_today(local_date: str | None) -> date:
@@ -89,8 +328,23 @@ def _to_json_safe(obj: Any) -> Any:
     return obj
 
 
+def _audit_log(event: str, user_id: str, details: dict, request: Request):
+    audit_logger.info(
+        event,
+        user_id=user_id,
+        ip=request.client.host if request.client else "unknown",
+        user_agent=request.headers.get("user-agent"),
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        **details,
+    )
+
+
+# ============================================================
+# Routes
+# ============================================================
+
 @app.get("/")
-def read_root():
+def read_root(request: Request):
     return {
         "status": "online",
         "message": "Workout App FastAPI server is running.",
@@ -101,20 +355,25 @@ def read_root():
 
 
 @app.get("/v1/content/bundle")
-def get_content_bundle():
+@limiter.limit("30/minute")
+def get_content_bundle(request: Request, user: dict = Depends(get_optional_user)):
     """Serves the real 58-exercise library and review metadata to the client app."""
+    _audit_log("content_bundle_requested", user.get("sub", "unknown"), {}, request)
     return {
         "version": LIBRARY_DATA.get("version", "0.1-approved"),
         "updated": LIBRARY_DATA.get("updated"),
         "review_record": LIBRARY_DATA.get("review_record"),
-        "exercises_count": len(LIBRARY_DATA["exercises"]),
-        "exercises": LIBRARY_DATA["exercises"],
+        # Draft moves (waiting for the trainer) only on a local test server (WORKOUT_APP_DRAFTS=1).
+        "exercises_count": len(_visible_exercises()),
+        "exercises": _visible_exercises(),
     }
 
 
 @app.get("/v1/focus-workouts")
-def list_focus_workouts():
+@limiter.limit("30/minute")
+def list_focus_workouts(request: Request, user: dict = Depends(get_optional_user)):
     """The focus workouts the library offers (one-off sessions for one body area)."""
+    _audit_log("focus_workouts_listed", user.get("sub", "unknown"), {}, request)
     return {
         "review_status": FOCUS_DATA.get("review"),
         "available": FOCUS_DATA.get("review") == "approved" or SHOW_DRAFTS,
@@ -125,7 +384,8 @@ def list_focus_workouts():
 
 
 @app.post("/v1/focus-workouts/{workout_id}")
-def build_focus_workout(workout_id: str, payload: FocusRequest):
+@limiter.limit("20/minute")
+def build_focus_workout(workout_id: str, payload: FocusRequest, request: Request, user: dict = Depends(get_optional_user)):
     """Builds one focus workout with the weekly plan's safety rules. It never changes the plan."""
     answers = dict(payload.answers)
     if isinstance(answers.get("focus_area"), str):
@@ -136,11 +396,13 @@ def build_focus_workout(workout_id: str, payload: FocusRequest):
         today=_user_today(payload.local_date), release_mode=not SHOW_DRAFTS,
         rest_day=payload.rest_day, pain_areas=payload.pain_areas, level=payload.level,
     )
+    _audit_log("focus_workout_built", user.get("sub", "unknown"), {"workout_id": workout_id, "minutes": payload.minutes}, request)
     return _to_json_safe(result)
 
 
 @app.post("/v1/plan/pick")
-def pick_user_plan(payload: PlanRequest):
+@limiter.limit("10/minute")
+def pick_user_plan(payload: PlanRequest, request: Request, user: dict = Depends(get_optional_user)):
     """Runs the tested Python reference plan_picker on user questionnaire answers."""
     if payload.local_date:
         try:
@@ -150,44 +412,360 @@ def pick_user_plan(payload: PlanRequest):
     else:
         user_today = date.today()
 
-    answers = dict(payload.answers)
-    if isinstance(answers.get("focus_area"), str):
-        fa = answers["focus_area"].strip()
-        answers["focus_area"] = [fa] if fa else []
+    answers = _answers(payload.answers)
 
-    result = pp.pick(
-        answers,
-        TEMPLATES_DATA,
-        PLANS_BY_ID,
-        LIB_BY_ID,
-        TIMING_DATA,
-        release_mode=True,
-        today=user_today,
-    )
+    start = time.perf_counter()
+    # Drafts only on a local test server (release_mode is off only with WORKOUT_APP_DRAFTS=1).
+    result = _pick(answers, user_today, progression=payload.progression, easier_week=payload.easier_week)
+    if payload.moved_sessions:
+        result = pp.move_sessions(result, payload.moved_sessions, LIB_BY_ID, today=user_today)
+    elapsed_ms = int((time.perf_counter() - start) * 1000)
 
     # Enrich session items with human-readable names and formatted doses for the UI
     if result.get("status") == "plan" and "q" in result:
-        plan_q = result["q"]
-        sched = plan_q["design"]["schedule"]
-        formatted_days = []
-        for d, weekday in sorted(zip(plan_q["days"], sched), key=lambda x: tt.DAY_ORDER.index(x[1])):
-            items_detail = []
-            for item in d["items"]:
-                ex = LIB_BY_ID[item["id"]]
-                items_detail.append({
-                    "id": item["id"],
-                    "name": ex["name"],
-                    "dose": item["dose"],
-                    "dose_text": tt.dose_text(ex, item["dose"]),
-                    "cautions": ex.get("cautions", []),
-                })
-            formatted_days.append({
-                "weekday": weekday,
-                "name": d["name"],
-                "circuit": bool(d.get("circuit")),
-                "minutes": tt.session_minutes(plan_q, d, LIB_BY_ID, TIMING_DATA),
-                "items": items_detail,
-            })
-        result["formatted_schedule"] = formatted_days
+        result["formatted_schedule"] = _format_week(result)
 
+    _audit_log(
+        "plan_generated",
+        user.get("sub", "unknown"),
+        {
+            "status": result.get("status"),
+            "plan_id": result.get("plan_id"),
+            "level": result.get("level"),
+            "elapsed_ms": elapsed_ms,
+        },
+        request,
+    )
     return _to_json_safe(result)
+
+
+@app.post("/v1/auth/register")
+@limiter.limit("5/minute")
+async def register_user(payload: RegisterRequest, request: Request):
+    """Register a new user with optional teen consent for data sync."""
+    answers = dict(payload.answers)
+
+    # Calculate age from date_of_birth
+    dob = answers.get("date_of_birth")
+    if not dob:
+        raise HTTPException(status_code=400, detail="date_of_birth is required")
+
+    try:
+        from datetime import date as dt_date
+        birth = dt_date.fromisoformat(dob)
+        today = dt_date.today()
+        age = today.year - birth.year
+        if (today.month, today.day) < (birth.month, birth.day):
+            age -= 1
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date_of_birth format")
+
+    # Under 13: no account allowed
+    if age < 13:
+        raise HTTPException(
+            status_code=403,
+            detail="This app is for ages 13 and over. We can't make an account or a personal plan for anyone under 13."
+        )
+
+    # Ages 13-17: require parent/guardian consent for data sync
+    if 13 <= age < 18:
+        consent = payload.teen_consent
+        if not consent or not consent.given:
+            # Allow registration but mark sync as not allowed
+            return {
+                "status": "registered_no_sync",
+                "message": "Account created but data sync requires parent/guardian consent. Your data will stay on this device.",
+                "user_id": f"teen_local_{os.urandom(8).hex()}",
+                "sync_allowed": False,
+                "age": age,
+            }
+        if not consent.guardian_name or not consent.guardian_email:
+            raise HTTPException(
+                status_code=400,
+                detail="Guardian name and email are required for teen consent"
+            )
+        # Validate email format
+        import re
+        if not re.match(r'^[^\s@]+@[^\s@]+\.[^\s@]+$', consent.guardian_email):
+            raise HTTPException(status_code=400, detail="Invalid guardian email format")
+
+        # Store consent info in answers for audit
+        answers["teen_consent"] = {
+            "given": True,
+            "guardian_name": consent.guardian_name,
+            "guardian_email": consent.guardian_email,
+            "consent_date": consent.consent_date or dt_date.today().isoformat(),
+            "sync_allowed": True,
+        }
+
+    # Generate a user ID (in production, this would come from a database)
+    import uuid
+    user_id = str(uuid.uuid4())
+
+    # Create access token
+    access_token = create_access_token({"sub": user_id, "age": age})
+
+    _audit_log(
+        "user_registered",
+        user_id,
+        {"age": age, "has_teen_consent": 13 <= age < 18 and consent.given if 'consent' in locals() else False},
+        request,
+    )
+
+    return {
+        "status": "registered",
+        "user_id": user_id,
+        "access_token": access_token,
+        "token_type": "bearer",
+        "expires_in": ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        "sync_allowed": True,
+        "age": age,
+    }
+
+
+@app.post("/v1/checkin/evaluate")
+@limiter.limit("30/minute")
+def evaluate_checkin(payload: CheckInRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """Evaluates a daily check-in using the tested daily_adjustments module.
+    
+    Returns the adjustment result with actions for each planned exercise item.
+    The client should queue this locally and sync when online.
+    """
+    # Verify the plan exists
+    if payload.plan_id not in PLANS_BY_ID:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    
+    plan = PLANS_BY_ID[payload.plan_id]
+    
+    # Build plan items from the plan
+    plan_items = []
+    for day in plan["days"]:
+        for item in day["items"]:
+            plan_items.append({"id": item["id"], "dose": item["dose"]})
+    
+    # Evaluate using the daily_adjustments module
+    try:
+        result = da.evaluate(
+            checkin=payload.checkin,
+            plan_items=plan_items,
+            library=LIB_BY_ID,
+            returning_areas=payload.checkin.get("returning_areas", []),
+            goal_areas=payload.checkin.get("goal_areas", []),
+            require_approved=True,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Check-in evaluation failed: {str(e)}")
+    
+    _audit_log(
+        "checkin_evaluated",
+        user.get("sub", "unknown"),
+        {
+            "plan_id": payload.plan_id,
+            "status": result.get("status"),
+            "actions_count": len(result.get("actions", [])),
+        },
+        request,
+    )
+    
+    return _to_json_safe(result)
+
+
+@app.post("/v1/checkin/sync")
+@limiter.limit("20/minute")
+def sync_checkin(payload: CheckInRequest, request: Request, user: dict = Depends(get_current_user)):
+    """Syncs a completed check-in to the server.
+    
+    This is called when the client comes back online after being offline.
+    The check-in has already been evaluated locally; this just records it server-side.
+    """
+    # Verify the plan exists
+    if payload.plan_id not in PLANS_BY_ID:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    
+    # In a real implementation, this would store to a database
+    # For now, just acknowledge and log
+    _audit_log(
+        "checkin_synced",
+        user.get("sub", "unknown"),
+        {
+            "plan_id": payload.plan_id,
+            "checkin_date": payload.checkin.get("date"),
+            # No health answers (body, energy, pain areas) in logs (21 Nov 2026).
+        },
+        request,
+    )
+    
+    return {
+        "status": "synced",
+        "message": "Check-in recorded successfully",
+        "synced_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+# ============================================================
+# Weekly progression and today's options (owner decisions, 21 Nov 2026; pending the trainer's review)
+# ============================================================
+
+def _progression_or_400(state: Dict[str, Any]) -> Dict[str, Any]:
+    s = wp._normalise(state)
+    try:
+        wp._validate_state(s)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"state: {exc}")
+    return s
+
+
+@app.post("/v1/progression/start")
+@limiter.limit("10/minute")
+def progression_start(payload: ProgressionStartRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """The first progression record for a new plan: its level, step 1, the level's minimum sets."""
+    result = _pick(_answers(payload.answers), _user_today(payload.local_date))
+    if result.get("status") != "plan":
+        return _to_json_safe({k: v for k, v in result.items() if k in ("status", "message", "missing", "invalid",
+                                                                         "fit_minutes", "fit_days")})
+    return {"status": "ok", "state": wp.initial_state(result["level"]), "level": result["level"]}
+
+
+@app.post("/v1/progression/close-week")
+@limiter.limit("10/minute")
+def progression_close_week(payload: CloseWeekRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """Closes a week: the weekly rating moves the person up or down (more sets, the next level, or
+    harder versions, within what fits their minutes and what their safety limits allow), then any
+    upper, lower or core ratings adjust those regions on their own."""
+    answers = _answers(payload.answers)
+    today = _user_today(payload.local_date)
+    state = _progression_or_400(payload.state)
+    check = _pick(answers, today, progression=state)
+    if check.get("status") != "plan":
+        return _to_json_safe({k: v for k, v in check.items() if k in ("status", "message", "missing", "invalid")})
+    # The level this week actually ran at (never above the answers' safety limits).
+    state = dict(state, level=check["progression"]["level"], sets=check["progression"]["sets"])
+    cap_level, _ = pp.starting_level(dict(answers, start_intensity="challenging"), check["age"])
+    level = state["level"]
+    max_sets = pp.max_sets_that_fit(answers, TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA, level,
+                                    release_mode=not SHOW_DRAFTS, today=today)
+    nxt = pp.ORDER[pp.ORDER.index(level) + 1] if pp.ORDER.index(level) < pp.ORDER.index(cap_level) else None
+    next_max = (pp.max_sets_that_fit(answers, TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA, nxt,
+                                     release_mode=not SHOW_DRAFTS, today=today) if nxt else None)
+    out = wp.close_week(state, payload.rating, max_sets=max_sets, next_level_max_sets=next_max, max_level=cap_level)
+    if out["status"] != "ok":
+        raise HTTPException(status_code=400, detail=out["error"])
+    region_changes = {}
+    for region, rating in payload.region_ratings.items():
+        r = wp.region_feedback(out["state"], region, rating)
+        if r["status"] != "ok":
+            raise HTTPException(status_code=400, detail=r["error"])
+        out["state"], region_changes[region] = r["state"], r["change"]
+    out["region_changes"] = region_changes
+    out["limits"] = {"max_sets": max_sets, "next_level_max_sets": next_max, "max_level": cap_level}
+    out["next_week"] = {"progression": out["state"], "easier_week": out["next_week_type"] == "easier"}
+    _audit_log("progression_week_closed", user.get("sub", "unknown"),
+               {"change": out["change"], "change_kind": out["change_kind"], "level": out["state"]["level"]}, request)
+    return _to_json_safe(out)
+
+
+@app.post("/v1/progression/move-feedback")
+@limiter.limit("30/minute")
+def progression_move_feedback(payload: MoveFeedbackRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """One move rated after a workout: that move alone gets a set more or fewer (or reps) from next time."""
+    answers = _answers(payload.answers)
+    state = _progression_or_400(payload.state)
+    week = _pick(answers, _user_today(payload.local_date), progression=state)
+    if week.get("status") != "plan":
+        return _to_json_safe({k: v for k, v in week.items() if k in ("status", "message", "missing", "invalid")})
+    dose = next((i["dose"] for d in week["q"]["days"] for i in d["items"] if i["id"] == payload.exercise_id), None)
+    if dose is None:
+        raise HTTPException(status_code=400, detail=f"{payload.exercise_id} isn't in this week's plan")
+    out = wp.move_feedback(state, payload.exercise_id, payload.rating, dose)
+    if out["status"] != "ok":
+        raise HTTPException(status_code=400, detail=out["error"])
+    return _to_json_safe(out)
+
+
+@app.post("/v1/progression/return")
+@limiter.limit("10/minute")
+def progression_return(payload: ReturnAfterBreakRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """Coming back after a break: two or more weeks off steps the person back a little."""
+    state = _progression_or_400(payload.state)
+    today = _user_today(payload.local_date)
+    try:
+        last = date.fromisoformat(payload.last_workout_date)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="last_workout_date must be YYYY-MM-DD")
+    if last > today:
+        raise HTTPException(status_code=400, detail="last_workout_date is after today")
+    out = wp.after_break(state, (today - last).days // 7)
+    if out["status"] != "ok":
+        raise HTTPException(status_code=400, detail=out["error"])
+    return _to_json_safe(out)
+
+
+@app.post("/v1/today")
+@limiter.limit("20/minute")
+def today_session(payload: TodayRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """Today's session with today-only changes: shorter, today's conditions, swaps, feeling strong,
+    or split in two. The weekly plan and the progression don't change."""
+    result = ts.build(
+        _answers(payload.answers), TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA,
+        today=_user_today(payload.local_date), weekday=payload.weekday, release_mode=not SHOW_DRAFTS,
+        progression=payload.progression, easier_week=payload.easier_week, moved_sessions=payload.moved_sessions,
+        minutes=payload.minutes, conditions=payload.conditions, swaps=payload.swaps,
+        feeling_strong=payload.feeling_strong, checkin=payload.checkin, split=payload.split,
+    )
+    _audit_log("today_session_built", user.get("sub", "unknown"),
+               {"status": result.get("status"), "changes": result.get("changes")}, request)
+    return _to_json_safe({k: v for k, v in result.items() if k not in ("q", "profile")})
+
+
+@app.post("/v1/today/swap-options")
+@limiter.limit("30/minute")
+def today_swap_options(payload: SwapOptionsRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """Safe alternatives for one move in today's session: same muscles, same difficulty."""
+    result = ts.swap_options(
+        _answers(payload.answers), TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA,
+        today=_user_today(payload.local_date), exercise_id=payload.exercise_id, weekday=payload.weekday,
+        release_mode=not SHOW_DRAFTS, progression=payload.progression, easier_week=payload.easier_week,
+        moved_sessions=payload.moved_sessions, conditions=payload.conditions,
+    )
+    return _to_json_safe({k: v for k, v in result.items() if k not in ("q", "profile")})
+
+
+class WorkoutCompleteRequest(BaseModel):
+    plan_id: str
+    day_name: str
+    completed_items: list[dict]
+    completed_at: str
+
+
+@app.post("/v1/workouts/complete")
+@limiter.limit("20/minute")
+def complete_workout(payload: WorkoutCompleteRequest, request: Request, user: dict = Depends(get_current_user)):
+    """Records a completed workout session to the server."""
+    # Verify the plan exists
+    if payload.plan_id not in PLANS_BY_ID:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    
+    _audit_log(
+        "workout_completed",
+        user.get("sub", "unknown"),
+        {
+            "plan_id": payload.plan_id,
+            "day_name": payload.day_name,
+            "items_completed": len(payload.completed_items),
+            "completed_at": payload.completed_at,
+        },
+        request,
+    )
+    
+    return {
+        "status": "recorded",
+        "message": "Workout completion recorded successfully",
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+# Health check endpoint (no auth required)
+@app.get("/health")
+@limiter.limit("60/minute")
+def health_check(request: Request):
+    return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}

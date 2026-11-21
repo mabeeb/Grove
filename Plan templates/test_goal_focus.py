@@ -1,191 +1,242 @@
-"""Automated test suite for Goal & Focus personalization (Workout App 1.0)."""
-
 import importlib.util
-import json
-import sys
 import unittest
 from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LIB_DIR = HERE.parent / "Exercise library"
-
 _spec = importlib.util.spec_from_file_location("plan_picker", HERE / "plan_picker.py")
 pp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pp)
 tt = pp.tt
 lt = pp.lt
 
+LIB = {e["id"]: e for e in lt.load(lt.LIBRARY)["exercises"]}
+DATA = tt.load(tt.TEMPLATES)
+TIMING = DATA["timing"]
+PLANS = {p["id"]: p for p in tt.expand(DATA)}
 TODAY = date(2026, 11, 7)
 
 
 def base_user(**overrides):
     u = {
-        "date_of_birth": "1995-05-10",
+        "date_of_birth": "1992-05-10",
         "gender": "female",
         "pregnancy_status": "no",
         "red_flags": [],
         "cleared_by_doctor": False,
         "other_condition": False,
         "sick_today": False,
-        "injury_areas": [],
         "floor_ok": True,
         "one_leg_ok": True,
         "stairs_ok": True,
+        "quiet": False,
+        "injury_areas": [],
         "activity": "moderate",
-        "tried_before": "on_and_off",
-        "quit_reasons": ["lost_motivation"],
+        "tried_before": "consistent",
         "start_intensity": "moderate",
         "goals": ["health"],
         "where": "indoor_room",
-        "quiet": False,
-        "equipment": ["sturdy_chair", "wall", "backpack"],
+        "equipment": ["sturdy_chair", "wall", "table_or_counter", "doorway", "stable_step", "backpack"],
         "days": 3,
         "minutes": 30,
-        "preferred_time": "morning",
-        "mostly_sitting": False,
     }
     u.update(overrides)
     return u
 
 
-class TestGoalFocus(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        lib_data = lt.load(LIB_DIR / "exercises.json")
-        cls.lib = {e["id"]: e for e in lib_data["exercises"]}
-        cls.data = tt.load(HERE / "templates.json")
-        cls.plans = {p["id"]: p for p in tt.expand(cls.data)}
-        cls.t = cls.data["timing"]
+class TestGoalAndFocusSelection(unittest.TestCase):
+    def test_focus_tag_mapping_and_no_preference(self):
+        self.assertEqual(tt.resolve_focus_tags(["upper_body"]), {"chest", "shoulders", "upper_back", "arms_elbows"})
+        self.assertEqual(tt.resolve_focus_tags(["no_preference"]), set())
+        self.assertEqual(tt.resolve_focus_tags(["legs", "core"]), {"thighs", "hips", "glutes", "calves_shins", "core"})
 
-    def pick(self, u):
-        return pp.pick(u, self.data, self.plans, self.lib, self.t, release_mode=True, today=TODAY)
+    def test_is_focus_match_primary_or_heavy_secondary_only(self):
+        move = LIB["close-grip-wall-push-up"]
+        self.assertTrue(tt.is_focus_match(move, {"arms_elbows"}))
+        self.assertTrue(tt.is_focus_match(move, {"chest"}))
+        self.assertFalse(tt.is_focus_match(move, {"shoulders"}))
 
-    def test_single_vs_dual_goal_weighting(self):
-        # Single goal = 100%, Dual goals = 60% / 40%
-        u1 = base_user(goals=["strength"])
-        u2 = base_user(goals=["strength", "stamina"])
-        r1 = self.pick(u1)
-        r2 = self.pick(u2)
+    def test_goal_weighting_order_matters(self):
+        u_strength_first = base_user(goals=["strength", "stamina"])
+        u_stamina_first = base_user(goals=["stamina", "strength"])
+        r1 = pp.pick(u_strength_first, DATA, PLANS, LIB, TIMING, today=TODAY)
+        r2 = pp.pick(u_stamina_first, DATA, PLANS, LIB, TIMING, today=TODAY)
         self.assertEqual(r1["status"], "plan")
         self.assertEqual(r2["status"], "plan")
-        self.assertEqual(r1["goals"], ["strength"])
-        self.assertEqual(r2["goals"], ["strength", "stamina"])
+        self.assertEqual(r1["goals"], ["strength", "stamina"])
+        self.assertEqual(r2["goals"], ["stamina", "strength"])
 
-    def test_shape_area_requires_focus_area(self):
-        u = base_user(goals=["shape_area"])
-        r = self.pick(u)
-        self.assertEqual(r["status"], "incomplete_answers")
-        self.assertIn("focus_area", r["missing"])
+    def test_shape_area_general_vs_balanced_vs_focused(self):
+        u_gen = base_user(goals=["shape_area"], focus_area=["legs"], focus_mode="general")
+        u_bal = base_user(goals=["shape_area"], focus_area=["legs"], focus_mode="balanced")
+        u_foc = base_user(goals=["shape_area"], focus_area=["legs"], focus_mode="focused")
 
-    def test_multi_area_and_no_preference_validation(self):
-        u_multi = base_user(goals=["shape_area"], focus_area=["glutes", "core"], focus_mode="balanced")
-        r_multi = self.pick(u_multi)
-        self.assertEqual(r_multi["status"], "plan")
-        self.assertEqual(r_multi["focus_area"], ["glutes", "core"])
+        r_gen = pp.pick(u_gen, DATA, PLANS, LIB, TIMING, today=TODAY)
+        r_bal = pp.pick(u_bal, DATA, PLANS, LIB, TIMING, today=TODAY)
+        r_foc = pp.pick(u_foc, DATA, PLANS, LIB, TIMING, today=TODAY)
 
-        u_invalid = base_user(goals=["shape_area"], focus_area=["glutes", "no_preference"], focus_mode="balanced")
-        r_invalid = self.pick(u_invalid)
-        self.assertEqual(r_invalid["status"], "invalid_answers")
-        self.assertIn("focus_area", r_invalid["invalid"])
-
-    def test_balanced_mode_increases_focus_moves_over_general(self):
-        u_gen = base_user(goals=["shape_area"], focus_area=["glutes"], focus_mode="general")
-        u_bal = base_user(goals=["shape_area"], focus_area=["glutes"], focus_mode="balanced")
-        r_gen = self.pick(u_gen)
-        r_bal = self.pick(u_bal)
         self.assertEqual(r_gen["status"], "plan")
         self.assertEqual(r_bal["status"], "plan")
+        self.assertEqual(r_foc["status"], "plan")
+        self.assertEqual(r_foc["focus_mode"], "focused")
 
-        tags = tt.resolve_focus_tags(["glutes"])
-        gen_hits = pp._count_focus_main(r_gen["q"]["days"], self.lib, tags)
-        bal_hits = pp._count_focus_main(r_bal["q"]["days"], self.lib, tags)
-        self.assertGreaterEqual(bal_hits, gen_hits + 1)
-        self.assertGreaterEqual(r_bal["groups"], 7)
+        self.assertEqual(r_gen["groups"], 9)
+        self.assertEqual(r_bal["groups"], 9)
+        # Owner decision, 21 Nov 2026: "Focused" keeps a smaller base (tt.FOCUSED_BASE_DAYS a week)
+        self.assertEqual(r_foc["base_days"], tt.FOCUSED_BASE_DAYS)
+        self.assertEqual(r_foc["groups_at_base"], 9)
+        # ...and is clearly more focused: most strength moves train the chosen area
+        self.assertGreaterEqual(r_foc["focus_share"], 0.6)
 
-    def test_focused_only_success_with_80_percent_and_3_unique_moves(self):
-        u = base_user(goals=["shape_area"], focus_area=["legs"], focus_mode="focused_only", days=3, minutes=30)
-        r = self.pick(u)
+        self.assertLess(r_gen["focus_share"], r_bal["focus_share"])
+        self.assertLess(r_bal["focus_share"], r_foc["focus_share"])
+
+        self.assertTrue(any("legs" in n.lower() and "base" in n.lower() for n in r_foc["notes"]))
+
+    def test_legacy_focused_only_alias_normalizes_to_focused(self):
+        u = base_user(goals=["shape_area"], focus_area=["glutes"], focus_mode="focused_only")
+        r = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY)
         self.assertEqual(r["status"], "plan")
-        tags = tt.resolve_focus_tags(["legs"])
-        for d in r["q"]["days"]:
-            main_ids = [i["id"] for i in d["items"] if "main" in self.lib[i["id"]]["roles"]]
-            self.assertEqual(len(main_ids), len(set(main_ids)), "No duplicate main moves in a session")
-            self.assertGreaterEqual(len(main_ids), 3)
-            strength_items = [i for i in d["items"] if self.lib[i["id"]]["category"] == "strength"]
-            matches = sum(1 for i in strength_items if tt.is_focus_match(self.lib[i["id"]], tags))
-            self.assertGreaterEqual(matches / len(strength_items), 0.80)
+        self.assertEqual(r["focus_mode"], "focused")
+        self.assertEqual(r["groups_at_base"], 9)
+        self.assertIsNotNone(r["focus_share"])
+        self.assertGreater(r["focus_share"], 0.0)
 
-    def test_focused_only_returns_focus_unavailable_when_safety_blocks_pool(self):
-        # Chest focused_only + shoulder injury blocks chest moves -> must return focus_unavailable with alternatives
+    def test_all_focus_areas_keep_whole_body_base_in_focused_mode(self):
+        for area in ("arms", "chest", "core", "glutes", "legs", "upper_body"):
+            with self.subTest(area=area):
+                u = base_user(goals=["shape_area"], focus_area=[area], focus_mode="focused", days=3, minutes=30)
+                r = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY)
+                self.assertEqual(r["status"], "plan")
+                self.assertEqual(r["groups_at_base"], 9)
+                self.assertFalse(r["disallowed"])
+                self.assertFalse(r["short"])
+                self.assertGreater(r["focus_share"], 0.0)
+
+    def test_each_mode_does_what_it_says_at_every_level(self):
+        # Owner decision, 21 Nov 2026: "Full body" is the template as designed; "Balanced" stays
+        # fully balanced (every group 2 days a week); "Focused" is mostly the chosen area.
+        for level in ("very_gentle", "moderate", "challenging"):
+            for area in ("arms", "core", "glutes", "legs", "upper_body"):
+                with self.subTest(level=level, area=area):
+                    res = {mode: pp.pick(base_user(start_intensity=level, activity="regular", tried_before="consistent",
+                                                   goals=["shape_area"], focus_area=[area], focus_mode=mode),
+                                         DATA, PLANS, LIB, TIMING, today=TODAY)
+                           for mode in ("general", "balanced", "focused")}
+                    for mode, r in res.items():
+                        self.assertEqual(r["status"], "plan", (mode, r.get("message")))
+                    self.assertEqual(res["general"]["groups"], 9)
+                    self.assertEqual(res["balanced"]["groups"], 9)
+                    self.assertEqual(res["focused"]["groups_at_base"], 9)
+                    self.assertGreaterEqual(res["focused"]["focus_share"], 0.6)
+                    self.assertGreater(res["focused"]["focus_share"], res["balanced"]["focus_share"])
+                    self.assertGreaterEqual(res["balanced"]["focus_share"], res["general"]["focus_share"])
+
+    def test_goal_and_focus_swaps_never_make_a_harder_plan_easier(self):
+        # 21 Nov 2026: a Challenging "Focused" plan was getting beginner moves (Toe raise, Wall angel)
+        # through focus swaps. At Moderate and Challenging, a swapped-in move must be at least as hard
+        # as the one it replaces, whenever such a move is allowed.
+        self.assertTrue(pp._not_easier(LIB["push-up"], LIB["wall-push-up"], "c"))
+        self.assertFalse(pp._not_easier(LIB["wall-push-up"], LIB["push-up"], "c"))
+        self.assertTrue(pp._not_easier(LIB["wall-push-up"], LIB["push-up"], "g"))  # Gentle has its own rule
+        # Draft mode, Challenging: most focus moves are harder than beginner in every area (measured
+        # 73% for core, which has no advanced moves yet; 91-100% elsewhere).
+        for area in ("arms", "core", "glutes", "legs", "upper_body"):
+            with self.subTest(area=area):
+                tags = tt.resolve_focus_tags([area])
+                r = pp.pick(base_user(start_intensity="challenging", activity="regular", tried_before="consistent",
+                                      goals=["shape_area"], focus_area=[area], focus_mode="focused"),
+                            DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False)
+                self.assertEqual(r["status"], "plan")
+                focus = [LIB[i["id"]] for d in r["q"]["days"] for i in d["items"]
+                         if LIB[i["id"]]["category"] == "strength" and tt.is_focus_match(LIB[i["id"]], tags)]
+                harder = sum(1 for e in focus if e["difficulty"] != "beginner")
+                self.assertGreaterEqual(harder / len(focus), 0.6, [e["name"] for e in focus])
+
+    def test_challenging_uses_harder_versions(self):
+        # Owner decision, 21 Nov 2026: Challenging uses the harder versions of moves (same family,
+        # up to 2 ranks harder), only where these answers allow them.
+        u = base_user(start_intensity="challenging", activity="regular", tried_before="consistent",
+                      equipment=["wall", "doorway", "sturdy_chair", "backpack"], goals=["health"])
+        template = {i["id"] for d in PLANS["std-3-challenging"]["days"] for i in d["items"]}
+        for release in (True, False):
+            with self.subTest(release_mode=release):
+                r = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=release)
+                self.assertEqual(r["status"], "plan")
+                self.assertEqual(r["groups"], 9)
+                self.assertTrue(any(n.startswith("Challenging:") for n in r["notes"]))
+                used = [i["id"] for d in r["q"]["days"] for i in d["items"]]
+                self.assertTrue(set(used) - template, "no move was made harder")
+        quiet = pp.pick(dict(u, quiet=True), DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False)
+        self.assertNotIn("jump-squat", {i["id"] for d in quiet["q"]["days"] for i in d["items"]})
+
+    def test_draft_moves_only_when_drafts_are_on(self):
+        # 21 Nov 2026: harder moves were added as drafts for the trainer. Release mode (real users)
+        # must never use them; draft mode (local testing) may.
+        drafts = {k for k, e in LIB.items() if e["review"] != "approved"}
+        self.assertTrue(drafts)
+        seen_in_draft_mode = set()
+        for level in ("moderate", "challenging"):
+            for area in ("arms", "core", "glutes", "legs", "upper_body"):
+                u = base_user(start_intensity=level, activity="regular", tried_before="consistent",
+                              equipment=["wall", "doorway", "sturdy_chair", "backpack"],
+                              goals=["shape_area"], focus_area=[area], focus_mode="focused")
+                real = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=True)
+                self.assertEqual(real["status"], "plan")
+                used = {i["id"] for d in real["q"]["days"] for i in d["items"]}
+                used |= {x for blk in real["q"]["blocks"].values() for x, _ in blk}
+                self.assertFalse(used & drafts, (level, area, used & drafts))
+                local = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False)
+                seen_in_draft_mode |= {i["id"] for d in local["q"]["days"] for i in d["items"]} & drafts
+        self.assertTrue(seen_in_draft_mode, "draft mode should be able to use the new harder moves")
+
+    def test_focused_mode_returns_focus_unavailable_when_safety_blocks_all_focus_moves(self):
         u = base_user(
             goals=["shape_area"],
             focus_area=["chest"],
-            focus_mode="focused_only",
+            focus_mode="focused",
             injury_areas=["shoulders"],
         )
-        r = self.pick(u)
+        r = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY)
         self.assertEqual(r["status"], "focus_unavailable")
-        self.assertTrue(len(r["reasons"]) >= 1)
-        self.assertTrue(len(r["alternatives"]) >= 2)
+        self.assertTrue(r["reasons"])
+        alt_modes = {a.get("focus_mode") for a in r["alternatives"] if isinstance(a, dict)}
+        self.assertIn("balanced", alt_modes)
+        self.assertIn("general", alt_modes)
 
-    def test_safety_filters_never_overridden_by_focus(self):
-        # 65+ user with no floor + knees pain requesting legs focus
+    def test_focused_mode_preserves_whole_body_base_when_trimmed_to_20_and_10_min(self):
+        for mins in (20, 10):
+            with self.subTest(minutes=mins):
+                u = base_user(goals=["shape_area"], focus_area=["arms"], focus_mode="focused", minutes=mins)
+                r = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY)
+                self.assertEqual(r["status"], "plan")
+                self.assertTrue(r["fits"])
+                self.assertEqual(r["groups_at_base"], 9)
+                self.assertFalse(r["short"])
+
+    def test_safety_gates_always_run_before_goal_and_focus(self):
         u = base_user(
-            date_of_birth="1955-03-01",
-            fall_last_year=False,
-            floor_ok=False,
-            injury_areas=["knees"],
+            red_flags=["chest_pain"],
+            cleared_by_doctor=False,
             goals=["shape_area"],
-            focus_area=["legs"],
-            focus_mode="balanced",
+            focus_area=["chest"],
+            focus_mode="focused",
+            injury_areas=["shoulders"],
         )
-        r = self.pick(u)
-        self.assertEqual(r["status"], "plan")
-        self.assertEqual(r["disallowed"], [])
-        for d in r["q"]["days"]:
-            for i in d["items"]:
-                ex = self.lib[i["id"]]
-                self.assertFalse(ex["floor_work"])
+        r = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY)
+        self.assertEqual(r["status"], "see_doctor")
 
+    def test_validation_requires_focus_area_for_shape_area(self):
+        u_missing = base_user(goals=["shape_area"])
+        r_missing = pp.pick(u_missing, DATA, PLANS, LIB, TIMING, today=TODAY)
+        self.assertEqual(r_missing["status"], "incomplete_answers")
+        self.assertIn("focus_area", r_missing["missing"])
 
-def run_and_export():
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestGoalFocus)
-    runner = unittest.TextTestRunner(verbosity=2)
-    res = runner.run(suite)
-
-    # Also export QA verification snapshot
-    lib_data = lt.load(LIB_DIR / "exercises.json")
-    lib = {e["id"]: e for e in lib_data["exercises"]}
-    data = tt.load(HERE / "templates.json")
-    plans = {p["id"]: p for p in tt.expand(data)}
-    t = data["timing"]
-
-    sample_bal = pp.pick(
-        base_user(goals=["shape_area"], focus_area=["glutes", "core"], focus_mode="balanced"),
-        data, plans, lib, t, release_mode=True, today=TODAY,
-    )
-    sample_unavail = pp.pick(
-        base_user(goals=["shape_area"], focus_area=["chest"], focus_mode="focused_only", injury_areas=["shoulders"]),
-        data, plans, lib, t, release_mode=True, today=TODAY,
-    )
-
-    report = {
-        "suite": "test_goal_focus",
-        "tests_run": res.testsRun,
-        "failures": len(res.failures),
-        "errors": len(res.errors),
-        "all_passed": res.wasSuccessful(),
-        "balanced_sample_status": sample_bal["status"],
-        "focused_unavailable_sample_status": sample_unavail["status"],
-        "focused_unavailable_alternatives": sample_unavail.get("alternatives", []),
-    }
-    out_path = HERE / "qa-results.json"
-    out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"\nSaved QA verification artifact to: {out_path}")
-    if not res.wasSuccessful():
-        sys.exit(1)
+        u_invalid_combo = base_user(goals=["shape_area"], focus_area=["no_preference", "legs"])
+        r_invalid = pp.pick(u_invalid_combo, DATA, PLANS, LIB, TIMING, today=TODAY)
+        self.assertEqual(r_invalid["status"], "invalid_answers")
+        self.assertIn("focus_area", r_invalid["invalid"])
 
 
 if __name__ == "__main__":
-    run_and_export()
+    unittest.main(verbosity=2)

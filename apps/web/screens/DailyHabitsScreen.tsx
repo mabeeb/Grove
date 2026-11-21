@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
 import { PLAN_CACHE_KEY } from '../utils/planEngine';
+import { useUser } from '../utils/UserContext';
 
 const OptionGroup = ({ label, options, selected, onSelect }: any) => (
   <View style={styles.questionBlock}>
@@ -20,9 +21,12 @@ const OptionGroup = ({ label, options, selected, onSelect }: any) => (
 );
 
 export default function DailyHabitsScreen({ navigation }: any) {
+  const { registerUser } = useUser();
   const [mostlySitting, setMostlySitting] = useState('mostly_sitting');
   const [sleepHours, setSleepHours] = useState('6-8');
   const [sleepQuality, setSleepQuality] = useState('ok');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleFinishOnboarding = async () => {
     const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
@@ -33,18 +37,28 @@ export default function DailyHabitsScreen({ navigation }: any) {
       sleep_quality: sleepQuality,
     };
 
-    await saveData(STORAGE_KEYS.USER_ANSWERS, updatedAnswers);
-    await saveData(PLAN_CACHE_KEY, null);
+    setLoading(true);
+    setError('');
 
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Home' }],
-    });
+    try {
+      await registerUser(updatedAnswers);
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Home' }],
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to generate plan. Please try again.');
+      console.error('Plan generation failed:', e);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Daily habits</Text>
+
+      {error && <Text style={styles.errorText}>{error}</Text>}
 
       <OptionGroup 
         label="Is your day mostly sitting, or mostly on your feet?" 
@@ -75,8 +89,8 @@ export default function DailyHabitsScreen({ navigation }: any) {
         selected={sleepQuality} onSelect={setSleepQuality} 
       />
 
-      <TouchableOpacity style={styles.nextButton} onPress={handleFinishOnboarding}>
-        <Text style={styles.nextButtonText}>Complete Questionnaire</Text>
+      <TouchableOpacity style={[styles.nextButton, loading && styles.disabled]} onPress={handleFinishOnboarding} disabled={loading}>
+        <Text style={styles.nextButtonText}>{loading ? 'Generating Plan...' : 'Complete Questionnaire'}</Text>
       </TouchableOpacity>
       <View style={{ height: 40 }} />
     </ScrollView>
@@ -95,4 +109,6 @@ const styles = StyleSheet.create({
   selectedText: { color: '#ffffff', fontWeight: 'bold' },
   nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 10 },
   nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
+  disabled: { opacity: 0.6 },
+  errorText: { color: '#c93b2b', fontSize: 14, marginBottom: 15, fontWeight: '500', textAlign: 'center' },
 });

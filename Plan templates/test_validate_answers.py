@@ -197,16 +197,16 @@ class TestUnder13WinsEvenWithMissingAnswers(unittest.TestCase):
 # 8. Every user in test_users.json keeps the same status and plan_id
 # ---------------------------------------------------------------------------
 EXPECTED = {
-    "baseline-adult-10m":    ("plan",       "std-4-moderate"),
+    "baseline-adult-10m":    ("plan",       "std-4-moderate"),  # fits with up to 5 extra minutes (21 Nov 2026)
     "adult-reference":       ("plan",       "std-4-moderate"),
-    "shy-19":                ("plan",       "std-3-gentle"),
+    "shy-19":                ("plan",       "std-3-moderate"),  # chose Moderate (owner decision 21 Nov 2026)
     "older-67":              ("plan",       "older-3-gentle"),
     "teen-15":               ("plan",       "std-4-challenging"),
     "pregnant-28":           ("plan",       "std-3-moderate"),
     "chest-pain-35":         ("see_doctor", None),
     "chest-pain-35-cleared": ("plan",       "std-3-gentle"),
     "frail-82":              ("plan",       "older-2-gentle"),
-    "busy-student":          ("plan",       "std-3-gentle"),
+    "busy-student":          ("plan",       "std-3-moderate"),  # chose Moderate (owner decision 21 Nov 2026)
 }
 
 

@@ -33,9 +33,9 @@ const FOCUS_MODES = [
     desc: 'Keeps full-body coverage while prioritizing your selected areas.',
   },
   {
-    id: 'focused_only',
-    label: 'Focused-only',
-    desc: 'At least 80% of main exercises target your selected areas (minimum 3 safe moves/session).',
+    id: 'focused',
+    label: 'Focused (with whole-body base)',
+    desc: 'Focuses most strength moves on your chosen area while keeping a small whole-body base across all muscle groups.',
   },
 ];
 
@@ -68,7 +68,9 @@ export default function YourGoalScreen({ navigation }: any) {
       if (normalizedAreas.length > 0) {
         setFocusAreas(normalizedAreas);
       }
-      if (typeof existing.focus_mode === 'string' && ['general', 'balanced', 'focused_only'].includes(existing.focus_mode)) {
+      if (existing.focus_mode === 'focused' || existing.focus_mode === 'focused_only') {
+        setFocusMode('focused');
+      } else if (existing.focus_mode === 'general' || existing.focus_mode === 'balanced') {
         setFocusMode(existing.focus_mode);
       }
     })();

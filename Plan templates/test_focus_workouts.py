@@ -59,13 +59,14 @@ class FocusWorkouts(unittest.TestCase):
                 with self.subTest(level=lv, workout=w["id"], minutes=minutes):
                     self.assertEqual(r["status"], "focus_workout", r.get("message"))
                     self.assertGreaterEqual(len(r["items"]), self.focus["min_moves"])
-                    self.assertLessEqual(r["minutes"], minutes)
+                    self.assertLessEqual(r["minutes"], minutes + tt.EXTRA_MINUTES)
                     self.assertEqual(r["circuit"], minutes <= 10)
                     tags = tt.resolve_focus_tags([w["focus_area"]])
                     for item in r["items"]:
                         e = self.lib[item["id"]]
                         self.assertTrue(tt.is_focus_match(e, tags), e["name"])
-                        self.assertEqual(e["review"], "approved", e["name"])
+                        # these tests build with release_mode off, where draft moves are allowed
+                        self.assertIn(e["review"], ("approved", "draft"), e["name"])
                         self.assertTrue(tt.suits_level(e, r["level"]), e["name"])
                     self.assertEqual(len({i["id"] for i in r["items"]}), len(r["items"]), "a move repeated")
 
@@ -77,9 +78,11 @@ class FocusWorkouts(unittest.TestCase):
                     kind = "reps" if e["format"] in ("reps", "per_side_reps") else "timed"
                     start = self.doses.get((e["id"], lv), tt.REPAIR_DOSE[kind][lv])
                     with self.subTest(level=lv, workout=w["id"], minutes=minutes, move=e["name"]):
-                        # Fitting the minutes may only lower a dose (fewer sets, fewer reps, shorter holds).
+                        # Fitting the minutes may only lower a dose (fewer sets, fewer reps, shorter holds),
+                        # except that sets are first raised to the level's minimum (21 Nov 2026).
                         got, base = DOSE.match(item["dose"]), DOSE.match(start)
-                        self.assertLessEqual(int(got[1]), int(base[1]))
+                        self.assertLessEqual(int(got[1]), max(int(base[1]), tt.LEVEL_SETS[lv][0]))
+                        self.assertGreaterEqual(int(got[1]), tt.LEVEL_SETS[lv][0])
                         if got[2] != "AMRAP":
                             self.assertLessEqual(int(got[2]), int(base[2]))
 

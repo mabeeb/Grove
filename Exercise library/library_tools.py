@@ -42,8 +42,7 @@ ENUMS = {
 }
 ROLES = {"warmup", "main", "cooldown"}
 WEIGHTS = {"light", "medium", "heavy"}
-EQUIPMENT = {"wall", "table_or_counter", "sturdy_chair", "stable_step", "backpack",
-             "backpack_or_bottles", "doorway"}
+EQUIPMENT = {"wall", "table_or_counter", "sturdy_chair", "stable_step", "backpack", "doorway"}
 FLOOR_POSITIONS = {"plank", "kneeling", "all_fours", "face_down", "on_back", "side_lying"}
 # 11 Nov 2026: wall and doorway are choices on the equipment question, so like every other
 # item they are used only when the person ticks them. Nothing is assumed any more.
@@ -210,18 +209,12 @@ def mode_for(e, p):
     have = p.get("equipment")  # None = not filtered; otherwise the items the user has
     if have is not None:
         for item in set(e["equipment"]) - ALWAYS_AVAILABLE:
-            if item == "backpack_or_bottles":
-                if not ({"backpack", "bottles"} & have):
-                    return None
-            elif item not in have:
+            if item not in have:
                 return None
     have = p.get("equipment")  # None = not filtered; otherwise the items the user has
     if have is not None:
         for item in set(e["equipment"]) - ALWAYS_AVAILABLE:
-            if item == "backpack_or_bottles":
-                if not ({"backpack", "bottles"} & have):
-                    return None
-            elif item not in have:
+            if item not in have:
                 return None
     for area, level in p.get("avoid", {}).items():
         if area in e["primary"]:

@@ -88,10 +88,11 @@ def dose_for(e, level, doses):
     return tt.REPAIR_DOSE[kind][level]
 
 
-def candidates(target_tags, eff, level, lib):
-    """Approved strength moves for the area that this person may do at this level, in the fixed order."""
+def candidates(target_tags, eff, level, lib, allow_drafts=False):
+    """Approved strength moves for the area that this person may do at this level, in the fixed order.
+    Draft moves (waiting for the trainer) only when allow_drafts is set (release_mode off)."""
     out = [e for e in lib.values()
-           if e["category"] == "strength" and e.get("review") == "approved"
+           if e["category"] == "strength" and (e.get("review") == "approved" or allow_drafts)
            and tt.is_focus_match(e, target_tags) and lt.mode_for(e, eff) and tt.suits_level(e, level)]
     out.sort(key=lambda e: (not (set(e["primary"]) & target_tags),
                             DIFFICULTY_FIRST[level].get(e["difficulty"], 9),
@@ -159,7 +160,7 @@ def build(u, workout_id, minutes, data, plans, lib, t, focus=None, *, today=None
     eff = tt.effective_profile({"design": {"family": family}}, prof)
 
     target_tags = tt.resolve_focus_tags([w["focus_area"]])
-    pool = candidates(target_tags, eff, level, lib)
+    pool = candidates(target_tags, eff, level, lib, allow_drafts=not release_mode)
     if len(pool) < focus["min_moves"]:
         return dict(status="focus_unavailable", workout_id=workout_id, level=level,
                     message=_unavailable_reason(w, pool, target_tags, eff, prof, level, lib),
@@ -190,7 +191,9 @@ def build(u, workout_id, minutes, data, plans, lib, t, focus=None, *, today=None
             session["items"].pop()
             break
 
-    q, log, fits, longest = tt.trim_plan(q, minutes, data, lib, t, profile=eff)
+    tt.apply_level_sets(q, lib)  # same sets-per-level rule as the weekly plan (21 Nov 2026)
+    q, log, fits, longest = tt.trim_plan(q, minutes, data, lib, t, profile=eff, min_sets=tt.LEVEL_SETS[level][0],
+                                         extra=tt.EXTRA_MINUTES)
     if not fits:
         return pp.result("time_fit_review_required", f"This workout couldn't be fitted into {minutes} minutes.",
                          workout_id=workout_id, level=level, longest=longest)
@@ -204,6 +207,10 @@ def build(u, workout_id, minutes, data, plans, lib, t, focus=None, *, today=None
                          "answers was still in it.", disallowed=sorted(set(disallowed)))
 
     notes = ["A one-off workout: it doesn't change your weekly plan or your level, and it doesn't earn points."]
+    took = tt.session_minutes(q, day, lib, t)
+    if took > minutes:
+        notes.append(f"This workout may take about {round(took - minutes)} extra minutes than the {minutes} minutes "
+                     "you chose, because of the exercises and sets in it.")
     if len(day["items"]) < 3 or tt.session_minutes(q, day, lib, t) < minutes - 5:
         notes.append(f"It's shorter than {minutes} minutes because only {len(day['items'])} moves for this area "
                      f"are safe for your answers at your level.")

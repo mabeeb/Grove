@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import OnboardingScreen from './screens/OnboardingScreen';
+import TeenConsentScreen from './screens/TeenConsentScreen';
 import HealthCheckScreen from './screens/HealthCheckScreen';
 import StartingPointScreen from './screens/StartingPointScreen';
 import YourGoalScreen from './screens/YourGoalScreen';
@@ -14,51 +15,33 @@ import WorkoutScreen from './screens/WorkoutScreen';
 import LibraryScreen from './screens/LibraryScreen';
 import ExerciseDetailScreen from './screens/ExerciseDetailScreen';
 import FocusWorkoutScreen from './screens/FocusWorkoutScreen';
-import { getData, saveData, STORAGE_KEYS } from './utils/storage';
-import { generatePlan } from './utils/planEngine';
+import { UserProvider, useUser } from './utils/UserContext';
+import type { UserAnswers } from './utils/planEngine';
 
 function HomeScreen({ navigation }: any) {
-  const [planResult, setPlanResult] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [nickname, setNickname] = useState('');
-
-  const loadUserPlan = async () => {
-    setLoading(true);
-    const answers = await getData(STORAGE_KEYS.USER_ANSWERS);
-    if (answers) {
-      setNickname(answers.nickname || 'Friend');
-      const generated = await generatePlan(answers);
-      setPlanResult(generated);
-    } else {
-      setPlanResult(null);
-    }
-    setLoading(false);
-  };
+  const { plan, loading, answers, saveAnswers, regeneratePlan, clearError } = useUser();
+  const planResult = plan;
 
   const handleDoctorClearance = async () => {
-    const answers = await getData(STORAGE_KEYS.USER_ANSWERS);
-    if (answers) {
-      const updated = { ...answers, cleared_by_doctor: true };
-      await saveData(STORAGE_KEYS.USER_ANSWERS, updated);
-      await loadUserPlan();
-    }
-  };
-
-  const handleSwitchFocusAlternative = async (nextMode?: string, nextArea?: string[]) => {
-    const answers = await getData(STORAGE_KEYS.USER_ANSWERS);
     if (!answers) return;
-    const updated = {
-      ...answers,
-      ...(nextMode ? { focus_mode: nextMode } : {}),
-      ...(nextArea ? { focus_area: nextArea } : {}),
-    };
-    await saveData(STORAGE_KEYS.USER_ANSWERS, updated);
-    await loadUserPlan();
+    const updated: UserAnswers = { ...answers, cleared_by_doctor: true };
+    await saveAnswers(updated);
+    await regeneratePlan(updated);
   };
 
+  const handleSwitchFocusAlternative = async (nextMode?: 'general' | 'balanced' | 'focused', nextArea?: string[]) => {
+    if (!answers) return;
+    const updated: UserAnswers = { ...answers };
+    if (nextMode) updated.focus_mode = nextMode;
+    if (nextArea) updated.focus_area = nextArea;
+    await saveAnswers(updated);
+    await regeneratePlan(updated);
+  };
+
+  // Reload on focus
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
-      loadUserPlan();
+      // Data is already in context, but we can refresh if needed
     });
     return unsubscribe;
   }, [navigation]);
@@ -71,7 +54,7 @@ function HomeScreen({ navigation }: any) {
         <ActivityIndicator size="large" color="#006400" style={{ marginTop: 80 }} />
       ) : planResult && planResult.status === 'plan' ? (
         <View style={styles.planCard}>
-          <Text style={styles.welcome}>Welcome back, {nickname}!</Text>
+          <Text style={styles.welcome}>Welcome back, {answers?.nickname || 'Friend'}!</Text>
           <Text style={styles.planHeader}>Your Personalized Weekly Plan</Text>
 
           <View style={styles.badgeRow}>
@@ -91,7 +74,9 @@ function HomeScreen({ navigation }: any) {
             )}
           </View>
 
-          <Text style={styles.summaryText}>{planResult.summary}</Text>
+          <Text style={styles.summaryText}>
+            {planResult.why?.join(' · ') || planResult.notes?.[0] || 'Your personalized plan is ready.'}
+          </Text>
 
           <TouchableOpacity
             style={styles.startButton}
@@ -106,7 +91,7 @@ function HomeScreen({ navigation }: any) {
           </TouchableOpacity>
 
           <Text style={styles.sectionTitle}>This Week's Sessions:</Text>
-          {planResult.schedule.map((day: any, index: number) => (
+          {planResult.schedule?.map((day: any, index: number) => (
             <View key={index} style={styles.sessionBlock}>
               <View style={styles.sessionRow}>
                 <Text style={styles.sessionText}>
@@ -141,7 +126,7 @@ function HomeScreen({ navigation }: any) {
         </View>
       ) : planResult && planResult.status === 'focus_unavailable' ? (
         <View style={styles.planCard}>
-          <Text style={styles.welcome}>Hello, {nickname || 'Friend'}</Text>
+          <Text style={styles.welcome}>Hello, {answers?.nickname || 'Friend'}</Text>
           <View style={styles.focusBox}>
             <Text style={styles.focusTitle}>Focused-Only Plan Unavailable</Text>
             <Text style={styles.gateMessage}>{planResult.message}</Text>
@@ -178,7 +163,7 @@ function HomeScreen({ navigation }: any) {
         </View>
       ) : planResult ? (
         <View style={styles.planCard}>
-          <Text style={styles.welcome}>Hello, {nickname || 'Friend'}</Text>
+          <Text style={styles.welcome}>Hello, {answers?.nickname || 'Friend'}</Text>
           <View style={styles.gateBox}>
             <Text style={styles.gateTitle}>Plan Locked ({planResult.status.replace(/_/g, ' ')})</Text>
             <Text style={styles.gateMessage}>{planResult.message}</Text>
@@ -228,11 +213,15 @@ function HomeScreen({ navigation }: any) {
 const Stack = createNativeStackNavigator();
 
 export default function App() {
+  // Every screen that calls useUser() (Home, Check-in, the offline queue) must sit inside
+  // UserProvider, or it throws "useUser must be used within a UserProvider" and the page is blank.
   return (
+    <UserProvider>
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Home">
         <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Today' }} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ title: 'About You' }} />
+        <Stack.Screen name="TeenConsent" component={TeenConsentScreen} options={{ title: 'Parent/Guardian Consent' }} />
         <Stack.Screen name="HealthCheck" component={HealthCheckScreen} options={{ title: 'Health Check' }} />
         <Stack.Screen name="StartingPoint" component={StartingPointScreen} options={{ title: 'Starting Point' }} />
         <Stack.Screen name="YourGoal" component={YourGoalScreen} options={{ title: 'Your Goal' }} />
@@ -245,6 +234,7 @@ export default function App() {
         <Stack.Screen name="FocusWorkout" component={FocusWorkoutScreen} options={{ title: 'Focus Workout' }} />
       </Stack.Navigator>
     </NavigationContainer>
+    </UserProvider>
   );
 }
 

@@ -44,22 +44,27 @@ The **65+ family** is seated and supported, with no floor work, and every sessio
 
 ## 3. Starting level
 
-The lowest of these wins:
+**Owner decision, 21 Nov 2026: the level the person chooses (3.7, "How hard do you want to start?") is the level they get.** Experienced people must not be held to easy workouts. Activity (3.1), experience (3.5) and quit reasons (3.6) no longer lower or raise it. (Before, the lowest of activity, experience, the chosen intensity and the stairs check won, so most people got Gentle.)
 
-| Answer | Gentle | Moderate | Challenging |
-| --- | --- | --- | --- |
-| Activity (3.1) | barely, light | moderate | regular |
-| Stairs check (3.2) | No | n/a | n/a |
-| Experience (3.5) | never | tried and stopped, on and off | consistent |
-| Chosen intensity (3.7) | very gentle | moderate | challenging |
-| Age | n/a | 65+ is capped here | n/a |
+Only these safety limits can lower the chosen level, and each one is explained in the plan's "why" lines. **Pending the trainer's review:**
 
-Then these adjust it, in this order:
-
-1. **Pregnancy or after birth:** regular exercise before pregnancy keeps her usual level; none or light starts Gentle (decision 2).
-2. **Cleared after a red flag:** Gentle (audit rule 5).
-3. **Quit because it was too hard:** one level lower. **Too easy:** one level higher.
+1. **Stairs check (3.2) answered No:** Gentle.
+2. **Pregnancy or after birth:** regular exercise before pregnancy keeps the chosen level; none or light starts Gentle (decision 2).
+3. **Cleared after a red flag:** Gentle (audit rule 5).
 4. **Ongoing condition or medication:** one level gentler.
+5. **Age 65+:** Moderate at most.
+
+(A "beginner guard", inactive beginners choosing Challenging start at Moderate, was added and then removed on 21 Nov 2026: owner decision.)
+
+**Goal and focus swaps never make a plan easier:** at Moderate and Challenging, a move swapped in for a goal or focus is at least as hard as the one it replaces, when such a move is allowed (`plan_picker._not_easier`). Safety swaps (injury, equipment, space, noise) still pick the closest allowed move, which can be easier.
+
+**Challenging uses harder versions** (owner decision, 21 Nov 2026; pending the trainer's review): each strength move becomes the hardest version in its library family (`family` and `rank`, the "Make it harder" ladder) that these answers allow, at most 2 ranks above the template's pick, while every muscle group keeps 2 days a week (`plan_picker._use_harder_versions`). The plan's notes list what changed.
+
+**Draft moves** (`"review": "draft"`, 16 harder moves added 21 Nov 2026, listed in `Exercise library/Draft moves for review (21 Nov 2026).md`): in release mode the engine ignores every move that isn't approved, so real users never get one. Only a local test server (`WORKOUT_APP_DRAFTS=1`) uses them, and those plans say so.
+
+**When fitting the minutes cuts a lot** (more than 30% of the week's sets, above Gentle), the plan says which session length the level is built for (Gentle 10–20, Moderate 20–30, Challenging 30–45 minutes) and suggests more minutes or more days. It never suggests a lower level.
+
+Code: `plan_picker.starting_level()`; tests: `test_age_routing.py`.
 
 The historical `sore_or_hurt` quit reason is context only. It does not change the starting level or progression and does not automatically add stretching. Current health disclosures and the daily check-in determine applicable safety filters and adjustments.
 
@@ -116,6 +121,16 @@ Goals affect which already-eligible exercises are preferred; they never override
 | Lose body fat | Keep a balanced strength-and-cardio plan; do not add volume or promise a particular weight or body-fat result. |
 | Loosen up stiffness | Include gentle, reviewed mobility moves in the warm-up or cool-down when time permits; never stretch into pain. Pain follows the safety rules. |
 
+### Focus options for "Shape a specific area" (owner decision, 21 Nov 2026; pending the trainer's review)
+
+| Option (`focus_mode`) | What the plan does | Measured (3 days, 30 min) |
+| --- | --- | --- |
+| Full body (`general`) | The template as designed, at the chosen level, for the whole body. | 12–27% of strength moves on the area |
+| Balanced (`balanced`) | Stays fully balanced: every muscle group at least 2 days a week. A focus move only replaces a move that trains the same muscles. | 20–40% |
+| Focused (`focused`; old `focused_only` is read as this) | Mostly the chosen area. Every other muscle group keeps a very small base: at least `FOCUSED_BASE_DAYS` = 1 day a week. When time is trimmed, other moves go first. | 62–73% |
+
+Nothing adds exercises, sets or minutes: moves are swapped within the plan, using approved moves and doses. Code: `plan_picker.py` (`_refine_slots_for_goals`, `_adapt_slots_for_focused`), `template_tools.py` (`FOCUSED_BASE_DAYS`, `trim_step`); tests: `test_goal_focus.py`.
+
 Users may choose up to two goals. Apply both only within the existing plan and time limit; do not stack extra volume. If the goals compete, preserve the balanced plan and explain the trade-off rather than silently extending the workout.
 
 ### Aerobic ramp (provisional; reviewer approval required)
@@ -153,7 +168,11 @@ No session runs longer than the user's answer (decision 12). Cuts happen in this
 5. Cardio, down to 3 minutes
 6. Shorter sets: 2 fewer reps or 5 seconds off a hold (never under 6 reps or 15 seconds)
 
-Balance exercises are reduced but never dropped. **At 10 minutes** the session runs as a circuit: 15 seconds between exercises, 30 seconds between rounds, and a 1-minute warm-up and cool-down. If fitting removes more than 30% of the week's sets above Gentle, the app suggests a lower level or more days.
+Balance exercises are reduced but never dropped. **At 10 minutes** the session runs as a circuit: 15 seconds between exercises, 30 seconds between rounds, and a 1-minute warm-up and cool-down. If fitting removes more than 30% of the week's sets above Gentle, the app suggests more minutes or more days (never a lower level: the level is the person's choice).
+
+**Up to 5 extra minutes** (owner decision, 21 Nov 2026; replaces "no session runs longer" above): when a session's exercises, sets and rests need more than the chosen minutes, the session may run up to 5 minutes over (`template_tools.EXTRA_MINUTES`) instead of losing exercises. Cutting starts only past that. The plan says so first, for example "Some sessions may take a few minutes longer than the 20 minutes you chose… Mon about 24 min (never more than 5 extra minutes)", and the result has `chosen_minutes` and `extra_minutes` per day. Session times are always worked out from the exercises, sets and rests (section 10). If even 5 extra minutes isn't enough, the plan isn't released and the message names the shortest session, or the number of days, that works.
+
+**Minutes per day and circuit style** (owner decisions, 21 Nov 2026): see section 9, "Flexible options".
 
 ## 7. Week to week: progression
 
@@ -166,11 +185,24 @@ Feedback counts accumulate separately within the current step; they do not have 
 - **Too hard:** count toward 2. The second rating lowers the plan by one step at the next review. If an up-step and down-step are both pending, the Too-hard reduction takes priority. Go-lighter selections are recorded separately and do not count as Too-hard ratings; only explicit weekly-review answers count.
 - After any step change, reset all three counts. No review means no new feedback count.
 
-**Schedule:** hold each step for 3 regular weeks. Week 4 is easier (one set fewer per exercise, never below 1) and has no increase. The next step starts in week 5 if the progression criteria are met. Step 1 is the template; Step 2 adds 2 reps or 10 seconds per set; Step 3 adds a set to the main exercises. “Make it harder” cannot bypass the review counts or schedule. **Decided 11 Nov 2026 (rule B, replacing 9 Nov):** from week 4 on a step, once beginner lessons 1 and 3 are read, the user can pick harder versions of chosen exercises. The choice is saved as a pending request and starts only when the weekly review allows a step-up. That step-up is the harder version, never stacked with another increase, and two “Too hard” ratings still come first (`Home equipment and new features (9 Nov 2026).md`, section 5.1). **Gentle caps (11 Nov, pending your trainer):** at most 3 sets per exercise, fixed reps or seconds, never "max"; Step 2 and Step 3 increases are capped per exercise (`Decisions and pre-build (11 Nov 2026)/Gentle dose rules (trainer review).md`). Weighted exercises follow the same schedule, with load set by reps left in the tank (section 3 of that file).
+**Schedule:** hold each step for 3 regular weeks. Week 4 is easier (one set fewer per exercise, never below 1) and has no increase. The next step starts in week 5 if the progression criteria are met. Step 1 is the template; Step 2 adds 2 reps or 10 seconds per set; Step 3 adds a set to the main exercises. “Make it harder” cannot bypass the review counts or schedule. **Decided 11 Nov 2026 (rule B, replacing 9 Nov):** from week 4 on a step, once beginner lessons 1 and 3 are read, the user can pick harder versions of chosen exercises. The choice is saved as a pending request and starts only when the weekly review allows a step-up. That step-up is the harder version, never stacked with another increase, and two “Too hard” ratings still come first (`Home equipment and new features (9 Nov 2026).md`, section 5.1). **Gentle caps (11 Nov, approved by trainer 17 Nov 2026):** at most 3 sets per exercise, fixed reps or seconds, never "max"; Step 2 and Step 3 increases are capped per exercise (`Decisions and pre-build (11 Nov 2026)/Gentle dose rules (trainer review).md`). Weighted exercises follow the same schedule, with load set by reps left in the tank (section 3 of that file).
 
 **Boundaries:** at Challenging, Step 3, two Too-easy ratings show that the user is at the current maximum; do not add unreviewed difficulty, days, or time. At Gentle, Step 1, two Too-hard ratings keep the user at the minimum and offer a shorter/easier session. No progression above Challenging, Step 3 or below Gentle, Step 1 is built into version 1.
 
 Sleep is recorded for the user's own history and may contribute to aggregate reporting only; it never changes today's workout, progression, or level. The daily check-in never changes the future plan.
+
+### Sets, levels and harder steps (owner decisions, 21 Nov 2026; pending the trainer's review)
+
+These replace "Step 2 adds 2 reps, Step 3 adds a set" and the "no progression above Challenging, Step 3" boundary above. The review counts, the 3-week hold and the easier 4th week are unchanged.
+
+- **Sets per main exercise by level:** Gentle 1 to 3, Moderate 2 to 6, Challenging at least 3 with no maximum yet (`LEVEL_SETS`, the same in `template_tools.py` and `weekly_progression.py`). Every plan keeps them; trimming never cuts below the minimum.
+- **Every step-up adds one set** to the main exercises (the record's `sets`).
+- **At the level's maximum, or the most sets that fit the person's minutes, the person moves up a level** and carries the sets on: Moderate's 6 becomes Challenging's 7, if 7 fits their minutes. `plan_picker.max_sets_that_fit()` works out the most sets that fit at a level; the next level's minimum must fit too, and the person's safety limits must allow it (65+: Moderate at most).
+- **When sets can't grow any more, the moves get harder:** a "harder" step uses harder versions of moves (one more rank on the "Make it harder" ladder per step) and adds 2 reps or 10 seconds per set, up to 20 reps or 60 seconds.
+- **Too hard twice** undoes the last change: a harder step first, then a set, then down a level.
+- **An easier week** takes one set off, never below the level's minimum; at the minimum it takes 2 reps or 10 seconds off instead (Gentle keeps its rule).
+- **Plans built from the progression:** `pick(..., progression=state, easier_week=...)` makes the plan for that week: its level, at least its sets on every main move, its harder steps, and the person's own ratings (below). The progression's level is never above what the answers' safety limits allow. If the sets don't fit the minutes, goal swaps and harder versions are left out first, then extra sets are cut, and the plan says what was left out.
+- The record: `{level, step, sets, harder, weeks_on_step, counts}`, plus optional `moves` and `regions` (below). Records saved before 21 Nov get `sets` and `harder` filled in.
 
 ## 8. Day to day: the check-in
 
@@ -191,7 +223,7 @@ The plan is fixed for the week; a check-in changes **today only** (spec Tab 1, d
 
 | Event | What happens |
 | --- | --- |
-| A missed session | Moves to the next rest day; never two sessions in one day; no catch-up if the week runs out (audit rule 1) |
+| A missed session | Moves to the next rest day; never two sessions in one day; no catch-up if the week runs out (audit rule 1). The person can also move a session themselves (section 9, "Flexible options") |
 | Turning 18 | Teen limits lift on the exact 18th birthday, using the privately stored date of birth (audit rule 7) |
 | Turning 65 | Ask "Switch to the 65+ plans or keep yours?" on the exact 65th birthday, using the privately stored date of birth (audit rule 7) |
 | Due date reached | Ask "Has your baby arrived?"; yes switches to the after-birth rules (audit rule 6) |
@@ -199,6 +231,36 @@ The plan is fixed for the week; a check-in changes **today only** (spec Tab 1, d
 | Cleared by a doctor | The plan unlocks at Gentle (audit rule 5) |
 | Monthly "Has anything changed?" | Sleep, work pattern, schedule, new injuries, and health; a health change re-runs the health check (audit rule 12) |
 | Answers edited in the profile | Goal, place, time, and habits: the plan rebuilds, keeping level and progress. Health: the safety check re-runs. Starting point: saved, level unchanged. "Start my plan over": a full rebuild, level included (`Flowcharts.md`, chart 8) |
+
+### Flexible options (owner decisions, 21 Nov 2026; pending the trainer's review)
+
+Twelve ways to make the plan fit the person's life. The engine and the API have them; the app screens come in a later pass.
+
+| Option | What it does | Where |
+| --- | --- | --- |
+| Up to 5 extra minutes | A session may run up to 5 minutes over the chosen length instead of losing exercises; the plan says so | section 6; `pick()` |
+| Training days | The person picks their days (`training_days`, as many as `days`). Sessions go on them in the order with the fewest muscle groups worked on back-to-back days; if two days in a row still share muscles, the plan says so | `pick()`, `assign_days()` |
+| Minutes per day | A different length on some days (`minutes_by_day`, e.g. `{"Sat": 45}`; 10, 20, 30 or 45). A 10-minute day is a circuit; the others aren't | `pick()`, `trim_plan(day_minutes=)` |
+| Circuit style | `session_style: "circuit"`: every session as a circuit (one set of each move in a row, 30 s between rounds) at any length, keeping its usual warm-up and cool-down. Moderate and Challenging only; Gentle keeps its rests | `pick()`, `trim_plan(circuit_style=)` |
+| Move a session | This week only: a session moves to a rest day that hasn't passed, never onto a day that has a session | `move_sessions()`; `moved_sessions` in the API |
+| Short on time today | Today's session cut to the minutes the person has: sets first, then moves from the end; balance work stays; never below the level's minimum sets. If it can't get that short, it says the shortest it can be | `today_session.build(minutes=)` |
+| Today's conditions | Different equipment, quiet or space today (e.g. away from home): today's session is rebuilt with every safety rule for them | `today_session.build(conditions=)` |
+| Swap a move | Safe alternatives for one move: same kind of exercise, at least one of the same main muscles, allowed by the answers and level, same difficulty (or the closest), approved moves only for real users; the dose is converted | `today_session.swap_options()`, `build(swaps=)` |
+| Feeling strong | One more set on the main moves today, within the level's sets and the day's minutes plus 5. Only when today's check-in says "fine" with energy 4 or 5; not in an easier week; not with pregnancy, after birth, a red flag, an ongoing condition, feeling sick or the stairs check. Doesn't count toward progression | `today_session.build(feeling_strong=, checkin=)` |
+| Split in two | Today's moves in two parts of about equal time, in order, each with the day's warm-up and cool-down | `today_session.build(split=)` |
+| Rate a single move | Too easy: one more set (at most 2 above the week's target), then 2 more reps or 10 more seconds. Too hard: one set fewer (never below the level's minimum), then fewer reps or seconds, then a suggestion to swap it. Kept from week to week at the same level; a new level starts fresh | `weekly_progression.move_feedback()` |
+| Upper body, lower body and core | Rated on their own at the end of a week: a region can go lighter (never below the level's minimum) or one set further than the week's target | `weekly_progression.region_feedback()` |
+| Back after a break | Under 2 weeks off: no change. 2 to 3 weeks: one step back. 4 to 7 weeks: two steps back (a step back takes off a harder step, else a set, never below the level's minimum). 8 weeks or more: the start of the level below. The weekly reviews start again | `weekly_progression.after_break()` |
+
+**API** (`apps/api/main.py`; sign-in optional like the other compute endpoints):
+
+- `POST /v1/plan/pick`: now also takes `progression`, `easier_week` and `moved_sessions`; each day in `formatted_schedule` has `chosen_minutes` and `extra_minutes`.
+- `POST /v1/progression/start` `{answers, local_date}`: the first progression record for the plan's level.
+- `POST /v1/progression/close-week` `{answers, state, rating, region_ratings, local_date}`: works out the most sets that fit this level and the next, and the safety limit, then closes the week; returns the new record and `next_week` `{progression, easier_week}`.
+- `POST /v1/progression/move-feedback` `{answers, state, exercise_id, rating, local_date}`.
+- `POST /v1/progression/return` `{state, last_workout_date, local_date}`.
+- `POST /v1/today` `{answers, local_date, weekday, progression, easier_week, moved_sessions, minutes, conditions, swaps, feeling_strong, checkin, split}`.
+- `POST /v1/today/swap-options` `{answers, exercise_id, local_date, weekday, progression, easier_week, moved_sessions, conditions}`.
 
 ## 10. Timing model
 
@@ -225,8 +287,8 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 | `Plan templates/template_tools.py` | Every plan: muscle groups, minutes, cardio, 65+ balance, swaps for 13 user types, and trimming at 10/20/30/45 minutes | 24 plans, 0 issues, 0 swap gaps, 0 trimming problems |
 | `Plan templates/plan_picker.py` | 10 test users (the v12 fixture plus the 9 hand-made users): every exercise allowed, groups covered, minutes respected | see `Plan picker test.md` (report script restoration tracked in Task 1) |
 | `Plan templates/focus_workouts.py` | Single-area focus workouts across levels and profiles | writes `Focus workouts.md` (draft for trainer review) |
-| `Plan templates/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety, goal focus, focus workouts | 117 tests pass (as of 17 Nov 2026) |
-| `Decision Model/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including the Gentle Step 1 fix | 49 tests pass (as of 17 Nov 2026) |
+| `Plan templates/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety, goal focus, focus workouts, sets per level, extra minutes, flexible options (`test_flexibility.py`), today's session (`test_today_session.py`) | 162 tests pass (as of 21 Nov 2026) |
+| `Decision Model/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including sets, levels and harder steps, single-move and region ratings, and coming back after a break (`test_flexibility_progression.py`) | 74 tests pass (as of 21 Nov 2026) |
 | `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 380 plans, 0 crashes, no leaks between users, 0 unsafe exercises, nobody blocked by coverage (the 16 unsafe warm-ups and the 13 people without a plan were fixed 12 Nov, section 12) |
 
 **Additional fallback test before launch:** combine injury, age/ability, pregnancy, space, noise, and equipment restrictions. Verify that swaps and fallbacks never reintroduce an excluded exercise; when no reviewed safe alternative exists, the session is shortened or rest is recommended, and the user's time limit is still respected.
@@ -236,6 +298,20 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 **Where to run them:** the project now lives in a normal folder (`Downloads\Workout App\Workout App Project`), so the commands run from there.
 
 ## 12. Not built yet, or still open
+
+- **For the trainer (owner decisions, 21 Nov 2026, live in the engine and waiting for review):**
+  - sets per level (Gentle 1 to 3, Moderate 2 to 6, Challenging 3 or more) and +1 set per step-up;
+  - moving up a level at the level's maximum sets, carrying the sets on (Moderate 6 → Challenging 7);
+  - "harder" steps: harder versions plus 2 reps or 10 seconds per set, up to 20 reps or 60 seconds;
+  - up to 5 extra minutes per session;
+  - circuit style at any length for Moderate and Challenging (Gentle keeps its rests);
+  - "feeling strong": one more set today, and who it's not offered to;
+  - split sessions: each part with the day's full warm-up and cool-down;
+  - back after a break: the 2, 4 and 8-week thresholds;
+  - single-move and region ratings: at most 2 sets above the week's target for one move, 1 for a region;
+  - back-to-back training days are allowed, with a note when they work the same muscles.
+- **The app screens** for the flexible options (section 9) aren't built yet: the engine and the API are ready.
+- **The phone's own plan engine** (`apps/web/utils`, the TypeScript port) still has the rules from before 21 Nov; the app uses the API.
 
 - **Goal focus and the aerobic ramp:** provisional rules are drafted in section 6; the 5-minute increment and all age/condition-specific values need professional review before launch.
 - **65+ opt-in:** the current picker fails closed to the 65+ family. A reviewer must specify exactly which exercise tags the opt-in makes eligible and which 65+ restrictions remain before this feature can be enabled.

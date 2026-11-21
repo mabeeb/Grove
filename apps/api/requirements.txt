@@ -5,3 +5,8 @@
 fastapi==0.162.7
 uvicorn==0.54.0
 pydantic==2.14.3
+python-jose[cryptography]==3.3.0
+bcrypt==5.0.0  # for password sign-in later; passlib removed (it breaks with bcrypt 5)
+slowapi==0.1.9
+python-multipart==0.0.6
+structlog==24.1.0

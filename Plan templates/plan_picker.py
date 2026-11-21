@@ -4,11 +4,24 @@ Usage:
     python plan_picker.py
 
 Reads test_users.json, picks a plan for each user, checks it, and writes "Plan picker test.md".
+The steps, in order:
+    1. Safety gate      red flags, pregnancy complications, after-birth clearance, due date passed
+    2. Family and days  65+ or standard; the days the user picked
+    3. Starting level   lowest of activity, stairs check, experience, chosen intensity (65+ caps at
+                        Moderate); then quit reasons, other conditions, pregnancy history, clearance
+    4. Filters          age, ability, pregnancy, injuries, space, noise, equipment, then swaps,
+                        the coverage check and the fallback
+    5. Goal & focus     goal-based slot refinement and balanced/focused_only adaptation
+    6. Teen rule        under 18, "max" sets become fixed reps
+    7. Time             trimmed to the user's minutes (10 if "no time" was a quit reason)
 """
 
+import copy
 import importlib.util
+import itertools
 import re
 import sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -17,6 +30,9 @@ _spec = importlib.util.spec_from_file_location("template_tools", HERE / "templat
 tt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tt)
 lt = tt.lt
+_wp_spec = importlib.util.spec_from_file_location("weekly_progression", HERE.parent / "Decision Model" / "weekly_progression.py")
+wp = importlib.util.module_from_spec(_wp_spec)
+_wp_spec.loader.exec_module(wp)
 
 USERS = HERE / "test_users.json"
 OUT = HERE / "Plan picker test.md"
@@ -32,7 +48,7 @@ ISO_CALENDAR_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ITEM_NAMES = {"wall": "a wall", "doorway": "a doorway", "table_or_counter": "a table or counter",
               "sturdy_chair": "a sturdy chair", "stable_step": "a step", "backpack": "a backpack"}
 VALID_FOCUS_AREAS = {"arms", "chest", "core", "glutes", "legs", "upper_body", "no_preference"}
-VALID_FOCUS_MODES = {"general", "balanced", "focused_only"}
+VALID_FOCUS_MODES = {"general", "balanced", "focused", "focused_only"}
 
 
 def age_on(u, today):
@@ -125,41 +141,37 @@ def weeks_pregnant(preg, today):
 
 
 def starting_level(u, age):
-    caps = [("activity level", ACTIVITY[u["activity"]]),
-            ("experience", EXPERIENCE[u["tried_before"]]),
-            ("chosen starting intensity", INTENSITY[u["start_intensity"]])]
+    """The level the person chose ("How hard do you want to start?"), limited only by safety.
+
+    Owner decision, 21 Nov 2026 (replaces "the lowest of activity, experience, intensity and the
+    stairs check"): experienced people must get the level they pick, so activity level, experience
+    and quit reasons no longer lower or raise it. These safety limits still apply, pending the
+    trainer's review: the stairs check, pregnancy or after birth with little exercise before,
+    a red flag cleared by a doctor, an ongoing condition or medication, and age 65+.
+    (A "beginner guard" for inactive beginners choosing Challenging was removed the same day,
+    owner decision.)
+    """
+    chosen = INTENSITY[u["start_intensity"]]
+    level = chosen
+    why = [f"starts at {LEVEL_NAME[level]}: the level you chose"]
+
+    def lower_to(new_level, reason):
+        nonlocal level
+        if ORDER.index(new_level) < ORDER.index(level):
+            level = new_level
+            why.append(reason)
+
     if not u["stairs_ok"]:
-        caps.append(("stairs check", "g"))
-    if age >= 65:
-        caps.append(("age 65+ (Moderate at most)", "m"))
-    level = min((c[1] for c in caps), key=ORDER.index)
-    why = [f"starts at {LEVEL_NAME[level]}: set by {', '.join(n for n, v in caps if v == level)}"]
+        lower_to("g", "can't climb two flights of stairs without a rest yet: Gentle, to build up safely")
     preg = u.get("pregnancy") or u.get("after_birth")
-    if preg:
-        if preg.get("before") in ACTIVE_BEFORE_PREGNANCY:
-            why.append("active before pregnancy, so she keeps her usual level")
-        else:
-            level = "g"
-            why.append("little exercise before pregnancy, so Gentle and build up")
+    if preg and preg.get("before") not in ACTIVE_BEFORE_PREGNANCY:
+        lower_to("g", "little exercise before pregnancy, so Gentle and build up")
     if u["red_flags"] and u["cleared_by_doctor"]:
-        level = "g"
-        why.append("cleared by a doctor after a red flag, so Gentle")
-    if "too_hard" in (u.get("quit_reasons") or []):
-        level = step(level, -1)
-        why.append("quit before because it was too hard: one level lower")
-    if "too_easy" in (u.get("quit_reasons") or []):
-        next_level = step(level, +1)
-        if age >= 65 and next_level == "c":
-            why.append("quit before because it was too easy: Challenging is not enabled for age 65+")
-        else:
-            level = next_level
-            why.append("quit before because it was too easy: one level higher")
+        lower_to("g", "cleared by a doctor after a red flag, so Gentle")
     if u["other_condition"]:
-        level = step(level, -1)
-        why.append("ongoing condition or medication: one level gentler")
-    if age >= 65 and ORDER.index(level) > ORDER.index("m"):
-        level = "m"
-        why.append("age 65+ cap: Moderate at most after all adjustments")
+        lower_to(step(level, -1), "ongoing condition or medication: one level gentler")
+    if age >= 65:
+        lower_to("m", "age 65+: Moderate at most")
     return level, why
 
 
@@ -282,6 +294,14 @@ def validate_answers(u, age):
         if fm is not None and not is_word(fm, VALID_FOCUS_MODES):
             invalid.append("focus_mode")
 
+    # Flexibility answers (owner decisions, 21 Nov 2026), all optional.
+    if_present("training_days", lambda v: isinstance(v, list) and len(v) == u.get("days")
+               and all(isinstance(x, str) and x in tt.DAY_ORDER for x in v) and len(set(v)) == len(v))
+    if_present("minutes_by_day", lambda v: isinstance(v, dict) and all(
+        k in tt.DAY_ORDER and type(m) is int and m in tt.MINUTE_CHOICES for k, m in v.items())
+        and (not isinstance(u.get("training_days"), list) or set(v) <= set(u["training_days"])))
+    if_present("session_style", lambda v: is_word(v, {"standard", "circuit"}))
+
     if_present("sleep_hours", lambda v: is_word(v, {"<6", "6-8", ">8"}))
     if_present("sleep_quality", lambda v: is_word(v, {"poor", "ok", "good"}))
     if_present("preferred_time", lambda v: is_word(v, {"morning", "afternoon", "evening"}))
@@ -291,6 +311,65 @@ def validate_answers(u, age):
 
 
 # ---------------------------------------------------------------- goal & focus selection helpers
+
+DIFFICULTY_RANK = {"beginner": 0, "intermediate": 1, "advanced": 2}
+
+
+def _not_easier(cand, cur, level):
+    """At Moderate and Challenging, a goal or focus swap must not make the plan easier: the new move
+    is at least as hard as the one it replaces. (21 Nov 2026: Challenging plans were getting beginner
+    moves through focus swaps.) Gentle keeps its own rule: beginner moves only (tt.suits_level)."""
+    if level == "g":
+        return True
+    return DIFFICULTY_RANK.get(cand["difficulty"], 0) >= DIFFICULTY_RANK.get(cur["difficulty"], 0)
+
+
+CHALLENGING_MAX_STEPS = 2  # how many family ranks harder than the template's pick, at most
+
+
+def _use_harder_versions(q, eff, level, lib, t, extra_steps=0):
+    """Challenging (owner decision, 21 Nov 2026): "the Challenging workouts are nothing challenging".
+    Each strength move becomes the hardest version in its movement family (the library's `family`
+    and `rank`, the same ladder "Make it harder" uses), at most CHALLENGING_MAX_STEPS ranks above the
+    template's pick. Only versions these answers allow (lt.mode_for), only with a dose that converts
+    without adding sets, and only if every muscle group keeps its 2 days. Pending the trainer's review."""
+    if level == "c":
+        max_steps = CHALLENGING_MAX_STEPS + extra_steps
+    elif level == "m" and extra_steps:
+        max_steps = extra_steps  # a Moderate person on "harder" steps (sets can't grow any more)
+    else:
+        return []
+    families = {}
+    for e in lib.values():
+        if e["category"] == "strength" and e.get("family"):
+            families.setdefault(e["family"], []).append(e)
+    base_cov = tt.coverage(q["days"], lib)
+    changes = []
+    for day in q["days"]:
+        used = {i["id"] for i in day["items"]}
+        for idx, it in enumerate(day["items"]):
+            cur = lib[it["id"]]
+            if cur["category"] != "strength" or not cur.get("family"):
+                continue
+            options = sorted((c for c in families.get(cur["family"], [])
+                              if cur["rank"] < c["rank"] <= cur["rank"] + max_steps
+                              and c["id"] not in used and lt.mode_for(c, eff)),
+                             key=lambda c: -c["rank"])
+            for c in options:
+                dose = tt.dose_compatible(cur, it["dose"], c, level, t)
+                if dose is None:
+                    continue
+                old = day["items"][idx]
+                day["items"][idx] = {"id": c["id"], "dose": dose, "option": None, "note": it.get("note")}
+                new_cov = tt.coverage(q["days"], lib)
+                if all(new_cov[a] >= min(2, base_cov[a]) for a in base_cov):
+                    used.discard(cur["id"])
+                    used.add(c["id"])
+                    changes.append((day["name"], cur["name"], c["name"]))
+                    break
+                day["items"][idx] = old
+    return changes
+
 
 def _refine_slots_for_goals(q, eff, level, lib, t, goals, target_tags, focus_mode):
     """Refine existing main slots using already-safe exercises without losing 2-day muscle coverage."""
@@ -314,15 +393,23 @@ def _refine_slots_for_goals(q, eff, level, lib, t, goals, target_tags, focus_mod
                     continue
                 if c["category"] == "balance":
                     continue
+                if not _not_easier(c, cur, level):
+                    continue  # a goal swap never makes a Moderate or Challenging plan easier
                 conv_dose = tt.dose_compatible(cur, it["dose"], c, level, t)
                 if conv_dose is None:
+                    continue
+                # A goal swap never makes the move take longer (one-side-at-a-time moves take twice as
+                # long): with each level's minimum sets (21 Nov 2026), that extra time can stop the
+                # week from fitting the person's minutes.
+                if tt.item_seconds(c, conv_dose, level, t) > tt.item_seconds(cur, it["dose"], level, t):
                     continue
                 if c["category"] == "strength" and allowed_groups and c["group"] not in allowed_groups:
                     continue
                 if cur["category"] == "strength" and c["category"] == "strength":
                     shared = bool(tt.worked(c) & tt.worked(cur)) or (c["group"] == cur["group"])
-                    if focus_mode == "balanced" and target_tags and tt.is_focus_match(c, target_tags):
-                        shared = True
+                    # "Balanced" (owner decision, 21 Nov 2026): the plan stays fully balanced, so a
+                    # focus move may only replace a move that trains the same muscles. (Before, a
+                    # focus move could replace any move, which tilted "Balanced" to ~50% focus.)
                     if goals[0] in ("stiffness", "body_fat", "strength"):
                         shared = True
                     if not shared:
@@ -406,30 +493,41 @@ def _enforce_balanced_increase(q, eff, level, lib, t, goals, target_tags, genera
     return _count_focus_main(q["days"], lib, target_tags) > general_focus_count
 
 
-def _build_focused_only_alternatives(focus_areas):
+def _compute_focus_share(days, lib, target_tags):
+    """Return the weekly fraction (0.0 to 1.0) of main strength moves matching target_tags."""
+    if not target_tags:
+        return None
+    strength_items = [i for d in days for i in d["items"] if lib[i["id"]]["category"] == "strength"]
+    if not strength_items:
+        return 0.0
+    hits = sum(1 for i in strength_items if tt.is_focus_match(lib[i["id"]], target_tags))
+    return round(hits / len(strength_items), 2)
+
+
+def _build_focused_alternatives(focus_areas):
     alternatives = [
         {"label": "Switch to Balanced full-body with focus priority", "focus_mode": "balanced"},
         {"label": "Switch to General full-body plan", "focus_mode": "general"},
     ]
     if any(a in ("arms", "chest") for a in focus_areas) and "upper_body" not in focus_areas:
-        alternatives.append({"label": "Expand focus area to Upper body", "focus_mode": "focused_only", "focus_area": ["upper_body"]})
+        alternatives.append({"label": "Expand focus area to Upper body", "focus_mode": "focused", "focus_area": ["upper_body"]})
     if any(a in ("glutes",) for a in focus_areas) and "legs" not in focus_areas:
-        alternatives.append({"label": "Expand focus area to Legs", "focus_mode": "focused_only", "focus_area": ["legs"]})
+        alternatives.append({"label": "Expand focus area to Legs", "focus_mode": "focused", "focus_area": ["legs"]})
     return alternatives
 
 
-def _adapt_existing_slots_for_focused_only(q, eff, level, lib, t, goals, target_tags, focus_areas):
-    """Preserve existing session structure, non-strength main items, slot count, and approved doses.
+def _adapt_slots_for_focused(q, eff, level, lib, t, goals, target_tags, focus_areas):
+    """Option A ("Focused" with a small whole-body base):
 
-    Replaces only eligible existing main strength slots with dose-compatible safe focus-matching exercises.
-    Never adds sets, days, minutes, or duplicate IDs within a session.
+    Raises the share of safe, dose-compatible focus-matching strength moves while keeping every
+    uninjured/available muscle group at or above `tt.FOCUSED_BASE_DAYS` (2 days/week).
     """
     area_labels = ", ".join(a.replace("_", " ") for a in focus_areas)
-    alternatives = _build_focused_only_alternatives(focus_areas)
+    alternatives = _build_focused_alternatives(focus_areas)
 
     if not target_tags:
         return False, [
-            "Focused-only mode requires at least one specific target body area (No preference has no focus tags)."
+            "Focused mode requires at least one specific target body area (No preference has no focus tags)."
         ], [
             {"label": "Switch to General full-body mode", "focus_mode": "general"},
             {"label": "Switch to Balanced full-body with focus priority", "focus_mode": "balanced"},
@@ -443,14 +541,11 @@ def _adapt_existing_slots_for_focused_only(q, eff, level, lib, t, goals, target_
         and tt.suits_level(c, level)
         and tt.is_focus_match(c, target_tags)
     ]
-    safe_focus_pool.sort(
-        key=lambda c: (-tt.goal_candidate_score(c, goals=goals, target_tags=target_tags, focus_mode="focused_only"), c["id"])
-    )
 
-    if len(safe_focus_pool) < tt.MIN_FOCUSED_MAIN_PER_SESSION:
+    if not safe_focus_pool:
         reasons = [
-            f"Only {len(safe_focus_pool)} safe main exercise(s) for {area_labels} are available after applying your "
-            f"safety, equipment, and {LEVEL_NAME[level]} level filters (minimum {tt.MIN_FOCUSED_MAIN_PER_SESSION} required per session)."
+            f"No safe main strength exercises for {area_labels} are available after applying your "
+            f"safety, equipment, and {LEVEL_NAME[level]} level filters."
         ]
         if eff.get("avoid"):
             reasons.append("Active injury/pain filters restrict exercises loading: " + ", ".join(lt.label(a) for a in sorted(eff["avoid"])) + ".")
@@ -460,83 +555,270 @@ def _adapt_existing_slots_for_focused_only(q, eff, level, lib, t, goals, target_
             reasons.append("Second/third-trimester pregnancy safety rules exclude supine/prone exercises.")
         return False, reasons, alternatives
 
-    for day in q["days"]:
-        used = {i["id"] for i in day["items"]}
-        for idx, it in enumerate(day["items"]):
-            cur = lib[it["id"]]
-            if cur["category"] != "strength":
-                continue
-            if tt.is_focus_match(cur, target_tags):
-                continue
-
-            replacement = None
-            rep_dose = None
-            for cand in safe_focus_pool:
-                if cand["id"] in used:
+    base_cov = tt.coverage(q["days"], lib)
+    for _pass in range(2):
+        changed = False
+        weekly_counts = Counter(i["id"] for d in q["days"] for i in d["items"])
+        for day in q["days"]:
+            used = {i["id"] for i in day["items"]}
+            for idx, it in enumerate(day["items"]):
+                cur = lib[it["id"]]
+                if cur["category"] != "strength" or tt.is_focus_match(cur, target_tags):
                     continue
-                conv = tt.dose_compatible(cur, it["dose"], cand, level, t)
-                if conv is not None:
-                    replacement = cand
-                    rep_dose = conv
-                    break
 
-            if replacement is not None and rep_dose is not None:
-                used.discard(cur["id"])
-                used.add(replacement["id"])
-                day["items"][idx] = {
-                    "id": replacement["id"],
-                    "dose": rep_dose,
-                    "option": None,
-                    "note": it.get("note"),
-                }
+                cur_cov = tt.coverage(q["days"], lib)
+                tight_areas = {a for a, n in cur_cov.items() if n <= tt.FOCUSED_BASE_DAYS}
+
+                candidates = []
+                for cand in safe_focus_pool:
+                    if cand["id"] in used:
+                        continue
+                    conv = tt.dose_compatible(cur, it["dose"], cand, level, t)
+                    if conv is None:
+                        continue
+                    old_item = day["items"][idx]
+                    day["items"][idx] = {"id": cand["id"], "dose": conv, "option": None, "note": it.get("note")}
+                    new_cov = tt.coverage(q["days"], lib)
+                    day["items"][idx] = old_item
+                    if not all(new_cov[a] >= min(tt.FOCUSED_BASE_DAYS, base_cov[a]) for a in base_cov):
+                        continue
+                    helps_tight = len(tt.worked(cand) & tight_areas)
+                    sc = tt.goal_candidate_score(cand, goals=goals, target_tags=target_tags, focus_mode="focused")
+                    # Prefer a focus move at least as hard as the one replaced, then the hardest one.
+                    rank_key = (helps_tight, _not_easier(cand, cur, level),
+                                DIFFICULTY_RANK.get(cand["difficulty"], 0) if level != "g" else 0,
+                                -weekly_counts[cand["id"]], sc, cand["id"])
+                    candidates.append((rank_key, cand, conv))
+
+                if candidates:
+                    _, best_c, best_dose = max(candidates, key=lambda x: x[0])
+                    used.discard(cur["id"])
+                    used.add(best_c["id"])
+                    weekly_counts[cur["id"]] -= 1
+                    weekly_counts[best_c["id"]] += 1
+                    day["items"][idx] = {
+                        "id": best_c["id"],
+                        "dose": best_dose,
+                        "option": None,
+                        "note": it.get("note"),
+                    }
+                    changed = True
+        if not changed:
+            break
 
     return True, [], alternatives
 
 
-def _verify_focused_only_post_trim(q, lib, target_tags, focus_areas, level, eff):
-    """Recheck >= 3 unique safe main exercises and >= 80% focus-matching main strength moves AFTER time trimming."""
-    area_labels = ", ".join(a.replace("_", " ") for a in focus_areas)
-    alternatives = _build_focused_only_alternatives(focus_areas)
+def _refine_focused_post_trim(q, eff, level, lib, t, goals, target_tags, minutes):
+    # minutes: one limit for every day, or a list with one limit per day (minutes_by_day).
+    """Post-trim pass for focused mode: convert any remaining surplus non-focus strength slots
+    without exceeding session minutes or dropping any muscle group below `tt.FOCUSED_BASE_DAYS`."""
+    if not target_tags:
+        return
+    safe_focus_pool = [
+        c for c in lib.values()
+        if c["category"] == "strength"
+        and "main" in c["roles"]
+        and lt.mode_for(c, eff)
+        and tt.suits_level(c, level)
+        and tt.is_focus_match(c, target_tags)
+    ]
+    if not safe_focus_pool:
+        return
 
-    for day in q["days"]:
-        main_items = [i for i in day["items"] if "main" in lib[i["id"]]["roles"]]
-        unique_main_ids = {i["id"] for i in main_items}
-        if len(unique_main_ids) < tt.MIN_FOCUSED_MAIN_PER_SESSION:
-            reasons = [
-                f"Session '{day['name']}' has only {len(unique_main_ids)} unique safe main exercise(s) for {area_labels} "
-                f"within your session time and {LEVEL_NAME[level]} safety limits (minimum {tt.MIN_FOCUSED_MAIN_PER_SESSION} required)."
-            ]
-            if eff.get("avoid"):
-                reasons.append("Active injury/pain filters restrict exercises loading: " + ", ".join(lt.label(a) for a in sorted(eff["avoid"])) + ".")
-            return False, reasons, alternatives
+    base_cov = tt.coverage(q["days"], lib)
+    weekly_counts = Counter(i["id"] for d in q["days"] for i in d["items"])
+    for k, day in enumerate(q["days"]):
+        used = {i["id"] for i in day["items"]}
+        limit = minutes[k] if isinstance(minutes, list) else minutes
+        for idx, it in enumerate(day["items"]):
+            cur = lib[it["id"]]
+            if cur["category"] != "strength" or tt.is_focus_match(cur, target_tags):
+                continue
+            before = tt.session_minutes(q, day, lib, t)
+            candidates = []
+            for cand in safe_focus_pool:
+                if cand["id"] in used:
+                    continue
+                conv = tt.dose_compatible(cur, it["dose"], cand, level, t)
+                if conv is None:
+                    continue
+                old_item = day["items"][idx]
+                day["items"][idx] = {"id": cand["id"], "dose": conv, "option": None, "note": it.get("note")}
+                new_cov = tt.coverage(q["days"], lib)
+                # Never past the day's limit; a session already in its extra minutes may not grow.
+                fits_time = tt.session_minutes(q, day, lib, t) <= max(limit, before)
+                day["items"][idx] = old_item
+                if fits_time and all(new_cov[a] >= min(tt.FOCUSED_BASE_DAYS, base_cov[a]) for a in base_cov):
+                    sc = tt.goal_candidate_score(cand, goals=goals, target_tags=target_tags, focus_mode="focused")
+                    candidates.append(((_not_easier(cand, cur, level),
+                                        DIFFICULTY_RANK.get(cand["difficulty"], 0) if level != "g" else 0,
+                                        -weekly_counts[cand["id"]], sc, cand["id"]), cand, conv))
+            if candidates:
+                _, best_c, best_dose = max(candidates, key=lambda x: x[0])
+                used.discard(cur["id"])
+                used.add(best_c["id"])
+                weekly_counts[cur["id"]] -= 1
+                weekly_counts[best_c["id"]] += 1
+                day["items"][idx] = {
+                    "id": best_c["id"],
+                    "dose": best_dose,
+                    "option": None,
+                    "note": it.get("note"),
+                }
 
-        strength_items = [i for i in day["items"] if lib[i["id"]]["category"] == "strength"]
-        if not strength_items:
-            return False, [
-                f"Session '{day['name']}' has no eligible strength exercises for {area_labels} after safety and time checks."
-            ], alternatives
 
-        matches = sum(1 for i in strength_items if tt.is_focus_match(lib[i["id"]], target_tags))
-        ratio = matches / len(strength_items)
-        if ratio < tt.MIN_FOCUSED_MATCH_RATIO:
-            reasons = [
-                f"Session '{day['name']}' achieved {matches}/{len(strength_items)} ({ratio:.0%}) focus-matching strength moves "
-                f"for {area_labels}, below the required 80% threshold without adding duplicates or off-focus fillers."
-            ]
-            if eff.get("avoid"):
-                reasons.append("Active injury/pain filters restrict exercises loading: " + ", ".join(lt.label(a) for a in sorted(eff["avoid"])) + ".")
-            return False, reasons, alternatives
+# ---------------------------------------------------------------- flexibility helpers (21 Nov 2026)
 
-    return True, [], []
+REGION_OF_AREA = {"neck": "upper", "shoulders": "upper", "upper_back": "upper", "chest": "upper",
+                  "arms_elbows": "upper", "wrists": "upper", "core": "core", "lower_back": "core",
+                  "hips": "lower", "glutes": "lower", "thighs": "lower", "knees": "lower",
+                  "calves_shins": "lower", "ankles_feet": "lower"}
+REGION_NAME = {"upper": "upper body", "lower": "lower body", "core": "core"}
+
+
+def region_of(e):
+    """upper, lower or core: the body region of a move's first main area."""
+    return REGION_OF_AREA.get((e.get("primary") or [None])[0])
+
+
+def _main_areas(day, lib):
+    return {a for i in day["items"] if lib[i["id"]]["category"] == "strength" for a in lib[i["id"]]["primary"]}
+
+
+def back_to_back(days, schedule, lib):
+    """Sessions on consecutive days (Sunday to Monday counts too) and the muscle groups both work."""
+    order = sorted(range(len(days)), key=lambda k: tt.DAY_ORDER.index(schedule[k]))
+    pairs = []
+    for a, b in zip(order, order[1:] + order[:1]):
+        if a != b and (tt.DAY_ORDER.index(schedule[b]) - tt.DAY_ORDER.index(schedule[a])) % 7 == 1:
+            shared = _main_areas(days[a], lib) & _main_areas(days[b], lib)
+            if shared:
+                pairs.append((schedule[a], schedule[b], sorted(shared)))
+    return pairs
+
+
+def back_to_back_note(pairs):
+    if not pairs:
+        return None
+    parts = [f"{a} and {b} both work your {', '.join(lt.label(x) for x in shared)}" for a, b, shared in pairs]
+    return ("Back-to-back days: " + "; ".join(parts) + ". Muscles recover better with a day between, so if "
+            "they still feel sore, go lighter that day or move the session to a rest day.")
+
+
+def assign_days(days, chosen, lib):
+    """The weekday for each session when the person picks their own training days: the order with
+    the fewest muscle groups worked on back-to-back days. Ties keep the template's session order."""
+    chosen = sorted(chosen, key=tt.DAY_ORDER.index)
+    best = None
+    for perm in itertools.permutations(range(len(days))):
+        schedule = [None] * len(days)
+        for k, s in enumerate(perm):
+            schedule[s] = chosen[k]
+        cost = sum(len(shared) for _, _, shared in back_to_back(days, schedule, lib))
+        if best is None or cost < best[0]:
+            best = (cost, schedule)
+    return best[1]
+
+
+def move_sessions(r, moves, lib, today=None):
+    """This week only: move sessions to rest days, e.g. [{"from": "Mon", "to": "Tue"}]. A session
+    only goes to a rest day (never two sessions on one day), and not to a day of this week that has
+    already passed (today is fine). Returns the plan with the new days, or an invalid_input result."""
+    if r.get("status") != "plan" or not moves:
+        return r
+    if not isinstance(moves, list):
+        return result("invalid_input", "moved_sessions must be a list of {from, to} days")
+    r = copy.deepcopy(r)
+    original = list(r["q"]["design"]["schedule"])
+    schedule = list(original)
+    first_day = today.weekday() if today else 0  # DAY_ORDER starts on Monday, like date.weekday()
+    done = []
+    for mv in moves:
+        src, dst = (mv.get("from"), mv.get("to")) if isinstance(mv, dict) else (None, None)
+        if src not in schedule:
+            return result("invalid_input", f"There's no session on {src} to move.")
+        if dst not in tt.DAY_ORDER:
+            return result("invalid_input", "A session moves to a weekday: Mon to Sun.")
+        if dst in schedule:
+            return result("invalid_input", f"{dst} already has a session: a session moves to a rest day.")
+        if tt.DAY_ORDER.index(dst) < first_day:
+            return result("invalid_input", f"{dst} has already passed this week.")
+        schedule[schedule.index(src)] = dst
+        done.append(f"{src}'s session to {dst}")
+    r["q"]["design"]["schedule"] = schedule
+    r["schedule"] = schedule
+    renamed = dict(zip(original, schedule))  # each session keeps its own minutes
+    for key in ("day_minutes", "extra_minutes"):
+        if isinstance(r.get(key), dict):
+            r[key] = {renamed.get(wd, wd): m for wd, m in r[key].items()}
+    r["moved_sessions"] = moves
+    r["notes"].insert(0, "This week only: " + "; ".join(done) + ".")
+    note = back_to_back_note(back_to_back(r["q"]["days"], schedule, lib))
+    if note:
+        r["notes"].insert(1, note)
+    return r
+
+
+def _own_adjustments_note(prog, q, lib):
+    moves = {k for k in (prog.get("moves") or {}) if any(i["id"] == k for d in q["days"] for i in d["items"])}
+    regions = prog.get("regions") or {}
+    parts = []
+    if moves:
+        parts.append(f"{len(moves)} {'move' if len(moves) == 1 else 'moves'} you rated")
+    for region, offset in regions.items():
+        parts.append(f"your {REGION_NAME[region]} ({'one set more' if offset > 0 else str(-offset) + ' set' + ('s' if offset < -1 else '') + ' fewer'})")
+    if parts:
+        return "Your own ratings adjust " + " and ".join(parts) + ", on top of this week's progression."
+    return None
+
+
+def _set_floor(level, prog, easier_week, hold, relaxed):
+    """The fewest sets trimming may leave on a move: the level's minimum, or this week's progression
+    target (one fewer in an easier week) unless this is the relaxed last retry."""
+    lo = tt.LEVEL_SETS[level][0]
+    if not prog or relaxed:
+        return lo
+    target = prog["sets"] - (1 if easier_week else 0)
+    return max(lo, target) if not hold else max(lo, prog["sets"])
+
+
+def max_sets_that_fit(u, data, plans, lib, t, level, *, release_mode=True, today=None, limit=20):
+    """The most sets per main exercise at this level that fit the person's session length (with the
+    extra minutes) while every muscle group keeps its days; 0 if not even the level's minimum fits, or
+    if their safety limits keep them below this level. Used by the weekly progression (21 Nov 2026)."""
+    lo, hi = tt.LEVEL_SETS[level]
+    best = 0
+    for n in range(lo, (hi or limit) + 1):
+        r = pick(u, data, plans, lib, t, release_mode=release_mode, today=today, _suggest_fixes=False,
+                 progression={"level": level, "step": 1, "sets": n, "harder": 0}, _hold_sets=True)
+        if r.get("status") != "plan" or r.get("level") != level:
+            break
+        best = n
+    return best
 
 
 # ---------------------------------------------------------------- main picker
 
-def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balanced_compare=False):
+def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=None, easier_week=False,
+         _skip_balanced_compare=False, _suggest_fixes=True, _extras=2, _ignore_no_time=False,
+         _hold_sets=False, _relaxed=False):
+    """progression: the person's weekly progression record (weekly_progression), so the plan is the
+    plan for that week: its level, target sets and harder steps (21 Nov 2026). Without it, the plan is
+    the starting plan. easier_week: this week is an easier (every 4th) week.
+
+    _extras (internal): 2 = all personalisation; 1 = no goal or focus swaps; 0 = also no harder
+    versions. When the personalised week doesn't fit the minutes, pick() retries with fewer extras
+    before giving up (21 Nov 2026), and says what it left out. _hold_sets: trimming may not cut the
+    progression's sets (used by max_sets_that_fit). _relaxed: a last retry that may cut them."""
     if type(release_mode) is not bool:
         return result("invalid_input", "release_mode must be a boolean")
     if type(today) is not date:
         return result("invalid_input", "today must be the user's current local calendar date")
+    if release_mode:
+        # Draft moves (review "draft", added 21 Nov 2026) wait for the trainer: in release mode the
+        # engine never even sees them, so no swap or focus step can pick one for a real user.
+        lib = {k: e for k, e in lib.items() if e.get("review") == "approved"}
     try:
         age = age_on(u, today)
     except ValueError as exc:
@@ -558,13 +840,43 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balance
     goals = list(u.get("goals") or [])
     has_shape = "shape_area" in goals
     focus_areas = normalize_focus_areas(u.get("focus_area")) or [] if has_shape else []
-    focus_mode = (u.get("focus_mode") or "balanced") if has_shape else "general"
+    raw_focus_mode = (u.get("focus_mode") or "balanced") if has_shape else "general"
+    focus_mode = "focused" if raw_focus_mode == "focused_only" else raw_focus_mode
     target_tags = tt.resolve_focus_tags(focus_areas) if has_shape else set()
 
     family = "older" if age >= 65 else "std"
     design = f"{family}-{u['days']}"
     level, why = starting_level(u, age)
+    prog = None
+    if progression is not None or easier_week:
+        try:
+            prog = wp._normalise(progression if progression is not None else wp.initial_state(level))
+            if not isinstance(prog, dict) or prog.get("level") not in wp.LEVELS:
+                raise ValueError("progression.level must be g, m or c")
+            wp._validate_state(dict(prog, weeks_on_step=prog.get("weeks_on_step", 0),
+                                    counts=prog.get("counts") or {k: 0 for k in wp.COUNT_KEYS}))
+        except ValueError as exc:
+            return result("invalid_input", f"progression: {exc}")
+        # The progression's level, but never above what these answers' safety limits allow.
+        cap_level, cap_why = starting_level(dict(u, start_intensity="challenging"), age)
+        level = prog["level"]
+        why = [f"this week: {LEVEL_NAME[level]}, at least {prog['sets']} sets per main exercise"
+               + (f", {prog['harder']} harder step{'s' if prog['harder'] > 1 else ''}" if prog["harder"] else "")
+               + (" (an easier week)" if easier_week else "")]
+        if ORDER.index(cap_level) < ORDER.index(level):
+            level = cap_level
+            lo, hi = tt.LEVEL_SETS[level]
+            prog = dict(prog, level=level, sets=max(lo, prog["sets"] if hi is None else min(prog["sets"], hi)))
+            why.append(f"your answers keep you at {LEVEL_NAME[level]} at most ("
+                       + ("; ".join(cap_why[1:]) or "safety limits") + ")")
     plan = plans[f"{design}-{LEVEL_NAME[level].lower()}"]
+    # The person's own training days (owner decision, 21 Nov 2026), else the template's.
+    schedule = (assign_days(plan["days"], u["training_days"], lib) if u.get("training_days")
+                else list(plan["design"]["schedule"]))
+    minutes_by_day = u.get("minutes_by_day") or {}
+    if set(minutes_by_day) - set(schedule):
+        return result("invalid_answers", "Invalid answers: minutes_by_day (a day that isn't a training day).",
+                      missing=[], invalid=["minutes_by_day"])
     prof = build_profile(u, age, today)
     eff = tt.effective_profile(plan, prof)
 
@@ -574,9 +886,18 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balance
     )
 
     notes = []
+    # 1b. Challenging uses the harder versions of moves (owner decision, 21 Nov 2026).
+    harder = (_use_harder_versions(q, eff, level, lib, t, extra_steps=prog["harder"] if prog else 0)
+              if _extras >= 1 else [])
+    if harder:
+        swaps += [(d, a, b) for d, a, b in harder]
+        examples = "; ".join(f"{b} instead of {a}" for _, a, b in harder[:3])
+        notes.append(f"{LEVEL_NAME[level]}: {len(harder)} moves use a harder version where your answers allow it ({examples}).")
     # 2. Apply goal / focus adaptation ONLY among exercises passing lt.mode_for(e, eff) and suits_level(e, level)
-    if focus_mode == "focused_only":
-        ok, reasons, alternatives = _adapt_existing_slots_for_focused_only(
+    if _extras < 2:
+        pass  # a retry to fit the minutes: no goal or focus swaps
+    elif focus_mode == "focused":
+        ok, reasons, alternatives = _adapt_slots_for_focused(
             q, eff, level, lib, t, goals, target_tags, focus_areas
         )
         if not ok:
@@ -601,6 +922,9 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balance
                     profile=prof, blocked_exercise_ids=blocked,
                     message="Personalized workout content is unavailable until every exercise is professionally reviewed and approved.")
     development_only = bool(blocked)
+    if development_only:
+        notes.append("Local testing only: this plan includes moves still waiting for the trainer's review ("
+                     + ", ".join(lib[b]["name"] for b in blocked) + ").")
 
     if age < 18:
         for d in q["days"]:
@@ -611,52 +935,125 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balance
         notes.append("Under 18: \"max\" sets are fixed reps, every set stops 2 reps short, and a parent or guardian "
                      "should know about the plan.")
 
+    # Sets per exercise by level (owner decision, 21 Nov 2026): Moderate 2 to 6, Challenging 3 or more.
+    tt.apply_level_sets(q, lib)
+    if prog:
+        for d in q["days"]:
+            for i in d["items"]:
+                cat = lib[i["id"]]["category"]
+                if cat in ("strength", "balance") and not tt.MINS.match(i["dose"]):
+                    i["dose"] = wp.progressed_dose(i["dose"], level, prog["step"], kind=cat, easier_week=easier_week,
+                                                   sets=prog["sets"], harder=prog["harder"])
+                    # The person's own ratings of single moves and body regions (21 Nov 2026).
+                    adj = (prog.get("moves") or {}).get(i["id"], {})
+                    more = adj.get("sets", 0) + ((prog.get("regions") or {}).get(region_of(lib[i["id"]]), 0)
+                                                 if cat == "strength" else 0)
+                    if more or adj.get("effort"):
+                        i["dose"] = wp.adjusted_dose(i["dose"], level, more, adj.get("effort", 0))
+        own = _own_adjustments_note(prog, q, lib)
+        if own:
+            notes.append(own)
     minutes = u["minutes"]
-    if "no_time" in (u.get("quit_reasons") or []):
+    if "no_time" in (u.get("quit_reasons") or []) and not _ignore_no_time:
         minutes = min(minutes, 10)
         why.append("quit before for lack of time: 10-minute sessions")
+    day_minutes = [minutes_by_day.get(wd, minutes) for wd in schedule]
+    style = u.get("session_style") or "standard"
+    if style == "circuit" and level == "g":
+        # Circuits (short rests) at Gentle stay for 10-minute sessions only, until the trainer decides.
+        notes.append("Circuit style is used at Moderate and Challenging; Gentle sessions keep their usual rests "
+                     "(10-minute sessions are always a circuit).")
     before_sets = total_sets(q)
     q, log, fits, longest = tt.trim_plan(
-        q, minutes, data, lib, t, profile=eff, target_tags=target_tags, focus_mode=focus_mode
+        q, minutes, data, lib, t, profile=eff, target_tags=target_tags, focus_mode=focus_mode,
+        min_sets=_set_floor(level, prog, easier_week, _hold_sets, _relaxed), extra=tt.EXTRA_MINUTES,
+        day_minutes=day_minutes if minutes_by_day else None, circuit_style=(style == "circuit" and level != "g"),
     )
+    q["design"] = dict(q["design"], schedule=schedule)
     swaps += log.get("block_swaps", [])
     dropped += log.get("block_dropped", [])
+    if not fits and minutes < u["minutes"] and _extras == 2:
+        # "Quit before for lack of time" shortens sessions to 10 minutes, but the person chose longer ones:
+        # if the level's sets don't fit 10 minutes, use the minutes they chose (21 Nov 2026).
+        retry = pick(u, data, plans, lib, t, release_mode=release_mode, today=today, progression=progression, easier_week=easier_week, _hold_sets=_hold_sets, _relaxed=_relaxed, _suggest_fixes=_suggest_fixes, _ignore_no_time=True)
+        if retry.get("status") == "plan":
+            retry["notes"].insert(0, f"You stopped before for lack of time, but {LEVEL_NAME[level]}'s sets don't fit "
+                                     f"10-minute sessions, so your plan uses the {u['minutes']} minutes you chose.")
+        return retry
+    if not fits and _extras > 0:
+        # Retry with fewer optional extras before giving up, and say what was left out.
+        retry = pick(u, data, plans, lib, t, release_mode=release_mode, today=today, progression=progression, easier_week=easier_week, _hold_sets=_hold_sets, _relaxed=_relaxed, _suggest_fixes=_suggest_fixes, _extras=_extras - 1, _ignore_no_time=_ignore_no_time)
+        if retry.get("status") == "plan":
+            used = retry.get("extras_used", 0)  # a later retry may have put the extras back
+            if _extras == 2 and (has_shape or goals) and used < 2:
+                retry["notes"].insert(0, f"To fit your {minutes}-minute sessions with {LEVEL_NAME[level]}'s sets, your "
+                                         "goal and focus swaps were left out this time. More minutes or more days "
+                                         "would let them back in.")
+            elif _extras == 1 and level == "c" and used < 1:
+                retry["notes"].insert(0, f"To fit your {minutes}-minute sessions with 3 or more sets per exercise, "
+                                         "the harder versions were left out this time.")
+            return retry
+        return retry  # the retry already says what would work
+    if not fits and prog and not _hold_sets and not _relaxed:
+        # Last resort for a progression week: let trimming cut the progression's extra sets.
+        retry = pick(u, data, plans, lib, t, release_mode=release_mode, today=today, progression=progression,
+                     easier_week=easier_week, _suggest_fixes=_suggest_fixes, _ignore_no_time=_ignore_no_time,
+                     _relaxed=True)
+        if retry.get("status") == "plan":
+            retry["notes"].insert(0, f"To fit your {minutes}-minute sessions this week, some of your progression's "
+                                     "extra sets were cut. More minutes per session would keep them.")
+        return retry
     if not fits:
+        # Since 21 Nov 2026 each level keeps a minimum number of sets (tt.LEVEL_SETS), so a short session
+        # may not hold the whole week. Say exactly what would work instead of a dead end.
+        message = "No workout was released because the requested session length could not be met."
+        fit_minutes, fit_days, fit_circuit = [], [], False
+        if _suggest_fixes:
+            def works(change):
+                return pick(dict(u, **change), data, plans, lib, t, release_mode=release_mode, today=today,
+                            progression=progression, easier_week=easier_week,
+                            _suggest_fixes=False).get("status") == "plan"
+            fit_minutes = [m for m in tt.MINUTE_CHOICES if m > u["minutes"] and works({"minutes": m})]
+            fit_days = [d for d in (2, 3, 4, 5) if d != u["days"] and works({"days": d})]
+            # Circuit style (shorter rests) at Moderate and Challenging, 21 Nov 2026.
+            fit_circuit = (level != "g" and (u.get("session_style") or "standard") != "circuit"
+                           and works({"session_style": "circuit"}))
+            lo = tt.LEVEL_SETS[level][0]
+            parts = [f"{LEVEL_NAME[level]} plans keep at least {lo} {'set' if lo == 1 else 'sets'} per exercise and "
+                     f"train every muscle group twice a week, which doesn't fit {minutes}-minute sessions on "
+                     f"{u['days']} days a week, even with up to {tt.EXTRA_MINUTES} extra minutes."]
+            if fit_minutes:
+                parts.append(f"The shortest session that works on {u['days']} days is {fit_minutes[0]} minutes.")
+            if fit_days:
+                parts.append(f"Or keep {minutes} minutes and train {' or '.join(str(d) for d in fit_days)} days a week.")
+            if fit_circuit:
+                parts.append(f"Or keep {minutes} minutes and {u['days']} days, and do each session as a circuit: "
+                             "one set of each exercise in a row, with shorter rests.")
+            if minutes_by_day:
+                for d, wd, lim in zip(q["days"], schedule, day_minutes):
+                    took = tt.session_minutes(q, d, lib, t)
+                    if took > lim + tt.EXTRA_MINUTES:
+                        need = next((m for m in tt.MINUTE_CHOICES if took <= m + tt.EXTRA_MINUTES), None)
+                        parts.append(f"Your {wd} session needs at least {need} minutes." if need else
+                                     f"Your {wd} session doesn't fit even 45 minutes.")
+            message = " ".join(parts)
         return dict(status="time_fit_review_required", age=age, plan_id=plan["id"], level=level,
-                    minutes=minutes, longest=longest, trim=log,
-                    message="No workout was released because the requested session length could not be met.")
+                    minutes=minutes, longest=longest, trim=log, fit_minutes=fit_minutes, fit_days=fit_days,
+                    fit_circuit=fit_circuit,
+                    message=message)
 
-    # 3. Post-trim verification for focused_only and post-trim comparison for balanced mode
-    if focus_mode == "focused_only":
-        ok_post, reasons_post, alternatives_post = _verify_focused_only_post_trim(
-            q, lib, target_tags, focus_areas, level, eff
-        )
-        if not ok_post:
-            return dict(
-                status="focus_unavailable",
-                age=age,
-                plan_id=plan["id"],
-                level=level,
-                profile=prof,
-                focus_area=focus_areas,
-                focus_mode=focus_mode,
-                reasons=reasons_post,
-                alternatives=alternatives_post,
-                message=reasons_post[0],
-            )
-    elif focus_mode == "balanced" and target_tags and not _skip_balanced_compare:
-        u_gen = dict(u, focus_mode="general")
-        gen_res = pick(u_gen, data, plans, lib, t, release_mode=release_mode, today=today, _skip_balanced_compare=True)
-        gen_count = _count_focus_main(gen_res["q"]["days"], lib, target_tags) if gen_res.get("status") == "plan" else 0
-        increased = _enforce_balanced_increase(q, eff, level, lib, t, goals, target_tags, gen_count)
-        if not increased:
-            notes.append("Balanced focus priority: safety, equipment, or existing slot limits prevented adding extra "
-                         "focus-area exercises beyond your general full-body plan.")
+    # 3. Post-trim focus refinement. ("Balanced" no longer forces extra focus moves: owner decision,
+    # 21 Nov 2026, "Balanced" stays fully balanced.)
+    if focus_mode == "focused" and _extras >= 2:
+        _refine_focused_post_trim(q, eff, level, lib, t, goals, target_tags, day_minutes)
 
     cut = 1 - total_sets(q) / before_sets if before_sets else 0
     if cut > HEAVY_TRIM and level != "g":
-        notes.append(f"Fitting {minutes}-minute sessions removed {cut:.0%} of the week's sets. Suggest "
-                     f"{LEVEL_NAME[step(level, -1)]} level or more days for a fuller plan.")
+        # The level is the person's choice (21 Nov 2026), so never suggest a lower one: suggest time.
+        lo, hi = data["session_minutes"][level]
+        notes.append(f"Fitting {minutes}-minute sessions removed {cut:.0%} of the week's sets. {LEVEL_NAME[level]} "
+                     f"plans are built for {lo} to {hi} minutes: choose more minutes per session, or more days, "
+                     f"for the full {LEVEL_NAME[level]} workout.")
 
     # Final safety backstop: never hand back a plan with a move these answers rule out.
     disallowed = [lib[i["id"]]["name"] for d in q["days"] for i in d["items"] if not lt.mode_for(lib[i["id"]], eff)]
@@ -670,7 +1067,10 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balance
     paused = sorted(coverage["paused"])
     limited = coverage["limited"]
     cov = coverage["coverage"]
-    short = [] if focus_mode == "focused_only" else sorted(coverage["unresolved"])
+    short = sorted(coverage["unresolved"])
+    if focus_mode == "focused":
+        # A focused plan keeps a smaller base: other groups need tt.FOCUSED_BASE_DAYS, not 2.
+        short = [a for a in short if cov[a] < tt.FOCUSED_BASE_DAYS]
     if short:
         labels = ", ".join(lt.label(a) for a in short)
         return dict(status="coverage_review_required", age=age, plan_id=plan["id"], level=level,
@@ -678,11 +1078,52 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balance
                     message=f"The {labels} fell below 2 days a week although a safe exercise exists. "
                             "No plan was released until this is reviewed.")
 
-    days_list = ", ".join(d for d in plan["design"]["schedule"])
+    focus_share = _compute_focus_share(q["days"], lib, target_tags) if (has_shape and target_tags) else None
+    if focus_mode == "focused" and focus_areas and focus_share is not None:
+        area_names = ", ".join(a.replace("_", " ") for a in focus_areas)
+        days_word = "day" if tt.FOCUSED_BASE_DAYS == 1 else "days"
+        notes.append(
+            f"Focused plan ({area_names}): {round(focus_share * 100)}% of your strength exercises target your {area_names}. "
+            f"The rest of your body keeps a small base: each other muscle group at least {tt.FOCUSED_BASE_DAYS} "
+            f"{days_word} a week."
+        )
+    elif focus_mode == "balanced" and focus_areas and focus_share is not None:
+        area_names = ", ".join(a.replace("_", " ") for a in focus_areas)
+        notes.append(
+            f"Balanced plan with a {area_names} preference: your whole body is trained evenly, every muscle group "
+            f"at least 2 days a week, and {area_names} moves are picked wherever two moves train the same muscles "
+            f"({round(focus_share * 100)}% of your strength exercises)."
+        )
+
+    extra_minutes = {}
+    chosen = dict(zip(schedule, day_minutes))
+    for d, weekday in zip(q["days"], schedule):
+        took = tt.session_minutes(q, d, lib, t)
+        if took > chosen[weekday]:
+            extra_minutes[weekday] = round(took - chosen[weekday], 1)
+    if extra_minutes:
+        if len(set(day_minutes)) == 1:
+            told = f"the {minutes} minutes you chose"
+            each = ", ".join(f"{wd} about {round(minutes + x)} min" for wd, x in extra_minutes.items())
+        else:
+            told = "the minutes you chose for them"
+            each = ", ".join(f"{wd} about {round(chosen[wd] + x)} min ({chosen[wd]} chosen)"
+                             for wd, x in extra_minutes.items())
+        notes.insert(0, f"Some sessions may take a few minutes longer than {told}, because of the exercises, sets "
+                        f"and rests in them, so you can do every exercise in your plan: {each} (never more than "
+                        f"{tt.EXTRA_MINUTES} extra minutes).")
+    if style == "circuit" and level != "g":
+        notes.append("Circuit style: one set of each exercise in a row, then a 30-second rest between rounds.")
+    if u.get("training_days"):
+        note = back_to_back_note(back_to_back(q["days"], schedule, lib))
+        if note:
+            notes.append(note)
+
+    days_list = ", ".join(sorted(schedule, key=tt.DAY_ORDER.index))
     when = f"{u['preferred_time']} " if u.get("preferred_time") else ""
     notes.append(f"Reminders: {when}on {days_list}.")
     hurt = " and ".join(lt.label(a) for a in u["injury_areas"])
-    if focus_mode != "focused_only":
+    if True:
         if paused:
             notes.append(f"Work for the {', '.join(lt.label(a) for a in paused)} is paused to protect your {hurt}. "
                          "Everything else keeps going.")
@@ -724,7 +1165,131 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, _skip_balance
 
     return dict(status="plan", age=age, plan_id=plan["id"], level=level, why=why, profile=prof, q=q,
                 goals=goals, focus_area=focus_areas, focus_mode=focus_mode if has_shape else None,
+                focus_share=focus_share,
                 swaps=swaps, dropped=dropped, added=added, trim=log, minutes=minutes, fits=fits, longest=longest,
                 disallowed=disallowed, short=short, paused=paused, limited=limited, development_only=development_only,
                 groups=sum(1 for n in cov.values() if n >= 2),
+                chosen_minutes=minutes, extra_minutes=extra_minutes, extras_used=_extras,
+                schedule=schedule, day_minutes=chosen, session_style=style,
+                progression=(dict(prog, easier_week=easier_week) if prog else None),
+                # The weekly minimum each muscle group needs in this plan's focus mode, and how many
+                # groups meet it (all 9 unless paused for an injury or limited by level or items).
+                base_days=tt.FOCUSED_BASE_DAYS if focus_mode == "focused" else 2,
+                groups_at_base=sum(1 for n in cov.values()
+                                   if n >= (tt.FOCUSED_BASE_DAYS if focus_mode == "focused" else 2)),
                 notes=notes)
+
+
+def profile_text(p):
+    parts = []
+    for key, text in (("age65", "65+"), ("no_floor", "no floor work"), ("no_one_leg", "supported balance"),
+                      ("pregnant_after_t1", "pregnancy after the first trimester"), ("small_space", "small space"),
+                      ("no_outdoor", "indoors only"), ("quiet", "quiet")):
+        if p.get(key):
+            parts.append(text)
+    if p.get("pregnant") and not p.get("pregnant_after_t1"):
+        parts.append("pregnancy, first trimester")
+    if "equipment" in p:
+        parts.append("items: " + (", ".join(sorted(x.replace("_", " ") for x in p["equipment"])) or "none"))
+    if p.get("avoid"):
+        parts.append("injury: " + ", ".join(lt.label(a) for a in p["avoid"]))
+    return "; ".join(parts) or "none"
+
+
+def write_report(users, results, lib, data, t, today):
+    lines = ["# Plan Picker Test", "",
+             f"{len(users)} test users · made by `plan_picker.py` from `test_users.json` · date used: {today.isoformat()}", "",
+             "Each test user's questionnaire answers go through the picker. The checks confirm every exercise is "
+             "allowed for that person, all 9 muscle groups get 2+ days (apart from an injured area), and no session "
+             "runs over their minutes.", "",
+             "| User | Result | Plan | Longest session | Groups | Checks |", "| --- | --- | --- | --- | --- | --- |"]
+    problems = []
+    for u, r in zip(users, results):
+        if r["status"] != "plan":
+            lines.append(f"| {u['name']} | {r['status'].replace('_', ' ')} | – | – | – | ✓ |")
+            continue
+        ok = not r["disallowed"] and not r["short"] and r["fits"]
+        if not ok:
+            problems.append(u["id"])
+        lines.append(f"| {u['name']} | plan | {r['plan_id']} | {r['longest']:g} of {r['minutes']} min | "
+                     f"{r['groups']}/9 | {'✓' if ok else '**problem**'} |")
+    lines.append("")
+
+    for u, r in zip(users, results):
+        lines += [f"## {u['name']} (`{u['id']}`)", ""]
+        if r["status"] != "plan":
+            lines += [f"**No plan yet ({r['status'].replace('_', ' ')}).** {r['message']}", ""]
+            if r.get("reasons"):
+                lines += ["**Reasons:**", ""] + [f"- {reason}" for reason in r["reasons"]] + [""]
+            if r.get("alternatives"):
+                alts = [a["label"] if isinstance(a, dict) and "label" in a else str(a) for a in r["alternatives"]]
+                lines += ["**Alternatives:**", ""] + [f"- {alt}" for alt in alts] + [""]
+            if r.get("blocked_exercise_ids"):
+                lines += [f"**Blocked exercises:** {', '.join(r['blocked_exercise_ids'])}", ""]
+            continue
+        lines += [f"**Plan:** `{r['plan_id']}` · {u['days']} days · up to {r['minutes']} minutes · age {r['age']}", "",
+                  "**Why this level:** " + "; ".join(r["why"]) + ".", ""]
+        goal_parts = []
+        if r.get("goals"):
+            goal_parts.append("goals: " + ", ".join(g.replace("_", " ") for g in r["goals"]))
+        if r.get("focus_area"):
+            goal_parts.append("focus area: " + ", ".join(a.replace("_", " ") for a in r["focus_area"]))
+        if r.get("focus_mode"):
+            goal_parts.append("focus mode: " + r["focus_mode"].replace("_", " "))
+        if r.get("focus_share") is not None:
+            goal_parts.append(f"focus share: {round(r['focus_share'] * 100)}%")
+        if goal_parts:
+            lines += [f"**Goals and focus:** {'; '.join(goal_parts)}.", ""]
+        lines += [f"**Filters:** {profile_text(r['profile'])}.", ""]
+        changes = []
+        if r["swaps"]:
+            changes.append("swaps: " + "; ".join(f"{a} → {b}" for _, a, b in r["swaps"]))
+        if r["added"]:
+            changes.append("added: " + "; ".join(f"{b} ({a})" for a, b in r["added"]))
+        if r["dropped"]:
+            changes.append("dropped: " + "; ".join(f"{b} ({a})" for a, b in r["dropped"]))
+        tl = r["trim"]
+        trims = [x for x in (("circuit" if tl["circuit"] else ""), (f"{tl['sets']} sets" if tl["sets"] else ""),
+                              (f"{tl['cardio']} min cardio" if tl["cardio"] else ""),
+                              (f"{len(tl['dropped'])} exercises" if tl["dropped"] else ""),
+                              (f"{tl['shorter']} shorter sets" if tl["shorter"] else "")) if x]
+        if trims:
+            changes.append("trimmed to fit: " + ", ".join(trims))
+        lines += ["**Changes from the template:** " + (". ".join(changes) or "none") + ".", ""]
+        lines += ["| Day | Session | Exercises | Minutes |", "| --- | --- | --- | --- |"]
+        sched = r["q"]["design"]["schedule"]
+        for d, day in sorted(zip(r["q"]["days"], sched), key=lambda x: tt.DAY_ORDER.index(x[1])):
+            ex = "; ".join(f"{lib[i['id']]['name']} {tt.dose_text(lib[i['id']], i['dose'])}" for i in d["items"])
+            lines.append(f"| {day} | {d['name']}{' (circuit)' if d.get('circuit') else ''} | {ex} | "
+                         f"{tt.session_minutes(r['q'], d, lib, t):g} |")
+        lines += ["", "**Notes the app shows:**", ""] + [f"- {n}" for n in r["notes"]]
+        if r["disallowed"] or r["short"] or not r["fits"]:
+            lines += ["", f"**Check failed:** not allowed: {r['disallowed'] or 'none'}; short groups: "
+                      f"{r['short'] or 'none'}; fits: {r['fits']}"]
+        lines.append("")
+    tt.write(OUT, lines)
+    return problems
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    lib = {e["id"]: e for e in lt.load(lt.LIBRARY)["exercises"]}
+    data = tt.load(tt.TEMPLATES)
+    t = data["timing"]
+    plans = {p["id"]: p for p in tt.expand(data)}
+    users = tt.load(USERS)["users"]
+    results = [pick(u, data, plans, lib, t, today=FIXTURE_TODAY) for u in users]
+    problems = write_report(users, results, lib, data, t, FIXTURE_TODAY)
+    for u, r in zip(users, results):
+        if r["status"] == "plan":
+            print(f"{u['id']}: {r['plan_id']}, longest {r['longest']:g}/{r['minutes']} min, groups {r['groups']}/9"
+                  + ("" if u["id"] not in problems else "  << PROBLEM"))
+        else:
+            print(f"{u['id']}: {r['status']}")
+    print(f"{len(problems)} problems. Report: {OUT.name}")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

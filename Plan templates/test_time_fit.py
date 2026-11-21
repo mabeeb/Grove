@@ -65,7 +65,8 @@ class TimeFitTests(unittest.TestCase):
         self.assertNotIn("q", result)
 
     def test_approved_library_can_pass_content_gate_for_fitting_fixture(self):
-        user = tools.load(picker.USERS)["users"][0]
+        # 20 minutes: since 21 Nov 2026 Moderate keeps 2+ sets, which don't fit 10 minutes on 4 days
+        user = dict(tools.load(picker.USERS)["users"][0], minutes=20)
         result = picker.pick(
             user,
             self.data,

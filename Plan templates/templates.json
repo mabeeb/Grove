@@ -146,7 +146,7 @@
         {"g": ["sit-to-stand", "1x8"], "m": ["sit-to-stand", "2x10"], "c": ["squat", "2x12"]},
         {"g": ["wall-push-up", "1x8"], "m": ["incline-push-up", "1x10"], "c": ["incline-push-up", "2x12"]},
         {"g": ["backpack-row", "1x8"], "m": ["backpack-row", "1x10"], "c": ["backpack-row", "2x10"]},
-        {"g": ["bottle-side-raise", "1x8"], "m": ["bottle-side-raise", "1x10"], "c": ["bottle-side-raise", "2x10"]},
+        {"g": ["backpack-side-raise", "1x8"], "m": ["backpack-side-raise", "1x10"], "c": ["backpack-side-raise", "2x10"]},
         {"g": ["standing-bird-dog", "1x6"], "m": ["standing-bird-dog", "1x8"], "c": ["standing-bird-dog", "2x8"]},
         {"g": ["seated-heel-raise", "1x12"], "m": ["calf-raise", "1x12"], "c": ["calf-raise", "2x15"]},
         {"g": ["tandem-stance", "2x20s"], "m": ["heel-to-toe-walk", "2x45s"], "c": ["one-leg-stand", "2x20s"]}
@@ -194,7 +194,7 @@
         {"g": ["tandem-stance", "2x20s"], "m": ["heel-to-toe-walk", "2x45s"], "c": ["heel-to-toe-walk", "3x60s"]},
         {"g": ["one-leg-stand", "2x15s"], "m": ["one-leg-stand", "2x20s"], "c": ["one-leg-stand", "3x20s"]},
         {"g": ["toe-raise", "2x10"], "m": ["toe-raise", "2x12"], "c": ["toe-raise", "3x15"]},
-        {"g": ["bottle-side-raise", "2x8"], "m": ["bottle-side-raise", "2x10"], "c": ["bottle-side-raise", "3x10"]},
+        {"g": ["backpack-side-raise", "2x8"], "m": ["backpack-side-raise", "2x10"], "c": ["backpack-side-raise", "3x10"]},
         {"g": ["seated-knee-lift", "1x8"], "m": ["seated-knee-lift", "2x10"], "c": ["seated-knee-lift", "3x10"]},
         {"m": ["march-in-place", "5min"], "c": ["march-in-place", "5min"]}
       ]}
