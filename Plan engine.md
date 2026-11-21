@@ -283,13 +283,13 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 
 | Tool | What it checks | Result on 11 Nov 2026 |
 | --- | --- | --- |
-| `Exercise library/library_tools.py check` | Tags are valid, dataset links exist, and coverage for 10 user types | 58 exercises, 0 problems; all 58 `approved` |
-| `Plan templates/template_tools.py` | Every plan: muscle groups, minutes, cardio, 65+ balance, swaps for 13 user types, and trimming at 10/20/30/45 minutes | 24 plans, 0 issues, 0 swap gaps, 0 trimming problems |
-| `Plan templates/plan_picker.py` | 10 test users (the v12 fixture plus the 9 hand-made users): every exercise allowed, groups covered, minutes respected | see `Plan picker test.md` (report script restoration tracked in Task 1) |
+| `Exercise library/library_tools.py check` | Tags are valid, dataset links exist, and coverage for 10 user types | 58 exercises; approved-only checks, 0 problems (21 Nov 2026) |
+| `Plan templates/template_tools.py` | Every plan: muscle groups, minutes, cardio, 65+ balance, swaps for 13 user types, and trimming at 10/20/30/45 minutes | 24 plans, 0 template problems and 0 swap-test gaps (21 Nov 2026) |
+| `Plan templates/plan_picker.py` | 10 test users: every exercise allowed, coverage reported, and sessions within the chosen time plus the allowed 5-minute extra | see `Plan picker test.md`; report tools restored, no reported problems (21 Nov 2026) |
 | `Plan templates/focus_workouts.py` | Single-area focus workouts across levels and profiles | writes `Focus workouts.md` (draft for trainer review) |
 | `Plan templates/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety, goal focus, focus workouts, sets per level, extra minutes, flexible options (`test_flexibility.py`), today's session (`test_today_session.py`) | 162 tests pass (as of 21 Nov 2026) |
 | `Decision Model/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including sets, levels and harder steps, single-move and region ratings, and coming back after a break (`test_flexibility_progression.py`) | 74 tests pass (as of 21 Nov 2026) |
-| `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 380 plans, 0 crashes, no leaks between users, 0 unsafe exercises, nobody blocked by coverage (the 16 unsafe warm-ups and the 13 people without a plan were fixed 12 Nov, section 12) |
+| `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 361 plans; 19 `time_fit_review_required`, 18 doctor gates and 2 clearance gates; 0 crashes, unsafe exercises, time overruns or unexplained coverage gaps; same answers gave the same plan for all 361 (21 Nov 2026) |
 
 **Additional fallback test before launch:** combine injury, age/ability, pregnancy, space, noise, and equipment restrictions. Verify that swaps and fallbacks never reintroduce an excluded exercise; when no reviewed safe alternative exists, the session is shortened or rest is recommended, and the user's time limit is still respected.
 
@@ -312,6 +312,9 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - back-to-back training days are allowed, with a note when they work the same muscles.
 - **The app screens** for the flexible options (section 9) aren't built yet: the engine and the API are ready.
 - **The phone's own plan engine** (`apps/web/utils`, the TypeScript port) still has the rules from before 21 Nov; the app uses the API.
+- **Offline check-in:** `apps/web/screens/CheckinScreen.tsx` currently calls its local check-in rules with an empty exercise library. Library-dependent offline substitutions are not ready.
+- **Local API only:** the launcher binds FastAPI to `127.0.0.1:8000`; a phone or another computer cannot connect to it over Wi-Fi. Do not expose the development server directly to the internet.
+- **Before production:** set a real `WORKOUT_APP_SECRET_KEY` and upgrade the pinned `python-jose` 3.3.0 and `python-multipart` 0.0.6 dependencies after testing. Password sign-in is not implemented.
 
 - **Goal focus and the aerobic ramp:** provisional rules are drafted in section 6; the 5-minute increment and all age/condition-specific values need professional review before launch.
 - **65+ opt-in:** the current picker fails closed to the 65+ family. A reviewer must specify exactly which exercise tags the opt-in makes eligible and which 65+ restrictions remain before this feature can be enabled.

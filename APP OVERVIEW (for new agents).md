@@ -1,6 +1,6 @@
 # Workout App: Overview for a New Agent
 
-Written 14 Nov 2026, from the whole design-and-build conversation. Read this first, then `AI_HANDOFF.txt` (a one-page summary) and `Start here.md` (the file map and open questions). Where this file and an older document disagree, the newest dated decision wins. The decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`.
+Updated 21 Nov 2026. Read this first, then `AI_HANDOFF.txt` (a one-page summary) and `Start here.md` (the file map and open questions). Where this file and an older document disagree, the newest dated decision wins. The decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`.
 
 **Links:**
 - **Repository** (private): https://github.com/mabeeb/workout-app
@@ -18,9 +18,9 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 - **What makes it different:**
   - **Safety first, and the plan is never improvised.** Every exercise comes from a library the owner's trainer reviewed, filtered by the person's answers. If no safe plan fits, the app says so and keeps the library and lessons open.
   - **It treats a skipped or declined safety answer as unknown, never as "No".**
-  - Sessions never run longer than the minutes the person picked.
+  - Sessions may run up to 5 minutes over the chosen time to preserve exercises; the app tells the person the estimated duration.
 - **Version 1 is free,** with no payments. AI-made plans wait for version 2; V1 is rule-based.
-- **Status:** the rules, screens and reference code are done and tested. The app and backend are at the **scaffold stage, on purpose** (section 5): a working skeleton with stand-ins, to be swapped for the real parts (section 6).
+- **Status:** the Python engine and API are working locally, with an Expo app UI and passing tests. This is still a development prototype, not a production service. Trainer and legal approvals remain open.
 
 ## 2. How the owner works, and the rules for any AI helper
 
@@ -28,9 +28,9 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 - Work in the **one folder** above. Commit after each working step. Bigger changes go on a branch and pull request.
 - **Never change files the step doesn't need.** Never invent exercises or doses, and never loosen a safety rule.
 - **Run the tests before every commit** (using `\.\.venv314\Scripts\python.exe`, or `..\.venv314\Scripts\python.exe` from a subfolder):
-  - `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` in `Plan templates` (117 tests);
-  - the same in `Decision Model` (49 tests);
-  - all pass as of 17 Nov.
+  - `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` in `Plan templates` (162 tests);
+  - the same in `Decision Model` (74 tests);
+  - the app has 189 passing unit tests and its TypeScript check is clean (21 Nov).
 - **Python:** use **3.14** for virtual environments (`py -3.14 -m venv venv`). Python 3.15 is installed and is now the default `python`, but it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
 - **Never put real users' health data** in the repo or in prompts.
 - **Flag, don't guess,** anything about exercise safety (for the trainer) or law (for the legal review).
@@ -146,13 +146,10 @@ The spec is `Community (12 Nov 2026).md`.
 
 ## 4. Technology and structure
 
-- **The app:** **React Native with Expo (TypeScript)**, for phone and web. It's offline-first: it saves on the device and syncs later.
-- **The backend:** **Python, FastAPI and PostgreSQL**, with the admin site built on Refine or React Admin. For a Postgres driver, use `psycopg[binary]` (psycopg 3).
-- **The plan engine exists twice, kept identical:**
-  - the **Python reference**, which the server uses to re-check plans;
-  - a **TypeScript port** that runs in the app.
-
-  Run the same test cases against both. `Decision Model/model_test_report.py` makes 400 test people (380 get a plan, 0 unsafe).
+- **The app:** **React Native with Expo (TypeScript)**, for phone and web. It has local storage and an offline queue, but the mobile/offline engine is not at parity with Python yet.
+- **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. The local launcher binds the API to `127.0.0.1`, so other devices cannot reach it over Wi-Fi.
+- **The plan engine:** the Python engine is the reference and the API uses it. The TypeScript copy is behind the Python rules; plan generation uses the API, but the check-in screen currently passes an empty exercise library to its local rules.
+- **Latest synthetic model test:** 400 people; 361 plans, 19 time-fit reviews, 18 doctor gates and 2 clearance gates. It reported no crashes, unsafe exercises, time overruns or unexplained coverage gaps.
 
 | Folder | What it is |
 | --- | --- |
@@ -160,12 +157,12 @@ The spec is `Community (12 Nov 2026).md`.
 | `Decision Model/` | `daily_adjustments.py`, `weekly_progression.py`, tests, and the 400-person model test report |
 | `Exercise library/` | `exercises.json` (58), `library_tools.py` (filters: `mode_for`) |
 | `Design source/screens/` | All 194 screens as HTML, plus `canvas.json`; generator scripts in `Design source/tools/` |
-| `apps/api/` | The FastAPI backend: a scaffold (started 13 Nov) |
-| `apps/web/` | The Expo React Native app: a scaffold (started 13 Nov) |
+| `apps/api/` | FastAPI backend using the Python plan engine and exercise library |
+| `apps/web/` | Expo React Native app UI and local storage/check-in code |
 | `Coding tasks/` | Briefs for coding steps (Task 01 done) |
 | The specs | `Questionnaire.md`, `Plan engine.md`, `Backend and database.md` (tables, API, roles, points), `Flowcharts.md`, `Look and feel.md`, `Community (12 Nov 2026).md` |
 
-## 5. What's done (as of 17 Nov 2026)
+## 5. What's done (as of 21 Nov 2026)
 
 - **Design:**
   - every spec;
@@ -184,22 +181,27 @@ The spec is `Community (12 Nov 2026).md`.
   - **Focus workouts built (draft for trainer review):** one-off single-area sessions (`Core`, `Glutes`, `Legs`, `Arms`, `Upper body` for 10, 20, or 30 minutes) in `Plan templates/focus_workouts.json` and `focus_workouts.py`, with 16 tests in `test_focus_workouts.py` and the review sheet `Focus workouts.md`.
   - **API wired to the real engine and library:** `apps/api/main.py` runs `plan_picker.pick()`, serves the 58-exercise library on `GET /v1/content/bundle`, and serves focus workouts on `GET /v1/focus-workouts` and `POST /v1/focus-workouts/{id}` (drafts require `WORKOUT_APP_DRAFTS=1`).
   - **Stability fixes:** the launcher starts uvicorn without whole-project `--reload` (avoiding laptop freezes) and warns when memory is low.
-- **Git and GitHub** set up, with active work on branch `dev`. VS Code is ready.
-- **The app scaffolds.** The owner is building a working skeleton first, then using it to build the real app. `apps/web` has navigation, device storage and 10 screens, and calls the API (`apps/web/utils/planEngine.ts`); offline TypeScript parity and real library loading in `apps/web/data/exercisesData.ts` remain to be completed before real people use the app.
-- **The API runs:** from the project folder, start with `\.\.venv314\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (set `$env:WORKOUT_APP_DRAFTS = "1"` for local draft testing).
+- **21 Nov updates (commit `90631bd` on `dev`):**
+  - Added flexible sessions and progression-built weeks, updated the app UI and ran system checks.
+  - Restored the approved-only template checking; the template report has 0 problems.
+  - Removed the unused `passlib` dependency (it fails with bcrypt 5; password sign-in is not implemented).
+  - Removed check-in body status and energy from the sync audit log; added a development-secret warning.
+  - Latest checks: 162 plan-template tests, 74 decision-model tests, 189 app tests and a clean TypeScript check.
+- **Open app limitations:** check-in currently passes an empty library to the offline rules; the API binds only to loopback, so phones on the network cannot connect. The TypeScript engine is behind the current Python rules.
+- **Git and GitHub** are set up; work is on branch `dev`.
+- **Start the API locally:** `.\.venv314\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (set `$env:WORKOUT_APP_DRAFTS = "1"` for local draft testing). This loopback address is for local development only.
 
 ## 6. Next steps, in order
 
-Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026).md`** (Part E):
+Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026).md`** (Part E), after reconciling its date-specific status with the current code:
 
-1. **Task 1 — Bring back the report tools:** restore `profile_text()`, `write_report()`, and `main()` in `Plan templates/plan_picker.py` (`Plan picker test.md`), and restore the full explanatory report in `template_tools.py`.
-2. **Task 2 — Measure before changing:** run `Decision Model/model_test_report.py` and write `Decision Model/goal_effect_report.py` to record baseline variety and goal-effect numbers.
-3. **Task 3 — Rework "Focused-only" (after owner decision):** decide between Option A (`focused` mode keeping a whole-body base) or Option B (removing `focused_only` for V1).
-4. **Task 4 — Goal-shaped weekly plans (draft for trainer):** build `Plan templates/goal_variants.json` (`glutes_legs`, `core`, `upper_body`, `stamina`, `mobility`) behind release gating, plus `Goal variants.md` for trainer review.
-5. **Task 5 — Variety without randomness:** deterministic slot rotation using `variant_seed` and `Plan templates/equivalents.json` (draft for trainer).
-6. **Task 6 — Library cleanup and gap report:** split reviewer notes from user `cautions` (after owner/trainer confirmation) and generate `Exercise library/Library gaps.md`.
-7. **Task 7 — Backend foundation (later):** PostgreSQL migrations, accounts, offline sync, and weekly points (max 117) per `Backend and database.md`.
-8. **Offline app parity & remaining approvals:** finish offline TypeScript parity in `apps/web`, 1-day plans (once trainer-approved), and trainer profiles.
+1. **Resolve the check-in limitation:** supply the exercise library to the app's local check-in rules and test safe offline substitutions.
+2. **Make the API reachable to a phone:** choose a safe local-network/deployment setup; do not expose the development server directly to the internet.
+3. **Keep the TypeScript engine in parity** with the Python engine and test both against the same cases.
+4. **Trainer and legal approvals:** doses, exercise safety, 65+ and pregnancy rules, teen consent and health-data processing.
+5. **Trainer profiles, flexible-option screens and 1-day plans** (the latter after trainer approval).
+6. **Before production:** configure `WORKOUT_APP_SECRET_KEY`, review and update the pinned `python-jose` and `python-multipart` versions, and complete security/privacy review.
+7. **Later backend work:** PostgreSQL migrations, accounts, offline sync and weekly points (max 117) per `Backend and database.md`.
 
 ## 7. Gates and open questions
 
@@ -214,3 +216,4 @@ Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026
 - **The legal review** (Nigeria Data Protection Act): teen accounts and the consent checkbox, date of birth and health data, the community rules, self-declared age, and where the servers are.
 - **The owner** must confirm: the trimming order, and the easier-week rhythm (every 4th week on a step).
 - **Housekeeping:** the screens download (zip and PDF) isn't kept in the project. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
+- **API security:** `apps/api/requirements.txt` still pins `python-jose` 3.3.0 and `python-multipart` 0.0.6. Upgrade and validate them before launch; set a real `WORKOUT_APP_SECRET_KEY` on any deployed server.

@@ -2,10 +2,11 @@
 
 A home-first workout app for Nigeria, for phone and laptop. It builds a safe weekly bodyweight plan from a short questionnaire, then adjusts it with a daily check-in and a weekly review.
 
-**Status (14 Nov 2026):**
-- **Done:** the rules, the screens, the backend plan, and the reference Python engine (fixed and tested on 12 Nov).
-- **Started (13 Nov):** the app (`apps/web`, React Native with Expo) and the server (`apps/api`, FastAPI). The app's `utils/planEngine.ts` is only a placeholder, not the real engine: see `APP OVERVIEW (for new agents).md`, section 6.
-- **Not yet approved:** nothing here that gives health or exercise advice is approved until the trainer review and the legal review.
+**Status (21 Nov 2026):**
+- The Expo app has a working local UI, and the FastAPI server uses the Python plan engine and exercise library. This is still a development prototype, not a production service.
+- The API launcher binds to `127.0.0.1`, so other devices (including a phone on the same Wi-Fi) cannot reach it yet. The check-in screen also passes an empty exercise library to its local check-in rules; offline substitutions are not ready.
+- The latest checks reported 162 plan-template tests, 74 decision-model tests and 189 app tests passing, with a clean TypeScript check. In the 400-person synthetic model test, 361 plans were built with no crashes, unsafe exercises, time overruns or unexplained coverage gaps.
+- **Not yet approved:** exercise doses and safety rules still need trainer review; teen and health-data processing need legal review. See `Plan engine.md`.
 
 ## Start the local app (Windows)
 
@@ -49,6 +50,6 @@ The launcher also starts the API with `WORKOUT_APP_DRAFTS=1`, so the Library sho
 ## What isn't in this repository
 
 - **The screens download** (`Workout App UI UX (...).zip` and its PDF): the screens are in `Design source/screens/`, and on the canvas below. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
-- **`venv` and `node_modules`** in `apps/`: recreate them with `pip install -r requirements.txt` (Python 3.14) and `npm install`.
+- **Virtual environments and `node_modules`** are local-only; recreate the API environment with Python 3.14 and `pip install -r apps\api\requirements.txt`, and the app dependencies with `npm install` in `apps\web`.
 - **The old pre-12 Nov copies** ("Older versions" folders and handover zips) were removed on 14 Nov 2026. Git's history starts on 12 Nov.
 - **The design canvas** is online: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE

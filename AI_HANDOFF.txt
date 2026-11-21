@@ -1,50 +1,69 @@
-WORKOUT APP - HANDOFF SUMMARY (12 Nov 2026)
+WORKOUT APP - HANDOFF SUMMARY (21 Nov 2026)
 
 1. GOAL
-A home-first workout app for Nigeria (phone and laptop). A questionnaire builds a safe weekly bodyweight plan; a daily check-in and weekly review adjust it. Points, a leaderboard and a community motivate. Rules and screens are done; app code not started.
+A safe, home-first workout app for Nigeria, for phone and laptop. V1 is rule-based;
+trainer and legal review are still required before real users rely on it.
 
-2. TECH STACK
-Decided: React Native (TypeScript) app, Python/FastAPI backend, PostgreSQL, Refine or React Admin (admin site), Firebase push.
-Repo now: Python 3.14 reference rules and HTML screens.
-Design canvas: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE (version 81)
+2. CURRENT STATE
+- Branch: dev. Latest project commit: 90631bd (21 Nov 2026).
+- The Expo app has a working local UI. FastAPI calls the Python plan engine and serves
+  the exercise library. This remains a development prototype, not a production service.
+- The API and app currently use loopback addresses. A phone or another computer cannot
+  reach the API over Wi-Fi yet.
+- Latest checks: 162 plan-template tests, 74 decision-model tests, 189 app tests pass;
+  TypeScript check is clean. The 400-person synthetic model test built 361 plans, with
+  no crashes, unsafe exercises, time overruns, or unexplained coverage gaps.
 
-3. STRUCTURE
-APP OVERVIEW (for new agents).md - the full picture. Start here.md - read order, open questions.
-Decisions and pre-build (11 Nov 2026)/ - newest decisions; they win.
-Plan engine.md, Questionnaire.md, Backend and database.md, Community (12 Nov 2026).md - the specs.
-Plan templates/ - templates.json (24 plans), plan_picker.py, template_tools.py, tests.
-Decision Model/ - daily_adjustments.py, weekly_progression.py, tests, model_test_report.py.
-Exercise library/ - exercises.json (58), library_tools.py.
-Design source/ - 194 screens, generator scripts.
+3. KNOWN LIMITS
+- CheckinScreen passes an empty exercise library to the local check-in rules. Offline
+  check-in substitutions therefore need work.
+- The app's TypeScript plan/progression copy is behind the Python engine; plan
+  generation uses the API, but the mobile/offline engine is not at parity.
+- 1-day plans wait for trainer approval. Flexible-option screens and trainer profiles
+  are incomplete.
+- The current API is local-only; production secret configuration and hosting are not
+  in place.
 
-4. DONE
-All specs; 194 screens; 58 exercises approved. 12 Nov: 94 plan-template and 49 decision-model tests pass; library check 0 problems. Answers are checked; warm-ups respect injuries; short muscle groups are filled or paused with a reason; Gentle caps hold at every step; wall and doorway are used only when ticked.
+4. SAFETY AND PRIVACY
+- Never invent exercises or doses or weaken safety gates. Keep deterministic behavior.
+- No real users' health data in the repository or prompts.
+- The check-in sync audit log was changed to omit body status and energy level.
+- Before launch: set WORKOUT_APP_SECRET_KEY, upgrade python-jose and
+  python-multipart, and complete security/privacy review.
+- Trainer review is still needed for doses, exercise safety, 65+ and pregnancy rules,
+  and draft content. Legal review is needed for teens and health-data processing.
 
-5. BROKEN
-- 1-day plans wait for trainer approval; days=1 is rejected as invalid for now.
+5. RUNNING AND CHECKING
+- Start locally with .\Start-WorkoutApp.ps1 from the project folder. Keep its API and
+  web terminals open. The API binds to 127.0.0.1:8000; the web UI is localhost:8081.
+- Use Python 3.14 (.venv314), not the system Python 3.15.
+- Plan tests: from Plan templates, ..\.venv314\Scripts\python.exe -m unittest
+  discover -p "test_*.py" (162).
+- Decision-model tests: from Decision Model, the same command (74).
+- The app has 189 unit tests; its TypeScript type check also passed.
+- All 194 HTML screens are in Design source/screens/. For an offline UI download,
+  run .\Design source\tools\refresh_download.ps1 from the project folder. It creates
+  a dated ZIP (open index.html) and PDF in the project folder; they are git-ignored.
 
-6. NEXT STEPS
-1. 1-day plans, after trainer approval (Plan templates/1-day plans (proposal, 12 Nov 2026).md).
-2. Backend: migrations, content endpoint.
-3. Port the engine to TypeScript with the same tests.
-4. Design trainer profiles.
-Gates: trainer review (doses, pregnancy and 65+ lists); legal review (NDPA, teens, community).
+6. IMPORTANT PROJECT FILES
+APP OVERVIEW (for new agents).md - current architecture, status and next steps.
+Plan engine.md - safety rules, engine behavior, test results and open decisions.
+Questionnaire.md - answer keys and values.
+apps/api/main.py - API; Plan templates/ and Decision Model/ - Python engine.
+apps/web/ - Expo app. Coding tasks/ - detailed task briefs.
 
-7. DECISIONS (don't reverse)
-- Vibe coding: AI writes code in small steps; the owner pastes it into VS Code. Give path, complete file, how to test.
-- Rule-based plans; no AI until V2. Never improvise a plan.
-- Equipment: none, chair, wall, table, doorway, step, backpack. No bottles, dumbbells or bands.
-- Under 13: no account. Teens: parent checkbox; no leaderboard or community.
-- Pregnancy "prefer not to say" keeps the plan locked.
+7. DECISIONS TO KEEP
+- Rule-based plans; no AI-generated plans in V1.
+- Under 13: no account. Teens: guardian consent before sync; no leaderboard/community.
+- Skipped or declined safety answers are unknown, never "No".
 - Health answers stay on-device unless the user opts in.
-- Gentle: at most 3 sets, 12 reps, 30 s; never "max".
+- Gentle caps and deterministic plan selection remain mandatory.
 - Points: 60 per completed week, max 117; none for extras, pain or community.
-- Leaderboard: global, country, groups of 30; resets Monday 00:00 WAT.
-- Community: in Me; card plus 280 characters; 18+.
+- Equipment is limited to the approved household items in Questionnaire.md.
 
-8. CONVENTIONS
-- Answer keys as in Questionnaire.md; exercise ids are slugs.
-- Every rule change gets a test. Run "python -m unittest discover -p test_*.py" in Plan templates and Decision Model before committing.
-- Commit each working step; Claude reviews bigger changes (branch and pull request).
-- Docs: plain English; date decisions; mark [OPEN].
-- No real users' health data in the repo.
+8. WORKING CONVENTIONS
+- Work on dev; preserve unrelated or uncommitted changes. Never remove a dirty
+  worktree or branch without checking with the owner.
+- Make small, focused changes and run the relevant tests before committing.
+- Ask the trainer about exercise safety and the legal reviewer about legal questions;
+  do not guess. Plain English, dated decisions, and [OPEN] labels for unresolved items.
