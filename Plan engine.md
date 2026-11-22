@@ -133,6 +133,8 @@ Goals affect which already-eligible exercises are preferred; they never override
 
 Nothing adds exercises, sets or minutes: moves are swapped within the plan, using approved moves and doses. Code: `plan_picker.py` (`_refine_slots_for_goals`, `_adapt_slots_for_focused`), `template_tools.py` (`FOCUSED_BASE_DAYS`, `trim_step`); tests: `test_goal_focus.py`.
 
+**Goal-shaped template variants (`Plan templates/goal_variants.json`, review sheet `Plan templates/Goal variants.md`):** optional slot additions for specific design/goal combinations before safety filters and swaps run (`template_tools.load_goal_variants`, `apply_goal_variant`, `check_goal_variant`, and `plan_picker._select_goal_variant`). The initial `glutes_legs` variant for `std-3` (slot 7 on `Full body A` and `Cardio and full body` across Gentle, Moderate, and Challenging) is currently marked `"review": "pending_trainer_review"`, so `release_mode=True` falls back cleanly to the standard balanced plan until trainer sign-off, while `release_mode=False` (or `WORKOUT_APP_DRAFTS=1`) activates it.
+
 Users may choose up to two goals. Apply both only within the existing plan and time limit; do not stack extra volume. If the goals compete, preserve the balanced plan and explain the trade-off rather than silently extending the workout.
 
 ### Aerobic ramp (review reported complete; implementation remains open)
@@ -289,7 +291,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 | `Plan templates/template_tools.py` | Every plan: muscle groups, minutes, cardio, 65+ balance, swaps for 13 user types, and trimming at 10/20/30/45 minutes | 24 plans, 0 template problems, 4 Gentle knee-injury swap-test gaps (thigh coverage) (21 Nov 2026) |
 | `Plan templates/plan_picker.py` | 10 test users: every exercise allowed, coverage reported, and sessions within the chosen time plus the allowed 5-minute extra | see `Plan picker test.md`; report tools restored, no reported problems (21 Nov 2026) |
 | `Plan templates/focus_workouts.py` | Single-area focus workouts across levels and profiles | writes `Focus workouts.md` (review record in `focus_workouts.json`) |
-| `Plan templates/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety, goal focus, focus workouts, sets per level, extra minutes, flexible options (`test_flexibility.py`), today's session (`test_today_session.py`) | 164 tests pass (as of 21 Nov 2026) |
+| `Plan templates/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety, goal focus, goal variants, focus workouts, sets per level, extra minutes, flexible options (`test_flexibility.py`), today's session (`test_today_session.py`) | 167 tests pass (as of 23 Nov 2026) |
 | `Decision Model/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including sets, levels and harder steps, single-move and region ratings, and coming back after a break (`test_flexibility_progression.py`) | 74 tests pass (as of 21 Nov 2026) |
 | `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 360 plans; 20 `time_fit_review_required`, 18 doctor gates and 2 clearance gates; 0 crashes, unsafe exercises, time overruns or unexplained coverage gaps; same answers gave the same plan for all 360 (21 Nov 2026) |
 
@@ -305,7 +307,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 - **The app screens** for the flexible options (section 9) aren't built yet: the engine and the API are ready.
 - **The phone's own plan engine** (`apps/web/utils`, the TypeScript port) still has the rules from before 21 Nov; the app uses the API.
 - **Offline check-in:** `apps/web/screens/CheckinScreen.tsx` currently calls its local check-in rules with an empty exercise library. Library-dependent offline substitutions are not ready.
-- **Local API only:** the launcher binds FastAPI to `127.0.0.1:8000`; a phone or another computer cannot connect to it over Wi-Fi. Do not expose the development server directly to the internet.
+- **Local API & `-Lan` dev mode:** normal `Start-WorkoutApp.ps1` is loopback-only (`127.0.0.1:8000`). `Start-WorkoutApp.ps1 -Lan` enables development-only local-Wi-Fi access (never exposed to the public internet) when phone and laptop share the same Wi-Fi, with an optional additive `LocalSubnet` Windows Firewall rule for TCP `8000`; offline cache behavior remains unchanged.
 - **Before production:** set a real `WORKOUT_APP_SECRET_KEY` and upgrade the pinned `python-jose` 3.3.0 and `python-multipart` 0.0.6 dependencies after testing. Password sign-in is not implemented.
 
 - **Goal focus and aerobic ramp implementation:** the review is reported complete, but the aerobic ramp is not fully implemented and tested in the app.

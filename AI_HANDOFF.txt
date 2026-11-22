@@ -8,11 +8,16 @@ trainer and legal review are still required before real users rely on it.
 - Branch: dev. Latest project commit: 90631bd (21 Nov 2026).
 - The Expo app has a working local UI. FastAPI calls the Python plan engine and serves
   the exercise library. This remains a development prototype, not a production service.
-- The API and app currently use loopback addresses. A phone or another computer cannot
-  reach the API over Wi-Fi yet.
-- Latest checks: 164 plan-template tests, 74 decision-model tests, 189 app tests pass;
+- Normal startup uses loopback addresses (`127.0.0.1:8000`, `localhost:8081`). Passing
+  `.\Start-WorkoutApp.ps1 -Lan` enables development-only local-Wi-Fi access (never exposed
+  to the public internet) when phone and laptop share the same Wi-Fi.
+- Latest checks: 167 plan-template tests, 74 decision-model tests, 207 app tests pass;
   TypeScript check is clean. The 400-person synthetic model test built 360 plans, with
   no crashes, unsafe exercises, time overruns, or unexplained coverage gaps.
+- Goal-shaped template variants (`Plan templates/goal_variants.json`, review sheet
+  `Plan templates/Goal variants.md`) are wired into `template_tools.py` and
+  `plan_picker.py` (`glutes_legs` for `std-3`). Status is `pending_trainer_review`,
+  so release plans fall back cleanly until signed off.
 
 3. KNOWN LIMITS
 - CheckinScreen passes an empty exercise library to the local check-in rules. Offline
@@ -38,8 +43,10 @@ trainer and legal review are still required before real users rely on it.
   for teens and health-data processing.
 
 5. RUNNING AND CHECKING
-- Start locally with .\Start-WorkoutApp.ps1 from the project folder. Keep its API and
-  web terminals open. The API binds to 127.0.0.1:8000; the web UI is localhost:8081.
+- Start locally with .\Start-WorkoutApp.ps1 (loopback-only: 127.0.0.1:8000 and localhost:8081)
+  or .\Start-WorkoutApp.ps1 -Lan for development-only local-Wi-Fi access (same Wi-Fi required;
+  never exposed to the public internet; Windows Firewall may need a LocalSubnet rule on port 8000;
+  offline cache behavior remains unchanged).
 - Use Python 3.14 (.venv314), not the system Python 3.15.
 - Plan tests: from Plan templates, ..\.venv314\Scripts\python.exe -m unittest
   discover -p "test_*.py" (164).

@@ -254,5 +254,100 @@ class TestGoalAndFocusSelection(unittest.TestCase):
         self.assertIn("focus_area", r_invalid["invalid"])
 
 
+    def test_goal_variant_validation_and_error_reporting(self):
+        gv_doc = tt.load_goal_variants(tt.GOAL_VARIANTS)
+        self.assertEqual(tt.check_goal_variant(gv_doc, DATA, LIB, timing=TIMING, require_approved=True), [])
+
+        bad_dose = [{
+            "design": "std-3",
+            "variant": "glutes_legs",
+            "session": "Full body A",
+            "slot": 7,
+            "g": ["glute-bridge", "5x99"],
+            "m": ["glute-bridge", "3x12"],
+            "c": ["single-leg-glute-bridge", "3x10"],
+        }]
+        probs = tt.check_goal_variant(bad_dose, DATA, LIB, timing=TIMING)
+        self.assertTrue(any("5x99" in p for p in probs), probs)
+
+        bad_slot_drop = [{
+            "design": "std-3",
+            "variant": "glutes_legs",
+            "session": "Full body A",
+            "slot": 4,
+            "g": ["glute-bridge", "2x10"],
+            "m": ["glute-bridge", "3x12"],
+            "c": ["single-leg-glute-bridge", "3x10"],
+        }]
+        cov_probs = tt.check_goal_variant(bad_slot_drop, DATA, LIB, timing=TIMING)
+        self.assertTrue(any("shoulders" in p for p in cov_probs), cov_probs)
+
+        unapproved_lib = {k: dict(v) for k, v in LIB.items()}
+        unapproved_lib["standing-side-leg-raise"]["review"] = "draft"
+        rev_probs = tt.check_goal_variant(gv_doc, DATA, unapproved_lib, timing=TIMING, require_approved=True)
+        self.assertTrue(any("not approved" in p for p in rev_probs), rev_probs)
+
+    def test_goal_variant_glutes_legs_gating_and_effect(self):
+        u_glutes = base_user(goals=["shape_area"], focus_area=["glutes"], focus_mode="balanced", days=3, minutes=30)
+
+        # Pending review status in goal_variants.json falls back cleanly in release_mode=True
+        r_release = pp.pick(u_glutes, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=True)
+        self.assertEqual(r_release["status"], "plan")
+        self.assertIsNone(r_release["goal_variant"])
+
+        # Draft mode (release_mode=False) activates glutes_legs for std-3 glutes/legs focus
+        r_draft = pp.pick(u_glutes, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False)
+        self.assertEqual(r_draft["status"], "plan")
+        self.assertEqual(r_draft["goal_variant"], "glutes_legs")
+        self.assertEqual(r_draft["groups"], 9)
+
+        # Approved goal_variants document works in release_mode=True
+        approved_doc = dict(tt.load_goal_variants(tt.GOAL_VARIANTS), review="approved")
+        r_approved = pp.pick(
+            u_glutes, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=True, goal_variants=approved_doc
+        )
+        self.assertEqual(r_approved["status"], "plan")
+        self.assertEqual(r_approved["goal_variant"], "glutes_legs")
+        self.assertGreater(r_approved["focus_share"], r_release["focus_share"])
+
+        # General mode and non-glutes/legs focus areas do not apply glutes_legs
+        r_general = pp.pick(
+            base_user(goals=["shape_area"], focus_area=["glutes"], focus_mode="general", days=3, minutes=30),
+            DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False,
+        )
+        self.assertIsNone(r_general["goal_variant"])
+
+        r_arms = pp.pick(
+            base_user(goals=["shape_area"], focus_area=["arms"], focus_mode="balanced", days=3, minutes=30),
+            DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False,
+        )
+        self.assertIsNone(r_arms["goal_variant"])
+
+    def test_goal_variant_safety_swaps_and_short_minutes(self):
+        # Floor restriction swaps glute-bridge -> standing-hip-extension while keeping 9/9 groups
+        u_no_floor = base_user(
+            goals=["shape_area"], focus_area=["glutes"], focus_mode="balanced",
+            days=3, minutes=30, floor_ok=False,
+        )
+        r_nf = pp.pick(u_no_floor, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False)
+        self.assertEqual(r_nf["status"], "plan")
+        self.assertEqual(r_nf["goal_variant"], "glutes_legs")
+        self.assertFalse(r_nf["disallowed"])
+        self.assertEqual(r_nf["groups"], 9)
+        used_ids = {i["id"] for d in r_nf["q"]["days"] for i in d["items"]}
+        self.assertNotIn("glute-bridge", used_ids)
+        self.assertIn("standing-hip-extension", used_ids)
+
+        # Short session (10 min) either fits or falls back cleanly without failing
+        u_short = base_user(
+            goals=["shape_area"], focus_area=["legs"], focus_mode="balanced",
+            days=3, minutes=10,
+        )
+        r_short = pp.pick(u_short, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False)
+        self.assertEqual(r_short["status"], "plan")
+        self.assertTrue(r_short["fits"])
+        self.assertEqual(r_short["groups"], 9)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

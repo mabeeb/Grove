@@ -504,6 +504,51 @@ def _compute_focus_share(days, lib, target_tags):
     return round(hits / len(strength_items), 2)
 
 
+_GOAL_VARIANTS_CACHE = {"path": None, "mtime_ns": None, "doc": None}
+
+
+def _load_default_goal_variants():
+    path = tt.GOAL_VARIANTS
+    if not path.exists():
+        return None
+    mtime_ns = path.stat().st_mtime_ns
+    if _GOAL_VARIANTS_CACHE["path"] == path and _GOAL_VARIANTS_CACHE["mtime_ns"] == mtime_ns:
+        return _GOAL_VARIANTS_CACHE["doc"]
+    doc = tt.load_goal_variants(path)
+    _GOAL_VARIANTS_CACHE.update(path=path, mtime_ns=mtime_ns, doc=doc)
+    return doc
+
+
+def _select_goal_variant(design, goals, focus_areas, focus_mode, variant_doc, release_mode):
+    """Return (variant_name, matching_records, review_status) when a goal-shaped template applies."""
+    if not variant_doc:
+        return None, [], None
+    if "shape_area" not in goals or focus_mode not in ("balanced", "focused"):
+        return None, [], None
+    if "no_preference" in focus_areas or not any(a in ("glutes", "legs") for a in focus_areas):
+        return None, [], None
+
+    variant_name = "glutes_legs"
+    if isinstance(variant_doc, dict) and "variants" in variant_doc:
+        review_status = variant_doc.get("review")
+        if release_mode and review_status != "approved":
+            return None, [], review_status
+        records = variant_doc.get("variants") or []
+    elif isinstance(variant_doc, list):
+        review_status = "approved"
+        records = variant_doc
+    else:
+        return None, [], None
+
+    matching = [
+        r for r in records
+        if isinstance(r, dict) and r.get("design") == design and r.get("variant") == variant_name
+    ]
+    if not matching:
+        return None, [], review_status
+    return variant_name, matching, review_status
+
+
 def _build_focused_alternatives(focus_areas):
     alternatives = [
         {"label": "Switch to Balanced full-body with focus priority", "focus_mode": "balanced"},
@@ -801,8 +846,8 @@ def max_sets_that_fit(u, data, plans, lib, t, level, *, release_mode=True, today
 # ---------------------------------------------------------------- main picker
 
 def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=None, easier_week=False,
-         _skip_balanced_compare=False, _suggest_fixes=True, _extras=2, _ignore_no_time=False,
-         _hold_sets=False, _relaxed=False):
+         goal_variants=None, _skip_balanced_compare=False, _suggest_fixes=True, _extras=2,
+         _ignore_no_time=False, _hold_sets=False, _relaxed=False):
     """progression: the person's weekly progression record (weekly_progression), so the plan is the
     plan for that week: its level, target sets and harder steps (21 Nov 2026). Without it, the plan is
     the starting plan. easier_week: this week is an easier (every 4th) week.
@@ -815,6 +860,7 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=N
         return result("invalid_input", "release_mode must be a boolean")
     if type(today) is not date:
         return result("invalid_input", "today must be the user's current local calendar date")
+    full_lib = lib
     if release_mode:
         # Draft moves (review "draft", added 21 Nov 2026) wait for the trainer: in release mode the
         # engine never even sees them, so no swap or focus step can pick one for a real user.
@@ -869,7 +915,22 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=N
             prog = dict(prog, level=level, sets=max(lo, prog["sets"] if hi is None else min(prog["sets"], hi)))
             why.append(f"your answers keep you at {LEVEL_NAME[level]} at most ("
                        + ("; ".join(cap_why[1:]) or "safety limits") + ")")
-    plan = plans[f"{design}-{LEVEL_NAME[level].lower()}"]
+    base_plan = plans[f"{design}-{LEVEL_NAME[level].lower()}"]
+    plan = base_plan
+    gv_doc = None if goal_variants is False else (_load_default_goal_variants() if goal_variants is None else goal_variants)
+    variant_name, variant_records, variant_review = (None, [], None)
+    if _extras >= 2:
+        variant_name, variant_records, variant_review = _select_goal_variant(
+            design, goals, focus_areas, focus_mode, gv_doc, release_mode
+        )
+        if variant_name and variant_records:
+            gv_problems = tt.check_goal_variant(
+                variant_records, data, full_lib, timing=t, require_approved=release_mode
+            )
+            if gv_problems:
+                return result("invalid_input", "goal_variants: " + "; ".join(gv_problems))
+            plan = tt.apply_goal_variant(base_plan, variant_records, data=data)
+
     # The person's own training days (owner decision, 21 Nov 2026), else the template's.
     schedule = (assign_days(plan["days"], u["training_days"], lib) if u.get("training_days")
                 else list(plan["design"]["schedule"]))
@@ -975,14 +1036,14 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=N
     if not fits and minutes < u["minutes"] and _extras == 2:
         # "Quit before for lack of time" shortens sessions to 10 minutes, but the person chose longer ones:
         # if the level's sets don't fit 10 minutes, use the minutes they chose (21 Nov 2026).
-        retry = pick(u, data, plans, lib, t, release_mode=release_mode, today=today, progression=progression, easier_week=easier_week, _hold_sets=_hold_sets, _relaxed=_relaxed, _suggest_fixes=_suggest_fixes, _ignore_no_time=True)
+        retry = pick(u, data, plans, full_lib, t, release_mode=release_mode, today=today, progression=progression, easier_week=easier_week, goal_variants=goal_variants, _hold_sets=_hold_sets, _relaxed=_relaxed, _suggest_fixes=_suggest_fixes, _ignore_no_time=True)
         if retry.get("status") == "plan":
             retry["notes"].insert(0, f"You stopped before for lack of time, but {LEVEL_NAME[level]}'s sets don't fit "
                                      f"10-minute sessions, so your plan uses the {u['minutes']} minutes you chose.")
         return retry
     if not fits and _extras > 0:
         # Retry with fewer optional extras before giving up, and say what was left out.
-        retry = pick(u, data, plans, lib, t, release_mode=release_mode, today=today, progression=progression, easier_week=easier_week, _hold_sets=_hold_sets, _relaxed=_relaxed, _suggest_fixes=_suggest_fixes, _extras=_extras - 1, _ignore_no_time=_ignore_no_time)
+        retry = pick(u, data, plans, full_lib, t, release_mode=release_mode, today=today, progression=progression, easier_week=easier_week, goal_variants=goal_variants, _hold_sets=_hold_sets, _relaxed=_relaxed, _suggest_fixes=_suggest_fixes, _extras=_extras - 1, _ignore_no_time=_ignore_no_time)
         if retry.get("status") == "plan":
             used = retry.get("extras_used", 0)  # a later retry may have put the extras back
             if _extras == 2 and (has_shape or goals) and used < 2:
@@ -996,9 +1057,9 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=N
         return retry  # the retry already says what would work
     if not fits and prog and not _hold_sets and not _relaxed:
         # Last resort for a progression week: let trimming cut the progression's extra sets.
-        retry = pick(u, data, plans, lib, t, release_mode=release_mode, today=today, progression=progression,
-                     easier_week=easier_week, _suggest_fixes=_suggest_fixes, _ignore_no_time=_ignore_no_time,
-                     _relaxed=True)
+        retry = pick(u, data, plans, full_lib, t, release_mode=release_mode, today=today, progression=progression,
+                     easier_week=easier_week, goal_variants=goal_variants, _suggest_fixes=_suggest_fixes,
+                     _ignore_no_time=_ignore_no_time, _relaxed=True)
         if retry.get("status") == "plan":
             retry["notes"].insert(0, f"To fit your {minutes}-minute sessions this week, some of your progression's "
                                      "extra sets were cut. More minutes per session would keep them.")
@@ -1010,8 +1071,8 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=N
         fit_minutes, fit_days, fit_circuit = [], [], False
         if _suggest_fixes:
             def works(change):
-                return pick(dict(u, **change), data, plans, lib, t, release_mode=release_mode, today=today,
-                            progression=progression, easier_week=easier_week,
+                return pick(dict(u, **change), data, plans, full_lib, t, release_mode=release_mode, today=today,
+                            progression=progression, easier_week=easier_week, goal_variants=goal_variants,
                             _suggest_fixes=False).get("status") == "plan"
             fit_minutes = [m for m in tt.MINUTE_CHOICES if m > u["minutes"] and works({"minutes": m})]
             fit_days = [d for d in (2, 3, 4, 5) if d != u["days"] and works({"days": d})]
@@ -1077,6 +1138,12 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=N
                     profile=prof, coverage=coverage,
                     message=f"The {labels} fell below 2 days a week although a safe exercise exists. "
                             "No plan was released until this is reviewed.")
+
+    if variant_name == "glutes_legs":
+        if variant_review == "approved":
+            notes.append("Goal-shaped template (glutes & legs): adds targeted glutes and leg work while keeping whole-body balance.")
+        else:
+            notes.append("Draft goal-shaped template (glutes & legs): adds targeted glutes and leg work while keeping whole-body balance (waiting for trainer sign-off before release).")
 
     focus_share = _compute_focus_share(q["days"], lib, target_tags) if (has_shape and target_tags) else None
     if focus_mode == "focused" and focus_areas and focus_share is not None:
@@ -1165,7 +1232,7 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=N
 
     return dict(status="plan", age=age, plan_id=plan["id"], level=level, why=why, profile=prof, q=q,
                 goals=goals, focus_area=focus_areas, focus_mode=focus_mode if has_shape else None,
-                focus_share=focus_share,
+                focus_share=focus_share, goal_variant=variant_name,
                 swaps=swaps, dropped=dropped, added=added, trim=log, minutes=minutes, fits=fits, longest=longest,
                 disallowed=disallowed, short=short, paused=paused, limited=limited, development_only=development_only,
                 groups=sum(1 for n in cov.values() if n >= 2),
@@ -1236,6 +1303,8 @@ def write_report(users, results, lib, data, t, today):
             goal_parts.append("focus area: " + ", ".join(a.replace("_", " ") for a in r["focus_area"]))
         if r.get("focus_mode"):
             goal_parts.append("focus mode: " + r["focus_mode"].replace("_", " "))
+        if r.get("goal_variant"):
+            goal_parts.append(f"goal variant: {r['goal_variant']}")
         if r.get("focus_share") is not None:
             goal_parts.append(f"focus share: {round(r['focus_share'] * 100)}%")
         if goal_parts:

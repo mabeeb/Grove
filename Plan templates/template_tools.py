@@ -23,8 +23,10 @@ lt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lt)
 
 TEMPLATES = HERE / "templates.json"
+GOAL_VARIANTS = HERE / "goal_variants.json"
 PLANS_MD = HERE / "Templates.md"
 REPORT_MD = HERE / "Template check report.md"
+GOAL_VARIANTS_MD = HERE / "Goal variants.md"
 
 LEVELS = [("g", "Gentle"), ("m", "Moderate"), ("c", "Challenging")]
 THEME_GROUPS = {"push": {"push", "arms", "core"},
@@ -1034,6 +1036,403 @@ def write_report(data, plans, lib, problems):
     return issues, swap_issues, trim_issues
 
 
+
+
+# ---------------------------------------------------------------- goal variants
+
+GOAL_VARIANT_REVIEWS = {"draft", "pending_trainer_review", "reviewed", "approved"}
+
+
+def load_goal_variants(path=GOAL_VARIANTS):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def allowed_template_doses(data):
+    """Map (exercise_id, level) -> set of valid doses from templates.json plus REPAIR_DOSE."""
+    allowed = {}
+    designs = {d["id"]: d for d in data["designs"]}
+    for d in data["designs"]:
+        for s in sessions_of(d, designs):
+            for slot in s["slots"]:
+                for lv, _ in LEVELS:
+                    if lv in slot:
+                        eid, dose = slot[lv][0], slot[lv][1]
+                        allowed.setdefault((eid, lv), set()).add(dose)
+    return allowed
+
+
+def _is_repair_dose(e, dose, lv):
+    if e["format"] in ("reps", "per_side_reps"):
+        return dose == REPAIR_DOSE["reps"][lv]
+    if e["format"] == "timed":
+        return dose == REPAIR_DOSE["timed"][lv]
+    return False
+
+
+def apply_goal_variant(plan, records, data=None):
+    """Return a deep copy of `plan` with matching variant slot replacements/additions applied."""
+    plan = copy.deepcopy(plan)
+    if not records:
+        return plan
+    if data is None:
+        data = load(TEMPLATES)
+    designs = {d["id"]: d for d in data["designs"]}
+    design_id = plan["design"]["id"]
+    design_obj = designs.get(design_id)
+    if not design_obj:
+        raise ValueError(f"Unknown design '{design_id}'")
+
+    lv = plan["level"]
+    session_slots_meta = {s["name"]: s["slots"] for s in sessions_of(design_obj, designs)}
+    matching = [r for r in records if r.get("design") == design_id]
+    by_session = {}
+    for r in sorted(matching, key=lambda item: (item["session"], item["slot"])):
+        by_session.setdefault(r["session"], []).append(r)
+
+    for day in plan["days"]:
+        recs = by_session.get(day["name"])
+        if not recs:
+            continue
+        raw_slots = session_slots_meta.get(day["name"], [])
+        slot_map = {}
+        item_iter = iter(day["items"])
+        for slot_num, slot_def in enumerate(raw_slots, 1):
+            if lv in slot_def:
+                slot_map[slot_num] = next(item_iter)
+        for r in recs:
+            slot_num = r["slot"]
+            pick_tuple = r.get(lv)
+            if not pick_tuple:
+                continue
+            slot_map[slot_num] = {
+                "id": pick_tuple[0],
+                "dose": pick_tuple[1],
+                "option": pick_tuple[2] if len(pick_tuple) > 2 else None,
+                "note": None,
+            }
+        day["items"] = [slot_map[k] for k in sorted(slot_map)]
+    return plan
+
+
+def check_goal_variant(variant_data, data, lib, timing=None, require_approved=True):
+    """Validate goal_variants.json (or a single variant record / list of records).
+
+    Reports explicit error strings rather than silently skipping bad data.
+    """
+    problems = []
+    if timing is None:
+        timing = data.get("timing", {})
+
+    if isinstance(variant_data, dict) and "variants" in variant_data:
+        if not isinstance(variant_data.get("version"), str) or not variant_data["version"].strip():
+            problems.append("goal_variants: missing or invalid 'version'")
+        review_status = variant_data.get("review")
+        if review_status not in GOAL_VARIANT_REVIEWS:
+            problems.append(f"goal_variants: invalid 'review' status {review_status!r}")
+        records = variant_data.get("variants")
+        if not isinstance(records, list):
+            problems.append("goal_variants: 'variants' must be a list")
+            return problems
+        if not records:
+            problems.append("goal_variants: 'variants' list is empty")
+            return problems
+    elif isinstance(variant_data, dict):
+        records = [variant_data]
+    elif isinstance(variant_data, list):
+        records = list(variant_data)
+        if not records:
+            problems.append("goal_variants: variant list is empty")
+            return problems
+    else:
+        return ["goal_variants: expected a variant document dict, record dict, or list"]
+
+    designs = {d["id"]: d for d in data["designs"]}
+    session_index = {}
+    for d in data["designs"]:
+        session_index[d["id"]] = {s["name"]: s for s in sessions_of(d, designs)}
+
+    valid_doses = allowed_template_doses(data)
+    seen_slots = set()
+    valid_records = []
+
+    for idx, rec in enumerate(records, 1):
+        if not isinstance(rec, dict):
+            problems.append(f"record {idx}: must be an object")
+            continue
+        missing_keys = [k for k in ("design", "variant", "session", "slot", "g", "m", "c") if k not in rec]
+        if missing_keys:
+            problems.append(f"record {idx}: missing keys {missing_keys}")
+            continue
+
+        design_id = rec["design"]
+        variant_name = rec["variant"]
+        session_name = rec["session"]
+        slot_num = rec["slot"]
+        where = f"{design_id}/{variant_name}/{session_name}/slot {slot_num}"
+
+        if not isinstance(variant_name, str) or not variant_name.strip():
+            problems.append(f"{where}: invalid variant name")
+        if design_id not in designs:
+            problems.append(f"{where}: unknown design '{design_id}'")
+            continue
+        if session_name not in session_index[design_id]:
+            problems.append(f"{where}: unknown session '{session_name}' for design '{design_id}'")
+            continue
+        session_obj = session_index[design_id][session_name]
+        max_slot = len(session_obj["slots"]) + 1
+        if type(slot_num) is not int or slot_num < 1 or slot_num > max_slot:
+            problems.append(f"{where}: slot must be an integer between 1 and {max_slot}")
+            continue
+
+        slot_key = (design_id, variant_name, session_name, slot_num)
+        if slot_key in seen_slots:
+            problems.append(f"{where}: duplicate variant entry for same design/variant/session/slot")
+            continue
+        seen_slots.add(slot_key)
+
+        record_ok = True
+        for lv, lv_name in LEVELS:
+            entry = rec[lv]
+            if not isinstance(entry, (list, tuple)) or len(entry) < 2 or not all(isinstance(x, str) for x in entry):
+                problems.append(f"{where} ({lv_name}): level entry must be [exercise_id, dose]")
+                record_ok = False
+                continue
+            eid, dose = entry[0], entry[1]
+            if eid not in lib:
+                problems.append(f"{where} ({lv_name}): unknown exercise '{eid}'")
+                record_ok = False
+                continue
+            e = lib[eid]
+            if "main" not in e["roles"]:
+                problems.append(f"{where} ({lv_name}): '{eid}' does not have the 'main' role")
+                record_ok = False
+            if require_approved and e.get("review") != "approved":
+                problems.append(f"{where} ({lv_name}): '{eid}' is not approved (review={e.get('review')!r})")
+                record_ok = False
+            if (msg := dose_problem(e, dose)):
+                problems.append(f"{where} ({lv_name}): '{eid}' dose '{dose}': {msg}")
+                record_ok = False
+            elif dose not in valid_doses.get((eid, lv), set()) and not _is_repair_dose(e, dose, lv):
+                problems.append(
+                    f"{where} ({lv_name}): dose '{dose}' for '{eid}' does not appear in templates.json "
+                    f"for level '{lv}' and is not REPAIR_DOSE"
+                )
+                record_ok = False
+
+            allowed_groups = THEME_GROUPS.get(session_obj["theme"])
+            if allowed_groups and e["group"] not in allowed_groups:
+                problems.append(f"{where} ({lv_name}): '{eid}' ({e['group']}) does not fit theme '{session_obj['theme']}'")
+                record_ok = False
+
+            # Gentle safety & volume caps
+            if lv == "g":
+                if not suits_level(e, "g"):
+                    problems.append(f"{where} (Gentle): '{eid}' has difficulty '{e['difficulty']}', must be 'beginner'")
+                    record_ok = False
+                if lt.mode_for(e, {}) is None:
+                    problems.append(f"{where} (Gentle): '{eid}' is not allowed for default Gentle profile")
+                    record_ok = False
+                if (m_rep := REPS.match(dose)):
+                    if m_rep[2] == "AMRAP":
+                        problems.append(f"{where} (Gentle): AMRAP is not allowed at Gentle")
+                        record_ok = False
+                    sets_n = int(m_rep[1])
+                    if sets_n > LEVEL_SETS["g"][1]:
+                        problems.append(f"{where} (Gentle): {sets_n} sets exceeds Gentle cap ({LEVEL_SETS['g'][1]})")
+                        record_ok = False
+                elif (m_tim := TIMED.match(dose)):
+                    sets_n, hold_s = int(m_tim[1]), int(m_tim[2])
+                    if sets_n > LEVEL_SETS["g"][1]:
+                        problems.append(f"{where} (Gentle): {sets_n} sets exceeds Gentle cap ({LEVEL_SETS['g'][1]})")
+                        record_ok = False
+                    if hold_s > 45:
+                        problems.append(f"{where} (Gentle): {hold_s}s hold exceeds Gentle cap (45s)")
+                        record_ok = False
+
+            # 65+ allowlist check
+            design_obj = designs[design_id]
+            if design_obj["family"] == "65+":
+                if e["floor_work"] or not lt.mode_for(e, {"age65": True}):
+                    problems.append(f"{where} ({lv_name}): '{eid}' is not allowed in the 65+ family")
+                    record_ok = False
+            else:
+                if not lt.mode_for(e, {"age65": True}):
+                    swap_65 = find_swap(e, {"age65": True, "no_floor": True}, set(), lib, level=lv)
+                    if swap_65 is None:
+                        problems.append(f"{where} ({lv_name}): '{eid}' has no 65+ safe equivalent")
+                        record_ok = False
+
+        if record_ok:
+            valid_records.append(rec)
+
+    if problems or not valid_records:
+        return problems
+
+    # Group by (design, variant) and verify coverage & time constraints across levels and profile filters
+    base_plans = {p["id"]: p for p in expand(data)}
+    grouped = {}
+    for rec in valid_records:
+        grouped.setdefault((rec["design"], rec["variant"]), []).append(rec)
+
+    for (design_id, variant_name), recs in grouped.items():
+        design_obj = designs[design_id]
+        fam_key = "65+" if design_obj["family"] == "65+" else "standard"
+        for lv, lv_name in LEVELS:
+            plan_id = f"{design_id}-{lv_name.lower()}"
+            base_plan = base_plans[plan_id]
+            vplan = apply_goal_variant(base_plan, recs, data=data)
+
+            for day in vplan["days"]:
+                seen_ids = set()
+                for item in day["items"]:
+                    if item["id"] in seen_ids:
+                        problems.append(
+                            f"{design_id}/{variant_name} ({lv_name}, {day['name']}): duplicate exercise '{item['id']}'"
+                        )
+                    seen_ids.add(item["id"])
+
+            cov = coverage(vplan["days"], lib)
+            short_base = [lt.label(a) for a, n in cov.items() if n < 2]
+            if short_base:
+                problems.append(
+                    f"{design_id}/{variant_name} ({lv_name}): coverage fell below 2 days/week for {', '.join(short_base)}"
+                )
+
+            q_time = copy.deepcopy(vplan)
+            apply_level_sets(q_time, lib)
+            _, hi_mins = data["session_minutes"][lv]
+            q_trimmed, _, fits, longest = trim_plan(
+                q_time, hi_mins, data, lib, timing,
+                min_sets=LEVEL_SETS[lv][0], extra=EXTRA_MINUTES,
+            )
+            if not fits:
+                problems.append(
+                    f"{design_id}/{variant_name} ({lv_name}): longest session {longest:g} min exceeds "
+                    f"{hi_mins}+{EXTRA_MINUTES} min"
+                )
+            trimmed_cov = coverage(q_trimmed["days"], lib)
+            short_trimmed = [lt.label(a) for a, n in trimmed_cov.items() if n < 2]
+            if short_trimmed:
+                problems.append(
+                    f"{design_id}/{variant_name} ({lv_name}): post-trim coverage fell below 2 days/week for "
+                    f"{', '.join(short_trimmed)}"
+                )
+
+            for short_name, _, prof in SWAP_PROFILES[fam_key]:
+                q_prof, _, _, _ = apply_profile(vplan, prof, lib)
+                eff = effective_profile(vplan, prof)
+                disallowed = [
+                    lib[i["id"]]["name"] for d in q_prof["days"] for i in d["items"]
+                    if not lt.mode_for(lib[i["id"]], eff)
+                ]
+                if disallowed:
+                    problems.append(
+                        f"{design_id}/{variant_name} ({lv_name}, {short_name}): disallowed moves left: "
+                        f"{', '.join(sorted(set(disallowed)))}"
+                    )
+                rep = coverage_report(q_prof["days"], eff, lib, level=lv)
+                if rep["unresolved"]:
+                    problems.append(
+                        f"{design_id}/{variant_name} ({lv_name}, {short_name}): unresolved coverage gap for "
+                        f"{', '.join(lt.label(a) for a in sorted(rep['unresolved']))}"
+                    )
+                apply_level_sets(q_prof, lib)
+                _, _, prof_fits, prof_longest = trim_plan(
+                    q_prof, hi_mins, data, lib, timing, profile=eff,
+                    min_sets=LEVEL_SETS[lv][0], extra=EXTRA_MINUTES,
+                )
+                if not prof_fits:
+                    problems.append(
+                        f"{design_id}/{variant_name} ({lv_name}, {short_name}): longest session {prof_longest:g} min "
+                        f"exceeds {hi_mins}+{EXTRA_MINUTES} min"
+                    )
+
+    return problems
+
+
+def write_goal_variants_md(variant_data, data, plans, lib, path=GOAL_VARIANTS_MD):
+    """Write Plan templates/Goal variants.md review sheet for trainer sign-off."""
+    t = data["timing"]
+    records = variant_data.get("variants", [])
+    review_status = variant_data.get("review", "pending_trainer_review")
+
+    lines = [
+        "# Goal-Shaped Plan Variants (Trainer Review Sheet)",
+        "",
+        f"Version {variant_data.get('version', '1.0')} ? Review status: `{review_status}` ? "
+        "made by `template_tools.py` from `goal_variants.json`",
+        "",
+        "In release mode (`release_mode=True`), pending variants are not used and the picker falls back "
+        "to the normal balanced plan. Enable draft mode (`WORKOUT_APP_DRAFTS=1` or `release_mode=False`) "
+        "to preview goal-shaped variants.",
+        "",
+        "## 1. Variant Slots (`glutes_legs` for `std-3`)",
+        "",
+        "| Template/design | Session | Slot | Level | Exercise | Dose | Focus area | Review status |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+
+    for rec in records:
+        design_id = rec["design"]
+        session_name = rec["session"]
+        slot_num = rec["slot"]
+        for lv, lv_name in LEVELS:
+            eid, dose = rec[lv][0], rec[lv][1]
+            e = lib[eid]
+            areas = []
+            if is_focus_match(e, FOCUS_TAG_MAP["glutes"]):
+                areas.append("glutes")
+            if is_focus_match(e, FOCUS_TAG_MAP["legs"]):
+                areas.append("legs")
+            focus_str = ", ".join(areas) or ", ".join(e.get("primary", []))
+            status_str = f"`{review_status}` (exercise: `{e.get('review')}`)"
+            lines.append(
+                f"| `{design_id}` (`{design_id}-{lv_name.lower()}`) | {session_name} | {slot_num} | "
+                f"{lv_name} | {e['name']} (`{eid}`) | {dose_text(e, dose)} (`{dose}`) | "
+                f"{focus_str} | {status_str} |"
+            )
+
+    lines += [
+        "",
+        "## 2. Standard `std-3` Comparison (Before vs With `glutes_legs` Variant)",
+        "",
+        "| Plan | Variant | Glutes moves/wk | Legs moves/wk | Muscle groups (of 9) | Session minutes (Mon / Wed / Fri) |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+
+    std3_recs = [r for r in records if r["design"] == "std-3" and r["variant"] == "glutes_legs"]
+    for lv, lv_name in LEVELS:
+        pid = f"std-3-{lv_name.lower()}"
+        base_p = next(p for p in plans if p["id"] == pid)
+        var_p = apply_goal_variant(base_p, std3_recs, data=data)
+        for label, p_obj in [("Standard `std-3`", base_p), ("`glutes_legs` draft", var_p)]:
+            g_cnt = sum(1 for d in p_obj["days"] for i in d["items"]
+                        if lib[i["id"]]["category"] == "strength" and is_focus_match(lib[i["id"]], FOCUS_TAG_MAP["glutes"]))
+            l_cnt = sum(1 for d in p_obj["days"] for i in d["items"]
+                        if lib[i["id"]]["category"] == "strength" and is_focus_match(lib[i["id"]], FOCUS_TAG_MAP["legs"]))
+            cov_n = sum(1 for n in coverage(p_obj["days"], lib).values() if n >= 2)
+            mins = " / ".join(f"{session_minutes(p_obj, d, lib, t):g}" for d in p_obj["days"])
+            lines.append(f"| `{pid}` | {label} | {g_cnt} | {l_cnt} | {cov_n}/9 | {mins} min |")
+
+    lines += [
+        "",
+        "## 3. 65+ Equivalents (`older-3` and 65+ Safety Filtering)",
+        "",
+        "- **Template design:** `glutes_legs` is currently defined only for `std-3` (`Standard, 3 days a week`). "
+        "No `older-3` variant records exist yet in `goal_variants.json`.",
+        "- **65+ safety behavior if applied:**",
+        "  - `Glute bridge` / `Single-leg glute bridge` (`Full body A`, slot 4) are floor exercises (`floor_work: true`). "
+        "When 65+ / no-floor safety rules run (`apply_profile`), they automatically swap to **Standing hip extension** "
+        "(`standing-hip-extension`, standing, supported balance, `glutes` primary).",
+        "  - `Standing side leg raise` (`Cardio and full body`, slot 7) is already standing (`floor_work: false`), "
+        "beginner, low-impact, quiet, no-equipment, and allowed for 65+ with chair/wall support (`balance_supported: low`).",
+        "",
+    ]
+
+    write(path, lines)
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -1053,6 +1452,15 @@ def main():
             print(" -", p)
         sys.exit(1)
     write_plans(data, plans, lib)
+    if GOAL_VARIANTS.exists():
+        gv_data = load_goal_variants(GOAL_VARIANTS)
+        gv_problems = check_goal_variant(gv_data, data, lib, timing=data["timing"])
+        if gv_problems:
+            print(f"{len(gv_problems)} goal variant problems in {GOAL_VARIANTS.name}:")
+            for gp in gv_problems:
+                print(" -", gp)
+            sys.exit(1)
+        write_goal_variants_md(gv_data, data, plans, lib)
     # Match release behavior: unapproved moves cannot hide a gap or fill one in this report.
     approved = {k: e for k, e in lib.items() if e.get("review") == "approved"}
     issues, swap_issues, trim_issues = write_report(data, plans, approved, problems)

@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "review": "pending_trainer_review",
+  "variants": [
+    {
+      "design": "std-3",
+      "variant": "glutes_legs",
+      "session": "Full body A",
+      "slot": 7,
+      "g": [
+        "glute-bridge",
+        "2x10"
+      ],
+      "m": [
+        "glute-bridge",
+        "3x12"
+      ],
+      "c": [
+        "single-leg-glute-bridge",
+        "3x10"
+      ]
+    },
+    {
+      "design": "std-3",
+      "variant": "glutes_legs",
+      "session": "Cardio and full body",
+      "slot": 7,
+      "g": [
+        "standing-side-leg-raise",
+        "1x10"
+      ],
+      "m": [
+        "standing-side-leg-raise",
+        "2x10"
+      ],
+      "c": [
+        "standing-side-leg-raise",
+        "3x10"
+      ]
+    }
+  ]
+}

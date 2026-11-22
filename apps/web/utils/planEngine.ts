@@ -134,6 +134,8 @@ export interface PlanResult {
   minutes?: number;
   focus_mode?: string;
   focus_area?: string[];
+  focus_share?: number | null;
+  goal_variant?: string | null;
   goals?: string[];
   why?: string[];
   profile?: UserProfile;
@@ -871,7 +873,7 @@ export { buildProfile, startingLevel, formatSchedule, parseISODate, ageOn, weeks
 // workouts read it. (They used two different keys, so the Workout screen found no plan.)
 export const PLAN_CACHE_KEY = STORAGE_KEYS.CURRENT_PLAN;
 // Use 127.0.0.1 to match FastAPI binding; allow override via EXPO_PUBLIC_API_URL
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 
 // ============================================================
 // The plan the app shows: from the API's tested Python engine
