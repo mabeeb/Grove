@@ -1,10 +1,12 @@
-# Draft moves for the trainer's review (21 Nov 2026)
+# Harder moves — review record (21 Nov 2026)
 
-The owner asked for harder workouts: before this, the library had 7 moves above beginner and none advanced, so a "Challenging" plan was mostly beginner moves with more sets. These 16 moves were added to `exercises.json` as **drafts** (`"review": "draft"`).
+The owner asked for harder workouts: before this, the library had 7 moves above beginner and none advanced, so a "Challenging" plan was mostly beginner moves with more sets. These 16 moves were added to `exercises.json` as drafts and are now marked approved following review reports from the owner.
 
-**Where drafts are used:** only on a local test server started with `WORKOUT_APP_DRAFTS=1` (the launcher does this), where plans that include one say so. A real server never uses them: the plan engine ignores every move that isn't `"approved"` in release mode, and the API leaves drafts out of the library it sends. Approving a move means changing its `"review"` to `"approved"`.
+The owner reports that a personal trainer reviewed the exercise details on 21 Nov 2026, and a qualified doctor reviewed the relevant pregnancy/postpartum and older-adult restrictions on 17 Nov 2026. Reviewer names and signed records were not supplied. See `exercises.json`; this report does not establish independent verification or real-world safety/effectiveness.
 
-**Please check for each move:** that it suits a home in Nigeria; the difficulty; the main and helper muscles (they drive injury filtering); the safety tags (floor, positions, balance, impact, noise) and the equipment; the cautions (they're shown to users as tips); and the family and rank (the "harder version" ladder below).
+**Current release behavior:** these moves are now marked approved in `exercises.json`, so release mode may use and serve them. Unapproved content remains limited to local draft testing.
+
+**Review dimensions recorded:** home suitability; difficulty; main and helper muscles (used for injury filtering); safety tags and equipment; user-facing cautions; and family/rank in the "harder version" ladder below.
 
 | Move | Level | Main area; helpers | Items | Family #rank | Safety tags | Cautions (shown to users) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -25,7 +27,7 @@ The owner asked for harder workouts: before this, the library had 7 moves above 
 | Plank with shoulder taps (`plank-shoulder-tap`) | intermediate | core; shoulders (heavy), wrists (heavy), arms and elbows (medium) | none | plank #4 | floor | Feet wide; hips stay still while one hand taps the other shoulder |
 | Mountain climbers (steady) (`mountain-climber`) | intermediate | core; shoulders (heavy), hips (medium), thighs (medium), wrists (heavy) | none | – | floor; noise: some | Steady knee drives, hips level; slow down rather than letting the hips bounce |
 
-## Rule changes to review with these moves (owner decisions, 21 Nov 2026)
+## Related rule changes (trainer review reported complete, 21 Nov 2026)
 
 1. **The chosen level is the level** ("How hard do you want to start?"). Activity, experience and quit reasons no longer lower or raise it. Safety limits stay: stairs check "No" means Gentle; pregnancy or after birth with little exercise before means Gentle; a red flag cleared by a doctor means Gentle; an ongoing condition or medication means one level gentler; 65+ means Moderate at most. (A "beginner guard" was tried and removed the same day.)
 2. **Challenging uses harder versions:** each strength move becomes the hardest version in its family that these answers allow, at most 2 ranks above the template's pick, as long as every muscle group keeps 2 days a week (`plan_picker._use_harder_versions`).

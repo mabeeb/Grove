@@ -1,4 +1,4 @@
-"""Flexible plans (owner decisions, 21 Nov 2026; pending the trainer's review): the person's own
+"""Flexible plans (owner decisions, 21 Nov 2026; trainer review reported complete): the person's own
 training days, minutes per day, circuit style, plans built from the weekly progression (with
 ratings of single moves and body regions), the most sets that fit, and moving a session.
 Run from the Plan templates folder:

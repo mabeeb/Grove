@@ -1,7 +1,21 @@
 {
-  "version": "0.2-draft",
-  "updated": "2026-11-07",
-  "note": "Each design has one slot per exercise with a pick and dose per level: g = Gentle, m = Moderate, c = Challenging. A missing level means no exercise in that slot at that level. A third value is an optional alternative. Doses: '3x12' reps, '3xAMRAP' as many as you can stopping 2 short, '3x40s' timed sets, '15min' cardio. Every number is a draft for trainer and physiotherapist review.",
+  "version": "0.2-reviewed",
+  "updated": "2026-11-21",
+  "review_records": [
+    {
+      "reviewer": "Not named in the project record",
+      "role": "Personal trainer (per project owner)",
+      "reviewed_on": "2026-11-21",
+      "scope": "Exercise doses, progression rules, substitutions, session fitting, and flexible plan rules."
+    },
+    {
+      "reviewer": "Not named in the project record",
+      "role": "Qualified doctor (per project owner)",
+      "reviewed_on": "2026-11-17",
+      "scope": "Clinical review of pregnancy/postpartum and older-adult restrictions, red-flag/check-in guidance, and exercise progression/dose limits."
+    }
+  ],
+  "note": "Each design has one slot per exercise with a pick and dose per level: g = Gentle, m = Moderate, c = Challenging. A missing level means no exercise in that slot at that level. A third value is an optional alternative. Doses: '3x12' reps, '3xAMRAP' as many as you can stopping 2 short, '3x40s' timed sets, '15min' cardio. The project owner reports trainer and doctor review was completed on the dates in review_records. This records content review only; implementation, legal review, production readiness, and real-world outcomes are not approved by this record.",
 
   "timing": {"secs_per_rep": 3, "change_over": 30,
              "rest_between_sets": {"g": 45, "m": 60, "c": 75},

@@ -1,6 +1,6 @@
 # Decision-model implementation contract — v4 candidate
 
-**Status:** deterministic engineering reference and test candidate only. Not clinically approved, proven effective, or ready for real-user recommendations.
+**Status:** deterministic engineering reference and test candidate only. The project owner reports trainer review on 2026-11-21 and qualified-doctor review on 2026-11-17 for the scoped exercise/training and clinical rules. Reviewer names and signed records were not supplied, so these reports are not independently verified. They do not prove safety/effectiveness or make the prototype ready for real-user recommendations.
 
 ## Scope
 
@@ -67,17 +67,17 @@ API: create persisted state with `weekly_progression.initial_state(level="g", st
 - A selection is a pending request only. It does not change the active plan immediately.
 - Apply the pending request only when the ordinary weekly progression rules authorize an upshift: after the Week-4 easier week, no earlier than Week 5, and only after the normal review threshold is met (two “Too easy” or three “Just right” ratings). The two-“Too hard” downshift takes priority.
 - Treat an applied selection as the single harder change for that review; do not stack it with an additional step, level, or dose increase. The selected variation does not independently advance the stored level/step.
-- This is a product-flow decision, not clinical approval. A qualified reviewer must approve the selected harder variants and their loads before release.
+- Trainer and doctor review of the exercise and load rules is reported complete by the owner; implementing, persisting, and testing this product flow is still required before release.
 
 ## Open gates before real-user use
 
-1. Confirm and document the scope of the user-reported trainer sign-off for exercise technique, tags, doses, substitutions, and balance/support requirements. Qualified review of daily thresholds, progression modifiers, pregnancy/postpartum rules, and stop language remains open.
-2. Pregnancy follow-up validation now fails closed on missing or malformed due dates and non-boolean complication answers. Still resolve question routing so a person who may be pregnant is not missed, and add an explicit release block until specialist routing and review are approved.
-3. Keep the 65+ standard/harder opt-in disabled until a qualified reviewer defines its exact exercise-tag allowlist and retained restrictions. The picker now prevents the `too_easy` modifier from bypassing the existing Moderate-at-most cap; qualified review of older-adult rules is still required.
+1. The owner reports trainer review of exercise technique, tags, doses, substitutions, and balance/support requirements, and doctor review of the listed clinical limits, pregnancy/postpartum rules, older-adult restrictions, and red-flag/check-in guidance. Reviewer names and signed records were not supplied.
+2. Pregnancy follow-up validation fails closed on missing or malformed due dates and non-boolean complication answers. Still verify the implemented question routing so a person who may be pregnant is not missed; do not broaden access or weaken the gates.
+3. The owner reports review of older-adult restrictions and eligibility. The 65+ standard/harder opt-in remains disabled in code; implement and regression-test the reviewed eligibility rule before enabling it. The picker still prevents the `too_easy` modifier from bypassing the existing Moderate-at-most cap.
 4. Implement the full app check-in/progression integration, storage, session-resume behavior, mid-workout carry-forward, and end-to-end tests.
 5. Add exhaustive combined-filter/property tests so disallowed exercises cannot re-enter through swaps, coverage, fallback, rotation, or trimming.
 6. Complete jurisdiction-specific legal/privacy review, teen-account review, health-data consent/deletion behavior, PAR-Q+ permissions, and WHO licence review.
-7. Resolve source gaps (ACOG Committee Opinion 804, UNC Otago manual, and Nigeria Data Protection Act if applicable) and document professional decisions.
+7. Resolve source gaps (ACOG Committee Opinion 804, UNC Otago manual, and Nigeria Data Protection Act if applicable). The reported reviews do not resolve missing sources or replace jurisdiction-specific legal review.
 8. Effectiveness remains unproven until a professionally supervised, consented study with predefined outcomes and appropriate governance is completed. Passing software tests is not outcome evidence.
 
 ## Re-run tests

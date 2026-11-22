@@ -20,7 +20,7 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
   - **It treats a skipped or declined safety answer as unknown, never as "No".**
   - Sessions may run up to 5 minutes over the chosen time to preserve exercises; the app tells the person the estimated duration.
 - **Version 1 is free,** with no payments. AI-made plans wait for version 2; V1 is rule-based.
-- **Status:** the Python engine and API are working locally, with an Expo app UI and passing tests. This is still a development prototype, not a production service. Trainer and legal approvals remain open.
+- **Status:** the Python engine and API are working locally, with an Expo app UI and passing tests. This is still a development prototype, not a production service. The owner reports trainer review on 21 Nov and qualified-doctor review on 17 Nov for the listed exercise/training and clinical rules; reviewer names and signed records were not supplied. Legal approval, implementation, and real-world validation remain open.
 
 ## 2. How the owner works, and the rules for any AI helper
 
@@ -28,7 +28,7 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 - Work in the **one folder** above. Commit after each working step. Bigger changes go on a branch and pull request.
 - **Never change files the step doesn't need.** Never invent exercises or doses, and never loosen a safety rule.
 - **Run the tests before every commit** (using `\.\.venv314\Scripts\python.exe`, or `..\.venv314\Scripts\python.exe` from a subfolder):
-  - `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` in `Plan templates` (162 tests);
+  - `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` in `Plan templates` (164 tests);
   - the same in `Decision Model` (74 tests);
   - the app has 189 passing unit tests and its TypeScript check is clean (21 Nov).
 - **Python:** use **3.14** for virtual environments (`py -3.14 -m venv venv`). Python 3.15 is installed and is now the default `python`, but it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
@@ -120,7 +120,7 @@ The rules are in `Plan engine.md`; the reference code is `Plan templates/plan_pi
 
 ### 3.5 Content
 
-- **Exercise library:** 58 exercises, all marked approved from the trainer's review, with tags, write-ups and animations planned (`Exercise library/`, `Written content/`).
+- **Exercise library:** 74 exercises, all marked approved based on the owner's report of trainer review (including 16 harder exercise records reviewed on 21 Nov 2026). Write-ups and animations are still planned (`Exercise library/`, `Written content/`).
 - **Lessons:** 33 outlined, and 25 written with 75 quizzes. A 5-lesson beginner course is offered in week 1.
 
 ### 3.6 Points and leaderboard (adults only for now)
@@ -149,7 +149,7 @@ The spec is `Community (12 Nov 2026).md`.
 - **The app:** **React Native with Expo (TypeScript)**, for phone and web. It has local storage and an offline queue, but the mobile/offline engine is not at parity with Python yet.
 - **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. The local launcher binds the API to `127.0.0.1`, so other devices cannot reach it over Wi-Fi.
 - **The plan engine:** the Python engine is the reference and the API uses it. The TypeScript copy is behind the Python rules; plan generation uses the API, but the check-in screen currently passes an empty exercise library to its local rules.
-- **Latest synthetic model test:** 400 people; 361 plans, 19 time-fit reviews, 18 doctor gates and 2 clearance gates. It reported no crashes, unsafe exercises, time overruns or unexplained coverage gaps.
+- **Latest synthetic model test:** 400 people; 360 plans, 20 time-fit reviews, 18 doctor gates and 2 clearance gates. It reported no crashes, unsafe exercises, time overruns or unexplained coverage gaps.
 
 | Folder | What it is |
 | --- | --- |
@@ -178,15 +178,15 @@ The spec is `Community (12 Nov 2026).md`.
   - the old wrong messages removed.
 - **17 Nov updates (on branch `dev`):**
   - **Approved templates restored:** `Plan templates/templates.json` restored to the trainer-approved version (fixing the 8 Gentle 10-minute coverage test failures).
-  - **Focus workouts built (draft for trainer review):** one-off single-area sessions (`Core`, `Glutes`, `Legs`, `Arms`, `Upper body` for 10, 20, or 30 minutes) in `Plan templates/focus_workouts.json` and `focus_workouts.py`, with 16 tests in `test_focus_workouts.py` and the review sheet `Focus workouts.md`.
-  - **API wired to the real engine and library:** `apps/api/main.py` runs `plan_picker.pick()`, serves the 58-exercise library on `GET /v1/content/bundle`, and serves focus workouts on `GET /v1/focus-workouts` and `POST /v1/focus-workouts/{id}` (drafts require `WORKOUT_APP_DRAFTS=1`).
+  - **Focus workouts built (review approval reported by owner):** one-off single-area sessions (`Core`, `Glutes`, `Legs`, `Arms`, `Upper body` for 10, 20, or 30 minutes) in `Plan templates/focus_workouts.json` and `focus_workouts.py`, with 17 tests in `test_focus_workouts.py` and the generated sheet `Focus workouts.md`. Their review does not resolve short/unavailable Gentle workouts.
+  - **API wired to the real engine and library:** `apps/api/main.py` runs `plan_picker.pick()`, serves the approved exercise library on `GET /v1/content/bundle`, and serves focus workouts on `GET /v1/focus-workouts` and `POST /v1/focus-workouts/{id}` (unreviewed content requires `WORKOUT_APP_DRAFTS=1`).
   - **Stability fixes:** the launcher starts uvicorn without whole-project `--reload` (avoiding laptop freezes) and warns when memory is low.
 - **21 Nov updates (commit `90631bd` on `dev`):**
   - Added flexible sessions and progression-built weeks, updated the app UI and ran system checks.
-  - Restored the approved-only template checking; the template report has 0 problems.
+  - Approved-only template checking has 0 template validation problems; 4 Gentle knee-injury swap-test gaps remain (thigh coverage).
   - Removed the unused `passlib` dependency (it fails with bcrypt 5; password sign-in is not implemented).
   - Removed check-in body status and energy from the sync audit log; added a development-secret warning.
-  - Latest checks: 162 plan-template tests, 74 decision-model tests, 189 app tests and a clean TypeScript check.
+  - Latest checks: 164 plan-template tests, 74 decision-model tests, 189 app tests and a clean TypeScript check.
 - **Open app limitations:** check-in currently passes an empty library to the offline rules; the API binds only to loopback, so phones on the network cannot connect. The TypeScript engine is behind the current Python rules.
 - **Git and GitHub** are set up; work is on branch `dev`.
 - **Start the API locally:** `.\.venv314\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (set `$env:WORKOUT_APP_DRAFTS = "1"` for local draft testing). This loopback address is for local development only.
@@ -198,21 +198,15 @@ Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026
 1. **Resolve the check-in limitation:** supply the exercise library to the app's local check-in rules and test safe offline substitutions.
 2. **Make the API reachable to a phone:** choose a safe local-network/deployment setup; do not expose the development server directly to the internet.
 3. **Keep the TypeScript engine in parity** with the Python engine and test both against the same cases.
-4. **Trainer and legal approvals:** doses, exercise safety, 65+ and pregnancy rules, teen consent and health-data processing.
-5. **Trainer profiles, flexible-option screens and 1-day plans** (the latter after trainer approval).
+4. **Legal approvals:** teen consent, health-data processing, and other jurisdiction-specific requirements. Trainer and qualified-doctor reviews of the listed rules are reported complete by the owner; see the scope and limitations at the top of `Plan engine.md`.
+5. **Implementation and product work:** trainer profiles, flexible-option screens, offline parity, and 1-day plans (designed, but not implemented).
 6. **Before production:** configure `WORKOUT_APP_SECRET_KEY`, review and update the pinned `python-jose` and `python-multipart` versions, and complete security/privacy review.
 7. **Later backend work:** PostgreSQL migrations, accounts, offline sync and weekly points (max 117) per `Backend and database.md`.
 
 ## 7. Gates and open questions
 
-- **The trainer** must confirm:
-  - the Gentle caps, and the three doses already at 12 reps;
-  - the 65+ and pregnancy allowlists;
-  - the 1-day plans;
-  - the substitute moves (for example Seated march for a knee injury);
-  - new beginner moves to remove most pauses (a shoulder move that doesn't load the upper back or neck; an arm move that doesn't load the chest);
-  - renaming "Bottle side raise";
-  - rewording the "books or water bottles" cautions.
+- **Reported professional reviews (per the owner):** the trainer approved the exercise/training rules, doses, substitutions, draft moves and focus workouts on 21 Nov 2026; a qualified doctor reviewed the pregnancy/postpartum and older-adult restrictions, red-flag/check-in guidance, and progression/dose limits on 17 Nov 2026. Reviewer names and signed records were not supplied. This is not independent verification or real-world validation.
+- **Still open after review:** the 1-day plans are not implemented; add beginner moves to reduce library gaps; replace/rename "Bottle side raise" and reword the "books or water bottles" cautions before release.
 - **The legal review** (Nigeria Data Protection Act): teen accounts and the consent checkbox, date of birth and health data, the community rules, self-declared age, and where the servers are.
 - **The owner** must confirm: the trimming order, and the easier-week rhythm (every 4th week on a step).
 - **Housekeeping:** the screens download (zip and PDF) isn't kept in the project. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.

@@ -2,13 +2,13 @@
 
 Workout App 1.0 · run on 2026-11-21 · made by `Decision Model/model_test_report.py` · 400 made-up people, random seed 2026
 
-This report runs the decision model the way the app will: questionnaire answers in, a week's plan out; then the weekly review and the daily check-in. Everything here is synthetic. It shows the software follows the written rules. It is **not** clinical validation: a trainer or physiotherapist still has to approve the doses, thresholds and population allowlists. Since 11 Nov all 58 exercises are marked `approved` (your trainer's review, as you reported it), so plans are built with the release gate on, as the app will. This run uses the v12 picker and the V1 equipment list (no bottles, dumbbells or bands).
+This report runs the decision model the way the app will: questionnaire answers in, a week's plan out; then the weekly review and the daily check-in. Everything here is synthetic. It shows the software follows the written rules. It is **not** clinical validation or independent verification of professional review. The project owner reports trainer review of the exercise and training content on 21 Nov 2026 and doctor review of specified clinical rules on 17 Nov 2026. All 74 exercises are marked `approved` based on those owner-reported reviews, so plans are built with the release gate on, as the app will. This run uses the v12 picker and the V1 equipment list (no bottles, dumbbells or bands).
 
 ## 1. Unit tests
 
 | Suite | Tests | Result |
 | --- | --- | --- |
-| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 162 | pass |
+| Plan picker (ages, pregnancy, injuries, template isolation, time fit, warm-ups) | 164 | pass |
 | Daily check-in and weekly progression | 74 | pass |
 
 ## 2. 400 made-up people through the plan picker
@@ -17,27 +17,27 @@ Each person gets random but valid answers: age 13 to 88, gender, pregnancy or af
 
 | Outcome | People |
 | --- | --- |
-| plan | 361 |
-| time fit review required | 19 |
+| plan | 360 |
+| time fit review required | 20 |
 | see doctor | 18 |
 | wait clearance | 2 |
 
 | Check on every plan | Result |
 | --- | --- |
-| Plans built | 361 |
-| Ages among plans | 13–17: 55, 18–64: 243, 65+: 63 |
+| Plans built | 360 |
+| Ages among plans | 13–17: 54, 18–64: 243, 65+: 63 |
 | Crashes | 0 |
 | Exercise not allowed for that person (age, ability, pregnancy, injury, space, noise, equipment) | 0 |
 | Session longer than the person's minutes | 0 |
 | Muscle group on fewer than 2 days (not explained by an injury) | 0 |
-| Same answers give the same plan when run again | 361 of 361 |
+| Same answers give the same plan when run again | 360 of 360 |
 | Templates changed by building other people's plans (should be 0) | 0 of 24 |
 
 People without a plan are mostly the safety gates working: red flags without clearance, pregnancy complications, after-birth without clearance. They still get the library and lessons.
 
 ## 3. Is every plan personal, or copy and paste?
 
-361 plans came out as **351 different weeks**. A week counts as different if any exercise, dose, day or circuit differs. 344 people have a week nobody else got; 17 share a week with at least one other person.
+360 plans came out as **353 different weeks**. A week counts as different if any exercise, dose, day or circuit differs. 348 people have a week nobody else got; 12 share a week with at least one other person.
 
 Sharing a week is expected when two people's answers lead to the same template and no filter changes it (for example two healthy adults who both picked Gentle, 3 days, 20 minutes and have the same items). The largest shared groups:
 
@@ -45,9 +45,9 @@ Sharing a week is expected when two people's answers lead to the same template a
 | --- | --- | --- | --- |
 | 3 | std-4-gentle | 20, 30 min | same swaps |
 | 3 | std-2-gentle | 10 min | same swaps |
-| 3 | std-2-challenging | 45 min | same swaps |
 | 2 | older-2-gentle | 30 min | same swaps |
 | 2 | std-4-gentle | 10 min | same swaps |
+| 2 | std-3-gentle | 10 min | same swaps |
 
 ### Change one answer, see what happens
 
@@ -57,11 +57,11 @@ One base person (28-year-old man, lightly active, never trained, 3 days × 30 mi
 | --- | --- | --- |
 | 3 days → 5 days | yes | template std-3-moderate → std-5-moderate; 4 exercises in, 0 out; longest session 35 → 34.5 min |
 | 30 minutes → 10 minutes | yes | longest session 35 → 14.7 min |
-| Activity light → regular, experience consistent, wants challenging | yes | template std-3-moderate → std-3-challenging; 3 exercises in, 3 out; longest session 35 → 34.5 min |
+| Activity light → regular, experience consistent, wants challenging | yes | template std-3-moderate → std-3-challenging; 6 exercises in, 6 out; longest session 35 → 34.5 min |
 | Chair and backpack → no items | yes | 0 exercises in, 2 out; longest session 35 → 34 min |
 | Needs quiet workouts | yes | 1 exercises in, 1 out |
 | Small indoor space | yes | 1 exercises in, 1 out |
-| Knee injury | yes | 4 exercises in, 5 out |
+| Knee injury | yes | 5 exercises in, 5 out |
 | Can't get down to the floor | yes | 3 exercises in, 4 out |
 | Age 28 → 70 | yes | template std-3-moderate → older-3-moderate; 7 exercises in, 6 out; longest session 35 → 34.3 min |
 | Age 28 → 15 | yes | doses only |
@@ -88,8 +88,8 @@ Numbers for the 24 templates as written, then for the 400 people's finished week
 | Level | Weeks | Sets per session | Exercises per session | 'Max' sets | Most sets on one exercise | Longest timed set (s) | Beginner exercises % | Minutes per session |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Gentle | 191 | 7.4 | 4.7 | 0 | 2 | 45 | 100.0 | 13.9 |
-| Moderate | 108 | 11.1 | 5.1 | 99 | 3 | 60 | 84.8 | 20.5 |
-| Challenging | 62 | 13.2 | 4.4 | 71 | 4 | 60 | 63.5 | 29.0 |
+| Moderate | 108 | 11.2 | 5.2 | 96 | 3 | 60 | 80.3 | 20.5 |
+| Challenging | 61 | 13.3 | 4.5 | 69 | 4 | 60 | 41.8 | 28.9 |
 
 | Gentle check | Result |
 | --- | --- |
@@ -191,5 +191,5 @@ Mild soreness changes nothing here because mild soreness only swaps exercises wh
 ## What this shows, and what it doesn't
 
 - **Shows:** no crashes on 400 varied people; time limits always respected; the same answers give the same plan; different answers give different plans; Gentle has no 'max' sets and each level is clearly harder than the one before; the weekly and daily rules behave as written. It also found the bugs listed above, which the 9 hand-made test users never hit.
-- **Doesn't show:** that the exercises, doses and thresholds are right for real bodies. That needs the trainer or physiotherapist review, then a small real-user pilot.
+- **Doesn't show:** that the exercises, doses and thresholds are right for real bodies. Owner-reported professional content review is not clinical validation; a properly governed real-user pilot is still needed.
 

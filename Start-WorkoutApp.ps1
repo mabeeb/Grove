@@ -239,9 +239,8 @@ if (-not $apiHealthy) {
         $mode = "with auto-reload for apps\api, Plan templates and Exercise library"
     }
 
-    # Local testing only: shows content still waiting for the trainer's review (focus workouts),
-    # marked as a draft in the app. A real server never sets this.
-    $env:WORKOUT_APP_DRAFTS = "1"
+    # Keep the approval gate on; unreviewed content is only visible when explicitly testing drafts.
+    $env:WORKOUT_APP_DRAFTS = "0"
     $apiCommand = "Set-Location -LiteralPath '$root'; & '$apiPython' -m uvicorn apps.api.main:app $reloadArgs--host 127.0.0.1 --port $apiPort"
     Write-Host "Starting API: $apiCommand"
     Start-Process -FilePath "powershell.exe" -ArgumentList "-NoExit -ExecutionPolicy Bypass -Command `"$apiCommand`""

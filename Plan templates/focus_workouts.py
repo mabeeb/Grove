@@ -19,7 +19,7 @@ How a workout is built (no new exercises, no new numbers):
    (a circuit with a short warm-up and cool-down at 10 minutes).
 
 Usage:
-    python focus_workouts.py     writes "Focus workouts.md", the review sheet for the trainer
+    python focus_workouts.py     writes "Focus workouts.md", the reviewed workout reference
 """
 
 import copy
@@ -90,7 +90,7 @@ def dose_for(e, level, doses):
 
 def candidates(target_tags, eff, level, lib, allow_drafts=False):
     """Approved strength moves for the area that this person may do at this level, in the fixed order.
-    Draft moves (waiting for the trainer) only when allow_drafts is set (release_mode off)."""
+    Unapproved moves only when allow_drafts is set (release_mode off)."""
     out = [e for e in lib.values()
            if e["category"] == "strength" and (e.get("review") == "approved" or allow_drafts)
            and tt.is_focus_match(e, target_tags) and lt.mode_for(e, eff) and tt.suits_level(e, level)]
@@ -120,7 +120,7 @@ def build(u, workout_id, minutes, data, plans, lib, t, focus=None, *, today=None
     if minutes not in focus["minutes"]:
         return pp.result("invalid_input", f"minutes must be one of {focus['minutes']}")
     if release_mode and focus.get("review") != "approved":
-        return pp.result("content_not_approved", "Focus workouts are waiting for the trainer's review.")
+        return pp.result("content_not_approved", "Focus workouts are unavailable until they are approved.")
     w = workouts[workout_id]
 
     # 1. The same gates as the weekly plan.
@@ -276,7 +276,7 @@ def _unavailable_reason(w, pool, target_tags, eff, prof, level, lib):
     return f"{base}. Try another area."
 
 
-# ---------------------------------------------------------------- review sheet for the trainer
+# ---------------------------------------------------------------- reviewed workout reference
 
 REVIEW_PEOPLE = [
     ("Adult, no items ticked except Wall and Doorway", {}),
@@ -296,18 +296,19 @@ LEVEL_ANSWERS = {"g": dict(activity="light", tried_before="never", start_intensi
                  "c": dict(activity="regular", tried_before="consistent", start_intensity="challenging")}
 
 
-def write_review(today=date(2026, 11, 17)):
+def write_review(today=date(2026, 11, 21)):
     data = tt.load(tt.TEMPLATES)
     plans = {p["id"]: p for p in tt.expand(data)}
     lib = {e["id"]: e for e in lt.load(lt.LIBRARY)["exercises"]}
     focus = load_focus()
-    lines = ["# Focus workouts (draft for the trainer's review)", "",
+    lines = ["# Focus workouts (review status: approved)", "",
              f"Made by `focus_workouts.py` from `focus_workouts.json` ({focus['version']}, {focus['updated']}). "
-             "Review status: **waiting for the trainer**. Nothing here is a new exercise or a new dose: moves come "
+             "The project owner reports that trainer and doctor review was completed on the dates in "
+             "`focus_workouts.json`. Nothing here is a new exercise or a new dose: moves come "
              "from the approved library, and doses from the approved templates (or the engine's standard dose for "
              "an added move). How the moves are chosen is at the top of `focus_workouts.py`.", "",
-             "**Please check:** that each list is a sensible workout for the area and level, the doses, and the "
-             "rest-day rule (no focus workout on a rest day at Gentle or Moderate).", ""]
+             "This records content review only; it is not legal review, production readiness, or evidence of "
+             "real-world safety or effectiveness.", ""]
     for w in focus["workouts"]:
         lines += [f"## {w['name']}", "", w["blurb"], ""]
         for who, change in REVIEW_PEOPLE:
@@ -316,7 +317,7 @@ def write_review(today=date(2026, 11, 17)):
                 u = dict(REVIEW_BASE, **LEVEL_ANSWERS[lv], **change)
                 for minutes in (10, 30):
                     r = build(u, w["id"], minutes, data, plans, lib, data["timing"], focus,
-                              today=today, release_mode=False)
+                              today=today, release_mode=True)
                     label = f"{pp.LEVEL_NAME[lv]}, {minutes} min"
                     if r["status"] != "focus_workout":
                         lines.append(f"- {label}: *{r['status']}*: {r['message']}")

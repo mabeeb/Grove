@@ -95,16 +95,16 @@ def dose_policy(level, step, easier_week=False, sets=None, harder=0):
     return out
 
 
-# Gentle guardrails (11 Nov 2026), approved by trainer (17 Nov 2026):
+# Gentle guardrails (11 Nov 2026), trainer review reported complete 21 Nov 2026:
 GENTLE_CAPS = {"sets": 3, "reps": 12, "seconds": 30}
 
-# Sets per exercise, by level (owner decision, 21 Nov 2026; pending the trainer's review). Same rule
+# Sets per exercise, by level (owner decision, 21 Nov 2026; trainer review reported complete). Same rule
 # as template_tools.LEVEL_SETS: Gentle 1 to 3, Moderate 2 to 6, Challenging at least 3 (no maximum yet).
 # Every step and every easier week keeps the level's minimum and maximum.
 LEVEL_SETS = {"g": (1, 3), "m": (2, 6), "c": (3, None)}
 EASIER_WEEK_MIN_REPS, EASIER_WEEK_MIN_SECONDS = 6, 15
 # A "harder" step (when sets can't grow any more) adds 2 reps or 10 seconds per set, up to these
-# limits (provisional, 21 Nov 2026, for the trainer); after that a harder step means a harder version
+# limits (trainer and doctor review reported complete, 21 Nov 2026); after that a harder step means a harder version
 # of the move, which the plan engine chooses (plan_picker._use_harder_versions).
 HARDER_MAX_REPS, HARDER_MAX_SECONDS = 20, 60
 _REPS = re.compile(r"^(\d+)x(\d+|AMRAP)$")
@@ -115,7 +115,7 @@ _MINUTES = re.compile(r"^(\d+)min$")
 def progressed_dose(dose, level, step, kind="strength", easier_week=False, cap=None, sets=None, harder=0):
     """Apply this week's progression to one exercise's dose, such as "2x10", "2x20s" or "5min".
 
-    Since 21 Nov 2026 (owner decision; pending the trainer's review):
+    Since 21 Nov 2026 (owner decision; trainer review reported complete):
     - Main (strength) exercises use at least `sets` sets: the person's target, which grows by 1
       at every step-up (sets=None means the level's minimum + (step - 1), for older callers).
     - Every exercise keeps the level's sets (LEVEL_SETS): Gentle 1 to 3, Moderate 2 to 6,
@@ -123,7 +123,7 @@ def progressed_dose(dose, level, step, kind="strength", easier_week=False, cap=N
     - Each "harder" step adds 2 reps or 10 seconds per set to main exercises.
     - An easier week takes one set off, never below the level's minimum; at the minimum it takes
       2 reps or 10 seconds off instead (Gentle keeps its rule: a 1-set move stays as it is).
-    - Balance holds and cardio minutes get no increase (their rules wait for the trainer).
+    - Balance holds and cardio minutes get no increase; no escalation rule is implemented for them.
     At Gentle no exercise goes over 3 sets, 12 reps or 30 seconds, or a lower trainer cap
     (cap = {"sets": .., "reps": .., "seconds": ..}); Gentle never uses "max" (AMRAP).
     """

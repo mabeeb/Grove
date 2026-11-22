@@ -1,6 +1,8 @@
 # Plan Engine
 
-Workout App 1.0 · updated 8 Nov 2026 · plan-engine draft with agreed fallback, goal-focus, and aerobic-ramp rules · trainer/physiotherapist review required
+Workout App 1.0 · updated 21 Nov 2026 · trainer and doctor reviews reported complete by the project owner; reviewer names were not supplied
+
+The owner reports that the trainer approved the exercise and training rules on 21 Nov 2026, and a qualified doctor approved the clinical items on 17 Nov 2026. These approvals are recorded as owner-reported; they have not been independently verified. They do not establish legal review, production readiness, or real-world safety or effectiveness.
 
 The engine turns questionnaire answers into a fixed weekly plan. The weekly review then changes the level, at most once a week. The daily check-in changes today only. Every rule here is either built and tested in the tools (section 11) or marked as not built yet (section 12). The decision numbers point to `Design decisions (7 Nov 2026).md`.
 
@@ -8,7 +10,7 @@ The engine turns questionnaire answers into a fixed weekly plan. The weekly revi
 
 `Plan templates/plan_picker.py` runs these steps in order.
 
-1. **Safety gate.** Under 13: no account or personalized plan. Any red flag: no plan until "My doctor has cleared me". Pregnancy complication: no plan until cleared. After birth: no plan until a doctor or midwife clears her. Keep an uncleared after-birth gate until clearance is explicitly recorded, even after 12 months; 12 months ends postpartum-specific exercise filters, not the clearance gate. This same gate applies after a C-section; the C-section answer adds no separate exercise restriction until a qualified reviewer defines one. Due date passed: ask "Has your baby arrived?". The library and lessons stay open in every case.
+1. **Safety gate.** Under 13: no account or personalized plan. Any red flag: no plan until "My doctor has cleared me". Pregnancy complication: no plan until cleared. After birth: no plan until a doctor or midwife clears her. Keep an uncleared after-birth gate until clearance is explicitly recorded, even after 12 months; 12 months ends postpartum-specific exercise filters, not the clearance gate. The owner reports that a qualified doctor reviewed the same gate after a C-section; this is a product rule, not an individual medical assessment. Due date passed: ask "Has your baby arrived?". The library and lessons stay open in every case.
 2. **Family and days.** 65+ uses the 65+ family, and everyone else the standard family. The number of days is the user's answer, at every level (decision 12).
 3. **Starting level** (section 3).
 4. **Template:** family, days, and level pick one of 24 plans (section 2).
@@ -46,7 +48,7 @@ The **65+ family** is seated and supported, with no floor work, and every sessio
 
 **Owner decision, 21 Nov 2026: the level the person chooses (3.7, "How hard do you want to start?") is the level they get.** Experienced people must not be held to easy workouts. Activity (3.1), experience (3.5) and quit reasons (3.6) no longer lower or raise it. (Before, the lowest of activity, experience, the chosen intensity and the stairs check won, so most people got Gentle.)
 
-Only these safety limits can lower the chosen level, and each one is explained in the plan's "why" lines. **Pending the trainer's review:**
+Only these safety limits can lower the chosen level, and each one is explained in the plan's "why" lines. **Trainer and doctor review reported complete by the owner (21 Nov and 17 Nov 2026, respectively):**
 
 1. **Stairs check (3.2) answered No:** Gentle.
 2. **Pregnancy or after birth:** regular exercise before pregnancy keeps the chosen level; none or light starts Gentle (decision 2).
@@ -58,9 +60,9 @@ Only these safety limits can lower the chosen level, and each one is explained i
 
 **Goal and focus swaps never make a plan easier:** at Moderate and Challenging, a move swapped in for a goal or focus is at least as hard as the one it replaces, when such a move is allowed (`plan_picker._not_easier`). Safety swaps (injury, equipment, space, noise) still pick the closest allowed move, which can be easier.
 
-**Challenging uses harder versions** (owner decision, 21 Nov 2026; pending the trainer's review): each strength move becomes the hardest version in its library family (`family` and `rank`, the "Make it harder" ladder) that these answers allow, at most 2 ranks above the template's pick, while every muscle group keeps 2 days a week (`plan_picker._use_harder_versions`). The plan's notes list what changed.
+**Challenging uses harder versions** (owner decision and trainer review reported complete, 21 Nov 2026): each strength move becomes the hardest version in its library family (`family` and `rank`, the "Make it harder" ladder) that these answers allow, at most 2 ranks above the template's pick, while every muscle group keeps 2 days a week (`plan_picker._use_harder_versions`). The plan's notes list what changed.
 
-**Draft moves** (`"review": "draft"`, 16 harder moves added 21 Nov 2026, listed in `Exercise library/Draft moves for review (21 Nov 2026).md`): in release mode the engine ignores every move that isn't approved, so real users never get one. Only a local test server (`WORKOUT_APP_DRAFTS=1`) uses them, and those plans say so.
+**Sixteen harder moves** were added and marked approved after the trainer review reported by the owner on 21 Nov 2026. The owner also reports doctor review of the relevant pregnancy/postpartum and older-adult restrictions on 17 Nov 2026. The review record is in `Exercise library/exercises.json`; this does not approve the whole app or its implementation.
 
 **When fitting the minutes cuts a lot** (more than 30% of the week's sets, above Gentle), the plan says which session length the level is built for (Gentle 10–20, Moderate 20–30, Challenging 30–45 minutes) and suggests more minutes or more days. It never suggests a lower level.
 
@@ -108,7 +110,7 @@ Each exercise's tags are in `Exercise library/exercises.json`, and the filters l
 
 ## 6. Goal focus, aerobic ramp, and fitting time
 
-### Goal focus (draft for trainer/physiotherapist review)
+### Goal focus (trainer and doctor review reported complete)
 
 Goals affect which already-eligible exercises are preferred; they never override safety, age/ability, injury, pregnancy, equipment, or time filters. A goal does not add training days or extend the user's chosen session length.
 
@@ -121,7 +123,7 @@ Goals affect which already-eligible exercises are preferred; they never override
 | Lose body fat | Keep a balanced strength-and-cardio plan; do not add volume or promise a particular weight or body-fat result. |
 | Loosen up stiffness | Include gentle, reviewed mobility moves in the warm-up or cool-down when time permits; never stretch into pain. Pain follows the safety rules. |
 
-### Focus options for "Shape a specific area" (owner decision, 21 Nov 2026; pending the trainer's review)
+### Focus options for "Shape a specific area" (owner decision; trainer review reported complete, 21 Nov 2026)
 
 | Option (`focus_mode`) | What the plan does | Measured (3 days, 30 min) |
 | --- | --- | --- |
@@ -133,17 +135,17 @@ Nothing adds exercises, sets or minutes: moves are swapped within the plan, usin
 
 Users may choose up to two goals. Apply both only within the existing plan and time limit; do not stack extra volume. If the goals compete, preserve the balanced plan and explain the trade-off rather than silently extending the workout.
 
-### Aerobic ramp (provisional; reviewer approval required)
+### Aerobic ramp (review reported complete; implementation remains open)
 
 - The starting dose is the cardio already in the user's selected template. The stamina goal activates the ramp; other goals keep their template cardio unless the user chooses an optional walk or movement break.
 - Track scheduled in-app aerobic minutes separately from activity the user reports doing outside the app. Do not imply the app plan alone meets a public-health target unless all relevant activity is actually measured.
-- **Provisional increment:** add 5 minutes to the total weekly moderate-intensity cardio dose at one progression step—not 5 minutes to every session. This is a configurable starting value for trainer/physiotherapist review, not a universal medical prescription.
+- **Reviewed starting value:** add 5 minutes to the total weekly moderate-intensity cardio dose at one progression step—not 5 minutes to every session. This is a configurable app rule, not a universal medical prescription. The owner reports trainer and doctor review; the current app implementation and tests for this ramp remain incomplete.
 - Use the same progression confirmation and timing in section 7: hold the dose for three regular weeks; week 4 is easier with no aerobic increase; the next dose can begin in week 5 when the progression criteria are met. A repeated “Too hard” response lowers one aerobic step under those same rules.
 - Spread any increase across existing cardio sessions only when it fits. Never add a workout day, exceed the user's per-session time, or silently remove required strength or balance work. If there is no room, hold the dose and offer an optional, safe walk only if the user wants one.
-- Use age- and condition-appropriate templates. Do not apply an adult target or the provisional increment automatically to teens, pregnancy or after-birth plans, red-flag users, or users with exercise restrictions; those need reviewer-approved rules. Preserve the 65+ balance and support requirements.
+- Use age- and condition-appropriate templates. Do not apply an adult target or the increment automatically to teens, pregnancy or after-birth plans, red-flag users, or users with exercise restrictions. Preserve the reviewed 65+ balance and support requirements.
 - WHO guidance is for total activity, not just app workouts: ages 5–17 should average 60 minutes a day of moderate-to-vigorous activity and include muscle- and bone-strengthening activity at least 3 days a week. Adults 18–64 and adults 65+ should aim for 150–300 minutes of moderate activity or 75–150 minutes of vigorous activity weekly; older adults with poor mobility should also do balance-focused activity 3 or more days a week. Treat these as context for education, not as a claim that the app's scheduled cardio alone meets them. The 2-day teen plan remains available by user choice but should not be presented as meeting the 3-day strengthening guidance. [^https://www.who.int/initiatives/behealthy/physical-activity]
 
-### Focus workouts (17 Nov 2026, draft for the trainer's review)
+### Focus workouts (trainer and doctor review reported complete; 21 Nov 2026)
 
 The goal barely changes the weekly plan today: one person with 13 different goal choices got the same 3-day plan every time, with only 2 glute moves a week for "shape my glutes". Focus workouts are the first answer for people who want to work one area. They're the Quick workout of `Home equipment and new features (9 Nov 2026).md`, section 5.3: a one-off session that never changes the plan, the level or the progression, and earns no points.
 
@@ -152,9 +154,9 @@ The goal barely changes the weekly plan today: one person with 13 different goal
 - **No new exercises or numbers:** moves come from the approved library (strength moves that train the area). Each dose is the dose the approved templates give that move at that level, or the engine's standard added-move dose. At 10 minutes the workout is a circuit.
 - **Same answers, same workout:** the moves are picked in a fixed order, so the workout is explainable and testable.
 - **Rest days:** at Gentle and Moderate, a rest day offers a walk or gentle mobility instead (section 5.4 of the 9 Nov file).
-- **Hidden until approved:** the API only serves them when started with `WORKOUT_APP_DRAFTS=1` (the launcher sets it for local testing), and the app marks them "Draft".
-- **Code and tests:** `focus_workouts.py`, `test_focus_workouts.py` (16 tests). `python focus_workouts.py` writes `Focus workouts.md`, the review sheet.
-- **For the trainer:** check each workout and dose in `Focus workouts.md`. Several are short or unavailable at Gentle, because the library has few beginner moves for some areas (Arms at Gentle with only Wall and Doorway: none). New beginner arm, core and glute moves would fix that.
+- **Review status:** `focus_workouts.json` records the approval reported by the owner. The API can serve them in release mode; this does not make the prototype production-ready.
+- **Code and tests:** `focus_workouts.py`, `test_focus_workouts.py` (17 tests). `python focus_workouts.py` writes `Focus workouts.md`, the review sheet.
+- **Content limitation:** several workouts are short or unavailable at Gentle, because the library has few beginner moves for some areas (Arms at Gentle with only Wall and Doorway: none). Review approval does not add the missing beginner exercises.
 - **For the owner:** may someone do a focus workout on a training day as well as the planned session? It's allowed now; the rest-day rule is the only limit.
 
 ### Fitting the user's minutes
@@ -185,13 +187,13 @@ Feedback counts accumulate separately within the current step; they do not have 
 - **Too hard:** count toward 2. The second rating lowers the plan by one step at the next review. If an up-step and down-step are both pending, the Too-hard reduction takes priority. Go-lighter selections are recorded separately and do not count as Too-hard ratings; only explicit weekly-review answers count.
 - After any step change, reset all three counts. No review means no new feedback count.
 
-**Schedule:** hold each step for 3 regular weeks. Week 4 is easier (one set fewer per exercise, never below 1) and has no increase. The next step starts in week 5 if the progression criteria are met. Step 1 is the template; Step 2 adds 2 reps or 10 seconds per set; Step 3 adds a set to the main exercises. “Make it harder” cannot bypass the review counts or schedule. **Decided 11 Nov 2026 (rule B, replacing 9 Nov):** from week 4 on a step, once beginner lessons 1 and 3 are read, the user can pick harder versions of chosen exercises. The choice is saved as a pending request and starts only when the weekly review allows a step-up. That step-up is the harder version, never stacked with another increase, and two “Too hard” ratings still come first (`Home equipment and new features (9 Nov 2026).md`, section 5.1). **Gentle caps (11 Nov, approved by trainer 17 Nov 2026):** at most 3 sets per exercise, fixed reps or seconds, never "max"; Step 2 and Step 3 increases are capped per exercise (`Decisions and pre-build (11 Nov 2026)/Gentle dose rules (trainer review).md`). Weighted exercises follow the same schedule, with load set by reps left in the tank (section 3 of that file).
+**Schedule:** hold each step for 3 regular weeks. Week 4 is easier (one set fewer per exercise, never below 1) and has no increase. The next step starts in week 5 if the progression criteria are met. Step 1 is the template; Step 2 adds 2 reps or 10 seconds per set; Step 3 adds a set to the main exercises. “Make it harder” cannot bypass the review counts or schedule. **Decided 11 Nov 2026 (rule B, replacing 9 Nov):** from week 4 on a step, once beginner lessons 1 and 3 are read, the user can pick harder versions of chosen exercises. The choice is saved as a pending request and starts only when the weekly review allows a step-up. That step-up is the harder version, never stacked with another increase, and two “Too hard” ratings still come first (`Home equipment and new features (9 Nov 2026).md`, section 5.1). **Gentle caps (11 Nov, trainer review reported complete 21 Nov 2026):** at most 3 sets per exercise, fixed reps or seconds, never "max"; Step 2 and Step 3 increases are capped per exercise (`Decisions and pre-build (11 Nov 2026)/Gentle dose rules (trainer review).md`). Weighted exercises follow the same schedule, with load set by reps left in the tank (section 3 of that file).
 
 **Boundaries:** at Challenging, Step 3, two Too-easy ratings show that the user is at the current maximum; do not add unreviewed difficulty, days, or time. At Gentle, Step 1, two Too-hard ratings keep the user at the minimum and offer a shorter/easier session. No progression above Challenging, Step 3 or below Gentle, Step 1 is built into version 1.
 
 Sleep is recorded for the user's own history and may contribute to aggregate reporting only; it never changes today's workout, progression, or level. The daily check-in never changes the future plan.
 
-### Sets, levels and harder steps (owner decisions, 21 Nov 2026; pending the trainer's review)
+### Sets, levels and harder steps (owner decisions; trainer and doctor review reported complete, 21 Nov 2026)
 
 These replace "Step 2 adds 2 reps, Step 3 adds a set" and the "no progression above Challenging, Step 3" boundary above. The review counts, the 3-week hold and the easier 4th week are unchanged.
 
@@ -232,7 +234,7 @@ The plan is fixed for the week; a check-in changes **today only** (spec Tab 1, d
 | Monthly "Has anything changed?" | Sleep, work pattern, schedule, new injuries, and health; a health change re-runs the health check (audit rule 12) |
 | Answers edited in the profile | Goal, place, time, and habits: the plan rebuilds, keeping level and progress. Health: the safety check re-runs. Starting point: saved, level unchanged. "Start my plan over": a full rebuild, level included (`Flowcharts.md`, chart 8) |
 
-### Flexible options (owner decisions, 21 Nov 2026; pending the trainer's review)
+### Flexible options (owner decisions; trainer review reported complete, 21 Nov 2026)
 
 Twelve ways to make the plan fit the person's life. The engine and the API have them; the app screens come in a later pass.
 
@@ -281,15 +283,15 @@ Run all of these after any change. The first three each write a Markdown report 
 
 Since the 11 Nov merge, the picker, template tools, library tools and weekly progression are the v12 versions.
 
-| Tool | What it checks | Result on 11 Nov 2026 |
+| Tool | What it checks | Result on 21 Nov 2026 |
 | --- | --- | --- |
-| `Exercise library/library_tools.py check` | Tags are valid, dataset links exist, and coverage for 10 user types | 58 exercises; approved-only checks, 0 problems (21 Nov 2026) |
-| `Plan templates/template_tools.py` | Every plan: muscle groups, minutes, cardio, 65+ balance, swaps for 13 user types, and trimming at 10/20/30/45 minutes | 24 plans, 0 template problems and 0 swap-test gaps (21 Nov 2026) |
+| `Exercise library/library_tools.py check` | Tags are valid, dataset links exist, and coverage for 10 user types | 74 exercises; 0 tag problems (21 Nov 2026) |
+| `Plan templates/template_tools.py` | Every plan: muscle groups, minutes, cardio, 65+ balance, swaps for 13 user types, and trimming at 10/20/30/45 minutes | 24 plans, 0 template problems, 4 Gentle knee-injury swap-test gaps (thigh coverage) (21 Nov 2026) |
 | `Plan templates/plan_picker.py` | 10 test users: every exercise allowed, coverage reported, and sessions within the chosen time plus the allowed 5-minute extra | see `Plan picker test.md`; report tools restored, no reported problems (21 Nov 2026) |
-| `Plan templates/focus_workouts.py` | Single-area focus workouts across levels and profiles | writes `Focus workouts.md` (draft for trainer review) |
-| `Plan templates/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety, goal focus, focus workouts, sets per level, extra minutes, flexible options (`test_flexibility.py`), today's session (`test_today_session.py`) | 162 tests pass (as of 21 Nov 2026) |
+| `Plan templates/focus_workouts.py` | Single-area focus workouts across levels and profiles | writes `Focus workouts.md` (review record in `focus_workouts.json`) |
+| `Plan templates/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | Age routing, injury coverage, pregnancy routing, template isolation, time fit, warm-up safety, goal focus, focus workouts, sets per level, extra minutes, flexible options (`test_flexibility.py`), today's session (`test_today_session.py`) | 164 tests pass (as of 21 Nov 2026) |
 | `Decision Model/` tests (`..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"`) | The daily check-in and weekly progression code, including sets, levels and harder steps, single-move and region ratings, and coming back after a break (`test_flexibility_progression.py`) | 74 tests pass (as of 21 Nov 2026) |
-| `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 361 plans; 19 `time_fit_review_required`, 18 doctor gates and 2 clearance gates; 0 crashes, unsafe exercises, time overruns or unexplained coverage gaps; same answers gave the same plan for all 361 (21 Nov 2026) |
+| `Decision Model/model_test_report.py` | 400 made-up people through the whole model | 360 plans; 20 `time_fit_review_required`, 18 doctor gates and 2 clearance gates; 0 crashes, unsafe exercises, time overruns or unexplained coverage gaps; same answers gave the same plan for all 360 (21 Nov 2026) |
 
 **Additional fallback test before launch:** combine injury, age/ability, pregnancy, space, noise, and equipment restrictions. Verify that swaps and fallbacks never reintroduce an excluded exercise; when no reviewed safe alternative exists, the session is shortened or rest is recommended, and the user's time limit is still respected.
 
@@ -299,26 +301,16 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 
 ## 12. Not built yet, or still open
 
-- **For the trainer (owner decisions, 21 Nov 2026, live in the engine and waiting for review):**
-  - sets per level (Gentle 1 to 3, Moderate 2 to 6, Challenging 3 or more) and +1 set per step-up;
-  - moving up a level at the level's maximum sets, carrying the sets on (Moderate 6 → Challenging 7);
-  - "harder" steps: harder versions plus 2 reps or 10 seconds per set, up to 20 reps or 60 seconds;
-  - up to 5 extra minutes per session;
-  - circuit style at any length for Moderate and Challenging (Gentle keeps its rests);
-  - "feeling strong": one more set today, and who it's not offered to;
-  - split sessions: each part with the day's full warm-up and cool-down;
-  - back after a break: the 2, 4 and 8-week thresholds;
-  - single-move and region ratings: at most 2 sets above the week's target for one move, 1 for a region;
-  - back-to-back training days are allowed, with a note when they work the same muscles.
+- **Reviews reported complete by the owner:** the trainer reviewed the exercise and training rules, including doses, focus workouts, substitutions and flexible options; a qualified doctor reviewed pregnancy/postpartum and older-adult restrictions, red-flag/check-in guidance, and progression/dose limits (17 and 21 Nov 2026). Reviewer names were not supplied.
 - **The app screens** for the flexible options (section 9) aren't built yet: the engine and the API are ready.
 - **The phone's own plan engine** (`apps/web/utils`, the TypeScript port) still has the rules from before 21 Nov; the app uses the API.
 - **Offline check-in:** `apps/web/screens/CheckinScreen.tsx` currently calls its local check-in rules with an empty exercise library. Library-dependent offline substitutions are not ready.
 - **Local API only:** the launcher binds FastAPI to `127.0.0.1:8000`; a phone or another computer cannot connect to it over Wi-Fi. Do not expose the development server directly to the internet.
 - **Before production:** set a real `WORKOUT_APP_SECRET_KEY` and upgrade the pinned `python-jose` 3.3.0 and `python-multipart` 0.0.6 dependencies after testing. Password sign-in is not implemented.
 
-- **Goal focus and the aerobic ramp:** provisional rules are drafted in section 6; the 5-minute increment and all age/condition-specific values need professional review before launch.
-- **65+ opt-in:** the current picker fails closed to the 65+ family. A reviewer must specify exactly which exercise tags the opt-in makes eligible and which 65+ restrictions remain before this feature can be enabled.
-- **Pregnancy question routing:** the current gender-based routing needs qualified product and clinical review to ensure it does not miss someone who may be pregnant. **Decided 11 Nov:** "prefer not to say", or no answer, keeps the personal plan locked, with the library and lessons open; it's never a confirmed No. The v12 picker already does this (`safety_answers_required`).
+- **Goal focus and aerobic ramp implementation:** the review is reported complete, but the aerobic ramp is not fully implemented and tested in the app.
+- **65+ opt-in:** the owner reports that older-adult restrictions and eligibility have been reviewed. The current picker still fails closed to the 65+ family; implementation and regression testing are needed before enabling an opt-in.
+- **Pregnancy question routing:** the owner reports clinical review of pregnancy/postpartum rules. The current gender-based routing still needs product implementation and verification to ensure it does not miss someone who may be pregnant. **Decided 11 Nov:** "prefer not to say", or no answer, keeps the personal plan locked, with the library and lessons open; it's never a confirmed No. The v12 picker already does this (`safety_answers_required`).
 - **Week-to-week and day-to-day behaviour** (sections 7 to 9): v4 now includes reference Python state/decision modules under `Decision Model/`, but they are not integrated into the picker or a mobile app. Daily substitute selection, exact dose transformations, state persistence, and end-to-end behavior remain application work.
 - **Fixed in the v12 code (11 Nov 2026):**
   - The Gentle Step 1 counts now reset (`weekly_progression.py`, with a test).
@@ -331,7 +323,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - `repair_coverage` also adds a move that works the group as a heavy helper when no main-area move fits, still within every filter, the day's theme and Gentle's beginner-only rule (for example Chair dip for shoulders at Moderate);
   - otherwise `coverage_report(..., level=)` marks the group `limited`, and the plan says why: "Work for the shoulders is paused: at your level, every other exercise for it also loads your upper back", or "...the other exercises for it are above Gentle";
   - `coverage_review_required` stays only for a shortfall with no known reason. Tests: `Plan templates/test_coverage_pauses.py`.
-  - **For the trainer:** pausing is the safe choice, not the ideal one. New beginner moves would remove most pauses: a shoulder move that doesn't load the upper back or neck, an arm move that doesn't load the chest, a core move that doesn't load the shoulders.
+  - Pausing is the safe choice, not the ideal one. New beginner moves would remove most pauses: a shoulder move that doesn't load the upper back or neck, an arm move that doesn't load the chest, a core move that doesn't load the shoulders.
   - Also fixed: leaving out an optional answer (preferred time, mostly sitting, sleep) no longer crashes the picker.
 - **[FIXED, 12 Nov] Required-answer checks:** `validate_answers` is back in `plan_picker.py` (Task 01, `Coding tasks/01 Check answers before picking a plan.md`). A missing answer gives `incomplete_answers`, and a wrong one gives `invalid_answers`, instead of an error or a silent No. Sleep and preferred time stay optional (decided 9 Nov). It runs after the safety gate, which can only stop a plan, never make one.
 - **[FIXED, 12 Nov] Answer names:** the picker reads `date_of_birth` (day, month and year), the same name as `Questionnaire.md` and the backend; the v12 `birth_date` name and the `birth_year` fallback are gone, and a test checks the old name isn't read. `pregnancy_status` is asked of everyone it applies to, and the app sends `no` for men (`Questionnaire.md` 2.8).
@@ -341,17 +333,17 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - "sore or hurt: a slower ramp and more stretching" is gone: the quit reason is context only, and a test checks it gives the same plan;
   - the stale "goal focus isn't applied yet" note is gone from what people see;
   - the "plan stays indoors" note shows once.
-- **[OPEN, 12 Nov] Goal focus isn't built yet:** the picker saves `goals` and `focus_area` but doesn't use them to choose exercises. The provisional rules are in section 6, waiting for professional review.
+- **Goal focus is implemented in the picker.** Some goal behaviors, including the aerobic ramp, still need implementation and tests.
 - **Gentle limits (checked 12 Nov 2026):** see `Plan templates/Gentle dose check (12 Nov 2026).md`.
   - **Fixed:** Seated heel raise 1×15 → 1×12 in the 65+ Gentle plans. No template dose is over the caps now.
   - **[FIXED, 12 Nov] Progression caps:** `weekly_progression.progressed_dose(dose, level, step, kind, easier_week, cap)` turns Step 2 (+2 reps or +10 s), Step 3 (also +1 set on strength moves) and easier weeks (one set fewer) into real doses. At Gentle no exercise goes over 3 sets and no strength dose over 12 reps or 30 s, or a lower per-exercise `cap` from the trainer; at the cap the dose holds, and "max" is refused. The app must run every item through it, swaps and top-ups included. Balance holds and cardio get no step increase until the trainer sets their rules. Tests: `Decision Model/test_gentle_caps.py`, and `Plan templates/test_gentle_limits.py` (every Gentle plan the picker makes, Steps 1 to 3).
-  - **[OPEN] Bottle side raise:** still in three 65+ Gentle plans, but V1 has no bottles. Your trainer renames or replaces it.
+  - **[OPEN] Bottle side raise:** still in three 65+ Gentle plans, but V1 has no bottles. Replace or rename it before release; trainer review does not change the V1 equipment list.
   - **[FIXED, 12 Nov] Top-ups:** `fill_thin_sessions` gives Gentle plans beginner moves only; if none fits, the session stays shorter. (It had added Lying leg raise or Pike push-up to 8 Gentle plans.) Its duplicate copy is removed.
 - **[OPEN, 11 Nov] Trimming order:** v12 removed "cut from the end of the session first", so main exercises may be cut first. Check that's intended.
 - **Equipment code and text:**
   - **[FIXED, 12 Nov]** Wall and doorway are used only when ticked (`library_tools.ALWAYS_AVAILABLE` is empty). When a muscle group is short only because of missing items, the plan names the items that would help, e.g. "the exercises for it at your level need a backpack, or a table or counter, or a wall. If you have one, tick it in Where and when". The test users and the 400-person test tick wall and doorway for people who own items; the "no items" people tick nothing. The checkers' "NoItems" and "ChairOnly" profiles now tick wall and doorway, as their descriptions meant, and the library check has a new "NothingTicked" column: with nothing ticked there's no arm exercise at all, and chest, shoulders and thighs are thin. Tests: `Plan templates/test_wall_and_doorway.py`.
   - **Decided 12 Nov:** Wall and Doorway start ticked on Where and when (phone and laptop), with a hint to untick them, so nobody loses wall push-ups by forgetting to tick a wall.
-  - Some approved exercise cautions in `exercises.json` still say "Load with books or water bottles". Ask your trainer to reword them for the backpack.
+  - Some approved exercise cautions in `exercises.json` still say "Load with books or water bottles". Update this wording to match the V1 backpack equipment list before release.
 - **[OPEN, 9 Nov review] Easier-week cadence:** the code makes every 4th week on a step easier (weeks 4, 8, 12…) when a step is held longer. Confirm this is intended.
 - **"Make it harder"** (rule B, 11 Nov 2026): a pending request that starts only at an allowed step-up; see section 7. Not built yet.
 - **Specified, not built yet:**
@@ -361,5 +353,5 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
   - community and trainer profiles.
   See `Home equipment and new features (9 Nov 2026).md` (updated 11 Nov) and `Decisions and pre-build (11 Nov 2026)/`.
 - **Open decisions:** the open items in `Questionnaire.md`; legal review of teen account and health-data processing.
-- **Reviewer numbers:** every tag, dose, threshold, timing value, and the provisional aerobic increment are drafts.
+- **Reviewer scope:** the owner reports the listed trainer and doctor reviews complete; names and signed review artifacts were not supplied. This is not independent verification, legal approval, production readiness, or evidence of real-world safety/effectiveness.
 - **For the build:** run the rules on the phone so check-ins work offline, and keep calendar events to "workout time" so they stay correct.

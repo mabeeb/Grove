@@ -1,6 +1,6 @@
-# Workout App — Gentle Dose Rules (Trainer Review Draft)
+# Workout App — Gentle Dose Rules
 
-**Status:** Working V1 product rules accepted by the product owner for planning; trainer review is still required before real-user release. These are not a clinically validated prescription.  
+**Status:** The project owner reports that the trainer reviewed these working V1 product rules on 21 Nov 2026. This is not independent verification or a clinically validated prescription; implementation checks and real-world validation remain open.
 **Purpose:** prevent a “Gentle” workout from becoming high-volume or max-effort through plan generation or progression.
 
 ## Research notes
@@ -9,13 +9,13 @@
 - An earlier ACSM position stand gives 8–12 repetition maximum (RM) as a novice strength-training recommendation for healthy adults. “RM” means the load is a maximum for that number of reps; it should **not** be copied as a Gentle fixed-rep target. It also says prescriptions depend on goals, capacity, and training status. [^https://pubmed.ncbi.nlm.nih.gov/19204579/]
 - These general adult sources do not set a universal Gentle rep or isometric-hold-time ceiling for every exercise and population. Exercise-specific limits should therefore be reviewed and entered by the trainer, not inferred by the app.
 
-## Working V1 product rule (pending trainer sign-off)
+## Working V1 product rule (trainer review reported complete)
 
 ### A. Gentle exercise dose
 
 1. **Maximum 3 working sets per exercise.** One or two sets may be the prescribed dose; three is an upper cap, not the default. Apply the lower of this product cap and the trainer-approved cap for that exercise.
 2. Use a **fixed, stated number of repetitions or seconds**. Gentle must never use AMRAP (“as many reps as possible”), maximum-repetition tests, or sets prescribed to failure.
-3. **Provisional trainer-review starting range for adult, general-population exercises:** 6–10 controlled repetitions per set, or 10–20 seconds per hold. Proposed provisional hard ceilings: 12 repetitions per set and 30 seconds per hold. These numbers are app guardrails for review—not universal research limits—and the trainer may set a lower or different limit for each exercise.
+3. **Starting range for adult, general-population exercises:** 6–10 controlled repetitions per set, or 10–20 seconds per hold. Hard ceilings: 12 repetitions per set and 30 seconds per hold. These numbers are app guardrails, not universal research limits; exercise-specific limits still need to be implemented and checked in the content data.
 4. The exercise record must state its movement type, approved population tags, Gentle starting dose, per-set rep/time cap, set cap, progression increment, supported/easier alternative (if any), and stop/caution copy. Cardio and balance movements need their own type-specific dose fields rather than being forced into a strength-rep range.
 5. If the user cannot complete the stated dose with controlled form, the app must not ask them to push through. Offer only a trainer-approved easier version, a reduced dose within its approved range, or end/skip the item. A reported pain or safety concern takes the existing immediate safety path; it does not wait for the weekly review.
 

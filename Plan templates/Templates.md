@@ -1,6 +1,6 @@
 # Workout Templates
 
-Version 0.2-draft · 24 plans from 8 designs · made by `template_tools.py` from `templates.json` · draft for trainer and physiotherapist review
+Version 0.2-reviewed · 24 plans from 8 designs · made by `template_tools.py` from `templates.json` · reviewer status recorded in `templates.json`
 
 Each table shows one session at all three levels. "max" means as many as you can, stopping 2 reps short. Checks are in `Template check report.md`.
 

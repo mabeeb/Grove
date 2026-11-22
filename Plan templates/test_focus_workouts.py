@@ -1,6 +1,6 @@
 """Focus workouts (17 Nov 2026): one-off sessions for one body area, built by focus_workouts.py.
 They must keep every safety rule of the weekly plan, train the chosen area, fit the minutes,
-use only approved moves and doses, and stay hidden in release mode until the trainer approves them.
+and keep unreviewed content hidden in release mode.
 Run from the Plan templates folder:
     python -m unittest test_focus_workouts
 """
@@ -188,11 +188,17 @@ class FocusWorkouts(unittest.TestCase):
         self.assertEqual(self.build(u, level="c")["status"], "invalid_input")
         self.assertEqual(self.build(dict(ADULT, **LEVELS["c"]), level="g")["level"], "g")
 
-    def test_hidden_in_release_mode_until_the_trainer_approves(self):
-        self.assertNotEqual(self.focus["review"], "approved")
-        self.assertEqual(self.build(dict(ADULT), release_mode=True)["status"], "content_not_approved")
-        r = self.build(dict(ADULT))
-        self.assertTrue(r["draft"])
+    def test_trainer_reviewed_focus_workouts_are_available_in_release_mode(self):
+        self.assertEqual(self.focus["review"], "approved")
+        result = self.build(dict(ADULT), release_mode=True)
+        self.assertEqual(result["status"], "focus_workout")
+        self.assertFalse(result["draft"])
+
+    def test_unreviewed_focus_workouts_stay_hidden_in_release_mode(self):
+        unreviewed = dict(self.focus, review="pending_trainer_review")
+        result = fw.build(dict(ADULT), "glutes", 20, self.data, self.plans, self.lib,
+                          self.data["timing"], unreviewed, today=TODAY, release_mode=True)
+        self.assertEqual(result["status"], "content_not_approved")
 
     def test_it_never_touches_the_answers(self):
         u = dict(ADULT)

@@ -74,8 +74,7 @@ FOCUS_DATA = fw.load_focus()
 # Load daily adjustments for check-in evaluation
 DECISION_DIR = ROOT_DIR / "Decision Model"
 da = _load_module("daily_adjustments", DECISION_DIR / "daily_adjustments.py")
-# Focus workouts wait for the trainer's review. They're hidden unless the server is started with
-# WORKOUT_APP_DRAFTS=1, which Start-WorkoutApp.ps1 sets for local testing only.
+# Unreviewed content is hidden by default. WORKOUT_APP_DRAFTS=1 is only for local testing.
 SHOW_DRAFTS = os.environ.get("WORKOUT_APP_DRAFTS") == "1"
 
 # Load real data once on server startup
@@ -357,13 +356,13 @@ def read_root(request: Request):
 @app.get("/v1/content/bundle")
 @limiter.limit("30/minute")
 def get_content_bundle(request: Request, user: dict = Depends(get_optional_user)):
-    """Serves the real 58-exercise library and review metadata to the client app."""
+    """Serves the approved exercise library and review metadata to the client app."""
     _audit_log("content_bundle_requested", user.get("sub", "unknown"), {}, request)
     return {
         "version": LIBRARY_DATA.get("version", "0.1-approved"),
         "updated": LIBRARY_DATA.get("updated"),
         "review_record": LIBRARY_DATA.get("review_record"),
-        # Draft moves (waiting for the trainer) only on a local test server (WORKOUT_APP_DRAFTS=1).
+        # Unreviewed moves are visible only on a local test server (WORKOUT_APP_DRAFTS=1).
         "exercises_count": len(_visible_exercises()),
         "exercises": _visible_exercises(),
     }
@@ -603,7 +602,7 @@ def sync_checkin(payload: CheckInRequest, request: Request, user: dict = Depends
 
 
 # ============================================================
-# Weekly progression and today's options (owner decisions, 21 Nov 2026; pending the trainer's review)
+# Weekly progression and today's options (owner decisions, 21 Nov 2026; trainer review reported complete)
 # ============================================================
 
 def _progression_or_400(state: Dict[str, Any]) -> Dict[str, Any]:

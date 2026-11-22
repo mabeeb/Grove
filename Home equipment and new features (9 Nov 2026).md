@@ -1,6 +1,6 @@
 # Home Equipment and New Features
 
-Workout App · 9 Nov 2026 · your improvement notes turned into rules for the plan engine · **draft for trainer and physiotherapist review**: every number here is a starting value
+Workout App · 9 Nov 2026 · rules reviewed status reported by the project owner on 21 Nov 2026; names and signed records not supplied · implementation and legal review remain open
 
 This file adds equipment plans and the new features to the decision model. Where it changes an older rule, it says so. `Plan engine.md`, `Backend and database.md`, `Design decisions (7 Nov 2026).md` and `Start here.md` point here.
 
@@ -15,7 +15,7 @@ Your 11 Nov decisions (`Decisions and pre-build (11 Nov 2026)/Product decisions 
   - Section 2 has the new list. In sections 3 and 4, read "weights" as "a loaded backpack"; the dumbbell, bottle and band rows apply only if home kit returns in a later version.
 - **"Make it harder"** (section 5.1): choices are saved as a pending request, and start only when the weekly review allows a step-up.
 - **Change my plan, less time** (section 5.2): changes today's workout only.
-- **Gentle doses:** at most 3 sets; fixed reps or seconds, never "max"; caps approved by trainer 17 Nov 2026 (`Gentle dose rules (trainer review).md`).
+- **Gentle doses:** at most 3 sets; fixed reps or seconds, never "max"; trainer review reported complete on 21 Nov 2026 (`Gentle dose rules (trainer review).md`).
 - **Teens:** a parent or guardian consent checkbox before account data syncs; no leaderboard or community for now.
 - **Moved into V1** (section 10): a community without messaging between members, trainer profiles, and a saved 1- or 2-day plan.
 - **Unchanged:** quick workouts, rest days, the beginner course, daily sign-in points (117 a week), and data for a future AI (still V2).

@@ -22,7 +22,7 @@ This is the shortlist to choose from when the library grows, not a decision. A t
 | Other or unclear equipment (needs a look) | 93 | decide one by one |
 | Left out: expert level 38, powerlifting 38, olympic weightlifting 35, strongman 21 | 132 | not planned |
 
-17 of our 58 exercises are linked to an entry here (`free_exercise_db` in `exercises.json`); the rest are our own home versions (wall, chair and backpack moves).
+17 of our 74 exercises are linked to an entry here (`free_exercise_db` in `exercises.json`); the rest are our own home versions (wall, chair and backpack moves).
 
 ## Home candidates for 1.0, by main muscle
 

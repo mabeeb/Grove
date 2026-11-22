@@ -15,6 +15,12 @@ DATA = tt.load(tt.TEMPLATES)
 TIMING = DATA["timing"]
 PLANS = {p["id"]: p for p in tt.expand(DATA)}
 TODAY = date(2026, 11, 7)
+REVIEWED_HARDER_MOVES = {
+    "decline-push-up", "diamond-push-up", "elevated-pike-push-up", "doorway-row",
+    "swimmer", "lateral-lunge", "bulgarian-split-squat", "backpack-squat",
+    "jump-squat", "single-leg-sit-to-stand", "single-leg-hip-hinge", "hip-thrust",
+    "side-plank", "hollow-hold", "plank-shoulder-tap", "mountain-climber",
+}
 
 
 def base_user(**overrides):
@@ -170,12 +176,9 @@ class TestGoalAndFocusSelection(unittest.TestCase):
         quiet = pp.pick(dict(u, quiet=True), DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False)
         self.assertNotIn("jump-squat", {i["id"] for d in quiet["q"]["days"] for i in d["items"]})
 
-    def test_draft_moves_only_when_drafts_are_on(self):
-        # 21 Nov 2026: harder moves were added as drafts for the trainer. Release mode (real users)
-        # must never use them; draft mode (local testing) may.
-        drafts = {k for k, e in LIB.items() if e["review"] != "approved"}
-        self.assertTrue(drafts)
-        seen_in_draft_mode = set()
+    def test_trainer_reviewed_harder_moves_are_available_in_release_mode(self):
+        self.assertTrue(all(LIB[eid]["review"] == "approved" for eid in REVIEWED_HARDER_MOVES))
+        used_reviewed_harder = set()
         for level in ("moderate", "challenging"):
             for area in ("arms", "core", "glutes", "legs", "upper_body"):
                 u = base_user(start_intensity=level, activity="regular", tried_before="consistent",
@@ -183,12 +186,25 @@ class TestGoalAndFocusSelection(unittest.TestCase):
                               goals=["shape_area"], focus_area=[area], focus_mode="focused")
                 real = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=True)
                 self.assertEqual(real["status"], "plan")
+                self.assertFalse(real["development_only"])
                 used = {i["id"] for d in real["q"]["days"] for i in d["items"]}
                 used |= {x for blk in real["q"]["blocks"].values() for x, _ in blk}
-                self.assertFalse(used & drafts, (level, area, used & drafts))
-                local = pp.pick(u, DATA, PLANS, LIB, TIMING, today=TODAY, release_mode=False)
-                seen_in_draft_mode |= {i["id"] for d in local["q"]["days"] for i in d["items"]} & drafts
-        self.assertTrue(seen_in_draft_mode, "draft mode should be able to use the new harder moves")
+                used_reviewed_harder |= used & REVIEWED_HARDER_MOVES
+        self.assertTrue(used_reviewed_harder, "release mode should be able to use reviewed harder moves")
+
+    def test_unreviewed_harder_moves_stay_out_of_release_plans(self):
+        user = base_user(start_intensity="challenging", activity="regular", tried_before="consistent",
+                         equipment=["wall", "doorway", "sturdy_chair", "backpack"],
+                         goals=["shape_area"], focus_area=["legs"], focus_mode="focused")
+        unreviewed_lib = {key: dict(value) for key, value in LIB.items()}
+        for eid in REVIEWED_HARDER_MOVES:
+            unreviewed_lib[eid]["review"] = "draft"
+
+        result = pp.pick(user, DATA, PLANS, unreviewed_lib, TIMING, today=TODAY, release_mode=True)
+        self.assertEqual(result["status"], "plan")
+        used = {i["id"] for d in result["q"]["days"] for i in d["items"]}
+        used |= {x for block in result["q"]["blocks"].values() for x, _ in block}
+        self.assertFalse(used & REVIEWED_HARDER_MOVES)
 
     def test_focused_mode_returns_focus_unavailable_when_safety_blocks_all_focus_moves(self):
         u = base_user(

@@ -1,4 +1,4 @@
-"""Today-only changes to a session (owner decisions, 21 Nov 2026; pending the trainer's review):
+"""Today-only changes to a session (owner decisions, 21 Nov 2026; trainer review reported complete):
 short on time, today's conditions, swapping a move, feeling strong, and splitting in two. None of
 them changes the weekly plan or the progression.
 Run from the Plan templates folder:

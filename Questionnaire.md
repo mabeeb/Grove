@@ -1,6 +1,6 @@
 # Onboarding Questionnaire
 
-Workout App 1.0 · 7 Nov 2026 · the single source for every onboarding question · draft for trainer and physiotherapist review
+Workout App 1.0 · reviewed status reported by the project owner on 21 Nov 2026 · legal review still required before launch
 
 6 short screens with a progress bar. Most people see about 25 questions, roughly 3 to 4 minutes, because branching hides what doesn't apply. Safety answers are required for a personalized plan. Sleep answers are for the user's personal history only. Other answers change the plan, safety eligibility, or daily activity advice. The **Saved as** keys are exactly what `Plan templates/plan_picker.py` reads, and `test_users.json` shows complete examples.
 

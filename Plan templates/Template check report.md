@@ -1,6 +1,6 @@
 # Template Check Report
 
-Version 0.2-draft · 24 plans · made by `template_tools.py`
+Version 0.2-reviewed · 24 plans · made by `template_tools.py`
 
 ## 1. Template problems
 
@@ -53,18 +53,18 @@ Each cell: swaps · added by the coverage check · minutes of the longest sessio
 
 | Plan | Shy | NoFloor | Preg | Knee | Shoulder | NoItems | Preg+Shy |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| std-4-gentle | 2 · +0 · 19.1 min | 3 · +0 · 19.1 min | 3 · +0 · 19.1 min | 7 · +0 · 19.1 min · paused by the injury: thighs | 6 · +4 · 19.8 min · 6 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 8 · +2 · 19.1 min | 5 · +0 · 19.1 min |
-| std-4-moderate | 2 · +0 · 27.2 min | 6 · +0 · 27.2 min | 3 · +0 · 27.2 min | 8 · +0 · 27.2 min · paused by the injury: thighs | 5 · +4 · 28.1 min · 8 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 6 · +0 · 27.2 min | 5 · +0 · 27.2 min |
-| std-4-challenging | 2 · +0 · 43.5 min | 9 · +0 · 43.5 min | 6 · +0 · 43.5 min | 8 · +0 · 43.5 min · paused by the injury: thighs | 5 · +4 · 42.8 min · 8 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 5 · +0 · 43.5 min | 8 · +0 · 43.5 min |
-| std-5-gentle | 3 · +0 · 19.1 min | 4 · +0 · 19.1 min | 4 · +0 · 19.1 min | 9 · +0 · 19.1 min · paused by the injury: thighs | 8 · +4 · 20.6 min · 7 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 9 · +2 · 20.4 min | 7 · +0 · 19.1 min |
-| std-5-moderate | 3 · +0 · 29.1 min | 8 · +0 · 29.1 min | 4 · +0 · 29.1 min | 10 · +0 · 29.1 min · paused by the injury: thighs | 7 · +4 · 29.8 min · 9 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 6 · +0 · 29.1 min | 7 · +0 · 29.1 min |
-| std-5-challenging | 3 · +0 · 44.5 min | 11 · +0 · 44.5 min | 7 · +0 · 44.5 min | 10 · +0 · 44.5 min · paused by the injury: thighs | 7 · +4 · 44.8 min · 9 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 5 · +0 · 44.5 min | 10 · +0 · 44.5 min |
-| std-3-gentle | 2 · +0 · 19.1 min | 4 · +0 · 19.1 min | 4 · +0 · 19.1 min | 7 · +0 · 19.1 min · paused by the injury: thighs | 6 · +1 · 17.7 min · 6 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 8 · +2 · 21.9 min | 6 · +0 · 19.1 min |
-| std-3-moderate | 2 · +0 · 27.1 min | 7 · +1 · 28.5 min | 4 · +0 · 28.5 min | 7 · +0 · 27.1 min · paused by the injury: thighs | 6 · +1 · 25.3 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 3 · +0 · 27.1 min | 6 · +0 · 28.5 min |
-| std-3-challenging | 2 · +0 · 42 min | 8 · +1 · 42.4 min | 5 · +0 · 42 min | 7 · +0 · 42 min · paused by the injury: thighs | 5 · +1 · 36.4 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 2 · +0 · 42 min | 7 · +0 · 42 min |
-| std-2-gentle | 1 · +0 · 19.2 min | 2 · +0 · 19.2 min | 2 · +0 · 19.2 min | 6 · +0 · 18.6 min · paused by the injury: thighs | 4 · +2 · 15.4 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 5 · +2 · 21.2 min | 3 · +0 · 19.2 min |
-| std-2-moderate | 2 · +0 · 29.7 min | 3 · +1 · 32.2 min | 2 · +0 · 29.7 min | 7 · +0 · 29.7 min · paused by the injury: thighs | 4 · +2 · 24.4 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 4 · +1 · 29.7 min | 4 · +0 · 29.7 min |
-| std-2-challenging | 2 · +0 · 44.1 min | 6 · +1 · 48.6 min | 4 · +0 · 44.1 min | 6 · +0 · 44.1 min · paused by the injury: thighs | 4 · +1 · 35.2 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 2 · +0 · 44.1 min | 6 · +0 · 44.1 min |
+| std-4-gentle | 2 · +0 · 19.1 min | 3 · +0 · 19.1 min | 3 · +0 · 19.1 min | 7 · +0 · 19.1 min · **short: thighs** | 6 · +4 · 19.8 min · 6 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 8 · +2 · 19.1 min | 5 · +0 · 19.1 min |
+| std-4-moderate | 2 · +0 · 27.2 min | 6 · +0 · 27.2 min | 3 · +0 · 27.2 min | 8 · +2 · 27.2 min | 5 · +4 · 28.1 min · 8 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 6 · +0 · 27.2 min | 5 · +0 · 27.2 min |
+| std-4-challenging | 2 · +0 · 43.5 min | 9 · +0 · 43.5 min | 6 · +0 · 43.5 min | 8 · +2 · 46 min | 5 · +4 · 42.8 min · 8 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 5 · +0 · 43.5 min | 8 · +0 · 43.5 min |
+| std-5-gentle | 3 · +0 · 19.1 min | 4 · +0 · 19.1 min | 4 · +0 · 19.1 min | 9 · +0 · 19.1 min · **short: thighs** | 8 · +4 · 20.6 min · 7 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 9 · +2 · 20.4 min | 7 · +0 · 19.1 min |
+| std-5-moderate | 3 · +0 · 29.1 min | 8 · +0 · 29.1 min | 4 · +0 · 29.1 min | 10 · +2 · 32.6 min | 7 · +4 · 29.8 min · 9 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 6 · +0 · 29.1 min | 7 · +0 · 29.1 min |
+| std-5-challenging | 3 · +0 · 44.5 min | 11 · +0 · 44.5 min | 7 · +0 · 44.5 min | 10 · +2 · 50.5 min | 7 · +4 · 44.8 min · 9 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 5 · +0 · 44.5 min | 10 · +0 · 44.5 min |
+| std-3-gentle | 2 · +0 · 19.1 min | 4 · +0 · 19.1 min | 4 · +0 · 19.1 min | 7 · +0 · 19.1 min · **short: thighs** | 6 · +1 · 17.7 min · 6 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 8 · +2 · 21.9 min | 6 · +0 · 19.1 min |
+| std-3-moderate | 2 · +0 · 27.1 min | 7 · +1 · 28.5 min | 4 · +0 · 28.5 min | 7 · +2 · 30.6 min | 6 · +1 · 25.3 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 3 · +0 · 27.1 min | 6 · +0 · 28.5 min |
+| std-3-challenging | 2 · +0 · 42 min | 8 · +1 · 42.4 min | 5 · +0 · 42 min | 7 · +2 · 43.9 min | 5 · +1 · 36.4 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 2 · +0 · 42 min | 7 · +0 · 42 min |
+| std-2-gentle | 1 · +0 · 19.2 min | 2 · +0 · 19.2 min | 2 · +0 · 19.2 min | 6 · +0 · 18.6 min · **short: thighs** | 4 · +2 · 15.4 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 5 · +2 · 21.2 min | 3 · +0 · 19.2 min |
+| std-2-moderate | 2 · +0 · 29.7 min | 3 · +1 · 32.2 min | 2 · +0 · 29.7 min | 7 · +2 · 33.2 min | 4 · +2 · 24.4 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 4 · +1 · 29.7 min | 4 · +0 · 29.7 min |
+| std-2-challenging | 2 · +0 · 44.1 min | 6 · +1 · 48.6 min | 4 · +0 · 44.5 min | 6 · +2 · 50.1 min | 4 · +1 · 35.2 min · 5 dropped · paused by the injury: arms and elbows, chest, shoulders, upper back | 2 · +0 · 44.1 min | 6 · +0 · 44.5 min |
 
 Key: **Shy** = Shy user, small quiet room; **NoFloor** = Can't get down to the floor; **Preg** = Pregnant, after the first trimester; **Knee** = Knee injury (Part A); **Shoulder** = Shoulder injury (Part A); **NoItems** = No household items: ticks only Wall and Doorway; **Preg+Shy** = Pregnant, in a small quiet room.
 
@@ -93,15 +93,15 @@ Key: **65+** = 65+ default; **Frail** = Frail: no floor, no one-leg stand; **Fra
 
 **Can't get down to the floor:** Push-up → Wall push-up (Push); Plank → Incline plank (Push); Superman hold → Standing hip hinge (good morning) (Pull and core); Lying leg raise → Incline plank (Pull and core); Push-up → Incline push-up (Cardio and full body); Bird dog → Standing bird dog (Cardio and full body).
 
-**Pregnant, after the first trimester:** Superman hold → Standing hip hinge (good morning) (Pull and core); Lying leg raise → Incline plank (Pull and core); Bird dog → Standing bird dog (Cardio and full body).
+**Pregnant, after the first trimester:** Superman hold → Standing hip hinge (good morning) (Pull and core); Lying leg raise → Side plank (Pull and core); Bird dog → Standing bird dog (Cardio and full body).
 
-**Knee injury (Part A):** Bodyweight squat → Glute bridge (Legs); Reverse lunge → Standing hip extension (Legs); Step-up → Standing hip hinge (good morning) (Legs); Walk-jog intervals → Seated march (Cardio and full body); Bodyweight squat → Glute bridge (Cardio and full body); Bird dog → Standing bird dog (Cardio and full body); Brisk walk → Seated march (Warm-up); Standing quad stretch → Seated hamstring stretch (Cool-down).
+**Knee injury (Part A):** Bodyweight squat → Glute bridge (Legs); Reverse lunge → Standing hip extension (Legs); Step-up → Standing hip hinge (good morning) (Legs); Walk-jog intervals → Seated march (Cardio and full body); Bodyweight squat → Glute bridge (Cardio and full body); Bird dog → Standing bird dog (Cardio and full body); Brisk walk → Seated march (Warm-up); Standing quad stretch → Seated hamstring stretch (Cool-down). coverage check adds Single-leg hip hinge (single-leg deadlift) (Legs); Single-leg hip hinge (single-leg deadlift) (Pull and core).
 
 **Shoulder injury (Part A):** Plank → Seated knee lift (Push); Superman hold → Standing hip hinge (good morning) (Pull and core); Bird dog → Seated knee lift (Cardio and full body); Arm swings → March in place (Warm-up); Doorway chest stretch → Seated torso twist (Cool-down). coverage check adds Standing hip hinge (good morning) (Cardio and full body); Sit to stand (chair squat) (fallback) (Push); Seated heel raise (fallback) (Push); Sit to stand (chair squat) (fallback) (Pull and core). dropped: Push-up (Push), Incline push-up (Push), Backpack overhead press (Push), Backpack row (Pull and core), Wall angel (Pull and core), Backpack curl (Pull and core), Push-up (Cardio and full body), Backpack row (Cardio and full body).
 
 **No household items: ticks only Wall and Doorway:** Incline push-up → Wall push-up (Push); Backpack overhead press → Wall angel (Push); Step-up → Wall sit (Legs); Backpack row → Reverse snow angel (Pull and core); Backpack curl → Close-grip wall push-up (Pull and core); Backpack row → Wall angel (Cardio and full body).
 
-**Pregnant, in a small quiet room:** Superman hold → Standing hip hinge (good morning) (Pull and core); Lying leg raise → Incline plank (Pull and core); Walk-jog intervals → Step touch (Cardio and full body); Bird dog → Standing bird dog (Cardio and full body); Brisk walk → Step touch (Warm-up).
+**Pregnant, in a small quiet room:** Superman hold → Standing hip hinge (good morning) (Pull and core); Lying leg raise → Side plank (Pull and core); Walk-jog intervals → Step touch (Cardio and full body); Bird dog → Standing bird dog (Cardio and full body); Brisk walk → Step touch (Warm-up).
 
 ## 4. Trimming to the minutes the user picks
 

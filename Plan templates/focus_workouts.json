@@ -1,8 +1,22 @@
 {
-  "version": "0.1-draft",
-  "updated": "2026-11-17",
-  "review": "pending_trainer_review",
-  "note": "Focus workouts: one-off sessions for one body area (the Quick workout in 'Home equipment and new features (9 Nov 2026).md', section 5.3). They never change the weekly plan, the level or the progression, and earn no points. Moves are picked by rule from the approved library: strength moves that train the area (main area, or a heavy helper), that pass the same safety filters as the weekly plan, and that suit the person's level. Each move's dose is the dose the approved templates give that move at that level (the most common one; on a tie, the smaller one). A move the templates never use at that level gets the plan engine's standard added-move dose (REPAIR_DOSE in template_tools.py). Nothing here is a new exercise or a new number. Waiting for the trainer's review: until 'review' is 'approved', the API hides these unless it runs with WORKOUT_APP_DRAFTS=1 (local testing only).",
+  "version": "0.1-reviewed",
+  "updated": "2026-11-21",
+  "review": "approved",
+  "review_records": [
+    {
+      "reviewer": "Not named in the project record",
+      "role": "Personal trainer (per project owner)",
+      "reviewed_on": "2026-11-21",
+      "scope": "The five focus workouts, their exercise selection, doses, and rest-day rule."
+    },
+    {
+      "reviewer": "Not named in the project record",
+      "role": "Qualified doctor (per project owner)",
+      "reviewed_on": "2026-11-17",
+      "scope": "Clinical review of the exercise-related pregnancy/postpartum and older-adult restrictions and check-in/red-flag guidance used by these workouts."
+    }
+  ],
+  "note": "Focus workouts: one-off sessions for one body area (the Quick workout in 'Home equipment and new features (9 Nov 2026).md', section 5.3). They never change the weekly plan, the level or the progression, and earn no points. Moves are picked by rule from the approved library: strength moves that train the area (main area, or a heavy helper), that pass the same safety filters as the weekly plan, and that suit the person's level. Each move's dose is the dose the approved templates give that move at that level (the most common one; on a tie, the smaller one). A move the templates never use at that level gets the plan engine's standard added-move dose (REPAIR_DOSE in template_tools.py). The project owner reports that trainer and doctor review was completed on the dates in review_records; this is not legal review or production approval.",
   "minutes": [10, 20, 30],
   "max_moves": 7,
   "min_moves": 2,

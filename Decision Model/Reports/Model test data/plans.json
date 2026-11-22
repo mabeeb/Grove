@@ -190,7 +190,7 @@
    "exercises": [
     "March in place 3x30s",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Hollow hold 3x30s",
     "Standing Y-T-W raise 2x10"
    ]
   },
@@ -213,18 +213,19 @@
    "circuit": true,
    "exercises": [
     "Seated march 4x15s",
-    "Push-up 3xAMRAP",
-    "Single-leg calf raise 3x18"
+    "Single-leg calf raise 3x16",
+    "Single-leg hip hinge (single-leg deadlift) 3x10"
    ]
   },
   {
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Seated march 4x30s",
-    "Push-up 3x8",
-    "Standing hip hinge (good morning) 3x10",
-    "Lying leg raise 3x12"
+    "Seated march 4x15s",
+    "Decline push-up (feet on a chair) 3x6",
+    "Standing hip hinge (good morning) 3x6",
+    "Mountain climbers (steady) 3x30s",
+    "Single-leg hip hinge (single-leg deadlift) 3x10"
    ]
   },
   {
@@ -232,9 +233,9 @@
    "circuit": true,
    "exercises": [
     "Seated march 3min",
-    "Standing side leg raise 3x6",
+    "Decline push-up (feet on a chair) 3xAMRAP",
     "Standing bird dog 3x6",
-    "Single-leg calf raise 3x9"
+    "Single-leg calf raise 3x7"
    ]
   }
  ],
@@ -253,9 +254,9 @@
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Reverse lunge 3x10",
-    "Wall sit 3x30s",
+    "Bodyweight squat 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -265,9 +266,9 @@
    "exercises": [
     "Standing Y-T-W raise 3x10",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Wall angel 2x10",
-    "Backpack row 2x10"
+    "Doorway row (lean back) 2x10"
    ]
   },
   {
@@ -275,7 +276,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 15min",
-    "Bodyweight squat 2x15",
+    "Jump squat 2x15",
     "Push-up 2xAMRAP",
     "Wall angel 2x12",
     "Bird dog 2x8",
@@ -334,29 +335,29 @@
     "Push-up 4x15",
     "March in place 3x30s",
     "Pike push-up 4x8",
-    "Step touch 4x60s"
+    "Plank with shoulder taps 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x20",
-    "Reverse lunge 4x12",
+    "Backpack squat (backpack held at the chest) 4x20",
+    "Side lunge 4x12",
     "Step-up 3x15",
     "Single-leg calf raise 3x20",
-    "Single-leg glute bridge 3x10"
+    "Single-leg hip hinge (single-leg deadlift) 3x10"
    ]
   },
   {
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
-    "Step touch 3x30s",
+    "Doorway row (lean back) 4x12",
+    "March in place 3x30s",
     "Lying leg raise 4x12",
-    "Shadow boxing 3x30s",
-    "Brisk walk 3x30s"
+    "Step touch 3x30s",
+    "Shadow boxing 3x30s"
    ]
   },
   {
@@ -364,9 +365,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 13min",
-    "Bodyweight squat 3x20",
+    "Backpack squat (backpack held at the chest) 3x20",
     "Push-up 3x15",
-    "Wall angel 3x12",
+    "Pike push-up 3x12",
     "Bird dog 3x10",
     "Single-leg calf raise 3x20"
    ]
@@ -376,7 +377,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 25min",
-    "March in place 3x45s",
+    "Push-up 3x12",
     "Standing Y-T-W raise 3x10",
     "Bird dog 3x10"
    ]
@@ -485,37 +486,6 @@
     "March in place 2x20s",
     "Standing Y-T-W raise 2x8",
     "Bird dog 1x6"
-   ]
-  }
- ],
- "p014": [
-  {
-   "day": "Full body A",
-   "circuit": false,
-   "exercises": [
-    "Bodyweight squat 3x15",
-    "Standing Y-T-W raise 3x12",
-    "Single-leg calf raise 3x20"
-   ]
-  },
-  {
-   "day": "Full body B",
-   "circuit": false,
-   "exercises": [
-    "Reverse lunge 3x10",
-    "Sit to stand (chair squat) 3x8",
-    "Superman hold 3x30s",
-    "Lying leg raise 3x12"
-   ]
-  },
-  {
-   "day": "Cardio and full body",
-   "circuit": false,
-   "exercises": [
-    "Walk-jog intervals 3min",
-    "Standing Y-T-W raise 3x6",
-    "Standing bird dog 3x6",
-    "Single-leg calf raise 3x13"
    ]
   }
  ],
@@ -736,10 +706,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Push-up 3xAMRAP",
-    "Standing Y-T-W raise 3x12",
-    "March in place 3x45s",
+    "Standing Y-T-W raise 4x12",
+    "Close-hands (diamond) push-up 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -747,11 +717,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Side lunge 4x10",
     "Push-up 3x8",
-    "Bodyweight squat 3x10",
     "Standing hip hinge (good morning) 3x10",
-    "Standing bird dog 3x12"
+    "Bodyweight squat 3x10",
+    "Plank with shoulder taps 3x12"
    ]
   },
   {
@@ -789,9 +759,9 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Wall angel 4x12",
+    "Doorway row (lean back) 4x12",
     "Lying leg raise 4x12",
-    "Standing Y-T-W raise 3x10",
+    "Wall angel 3x10",
     "Close-grip incline push-up 3x12"
    ]
   },
@@ -801,7 +771,7 @@
    "exercises": [
     "March in place 10min",
     "Push-up 3xAMRAP",
-    "Wall angel 3x12",
+    "Doorway row (lean back) 3x12",
     "Single-leg calf raise 3x20"
    ]
   }
@@ -811,10 +781,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall angel 3x15",
-    "Push-up 3xAMRAP",
-    "Standing Y-T-W raise 3x12",
-    "Wall sit 3x45s",
+    "Jump squat 3x15",
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Doorway row (lean back) 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -822,11 +791,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Wall angel 4x10",
-    "Push-up 3x8",
+    "Decline push-up (feet on a chair) 4x10",
+    "Jump squat 3x8",
     "Superman hold 3x30s",
-    "Single-leg glute bridge 3x10",
-    "Lying leg raise 3x12"
+    "Hip thrust (shoulders on a chair) 3x10",
+    "Mountain climbers (steady) 3x30s"
    ]
   },
   {
@@ -834,7 +803,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 10min",
-    "Bodyweight squat 3x15",
+    "Doorway row (lean back) 3x12",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
    ]
@@ -845,7 +814,7 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Push-up 3xAMRAP",
+    "Mountain climbers (steady) 3x30s",
     "Knee push-up 3x8",
     "March in place 3x30s",
     "Seated march 3x40s"
@@ -857,7 +826,7 @@
    "exercises": [
     "March in place 3x30s",
     "Seated march 3x30s",
-    "Step-up 3x10",
+    "Single-leg hip hinge (single-leg deadlift) 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -867,9 +836,9 @@
    "exercises": [
     "March in place 3x30s",
     "Seated march 3x20s",
-    "Lying leg raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Step touch 2x30s",
-    "Shadow boxing 2x30s"
+    "Close-grip incline push-up 2x10"
    ]
   },
   {
@@ -891,7 +860,7 @@
     "Step touch 7min",
     "March in place 2x30s",
     "Standing Y-T-W raise 2x10",
-    "Bird dog 2x8"
+    "Standing hip hinge (good morning) 2x8"
    ]
   }
  ],
@@ -900,9 +869,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
+    "Jump squat 4x15",
     "Push-up 4xAMRAP",
-    "Step touch 3x45s",
+    "Plank with shoulder taps 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -910,10 +879,10 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Side lunge 4x10",
     "Pike push-up 3x8",
     "Standing hip hinge (good morning) 3x10",
-    "Single-leg glute bridge 3x10",
+    "Jump squat 3x10",
     "Lying leg raise 3x12"
    ]
   },
@@ -921,8 +890,7 @@
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Step touch 7min",
-    "Bodyweight squat 3x15",
+    "Step touch 10min",
     "Push-up 3xAMRAP",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
@@ -992,7 +960,7 @@
    "circuit": true,
    "exercises": [
     "Standing Y-T-W raise 3x10",
-    "Standing hip hinge (good morning) 3x10",
+    "Doorway row (lean back) 3x10",
     "Standing bird dog 3x10",
     "Wall angel 2x10",
     "Close-grip incline push-up 2x10"
@@ -1003,7 +971,7 @@
    "circuit": true,
    "exercises": [
     "Step touch 7min",
-    "Bodyweight squat 2x15",
+    "Wall angel 2x12",
     "Calf raise 2x20"
    ]
   },
@@ -1013,7 +981,7 @@
    "exercises": [
     "Step touch 7min",
     "Bodyweight squat 2x10",
-    "Standing Y-T-W raise 2x10",
+    "Backpack squat (backpack held at the chest) 2x10",
     "Standing bird dog 2x8"
    ]
   }
@@ -1060,10 +1028,10 @@
    "circuit": false,
    "exercises": [
     "Bodyweight squat 4x20",
-    "Standing bird dog 4x12",
-    "Step-up 3x15",
+    "Side lunge 4x12",
+    "Standing bird dog 3x15",
     "Single-leg calf raise 3x20",
-    "Reverse lunge 3x10"
+    "Single-leg hip hinge (single-leg deadlift) 3x10"
    ]
   },
   {
@@ -1071,7 +1039,7 @@
    "circuit": false,
    "exercises": [
     "Wall angel 4x12",
-    "Standing hip hinge (good morning) 3x10",
+    "Doorway row (lean back) 3x10",
     "Standing bird dog 4x12",
     "Standing Y-T-W raise 3x10",
     "Close-grip wall push-up 3x12"
@@ -1137,9 +1105,9 @@
    "day": "Full body and balance A",
    "circuit": false,
    "exercises": [
-    "Wall sit 3x30s",
+    "Backpack squat (backpack held at the chest) 3x10",
     "Close-grip incline push-up 2x10",
-    "Backpack row 2x10",
+    "Doorway row (lean back) 2x10",
     "Backpack overhead press 2x10",
     "Standing bird dog 2x8",
     "Calf raise 2x12",
@@ -1150,10 +1118,10 @@
    "day": "Full body and balance B",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Backpack squat (backpack held at the chest) 2x10",
     "Standing hip hinge (good morning) 2x10",
     "Close-grip incline push-up 2x10",
-    "Backpack row 2x10",
+    "Doorway row (lean back) 2x10",
     "Chair dip 2x10",
     "Incline plank 2x20s",
     "Calf raise 2x12",
@@ -1164,7 +1132,7 @@
    "day": "Short balance routine",
    "circuit": false,
    "exercises": [
-    "Wall sit 2x30s",
+    "Backpack squat (backpack held at the chest) 2x10",
     "Calf raise 2x15",
     "Chair dip 2x10"
    ]
@@ -1234,7 +1202,7 @@
     "Standing Y-T-W raise 2x10",
     "Bird dog 2x8",
     "Calf raise 2x20",
-    "Bodyweight squat 2x10"
+    "Close-hands (diamond) push-up 2x10"
    ]
   }
  ],
@@ -1336,9 +1304,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x6",
-    "Push-up 3xAMRAP",
-    "Wall angel 3x6",
+    "Jump squat 3x6",
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Doorway row (lean back) 3x6",
     "Bird dog 3x6",
     "Single-leg calf raise 3x16",
     "Walk-jog intervals 3min"
@@ -1348,8 +1316,8 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 3x6",
-    "Push-up 3xAMRAP",
+    "Rear-foot-raised split squat (Bulgarian) 3x6",
+    "Decline push-up (feet on a chair) 3xAMRAP",
     "Wall angel 3x6",
     "Superman hold 3x15s",
     "Lying leg raise 3x6",
@@ -1534,19 +1502,19 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x15",
-    "Backpack row 3x12",
-    "Calf raise 3x20"
+    "Doorway row (lean back) 3x6",
+    "Single-leg hip hinge (single-leg deadlift) 3x8",
+    "Single-leg calf raise 3x20"
    ]
   },
   {
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Reverse lunge 3x10",
-    "Pike push-up 3x8",
+    "Rear-foot-raised split squat (Bulgarian) 3x10",
+    "Pike push-up with feet on a chair 3x8",
     "Superman hold 3x30s",
-    "Lying leg raise 3x12"
+    "Hollow hold 3x30s"
    ]
   },
   {
@@ -1554,10 +1522,10 @@
    "circuit": true,
    "exercises": [
     "Step touch 3min",
-    "Pike push-up 3x6",
-    "Backpack row 3x6",
+    "Pike push-up with feet on a chair 3x6",
+    "Doorway row (lean back) 3x6",
     "Bird dog 3x6",
-    "Calf raise 3x13"
+    "Single-leg calf raise 3x7"
    ]
   }
  ],
@@ -1941,7 +1909,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x15",
+    "Jump squat 4x15",
     "Push-up 4xAMRAP",
     "Wall angel 4x12",
     "Bird dog 3x10",
@@ -1953,12 +1921,12 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Jump squat 4x10",
     "Pike push-up 3x8",
     "Push-up 3xAMRAP",
     "Wall angel 3x12",
     "Superman hold 3x30s",
-    "Lying leg raise 3x12",
+    "Mountain climbers (steady) 3x30s",
     "Single-leg calf raise 3x20"
    ]
   }
@@ -2046,7 +2014,7 @@
    "circuit": true,
    "exercises": [
     "Wall angel 3x10",
-    "Lying leg raise 3x8",
+    "Plank with shoulder taps 3x8",
     "Push-up 2x10"
    ]
   },
@@ -2054,9 +2022,9 @@
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "March in place 7min",
+    "March in place 6min",
     "Wall angel 2x12",
-    "Lying leg raise 2x8",
+    "Plank with shoulder taps 2x8",
     "Calf raise 2x15"
    ]
   }
@@ -2172,9 +2140,9 @@
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Reverse lunge 3x10",
-    "Standing side leg raise 3x10",
+    "Bodyweight squat 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -2183,8 +2151,8 @@
    "circuit": false,
    "exercises": [
     "Standing Y-T-W raise 3x10",
-    "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Mountain climbers (steady) 3x20s",
+    "Close-hands (diamond) push-up 3x10",
     "Reverse snow angel 2x10"
    ]
   },
@@ -2193,10 +2161,10 @@
    "circuit": false,
    "exercises": [
     "Walk-jog intervals 15min",
-    "Bodyweight squat 2x15",
+    "Jump squat 2x15",
     "Push-up 2xAMRAP",
-    "Pike push-up 2x12",
-    "Reverse lunge 2x8",
+    "Bodyweight squat 2x12",
+    "Bird dog 2x8",
     "Calf raise 2x20"
    ]
   },
@@ -2205,7 +2173,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 15min",
-    "Bodyweight squat 2x10",
+    "Jump squat 2x10",
     "Standing Y-T-W raise 2x10",
     "Bird dog 2x8"
    ]
@@ -2362,7 +2330,7 @@
    "circuit": false,
    "exercises": [
     "March in place 4x30s",
-    "Reverse lunge 3x12",
+    "Side lunge 3x12",
     "Step touch 3x30s",
     "Single-leg calf raise 3x20",
     "Shadow boxing 3x30s"
@@ -2392,10 +2360,10 @@
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Brisk walk 17min",
+    "Brisk walk 15min",
     "Standing bird dog 3x10",
     "Standing Y-T-W raise 3x10",
-    "March in place 2x30s"
+    "Bodyweight squat 3x10"
    ]
   }
  ],
@@ -2452,7 +2420,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x15",
+    "Jump squat 4x15",
     "Push-up 4xAMRAP",
     "Standing Y-T-W raise 4x12",
     "Bird dog 3x10",
@@ -2464,12 +2432,12 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Single-leg hip hinge (single-leg deadlift) 4x10",
     "Pike push-up 3x8",
     "Push-up 3xAMRAP",
     "Standing Y-T-W raise 3x12",
     "Superman hold 3x30s",
-    "Lying leg raise 3x12",
+    "Mountain climbers (steady) 3x30s",
     "Single-leg calf raise 3x20"
    ]
   }
@@ -2481,7 +2449,7 @@
    "exercises": [
     "March in place 3x30s",
     "Step touch 2x30s",
-    "Wall angel 2x10",
+    "Doorway row (lean back) 2x10",
     "Close-grip wall push-up 2x10",
     "Standing side leg raise 2x10",
     "Shadow boxing 2x30s",
@@ -2493,9 +2461,9 @@
    "circuit": false,
    "exercises": [
     "Wall sit 2x30s",
+    "Doorway row (lean back) 2x10",
     "March in place 2x30s",
     "Step touch 2x30s",
-    "Standing hip hinge (good morning) 2x10",
     "Shadow boxing 2x30s",
     "Standing hip extension 2x10",
     "One-leg stand 2x20s"
@@ -2508,8 +2476,8 @@
     "Step touch 11min",
     "Wall sit 2x30s",
     "Close-grip wall push-up 2x10",
+    "Doorway row (lean back) 2x10",
     "March in place 1x30s",
-    "Standing Y-T-W raise 2x10",
     "Standing bird dog 2x8",
     "Shadow boxing 1x30s",
     "Heel-to-toe stance 2x45s"
@@ -2522,7 +2490,7 @@
     "Heel-to-toe stance 2x60s",
     "One-leg stand 2x20s",
     "Toe raise 2x12",
-    "Step touch 2x30s",
+    "Wall angel 2x10",
     "Standing bird dog 2x10",
     "March in place 5min"
    ]
@@ -2646,10 +2614,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
-    "Push-up 4x15",
-    "Backpack row 4x12",
-    "Seated march 3x45s",
+    "Jump squat 4x15",
+    "Decline push-up (feet on a chair) 4x15",
+    "Doorway row (lean back) 4x12",
+    "Plank with shoulder taps 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -2657,10 +2625,10 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
-    "Pike push-up 3x8",
+    "Rear-foot-raised split squat (Bulgarian) 4x10",
+    "Pike push-up with feet on a chair 3x8",
     "Superman hold 3x30s",
-    "Single-leg glute bridge 3x10",
+    "Backpack squat (backpack held at the chest) 3x10",
     "Lying leg raise 3x12"
    ]
   },
@@ -2669,9 +2637,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 15min",
-    "Bodyweight squat 3x15",
-    "Push-up 3x15",
-    "Backpack row 3x12",
+    "Jump squat 3x15",
+    "Decline push-up (feet on a chair) 3x15",
+    "Doorway row (lean back) 3x12",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
    ]
@@ -2682,7 +2650,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Standing Y-T-W raise 3x15",
     "Standing bird dog 3x10",
     "Single-leg calf raise 3x20",
@@ -2693,7 +2661,7 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 3x10",
+    "Side lunge 3x10",
     "Standing Y-T-W raise 3x8",
     "Bodyweight squat 3x10",
     "Standing bird dog 3x12",
@@ -2890,8 +2858,8 @@
    "exercises": [
     "March in place 4x15s",
     "Push-up 3xAMRAP",
-    "Wall angel 3x12",
-    "Step touch 3x45s",
+    "Wall angel 3x6",
+    "Single-leg glute bridge 3x10",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -2899,11 +2867,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Wall sit 4x30s",
+    "Single-leg hip hinge (single-leg deadlift) 4x10",
     "Pike push-up 3x8",
     "Superman hold 3x30s",
     "Single-leg glute bridge 3x10",
-    "Lying leg raise 3x12"
+    "Hollow hold 3x30s"
    ]
   },
   {
@@ -2911,7 +2879,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 3min",
-    "Bodyweight squat 3x6",
+    "Wall sit 3x15s",
     "Push-up 3xAMRAP",
     "Wall angel 3x6",
     "Bird dog 3x8",
@@ -2964,9 +2932,9 @@
     "Sit to stand (chair squat) 2x10",
     "Close-grip incline push-up 2x10",
     "Bodyweight squat 2x10",
-    "Chair dip 2x10",
+    "Backpack squat (backpack held at the chest) 2x10",
     "Reverse lunge 2x10",
-    "Wall angel 2x12",
+    "Chair dip 2x12",
     "Heel-to-toe walk 2x45s"
    ]
   },
@@ -2989,8 +2957,8 @@
    "exercises": [
     "Brisk walk 6min",
     "Close-grip incline push-up 2x10",
+    "Wall angel 2x10",
     "Standing bird dog 2x8",
-    "Wall angel 2x12",
     "Heel-to-toe walk 2x45s"
    ]
   },
@@ -3012,7 +2980,7 @@
    "exercises": [
     "Brisk walk 8min",
     "Heel-to-toe walk 2x45s",
-    "Bodyweight squat 2x8",
+    "Standing Y-T-W raise 2x8",
     "Toe raise 2x10",
     "Sit to stand (chair squat) 2x10"
    ]
@@ -3193,7 +3161,8 @@
    "exercises": [
     "Standing hip hinge (good morning) 3x15",
     "Glute bridge 3x10",
-    "Calf raise 2x20"
+    "Calf raise 2x20",
+    "Single-leg hip hinge (single-leg deadlift) 2x10"
    ]
   },
   {
@@ -3203,7 +3172,8 @@
     "Standing Y-T-W raise 3x10",
     "Superman hold 3x20s",
     "Standing bird dog 3x10",
-    "Reverse snow angel 2x10"
+    "Reverse snow angel 2x10",
+    "Single-leg hip hinge (single-leg deadlift) 2x10"
    ]
   },
   {
@@ -3309,7 +3279,6 @@
    "circuit": true,
    "exercises": [
     "Wall sit 3x30s",
-    "Glute bridge 3x15",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -3327,8 +3296,7 @@
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Wall sit 3x30s",
-    "Wall angel 3xAMRAP",
+    "Single-leg sit to stand (chair) 3x10",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -3338,7 +3306,7 @@
    "exercises": [
     "Wall sit 3x45s",
     "Bird dog 3x10",
-    "Single-leg glute bridge 3x10"
+    "Single-leg sit to stand (chair) 3x10"
    ]
   }
  ],
@@ -3347,7 +3315,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x12",
+    "Decline push-up (feet on a chair) 3x12",
     "Push-up 3xAMRAP",
     "Wall angel 3x10",
     "Pike push-up 3x10"
@@ -3357,11 +3325,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Push-up 3x8",
-    "Pike push-up 3x10",
+    "Sit to stand (chair squat) 3x8",
+    "Push-up 3x10",
     "Superman hold 3x20s",
-    "Sit to stand (chair squat) 3x12",
-    "Lying leg raise 3x8"
+    "Decline push-up (feet on a chair) 3x12",
+    "Plank with shoulder taps 3x8"
    ]
   },
   {
@@ -4006,11 +3974,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 3x8",
+    "Reverse lunge 2x8",
     "Standing Y-T-W raise 3x10",
     "Superman hold 3x20s",
     "Bodyweight squat 3x12",
-    "Lying leg raise 3x8"
+    "Plank with shoulder taps 3x8"
    ]
   },
   {
@@ -4033,7 +4001,7 @@
     "Bodyweight squat 2x10",
     "Standing Y-T-W raise 2x10",
     "Wall angel 2x10",
-    "Close-grip incline push-up 2x10",
+    "Doorway row (lean back) 2x10",
     "Reverse lunge 2x10",
     "Wall sit 2x30s",
     "Heel-to-toe walk 2x45s"
@@ -4058,7 +4026,7 @@
    "exercises": [
     "Brisk walk 6min",
     "Bodyweight squat 2x10",
-    "Wall sit 2x30s",
+    "Incline push-up 2x10",
     "Standing bird dog 2x8",
     "Heel-to-toe walk 2x45s"
    ]
@@ -4094,15 +4062,15 @@
    "exercises": [
     "Push-up 3xAMRAP",
     "Pike push-up 3x10",
-    "Knee push-up 3x10"
+    "Close-hands (diamond) push-up 3x10"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Standing side leg raise 3x15",
-    "Lying leg raise 3x10",
+    "Plank with shoulder taps 3x15",
+    "Standing side leg raise 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -4110,10 +4078,10 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Standing Y-T-W raise 3x10",
+    "Close-hands (diamond) push-up 3x10",
     "Superman hold 3x20s",
     "Lying leg raise 3x10",
-    "Reverse snow angel 2x10"
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
@@ -4135,8 +4103,8 @@
    "circuit": false,
    "exercises": [
     "Bodyweight squat 2x12",
-    "Sit to stand (chair squat) 3xAMRAP",
-    "Standing Y-T-W raise 3x10",
+    "Doorway row (lean back) 3xAMRAP",
+    "Sit to stand (chair squat) 3x10",
     "Wall angel 3x10",
     "Calf raise 2x15"
    ]
@@ -4157,8 +4125,8 @@
    "circuit": false,
    "exercises": [
     "Step touch 7min",
-    "Bodyweight squat 2x15",
-    "Standing Y-T-W raise 2x12",
+    "Doorway row (lean back) 2xAMRAP",
+    "Wall angel 2x12",
     "Standing bird dog 2x8",
     "Calf raise 2x15"
    ]
@@ -4459,10 +4427,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
+    "Close-hands (diamond) push-up 3x15",
     "Push-up 3x15",
-    "Standing Y-T-W raise 3x12",
-    "Step touch 3x45s",
+    "Standing Y-T-W raise 4x12",
+    "Pike push-up 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -4470,11 +4438,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Single-leg hip hinge (single-leg deadlift) 4x10",
     "Pike push-up 3x8",
     "Superman hold 3x30s",
     "Push-up 3x10",
-    "Lying leg raise 3x12"
+    "Hollow hold 3x30s"
    ]
   },
   {
@@ -4482,7 +4450,7 @@
    "circuit": false,
    "exercises": [
     "Walk-jog intervals 7min",
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Standing Y-T-W raise 3x12",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
@@ -4495,7 +4463,7 @@
    "circuit": true,
    "exercises": [
     "Push-up 3x12",
-    "Pike push-up 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Lying leg raise 3x10"
    ]
   },
@@ -4503,9 +4471,9 @@
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Reverse lunge 3x10",
-    "Glute bridge 3x10",
+    "Bodyweight squat 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -4513,10 +4481,10 @@
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Standing Y-T-W raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Superman hold 3x20s",
     "Lying leg raise 3x10",
-    "Reverse snow angel 2x10"
+    "Standing Y-T-W raise 2x10"
    ]
   },
   {
@@ -4524,7 +4492,7 @@
    "circuit": true,
    "exercises": [
     "Step touch 6min",
-    "Bodyweight squat 2x15",
+    "Jump squat 2x15",
     "Push-up 2x12",
     "Calf raise 2x20"
    ]
@@ -4534,7 +4502,7 @@
    "circuit": true,
    "exercises": [
     "Step touch 7min",
-    "Lying leg raise 2x10",
+    "Mountain climbers (steady) 2x30s",
     "Standing Y-T-W raise 2x10",
     "Bird dog 2x8"
    ]
@@ -4586,24 +4554,26 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Single-leg glute bridge 4x15",
+    "Single-leg hip hinge (single-leg deadlift) 4x15",
     "Push-up 4xAMRAP",
     "Standing Y-T-W raise 4x12",
     "Bird dog 3x10",
-    "Single-leg calf raise 3x20"
+    "Single-leg calf raise 3x20",
+    "Jump squat 3x10"
    ]
   },
   {
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Single-leg glute bridge 4x10",
+    "Single-leg hip hinge (single-leg deadlift) 4x10",
     "Pike push-up 3x8",
     "Push-up 3xAMRAP",
     "Standing Y-T-W raise 3x12",
     "Superman hold 3x30s",
-    "Bird dog 3x12",
-    "Single-leg calf raise 3x20"
+    "Plank with shoulder taps 3x12",
+    "Single-leg calf raise 3x20",
+    "Jump squat 3x10"
    ]
   }
  ],
@@ -4720,7 +4690,7 @@
     "Sit to stand (chair squat) 2x10",
     "Close-grip wall push-up 2x10",
     "Bodyweight squat 2x10",
-    "Chair dip 2x10",
+    "Backpack squat (backpack held at the chest) 2x10",
     "Calf raise 2x12",
     "Heel-to-toe stance 2x45s"
    ]
@@ -4852,8 +4822,8 @@
    "circuit": true,
    "exercises": [
     "Standing Y-T-W raise 3x10",
-    "Standing hip hinge (good morning) 3x10",
-    "Standing bird dog 3x10",
+    "Doorway row (lean back) 3x10",
+    "Single-leg hip hinge (single-leg deadlift) 3x10",
     "Wall angel 2x10",
     "Close-grip incline push-up 2x10"
    ]
@@ -4863,7 +4833,7 @@
    "circuit": true,
    "exercises": [
     "Step touch 7min",
-    "Bodyweight squat 2x15",
+    "Standing bird dog 2x8",
     "Calf raise 2x20"
    ]
   },
@@ -4926,17 +4896,16 @@
    "circuit": true,
    "exercises": [
     "Push-up 3x15",
-    "Knee push-up 3x12",
+    "Close-hands (diamond) push-up 3x12",
     "Pike push-up 3x8",
-    "Lying leg raise 4x12"
+    "Plank with shoulder taps 3x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x10",
-    "Standing hip hinge (good morning) 3x15",
+    "Jump squat 3x20",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -4944,10 +4913,10 @@
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Standing Y-T-W raise 4x12",
-    "March in place 3x30s",
-    "Lying leg raise 4x12",
-    "Standing hip hinge (good morning) 3x10"
+    "Close-hands (diamond) push-up 4x12",
+    "Superman hold 3x30s",
+    "Mountain climbers (steady) 4x30s",
+    "Standing Y-T-W raise 3x10"
    ]
   },
   {
@@ -4955,10 +4924,10 @@
    "circuit": true,
    "exercises": [
     "Walk-jog intervals 3min",
-    "Bodyweight squat 3x6",
-    "Push-up 3x6",
+    "Jump squat 3x6",
     "Standing Y-T-W raise 3x6",
-    "Single-leg calf raise 3x10"
+    "Bird dog 3x6",
+    "Single-leg calf raise 3x6"
    ]
   }
  ],
@@ -5083,16 +5052,16 @@
    "circuit": false,
    "exercises": [
     "Push-up 3xAMRAP",
-    "Pike push-up 3x8",
-    "Wall angel 3x10",
-    "Knee push-up 3x10"
+    "Decline push-up (feet on a chair) 3x8",
+    "Pike push-up 3x10",
+    "Pike push-up with feet on a chair 3x10"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Reverse lunge 3x10",
     "Step-up 3x10",
     "Calf raise 2x20"
@@ -5104,9 +5073,9 @@
    "exercises": [
     "Standing Y-T-W raise 3x10",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Wall angel 2x10",
-    "Reverse snow angel 2x10"
+    "Doorway row (lean back) 2x10"
    ]
   },
   {
@@ -5114,9 +5083,9 @@
    "circuit": false,
    "exercises": [
     "Walk-jog intervals 14min",
-    "Bodyweight squat 2x15",
+    "Jump squat 2x15",
     "Push-up 2xAMRAP",
-    "Pike push-up 2x12",
+    "Wall angel 2x12",
     "Bird dog 2x8",
     "Calf raise 2x20"
    ]
@@ -5257,9 +5226,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x15",
+    "Jump squat 4x15",
     "Push-up 4xAMRAP",
-    "Wall angel 4x12",
+    "Doorway row (lean back) 4x12",
     "Bird dog 3x10",
     "Single-leg calf raise 3x20",
     "Walk-jog intervals 5min"
@@ -5310,17 +5279,17 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Push-up 3x15",
+    "Decline push-up (feet on a chair) 3x15",
     "Close-grip incline push-up 3x12",
-    "Pike push-up 3x8",
-    "Plank 3x60s"
+    "Pike push-up with feet on a chair 3x8",
+    "Plank with shoulder taps 3x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x20",
+    "Backpack squat (backpack held at the chest) 3x20",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -5328,7 +5297,7 @@
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Backpack row 3x12",
+    "Doorway row (lean back) 3x12",
     "Superman hold 3x30s",
     "Lying leg raise 3x12",
     "Reverse snow angel 3x10"
@@ -5339,8 +5308,8 @@
    "circuit": true,
    "exercises": [
     "Step touch 3min",
-    "Bodyweight squat 3x6",
-    "Push-up 3x6",
+    "Backpack squat (backpack held at the chest) 3x6",
+    "Decline push-up (feet on a chair) 3x6",
     "Single-leg calf raise 3x14"
    ]
   },
@@ -5373,7 +5342,7 @@
    "exercises": [
     "Reverse lunge 2x8",
     "Push-up 2x10",
-    "Pike push-up 3x10",
+    "Decline push-up (feet on a chair) 3x10",
     "Wall angel 2x10",
     "Bird dog 2x8",
     "Calf raise 2x20"
@@ -5681,11 +5650,10 @@
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "March in place 4x15s",
-    "Seated march 4x15s",
-    "Sit to stand (chair squat) 3x15",
+    "Jump squat 3x20",
+    "March in place 3x30s",
     "Single-leg calf raise 3x20",
-    "Step touch 3x30s"
+    "Seated march 3x30s"
    ]
   },
   {
@@ -5704,7 +5672,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 3min",
-    "Bodyweight squat 3x6",
+    "Jump squat 3x6",
     "Wall push-up 3x6",
     "Wall angel 3x6",
     "Standing bird dog 3x6",
@@ -5769,7 +5737,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x12",
+    "Jump squat 3x12",
     "Push-up 3xAMRAP",
     "Wall angel 3x10",
     "Bird dog 2x8",
@@ -5781,9 +5749,9 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 3x8",
+    "Jump squat 3x8",
     "Push-up 2x10",
-    "Pike push-up 3x10",
+    "Decline push-up (feet on a chair) 3x10",
     "Wall angel 2x10",
     "Bird dog 2x8",
     "Calf raise 2x20"
@@ -5960,10 +5928,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x12",
+    "Decline push-up (feet on a chair) 3x12",
     "Push-up 3xAMRAP",
     "Wall angel 3x10",
-    "Pike push-up 3x10",
+    "Jump squat 3x10",
     "Calf raise 2x15"
    ]
   },
@@ -5972,10 +5940,10 @@
    "circuit": false,
    "exercises": [
     "Push-up 3x8",
-    "Pike push-up 3x10",
+    "Decline push-up (feet on a chair) 3x10",
     "Superman hold 3x20s",
-    "Sit to stand (chair squat) 3x12",
-    "Lying leg raise 3x8"
+    "Jump squat 3x12",
+    "Plank with shoulder taps 3x8"
    ]
   },
   {
@@ -5983,7 +5951,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 14min",
-    "Bodyweight squat 2x15",
+    "Decline push-up (feet on a chair) 2x15",
     "Push-up 2xAMRAP",
     "Wall angel 2x12",
     "Bird dog 2x8",
@@ -6130,16 +6098,17 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Backpack side raise 3x15",
-    "Wall angel 4x8",
-    "Plank 4x60s"
+    "Mountain climbers (steady) 4x30s",
+    "Lying leg raise 4x8",
+    "March in place 4x60s"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x20",
+    "Jump squat 3x14",
+    "March in place 3x30s",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -6147,10 +6116,10 @@
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Wall angel 4x12",
+    "March in place 4x30s",
     "Superman hold 3x30s",
-    "Lying leg raise 4x12",
-    "Reverse snow angel 3x10"
+    "Mountain climbers (steady) 4x30s",
+    "Wall angel 3x10"
    ]
   },
   {
@@ -6158,9 +6127,10 @@
    "circuit": true,
    "exercises": [
     "Step touch 3min",
-    "Bodyweight squat 3x6",
-    "Standing bird dog 3x6",
-    "Single-leg calf raise 3x12"
+    "Jump squat 3x6",
+    "Wall angel 3x6",
+    "Standing hip hinge (good morning) 3x6",
+    "Single-leg calf raise 3x10"
    ]
   }
  ],
@@ -6169,9 +6139,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x15",
-    "Push-up 4xAMRAP",
-    "Wall angel 4x12",
+    "Jump squat 4x15",
+    "Decline push-up (feet on a chair) 4xAMRAP",
+    "Doorway row (lean back) 4x12",
     "Bird dog 3x10",
     "Single-leg calf raise 3x20",
     "Step touch 5min"
@@ -6181,12 +6151,12 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
-    "Pike push-up 3x8",
-    "Push-up 3xAMRAP",
+    "Rear-foot-raised split squat (Bulgarian) 4x10",
+    "Pike push-up with feet on a chair 3x8",
+    "Decline push-up (feet on a chair) 3xAMRAP",
     "Wall angel 3x12",
     "Superman hold 3x30s",
-    "Lying leg raise 3x12",
+    "Mountain climbers (steady) 3x30s",
     "Single-leg calf raise 3x20"
    ]
   }
@@ -6509,9 +6479,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Backpack squat (backpack held at the chest) 3x15",
     "Incline push-up 4xAMRAP",
-    "Wall angel 4x12",
+    "Doorway row (lean back) 4x12",
     "Standing bird dog 3x10",
     "Single-leg calf raise 3x20",
     "Step touch 5min",
@@ -6522,7 +6492,7 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Rear-foot-raised split squat (Bulgarian) 4x10",
     "Backpack overhead press 3x8",
     "Incline push-up 3xAMRAP",
     "Wall angel 3x12",
@@ -6918,16 +6888,16 @@
    "exercises": [
     "Push-up 3xAMRAP",
     "Pike push-up 3x8",
-    "Knee push-up 3x10",
-    "Chair dip 3x10"
+    "Decline push-up (feet on a chair) 3x10",
+    "Close-hands (diamond) push-up 3x10"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Wall sit 3x30s",
-    "Bird dog 3x10",
+    "Jump squat 3x10",
+    "Single-leg sit to stand (chair) 3x10",
     "Standing hip hinge (good morning) 3x10",
     "Calf raise 2x20"
    ]
@@ -6937,18 +6907,20 @@
    "circuit": true,
    "exercises": [
     "Standing hip hinge (good morning) 3x10",
-    "Bird dog 3x10",
-    "Close-grip wall push-up 2x10"
+    "Plank with shoulder taps 3x10",
+    "Close-hands (diamond) push-up 2x10",
+    "Doorway row (lean back) 2x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Wall sit 2x30s",
+    "Jump squat 2x10",
     "Push-up 2xAMRAP",
-    "Pike push-up 2x8",
-    "Calf raise 2x20"
+    "Plank with shoulder taps 2x8",
+    "Calf raise 2x20",
+    "Doorway row (lean back) 2x10"
    ]
   }
  ],
@@ -6957,13 +6929,12 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 3x15s",
     "Incline push-up 3xAMRAP",
     "Wall angel 3x6",
     "Standing bird dog 3x6",
-    "Calf raise 3x6",
-    "Chair dip 3x6",
-    "Standing hip hinge (good morning) 3x6"
+    "Calf raise 3x14",
+    "Chair dip 3x10",
+    "Single-leg hip hinge (single-leg deadlift) 3x10"
    ]
   },
   {
@@ -7340,10 +7311,10 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Push-up 3xAMRAP",
+    "Decline push-up (feet on a chair) 3xAMRAP",
     "Close-grip incline push-up 3x12",
-    "Pike push-up 3x8",
-    "Plank 3x60s"
+    "Pike push-up with feet on a chair 3x8",
+    "Plank with shoulder taps 3x12"
    ]
   },
   {
@@ -7351,7 +7322,7 @@
    "circuit": true,
    "exercises": [
     "Wall sit 3x30s",
-    "Standing hip hinge (good morning) 3x15",
+    "Jump squat 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -7361,7 +7332,7 @@
    "exercises": [
     "Wall angel 3x12",
     "Superman hold 3x30s",
-    "Bird dog 3x12",
+    "Plank with shoulder taps 3x12",
     "Standing Y-T-W raise 3x10"
    ]
   },
@@ -7370,7 +7341,7 @@
    "circuit": true,
    "exercises": [
     "Wall sit 3x30s",
-    "Push-up 3xAMRAP",
+    "Decline push-up (feet on a chair) 3xAMRAP",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -7378,9 +7349,9 @@
    "day": "Walk and core",
    "circuit": true,
    "exercises": [
-    "Plank 3x45s",
     "Standing Y-T-W raise 3x10",
-    "Single-leg glute bridge 3x10"
+    "Bird dog 3x10",
+    "Jump squat 3x10"
    ]
   }
  ],
@@ -7664,7 +7635,7 @@
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Reverse lunge 2x6",
+    "Single-leg hip hinge (single-leg deadlift) 2x6",
     "March in place 2x30s",
     "Incline push-up 2x10",
     "Standing Y-T-W raise 2x10",
@@ -7852,8 +7823,8 @@
    "exercises": [
     "Bodyweight squat 3x12",
     "Push-up 3x12",
-    "Pike push-up 3x10",
-    "Lying leg raise 3x10",
+    "Decline push-up (feet on a chair) 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Calf raise 2x15"
    ]
   },
@@ -7865,7 +7836,7 @@
     "Wall angel 3x10",
     "Superman hold 3x20s",
     "Sit to stand (chair squat) 3x12",
-    "Lying leg raise 3x8"
+    "Plank with shoulder taps 3x8"
    ]
   },
   {
@@ -7947,11 +7918,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 3x8",
+    "Reverse lunge 2x8",
     "Standing Y-T-W raise 3x10",
     "Superman hold 3x20s",
     "Bodyweight squat 3x12",
-    "Lying leg raise 3x8"
+    "Plank with shoulder taps 3x8"
    ]
   },
   {
@@ -7972,8 +7943,8 @@
    "circuit": false,
    "exercises": [
     "Push-up 3xAMRAP",
-    "Knee push-up 3x10",
-    "Pike push-up 2x10"
+    "Pike push-up 3x10",
+    "Jump squat 2x10"
    ]
   },
   {
@@ -7981,17 +7952,17 @@
    "circuit": false,
    "exercises": [
     "Calf raise 2x20",
-    "Push-up 2x10",
-    "Pike push-up 2x10"
+    "Plank with shoulder taps 2x10",
+    "Jump squat 2x10"
    ]
   },
   {
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
+    "Plank with shoulder taps 3x10",
     "Push-up 2x10",
-    "Pike push-up 2x10",
-    "Knee push-up 2x10"
+    "Jump squat 2x10"
    ]
   },
   {
@@ -8000,7 +7971,7 @@
    "exercises": [
     "Push-up 2xAMRAP",
     "Calf raise 2x20",
-    "Pike push-up 2x10"
+    "Jump squat 2x10"
    ]
   }
  ],
@@ -8064,7 +8035,7 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 3xAMRAP",
+    "Hollow hold 3x30s",
     "Incline push-up 3x8",
     "March in place 3x30s",
     "Seated march 3x40s"
@@ -8086,9 +8057,9 @@
    "exercises": [
     "March in place 3x30s",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Swimmers (alternating superman) 3x30s",
     "Wall angel 2x10",
-    "Seated march 2x30s"
+    "Backpack curl 2x10"
    ]
   },
   {
@@ -8121,12 +8092,12 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Single-leg hip hinge (single-leg deadlift) 4x10",
     "Pike push-up 3x8",
     "Push-up 3xAMRAP",
     "Wall angel 3x12",
     "Superman hold 3x30s",
-    "Lying leg raise 3x12",
+    "Hollow hold 3x30s",
     "Single-leg calf raise 3x20"
    ]
   }
@@ -8420,9 +8391,9 @@
    "circuit": false,
    "exercises": [
     "Push-up 3xAMRAP",
-    "Pike push-up 3x8",
-    "Backpack overhead press 3x10",
-    "Knee push-up 3x10"
+    "Decline push-up (feet on a chair) 3x8",
+    "Pike push-up 3x10",
+    "Pike push-up with feet on a chair 3x10"
    ]
   },
   {
@@ -8441,7 +8412,7 @@
    "exercises": [
     "Standing Y-T-W raise 3x10",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Doorway row (lean back) 3x10",
     "Wall angel 2x10",
     "Backpack row 2x10"
    ]
@@ -8452,8 +8423,7 @@
    "exercises": [
     "Step touch 7min",
     "Bodyweight squat 2x15",
-    "Push-up 2xAMRAP",
-    "Pike push-up 2x12",
+    "Plank with shoulder taps 2x8",
     "Calf raise 2x20"
    ]
   },
@@ -8515,17 +8485,17 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Push-up 3xAMRAP",
-    "Close-grip incline push-up 3x12",
-    "Pike push-up 3x8",
-    "Knee push-up 4x12"
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Push-up 3x12",
+    "Pike push-up with feet on a chair 3x8",
+    "Plank with shoulder taps 3x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x20",
+    "Jump squat 3x20",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -8533,10 +8503,10 @@
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Wall angel 3x12",
-    "March in place 3x30s",
+    "Close-hands (diamond) push-up 3x12",
+    "Mountain climbers (steady) 3x30s",
     "Lying leg raise 3x12",
-    "Standing hip hinge (good morning) 3x12"
+    "Wall angel 3x10"
    ]
   },
   {
@@ -8544,16 +8514,16 @@
    "circuit": true,
    "exercises": [
     "Step touch 3min",
-    "Bodyweight squat 3x8",
-    "Single-leg calf raise 3x20"
+    "Jump squat 3x6",
+    "Bird dog 3x6",
+    "Single-leg calf raise 3x12"
    ]
   },
   {
    "day": "Walk and core",
    "circuit": true,
    "exercises": [
-    "Step touch 3min",
-    "Push-up 3x12",
+    "Step touch 5min",
     "Standing Y-T-W raise 3x10",
     "Bird dog 3x10"
    ]
@@ -8649,10 +8619,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Backpack squat (backpack held at the chest) 3x15",
     "Push-up 3x15",
-    "Wall angel 3x12",
-    "March in place 3x45s",
+    "Doorway row (lean back) 3x12",
+    "Pike push-up 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -8660,10 +8630,10 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Side lunge 4x10",
     "Push-up 3x8",
     "Superman hold 3x30s",
-    "Single-leg glute bridge 3x10",
+    "Backpack squat (backpack held at the chest) 3x10",
     "Lying leg raise 3x12"
    ]
   },
@@ -8672,7 +8642,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 10min",
-    "Wall angel 3x12",
+    "Doorway row (lean back) 3x12",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
    ]
@@ -8735,7 +8705,7 @@
     "Standing Y-T-W raise 2x10",
     "Standing bird dog 2x8",
     "Calf raise 2x20",
-    "Wall push-up 2x10"
+    "Close-hands (diamond) push-up 2x10"
    ]
   }
  ],
@@ -8931,14 +8901,14 @@
     "Push-up 3xAMRAP",
     "Knee push-up 3x12",
     "Pike push-up 3x8",
-    "Lying leg raise 4x12"
+    "Plank with shoulder taps 3x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x20",
+    "Jump squat 3x20",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -8947,8 +8917,8 @@
    "circuit": false,
    "exercises": [
     "Standing Y-T-W raise 3x12",
-    "Superman hold 3x30s",
-    "Lying leg raise 4x12",
+    "Mountain climbers (steady) 3x30s",
+    "Close-hands (diamond) push-up 4x12",
     "Reverse snow angel 3x10"
    ]
   },
@@ -8956,17 +8926,17 @@
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Walk-jog intervals 5min",
-    "Bodyweight squat 3x20",
-    "Single-leg calf raise 3x20"
+    "Walk-jog intervals 3min",
+    "Jump squat 3x6",
+    "Bird dog 3x6",
+    "Single-leg calf raise 3x18"
    ]
   },
   {
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Walk-jog intervals 5min",
-    "Push-up 3x12",
+    "Walk-jog intervals 10min",
     "Standing Y-T-W raise 3x10",
     "Bird dog 3x10"
    ]
@@ -8980,17 +8950,18 @@
     "Push-up 4xAMRAP",
     "March in place 3x30s",
     "Pike push-up 4x8",
-    "Step touch 4x60s"
+    "Plank with shoulder taps 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
-    "Reverse lunge 3x12",
+    "March in place 4x15s",
+    "Side lunge 3x10",
     "Step touch 3x30s",
-    "Single-leg calf raise 3x20"
+    "Single-leg calf raise 3x20",
+    "Single-leg glute bridge 3x10"
    ]
   },
   {
@@ -9021,10 +8992,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Standing hip extension 3x15",
     "Wall angel 3x12",
     "Single-leg calf raise 3x20",
-    "Close-grip wall push-up 3x10"
+    "Close-grip wall push-up 3x10",
+    "Side lunge 3x10"
    ]
   },
   {
@@ -9034,6 +9005,7 @@
     "Standing hip extension 4x10",
     "Backpack side raise 3x8",
     "Superman hold 3x30s",
+    "Side lunge 3x12",
     "Close-grip wall push-up 3x10"
    ]
   },
@@ -9041,7 +9013,8 @@
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Step touch 10min",
+    "Step touch 4min",
+    "Standing hip extension 3x15",
     "Wall angel 3x12",
     "Superman hold 3x30s",
     "Single-leg calf raise 3x15"
@@ -9107,7 +9080,7 @@
    "circuit": false,
    "exercises": [
     "Bodyweight squat 3x6",
-    "Push-up 3xAMRAP",
+    "Decline push-up (feet on a chair) 3xAMRAP",
     "Wall angel 3x6",
     "Bird dog 3x6",
     "Single-leg calf raise 3x16",
@@ -9118,8 +9091,8 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 3x6",
-    "Push-up 3xAMRAP",
+    "Rear-foot-raised split squat (Bulgarian) 3x6",
+    "Decline push-up (feet on a chair) 3xAMRAP",
     "Wall angel 3x6",
     "Superman hold 3x15s",
     "Lying leg raise 3x6",
@@ -9169,19 +9142,19 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 4xAMRAP",
-    "Close-grip wall push-up 3x12",
-    "Pike push-up 4x8",
-    "Knee push-up 4x12"
+    "Decline push-up (feet on a chair) 4xAMRAP",
+    "Push-up 3x12",
+    "Pike push-up with feet on a chair 4x8",
+    "Plank with shoulder taps 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x20",
-    "Reverse lunge 3x12",
-    "Sit to stand (chair squat) 3x15",
+    "Backpack squat (backpack held at the chest) 3x20",
+    "Rear-foot-raised split squat (Bulgarian) 3x12",
+    "Bodyweight squat 3x15",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -9189,11 +9162,11 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Wall angel 4x12",
+    "Close-hands (diamond) push-up 4x12",
     "March in place 3x30s",
     "Lying leg raise 4x12",
-    "Standing hip hinge (good morning) 3x10",
-    "Close-grip wall push-up 3x12"
+    "Wall angel 3x10",
+    "Standing hip hinge (good morning) 3x12"
    ]
   },
   {
@@ -9201,7 +9174,7 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 10min",
-    "Bodyweight squat 3x20",
+    "Backpack squat (backpack held at the chest) 3x20",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -9209,8 +9182,7 @@
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Brisk walk 13min",
-    "Push-up 3x12",
+    "Brisk walk 12min",
     "Standing Y-T-W raise 3x10",
     "Bird dog 3x10"
    ]
@@ -9221,7 +9193,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Wall sit 3x30s",
+    "Backpack squat (backpack held at the chest) 3x10",
     "Lying leg raise 3xAMRAP",
     "Wall angel 3x10",
     "Bird dog 2x8",
@@ -9233,7 +9205,7 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Wall sit 3x30s",
+    "Backpack squat (backpack held at the chest) 3x10",
     "Wall angel 2x10",
     "Lying leg raise 2x10",
     "Bird dog 2x8",
@@ -9425,9 +9397,9 @@
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Reverse lunge 3x10",
-    "Glute bridge 3x10",
+    "Bodyweight squat 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -9437,7 +9409,7 @@
    "exercises": [
     "Standing Y-T-W raise 3x10",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Reverse snow angel 2x10"
    ]
   },
@@ -9446,7 +9418,7 @@
    "circuit": false,
    "exercises": [
     "Walk-jog intervals 15min",
-    "Bodyweight squat 2x15",
+    "Jump squat 2x15",
     "Push-up 2xAMRAP",
     "Standing Y-T-W raise 2x12",
     "Bird dog 2x8",
@@ -9608,7 +9580,7 @@
     "Wall angel 3x10",
     "Bird dog 2x8",
     "Calf raise 2x15",
-    "Glute bridge 2x10"
+    "Jump squat 2x10"
    ]
   },
   {
@@ -9621,7 +9593,7 @@
     "Bird dog 2x8",
     "Calf raise 2x20",
     "Pike push-up 2x10",
-    "Glute bridge 2x10"
+    "Jump squat 2x10"
    ]
   }
  ],
@@ -9693,7 +9665,7 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 3xAMRAP",
+    "Hollow hold 3x30s",
     "Incline push-up 3x8",
     "March in place 3x30s",
     "Step touch 3x40s"
@@ -9715,9 +9687,9 @@
    "exercises": [
     "March in place 3x30s",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Swimmers (alternating superman) 3x30s",
     "Wall angel 2x10",
-    "Step touch 2x30s"
+    "Backpack curl 2x10"
    ]
   },
   {
@@ -9748,8 +9720,7 @@
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Reverse lunge 3x6",
-    "March in place 3x30s",
+    "Reverse lunge 3x10",
     "Single-leg calf raise 3x20"
    ]
   }
@@ -9857,9 +9828,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x15",
+    "Jump squat 4x15",
     "Push-up 4xAMRAP",
-    "Wall angel 4x12",
+    "Doorway row (lean back) 4x12",
     "Bird dog 3x10",
     "Single-leg calf raise 3x20",
     "Step touch 5min"
@@ -9872,9 +9843,9 @@
     "Reverse lunge 4x10",
     "Pike push-up 3x8",
     "Push-up 3xAMRAP",
-    "Wall angel 3x12",
+    "Doorway row (lean back) 3x12",
     "Superman hold 3x30s",
-    "Lying leg raise 3x12",
+    "Mountain climbers (steady) 3x30s",
     "Single-leg calf raise 3x20"
    ]
   }
@@ -10067,10 +10038,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x15",
-    "Push-up 4x15",
-    "Wall angel 4x12",
-    "Pike push-up 3x12",
+    "Jump squat 4x15",
+    "Decline push-up (feet on a chair) 4x15",
+    "Doorway row (lean back) 4x12",
+    "Plank with shoulder taps 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -10078,11 +10049,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
-    "Pike push-up 3x8",
+    "Rear-foot-raised split squat (Bulgarian) 4x10",
+    "Pike push-up with feet on a chair 3x8",
     "Superman hold 3x30s",
     "Push-up 3x10",
-    "Lying leg raise 3x12"
+    "Pike push-up 3x12"
    ]
   },
   {
@@ -10090,9 +10061,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 15min",
-    "Bodyweight squat 3x15",
-    "Push-up 3x15",
-    "Wall angel 3x12",
+    "Jump squat 3x15",
+    "Decline push-up (feet on a chair) 3x15",
+    "Doorway row (lean back) 3x12",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
    ]
@@ -10159,8 +10130,9 @@
     "Seated march 4x15s",
     "Close-grip incline push-up 3x6",
     "Shadow boxing 3x15s",
-    "Single-leg calf raise 3x10",
-    "Backpack overhead press 3x10"
+    "Single-leg calf raise 3x6",
+    "Backpack overhead press 3x6",
+    "Doorway row (lean back) 3x8"
    ]
   },
   {
@@ -10169,7 +10141,8 @@
    "exercises": [
     "Standing side leg raise 4x10",
     "Backpack overhead press 3x8",
-    "Incline plank 3x30s"
+    "Incline plank 3x30s",
+    "Doorway row (lean back) 3x10"
    ]
   },
   {
@@ -10241,7 +10214,7 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Push-up 3x12",
+    "Hollow hold 3x30s",
     "Wall push-up 3x8",
     "March in place 3x30s",
     "Seated march 3x40s"
@@ -10253,7 +10226,7 @@
    "exercises": [
     "March in place 3x30s",
     "Seated march 3x30s",
-    "Step-up 3x10",
+    "Single-leg hip hinge (single-leg deadlift) 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -10263,9 +10236,9 @@
    "exercises": [
     "March in place 3x30s",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Swimmers (alternating superman) 3x30s",
     "Wall angel 2x10",
-    "Seated march 2x30s"
+    "Close-grip wall push-up 2x10"
    ]
   },
   {
@@ -10474,8 +10447,8 @@
    "exercises": [
     "Push-up 3x12",
     "Pike push-up 3x8",
-    "Wall angel 3x10",
-    "Lying leg raise 3x10"
+    "Decline push-up (feet on a chair) 3x10",
+    "Mountain climbers (steady) 3x40s"
    ]
   },
   {
@@ -10492,11 +10465,11 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Standing Y-T-W raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Superman hold 3x20s",
     "Lying leg raise 3x10",
     "Wall angel 2x10",
-    "Close-grip incline push-up 2x10"
+    "Close-hands (diamond) push-up 2x10"
    ]
   },
   {
@@ -10507,7 +10480,7 @@
     "Bodyweight squat 2x15",
     "Push-up 2x12",
     "Pike push-up 2x12",
-    "Bird dog 2x8",
+    "Plank with shoulder taps 2x8",
     "Calf raise 2x20"
    ]
   },
@@ -10516,8 +10489,8 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 15min",
-    "Lying leg raise 2x10",
-    "Push-up 2x10",
+    "Mountain climbers (steady) 2x30s",
+    "Standing Y-T-W raise 2x10",
     "Bird dog 2x8"
    ]
   }
@@ -10527,10 +10500,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
+    "Backpack squat (backpack held at the chest) 4x15",
     "Push-up 4xAMRAP",
-    "Wall angel 4x12",
-    "Step touch 3x45s",
+    "Doorway row (lean back) 4x12",
+    "Single-leg glute bridge 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -10538,11 +10511,11 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
-    "Pike push-up 3x8",
+    "Single-leg hip hinge (single-leg deadlift) 4x10",
+    "Backpack squat (backpack held at the chest) 3x8",
     "Superman hold 3x30s",
     "Single-leg glute bridge 3x10",
-    "Lying leg raise 3x12"
+    "Hollow hold 3x30s"
    ]
   },
   {
@@ -10550,9 +10523,9 @@
    "circuit": false,
    "exercises": [
     "Brisk walk 15min",
-    "Bodyweight squat 3x15",
+    "Backpack squat (backpack held at the chest) 3x15",
     "Push-up 3xAMRAP",
-    "Wall angel 3x12",
+    "Doorway row (lean back) 3x12",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
    ]
@@ -10563,7 +10536,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x12",
+    "Jump squat 3x12",
     "Push-up 3xAMRAP",
     "Wall angel 3x10",
     "Pike push-up 3x10",
@@ -10575,10 +10548,10 @@
    "circuit": false,
    "exercises": [
     "Push-up 3x8",
-    "Pike push-up 3x10",
+    "Jump squat 3x10",
     "Superman hold 3x20s",
-    "Bodyweight squat 3x12",
-    "Lying leg raise 3x8"
+    "Pike push-up 3x12",
+    "Plank with shoulder taps 3x8"
    ]
   },
   {
@@ -10586,7 +10559,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 15min",
-    "Bodyweight squat 2x15",
+    "Jump squat 2x15",
     "Push-up 2xAMRAP",
     "Wall angel 2x12",
     "Standing bird dog 2x8",
@@ -10984,17 +10957,16 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 3xAMRAP",
-    "Close-grip incline push-up 3x12",
-    "Pike push-up 3x8",
-    "Knee push-up 3x12"
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Push-up 3x12",
+    "Pike push-up with feet on a chair 3x8"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x20",
+    "Jump squat 3x20",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -11002,27 +10974,27 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Wall angel 3x12",
-    "March in place 3x30s",
+    "Close-hands (diamond) push-up 3x12",
+    "Mountain climbers (steady) 3x30s",
     "Lying leg raise 3x12",
-    "Standing hip hinge (good morning) 3x12"
+    "Wall angel 3x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Walk-jog intervals 4min",
-    "Bodyweight squat 3x20",
-    "Single-leg calf raise 3x20"
+    "Walk-jog intervals 3min",
+    "Jump squat 3x6",
+    "Bird dog 3x6",
+    "Single-leg calf raise 3x14"
    ]
   },
   {
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Walk-jog intervals 3min",
-    "Push-up 3x12",
+    "Walk-jog intervals 8min",
     "Standing Y-T-W raise 3x10",
     "Bird dog 3x10"
    ]
@@ -11075,7 +11047,7 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Push-up 3xAMRAP",
+    "Mountain climbers (steady) 3x30s",
     "Wall push-up 3x8",
     "March in place 3x30s",
     "Step touch 3x40s"
@@ -11097,7 +11069,7 @@
    "exercises": [
     "March in place 3x30s",
     "Step touch 3x20s",
-    "Lying leg raise 3x10",
+    "Hollow hold 3x30s",
     "Shadow boxing 2x30s",
     "Close-grip wall push-up 2x10"
    ]
@@ -11106,8 +11078,9 @@
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Step touch 4min",
-    "Bodyweight squat 2x15",
+    "Step touch 3min",
+    "Bodyweight squat 2x13",
+    "Push-up 2xAMRAP",
     "Wall angel 2x12",
     "Superman hold 2x30s",
     "Calf raise 2x20"
@@ -11120,7 +11093,7 @@
     "Step touch 7min",
     "March in place 2x30s",
     "Standing Y-T-W raise 2x10",
-    "Bird dog 2x8"
+    "Superman hold 2x30s"
    ]
   }
  ],
@@ -11425,10 +11398,10 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x12",
+    "Decline push-up (feet on a chair) 3x12",
     "Push-up 3xAMRAP",
+    "Jump squat 3x10",
     "Pike push-up 3x10",
-    "Sit to stand (chair squat) 3x10",
     "Calf raise 2x15"
    ]
   },
@@ -11439,8 +11412,8 @@
     "Push-up 3x8",
     "Wall angel 3x10",
     "Superman hold 3x20s",
-    "Pike push-up 3x12",
-    "Lying leg raise 3x8"
+    "Decline push-up (feet on a chair) 3x12",
+    "Plank with shoulder taps 3x8"
    ]
   },
   {
@@ -11448,7 +11421,7 @@
    "circuit": true,
    "exercises": [
     "Walk-jog intervals 4min",
-    "Bodyweight squat 2x15",
+    "Jump squat 2x15",
     "Wall angel 2x12",
     "Bird dog 2x8",
     "Calf raise 2x15"
@@ -11608,7 +11581,7 @@
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x20",
+    "Jump squat 3x20",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -11627,7 +11600,7 @@
    "circuit": true,
    "exercises": [
     "Step touch 3min",
-    "Bodyweight squat 3x6",
+    "Jump squat 3x6",
     "Close-grip incline push-up 3x6",
     "Single-leg calf raise 3x14"
    ]
@@ -11690,18 +11663,18 @@
    "circuit": false,
    "exercises": [
     "Push-up 4xAMRAP",
-    "Knee push-up 3x12",
+    "Close-hands (diamond) push-up 3x12",
     "Pike push-up 4x8",
-    "Lying leg raise 4x12"
+    "Plank with shoulder taps 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x20",
-    "Reverse lunge 3x12",
-    "Standing hip hinge (good morning) 3x15",
+    "Jump squat 3x20",
+    "Side lunge 3x12",
+    "Bodyweight squat 3x15",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -11709,20 +11682,20 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Standing Y-T-W raise 4x12",
-    "March in place 3x30s",
-    "Lying leg raise 4x12",
-    "Standing hip hinge (good morning) 3x10"
+    "Close-hands (diamond) push-up 4x12",
+    "Superman hold 3x30s",
+    "Mountain climbers (steady) 4x30s",
+    "Standing Y-T-W raise 3x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Step touch 5min",
-    "Bodyweight squat 3x20",
-    "Push-up 3xAMRAP",
+    "Step touch 4min",
+    "Jump squat 3x20",
     "Standing Y-T-W raise 3x12",
+    "Bird dog 3x10",
     "Single-leg calf raise 3x20"
    ]
   }
@@ -11734,8 +11707,8 @@
    "exercises": [
     "Push-up 3x12",
     "Pike push-up 3x8",
-    "Wall angel 3x10",
-    "Lying leg raise 3x10"
+    "Decline push-up (feet on a chair) 3x10",
+    "Mountain climbers (steady) 3x40s"
    ]
   },
   {
@@ -11752,19 +11725,20 @@
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Standing Y-T-W raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Superman hold 3x20s",
     "Lying leg raise 3x10",
     "Wall angel 2x10",
-    "Close-grip incline push-up 2x10"
+    "Close-hands (diamond) push-up 2x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Walk-jog intervals 5min",
+    "Walk-jog intervals 3min",
     "Bodyweight squat 2x15",
+    "Wall angel 2x12",
     "Bird dog 2x8",
     "Calf raise 2x20"
    ]
@@ -11789,7 +11763,7 @@
    "exercises": [
     "Reverse lunge 3x8",
     "Push-up 2x10",
-    "Knee push-up 3x10",
+    "Decline push-up (feet on a chair) 3x10",
     "Wall angel 2x10",
     "Bird dog 2x8",
     "Calf raise 2x20"
@@ -11838,9 +11812,9 @@
    "circuit": true,
    "exercises": [
     "Push-up 3xAMRAP",
-    "Knee push-up 3x12",
+    "Close-hands (diamond) push-up 3x12",
     "Pike push-up 3x8",
-    "Lying leg raise 4x12"
+    "Plank with shoulder taps 3x12"
    ]
   },
   {
@@ -11856,7 +11830,7 @@
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Standing Y-T-W raise 4x12",
+    "Close-hands (diamond) push-up 4x12",
     "March in place 3x30s",
     "Lying leg raise 4x12",
     "Standing hip hinge (good morning) 3x10"
@@ -11867,16 +11841,17 @@
    "circuit": true,
    "exercises": [
     "Brisk walk 3min",
-    "Bodyweight squat 3x8",
-    "Single-leg calf raise 3x20"
+    "Bodyweight squat 3x6",
+    "Standing Y-T-W raise 3x6",
+    "Single-leg calf raise 3x14"
    ]
   },
   {
    "day": "Walk and core",
    "circuit": true,
    "exercises": [
-    "Brisk walk 6min",
-    "Push-up 3x12",
+    "Brisk walk 5min",
+    "Plank with shoulder taps 3x12",
     "Standing Y-T-W raise 3x10"
    ]
   }
@@ -11938,10 +11913,10 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 4xAMRAP",
-    "Close-grip wall push-up 3x12",
-    "Pike push-up 4x8",
-    "Plank 4x60s"
+    "Decline push-up (feet on a chair) 4xAMRAP",
+    "Plank 3x30s",
+    "Pike push-up with feet on a chair 4x8",
+    "Plank with shoulder taps 4x12"
    ]
   },
   {
@@ -11949,21 +11924,20 @@
    "circuit": false,
    "exercises": [
     "Wall sit 3x30s",
-    "Glute bridge 3x12",
+    "Single-leg hip hinge (single-leg deadlift) 3x12",
     "Standing hip hinge (good morning) 3x15",
-    "Single-leg calf raise 3x20",
-    "Single-leg glute bridge 3x10"
+    "Single-leg calf raise 3x20"
    ]
   },
   {
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Wall angel 4x12",
+    "Swimmers (alternating superman) 4x30s",
     "Superman hold 3x30s",
-    "Plank 4x30s",
-    "Standing Y-T-W raise 3x10",
-    "Standing hip hinge (good morning) 3x12"
+    "Single-leg hip hinge (single-leg deadlift) 4x12",
+    "Wall angel 3x10",
+    "Standing Y-T-W raise 3x12"
    ]
   },
   {
@@ -11971,9 +11945,9 @@
    "circuit": false,
    "exercises": [
     "Wall sit 3x30s",
-    "Push-up 3xAMRAP",
-    "Wall angel 3x12",
-    "Standing Y-T-W raise 3x10",
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Swimmers (alternating superman) 3x30s",
+    "Wall angel 3x10",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -11981,10 +11955,10 @@
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Wall angel 3x12",
+    "Single-leg glute bridge 3x12",
     "Standing Y-T-W raise 3x10",
-    "Standing hip hinge (good morning) 3x10",
-    "Single-leg glute bridge 3x10"
+    "Plank 3x30s",
+    "Single-leg hip hinge (single-leg deadlift) 3x10"
    ]
   }
  ],
@@ -12300,7 +12274,7 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 2x12",
+    "Jump squat 2x12",
     "Push-up 2xAMRAP",
     "Wall angel 2x10",
     "Bird dog 2x8",
@@ -12312,7 +12286,7 @@
    "day": "Full body B",
    "circuit": true,
    "exercises": [
-    "Reverse lunge 2x8",
+    "Jump squat 3x8",
     "Push-up 2x10",
     "Pike push-up 3x10",
     "Wall angel 2x10",
@@ -12326,9 +12300,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x6",
-    "Push-up 3xAMRAP",
-    "Backpack row 3x6",
+    "Backpack squat (backpack held at the chest) 3x6",
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Doorway row (lean back) 3x6",
     "Bird dog 3x6",
     "Single-leg calf raise 3x16",
     "Brisk walk 3min"
@@ -12338,8 +12312,8 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 3x6",
-    "Push-up 3xAMRAP",
+    "Rear-foot-raised split squat (Bulgarian) 3x6",
+    "Decline push-up (feet on a chair) 3xAMRAP",
     "Bent-over reverse fly 3x6",
     "Superman hold 3x15s",
     "Lying leg raise 3x6",
@@ -12364,7 +12338,7 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 2x8",
+    "Single-leg hip hinge (single-leg deadlift) 2x8",
     "Backpack overhead press 2x10",
     "Wall push-up 3x10",
     "Wall angel 2x10",
@@ -12469,7 +12443,7 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x12",
+    "Jump squat 3x12",
     "Push-up 3xAMRAP",
     "Wall angel 3x10",
     "Bird dog 2x8",
@@ -12481,7 +12455,7 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 3x8",
+    "Single-leg hip hinge (single-leg deadlift) 3x8",
     "Push-up 2x10",
     "Wall angel 3x10",
     "Standing Y-T-W raise 2x10",
@@ -12493,35 +12467,33 @@
  "p344": [
   {
    "day": "Full body A",
-   "circuit": false,
+   "circuit": true,
    "exercises": [
-    "Glute bridge 3x15",
     "Push-up 3xAMRAP",
-    "Standing Y-T-W raise 3x12",
-    "March in place 3x45s",
-    "Single-leg calf raise 3x20"
+    "Standing Y-T-W raise 3x6",
+    "Single-leg hip hinge (single-leg deadlift) 3x6",
+    "Single-leg calf raise 3x12"
    ]
   },
   {
    "day": "Full body B",
-   "circuit": false,
+   "circuit": true,
    "exercises": [
-    "Reverse lunge 4x10",
+    "Single-leg hip hinge (single-leg deadlift) 3x10",
     "Push-up 3x8",
     "Superman hold 3x30s",
-    "Single-leg glute bridge 3x10",
-    "Lying leg raise 3x12"
+    "Hollow hold 3x30s"
    ]
   },
   {
    "day": "Cardio and full body",
-   "circuit": false,
+   "circuit": true,
    "exercises": [
-    "Step touch 7min",
-    "Bodyweight squat 3x15",
-    "Standing Y-T-W raise 3x12",
-    "Bird dog 3x8",
-    "Single-leg calf raise 3x15"
+    "Step touch 3min",
+    "Swimmers (alternating superman) 3x15s",
+    "Standing Y-T-W raise 3x6",
+    "Plank 3x15s",
+    "Single-leg calf raise 3x11"
    ]
   }
  ],
@@ -12567,32 +12539,32 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 4xAMRAP",
-    "Knee push-up 3x12",
-    "Pike push-up 4x8",
-    "Lying leg raise 4x12"
+    "Decline push-up (feet on a chair) 4xAMRAP",
+    "Push-up 3x12",
+    "Pike push-up with feet on a chair 4x8",
+    "Pike push-up 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x20",
-    "Reverse lunge 4x12",
-    "Sit to stand (chair squat) 3x15",
+    "Jump squat 4x20",
+    "Side lunge 4x12",
+    "Backpack squat (backpack held at the chest) 3x15",
     "Single-leg calf raise 3x20",
-    "Single-leg glute bridge 3x10"
+    "Hip thrust (shoulders on a chair) 3x10"
    ]
   },
   {
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Wall angel 4x12",
+    "Doorway row (lean back) 4x12",
     "Superman hold 3x30s",
-    "Lying leg raise 4x12",
-    "Standing Y-T-W raise 3x10",
-    "Close-grip incline push-up 3x12"
+    "Mountain climbers (steady) 4x30s",
+    "Wall angel 3x10",
+    "Close-hands (diamond) push-up 3x12"
    ]
   },
   {
@@ -12600,10 +12572,10 @@
    "circuit": false,
    "exercises": [
     "Step touch 13min",
-    "Bodyweight squat 3x20",
-    "Push-up 3xAMRAP",
-    "Wall angel 3x12",
-    "Standing bird dog 3x10",
+    "Jump squat 3x20",
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Push-up 3x12",
+    "Plank with shoulder taps 3x10",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -12612,8 +12584,8 @@
    "circuit": false,
    "exercises": [
     "Step touch 25min",
-    "Lying leg raise 3x12",
-    "Push-up 3x10",
+    "Push-up 3x12",
+    "Standing Y-T-W raise 3x10",
     "Standing bird dog 3x10"
    ]
   }
@@ -12738,12 +12710,12 @@
    "circuit": false,
    "exercises": [
     "Reverse lunge 3x8",
+    "Standing Y-T-W raise 2x10",
     "March in place 2x30s",
-    "Reverse snow angel 2x10",
     "Bird dog 2x8",
     "Calf raise 2x20",
     "Step touch 2x30s",
-    "Push-up 2x10"
+    "Close-hands (diamond) push-up 2x10"
    ]
   }
  ],
@@ -12752,32 +12724,32 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 4x15",
-    "Knee push-up 3x12",
-    "Pike push-up 4x8",
-    "Lying leg raise 4x12"
+    "Decline push-up (feet on a chair) 4x15",
+    "Push-up 3x12",
+    "Pike push-up with feet on a chair 4x8",
+    "Pike push-up 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x20",
-    "Reverse lunge 4x12",
+    "Jump squat 4x20",
+    "Rear-foot-raised split squat (Bulgarian) 4x12",
     "Step-up 3x15",
     "Single-leg calf raise 3x20",
-    "Single-leg glute bridge 3x10"
+    "Backpack squat (backpack held at the chest) 3x10"
    ]
   },
   {
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Wall angel 4x12",
+    "Doorway row (lean back) 4x12",
     "Superman hold 3x30s",
-    "Lying leg raise 4x12",
-    "Standing Y-T-W raise 3x10",
-    "Close-grip incline push-up 3x12"
+    "Mountain climbers (steady) 4x30s",
+    "Wall angel 3x10",
+    "Close-hands (diamond) push-up 3x12"
    ]
   },
   {
@@ -12785,9 +12757,9 @@
    "circuit": false,
    "exercises": [
     "Walk-jog intervals 14min",
-    "Bodyweight squat 3x20",
-    "Push-up 3x15",
-    "Wall angel 3x12",
+    "Jump squat 3x20",
+    "Decline push-up (feet on a chair) 3x15",
+    "Push-up 3x12",
     "Standing hip hinge (good morning) 3x10",
     "Single-leg calf raise 3x20"
    ]
@@ -12797,9 +12769,9 @@
    "circuit": false,
    "exercises": [
     "Walk-jog intervals 25min",
-    "Lying leg raise 3x12",
-    "Push-up 3x10",
-    "Standing hip hinge (good morning) 3x10"
+    "Push-up 3x12",
+    "Standing Y-T-W raise 3x10",
+    "Plank with shoulder taps 3x10"
    ]
   }
  ],
@@ -12997,10 +12969,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
-    "Push-up 4xAMRAP",
-    "Wall angel 4x12",
-    "Seated march 3x45s",
+    "Backpack squat (backpack held at the chest) 4x15",
+    "Decline push-up (feet on a chair) 4xAMRAP",
+    "Doorway row (lean back) 4x12",
+    "Plank with shoulder taps 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -13008,10 +12980,10 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
-    "Pike push-up 3x8",
+    "Rear-foot-raised split squat (Bulgarian) 4x10",
+    "Pike push-up with feet on a chair 3x8",
     "Superman hold 3x30s",
-    "Single-leg glute bridge 3x10",
+    "Backpack squat (backpack held at the chest) 3x10",
     "Lying leg raise 3x12"
    ]
   },
@@ -13020,9 +12992,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 15min",
-    "Bodyweight squat 3x15",
-    "Push-up 3xAMRAP",
-    "Wall angel 3x12",
+    "Backpack squat (backpack held at the chest) 3x15",
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Doorway row (lean back) 3x12",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
    ]
@@ -13097,7 +13069,7 @@
    "exercises": [
     "Glute bridge 3x15",
     "Standing hip extension 3x10",
-    "Step-up 3x10",
+    "Single-leg hip hinge (single-leg deadlift) 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -13107,7 +13079,7 @@
    "exercises": [
     "March in place 3x30s",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Hollow hold 3x30s",
     "Wall angel 2x10",
     "Seated march 2x30s"
    ]
@@ -13130,9 +13102,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x15",
-    "Push-up 4x15",
-    "Backpack row 4x12",
+    "Jump squat 4x15",
+    "Decline push-up (feet on a chair) 4x15",
+    "Doorway row (lean back) 4x12",
     "Bird dog 3x10",
     "Single-leg calf raise 3x20",
     "Walk-jog intervals 5min"
@@ -13142,9 +13114,9 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
-    "Pike push-up 3x8",
-    "Push-up 3x15",
+    "Rear-foot-raised split squat (Bulgarian) 4x10",
+    "Pike push-up with feet on a chair 3x8",
+    "Decline push-up (feet on a chair) 3x15",
     "Bent-over reverse fly 3x12",
     "Superman hold 3x30s",
     "Lying leg raise 3x12",
@@ -13326,46 +13298,46 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Push-up 3x15",
+    "Mountain climbers (steady) 4x30s",
     "Shadow boxing 3x30s",
-    "Pike push-up 3x8",
-    "Dead bug 3x10"
+    "Pike push-up 4x8",
+    "Hollow hold 4x30s"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Dead bug 3x10",
-    "Lying leg raise 3x10",
-    "Wall angel 3x10"
+    "Hollow hold 3x30s",
+    "Mountain climbers (steady) 3x30s",
+    "Dead bug 3x10"
    ]
   },
   {
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Wall angel 4x12",
-    "Lying leg raise 4x12",
-    "Standing Y-T-W raise 3x10",
-    "Shadow boxing 3x30s"
+    "Mountain climbers (steady) 4x30s",
+    "Hollow hold 4x30s",
+    "Wall angel 3x10",
+    "Close-grip wall push-up 3x12"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": true,
    "exercises": [
-    "Shadow boxing 6min",
+    "Shadow boxing 7min",
     "Push-up 3x15",
-    "Wall angel 3x12"
+    "Mountain climbers (steady) 3x30s"
    ]
   },
   {
    "day": "Walk and core",
    "circuit": true,
    "exercises": [
-    "Shadow boxing 6min",
-    "Dead bug 3x10",
+    "Shadow boxing 7min",
+    "Mountain climbers (steady) 3x30s",
     "Standing Y-T-W raise 3x10"
    ]
   }
@@ -13444,7 +13416,7 @@
    "circuit": false,
    "exercises": [
     "March in place 3x30s",
-    "Reverse lunge 3x10",
+    "Single-leg hip hinge (single-leg deadlift) 3x10",
     "Step touch 3x30s",
     "Calf raise 2x20"
    ]
@@ -13455,7 +13427,7 @@
    "exercises": [
     "March in place 3x30s",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Standing Y-T-W raise 2x10"
    ]
   },
@@ -13487,9 +13459,9 @@
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x15",
+    "Jump squat 3x15",
     "Reverse lunge 3x10",
-    "Wall sit 3x30s",
+    "Bodyweight squat 3x10",
     "Calf raise 2x20"
    ]
   },
@@ -13499,7 +13471,7 @@
    "exercises": [
     "March in place 3x30s",
     "Superman hold 3x20s",
-    "Lying leg raise 3x10",
+    "Mountain climbers (steady) 3x30s",
     "Wall angel 2x10",
     "Step touch 2x30s"
    ]
@@ -13509,7 +13481,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 15min",
-    "Bodyweight squat 2x15",
+    "Jump squat 2x15",
     "Push-up 2xAMRAP",
     "Wall angel 2x12",
     "Bird dog 2x8",
@@ -13562,28 +13534,28 @@
     "Push-up 4xAMRAP",
     "March in place 3x30s",
     "Pike push-up 4x8",
-    "Step touch 4x60s"
+    "Plank with shoulder taps 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
-    "Step touch 4x30s",
-    "Wall sit 3x30s",
+    "Backpack squat (backpack held at the chest) 4x20",
+    "Side lunge 4x12",
+    "March in place 3x30s",
     "Single-leg calf raise 3x20",
-    "Single-leg glute bridge 3x10"
+    "Single-leg hip hinge (single-leg deadlift) 3x10"
    ]
   },
   {
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
+    "Doorway row (lean back) 4x12",
     "Superman hold 3x30s",
     "Lying leg raise 4x12",
-    "Wall angel 3x10",
+    "March in place 3x30s",
     "Step touch 3x30s"
    ]
   },
@@ -13592,9 +13564,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 13min",
-    "Bodyweight squat 3x20",
+    "Backpack squat (backpack held at the chest) 3x20",
     "Push-up 3xAMRAP",
-    "Wall angel 3x12",
+    "Doorway row (lean back) 3x12",
     "Bird dog 3x10",
     "Single-leg calf raise 3x20"
    ]
@@ -13651,7 +13623,7 @@
     "Bodyweight squat 2x10",
     "Chair dip 2x10",
     "Reverse lunge 2x10",
-    "Wall sit 2x30s",
+    "Backpack squat (backpack held at the chest) 2x12",
     "Heel-to-toe walk 2x45s"
    ]
   },
@@ -13792,19 +13764,19 @@
    "day": "Push",
    "circuit": false,
    "exercises": [
-    "Push-up 4xAMRAP",
+    "Decline push-up (feet on a chair) 4xAMRAP",
     "March in place 3x30s",
-    "Pike push-up 4x8",
-    "Seated march 4x60s"
+    "Pike push-up with feet on a chair 4x8",
+    "Plank with shoulder taps 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
-    "Seated march 4x30s",
-    "Step-up 3x15",
+    "Backpack squat (backpack held at the chest) 3x20",
+    "Rear-foot-raised split squat (Bulgarian) 3x12",
+    "March in place 3x30s",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -13812,10 +13784,10 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
+    "Doorway row (lean back) 4x12",
     "Superman hold 3x30s",
     "Lying leg raise 4x12",
-    "Reverse snow angel 3x10",
+    "March in place 3x30s",
     "Seated march 3x30s"
    ]
   },
@@ -13824,9 +13796,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 3min",
-    "Bodyweight squat 3x6",
-    "Push-up 3xAMRAP",
-    "Backpack row 3x6",
+    "Backpack squat (backpack held at the chest) 3x6",
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Doorway row (lean back) 3x6",
     "Bird dog 3x6",
     "Single-leg calf raise 3x16"
    ]
@@ -13846,7 +13818,7 @@
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x20",
+    "Backpack squat (backpack held at the chest) 3x20",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -13854,28 +13826,28 @@
    "day": "Pull and core",
    "circuit": false,
    "exercises": [
-    "Standing Y-T-W raise 3x12",
-    "Backpack row 3x10",
-    "Close-grip wall push-up 3x12"
+    "Doorway row (lean back) 3x12",
+    "Standing Y-T-W raise 3x10",
+    "Single-leg hip hinge (single-leg deadlift) 3x12"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Step touch 5min",
-    "Backpack overhead press 3x12",
-    "Single-leg calf raise 3x20"
+    "Step touch 3min",
+    "Wall push-up 3xAMRAP",
+    "Doorway row (lean back) 3x6",
+    "Single-leg calf raise 3x12"
    ]
   },
   {
    "day": "Walk and core",
    "circuit": false,
    "exercises": [
-    "Step touch 4min",
+    "Step touch 8min",
     "Standing bird dog 3x10",
-    "Bodyweight squat 3x10",
-    "Wall angel 3x10"
+    "Bodyweight squat 3x10"
    ]
   }
  ],
@@ -13886,7 +13858,7 @@
    "exercises": [
     "Push-up 3xAMRAP",
     "Knee push-up 3x8",
-    "Wall angel 3x10",
+    "Decline push-up (feet on a chair) 3x10",
     "Lying leg raise 3x10"
    ]
   },
@@ -13918,7 +13890,7 @@
     "Walk-jog intervals 14min",
     "Bodyweight squat 2x15",
     "Push-up 2xAMRAP",
-    "Wall angel 2x12",
+    "Decline push-up (feet on a chair) 2x12",
     "Bird dog 2x8",
     "Calf raise 2x20"
    ]
@@ -13929,7 +13901,7 @@
    "exercises": [
     "Brisk walk 15min",
     "Lying leg raise 2x10",
-    "Push-up 2x10",
+    "Standing Y-T-W raise 2x10",
     "Bird dog 2x8"
    ]
   }
@@ -13966,9 +13938,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 3x6",
+    "Backpack squat (backpack held at the chest) 3x6",
     "Push-up 3xAMRAP",
-    "Wall angel 3x6",
+    "Doorway row (lean back) 3x6",
     "Bird dog 3x6",
     "Single-leg calf raise 3x16",
     "Brisk walk 3min"
@@ -14204,7 +14176,7 @@
     "Bodyweight squat 2x10",
     "Backpack overhead press 2x10",
     "Wall angel 2x10",
-    "Standing hip hinge (good morning) 2x10",
+    "Backpack squat (backpack held at the chest) 2x10",
     "Standing bird dog 2x10",
     "One-leg stand 2x20s"
    ]
@@ -14239,9 +14211,9 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Glute bridge 4x15",
+    "Single-leg hip hinge (single-leg deadlift) 4x15",
     "Single-leg calf raise 3x20",
-    "Single-leg glute bridge 3x10"
+    "Jump squat 3x10"
    ]
   },
   {
@@ -14250,14 +14222,15 @@
    "exercises": [
     "Glute bridge 4x10",
     "Standing hip hinge (good morning) 3x10",
-    "Single-leg glute bridge 3x10"
+    "Single-leg hip hinge (single-leg deadlift) 3x10",
+    "Jump squat 3x10"
    ]
   },
   {
    "day": "Cardio and full body",
    "circuit": false,
    "exercises": [
-    "Single-leg glute bridge 3x15",
+    "Single-leg hip hinge (single-leg deadlift) 3x15",
     "Standing hip hinge (good morning) 3x8",
     "Single-leg calf raise 3x15"
    ]
@@ -14523,18 +14496,18 @@
     "Push-up 4xAMRAP",
     "March in place 3x30s",
     "Pike push-up 4x8",
-    "Step touch 4x60s"
+    "Plank with shoulder taps 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": false,
    "exercises": [
-    "March in place 4x30s",
-    "Reverse lunge 4x12",
-    "Step touch 3x30s",
+    "Jump squat 4x20",
+    "Side lunge 4x12",
+    "March in place 3x30s",
     "Single-leg calf raise 3x20",
-    "Single-leg glute bridge 3x10"
+    "Single-leg hip hinge (single-leg deadlift) 3x10"
    ]
   },
   {
@@ -14543,7 +14516,7 @@
    "exercises": [
     "March in place 4x30s",
     "Superman hold 3x30s",
-    "Lying leg raise 4x12",
+    "Mountain climbers (steady) 4x30s",
     "Standing Y-T-W raise 3x10"
    ]
   },
@@ -14552,7 +14525,7 @@
    "circuit": false,
    "exercises": [
     "Step touch 14min",
-    "Bodyweight squat 3x20",
+    "Jump squat 3x20",
     "Push-up 3xAMRAP",
     "Standing Y-T-W raise 3x12",
     "Bird dog 3x10",
@@ -14618,10 +14591,10 @@
    "day": "Full body A",
    "circuit": false,
    "exercises": [
-    "Bodyweight squat 4x15",
-    "Push-up 4xAMRAP",
-    "Backpack row 4x12",
-    "Plank 3x45s",
+    "Jump squat 4x15",
+    "Decline push-up (feet on a chair) 4xAMRAP",
+    "Doorway row (lean back) 4x12",
+    "Plank with shoulder taps 3x12",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -14629,10 +14602,10 @@
    "day": "Full body B",
    "circuit": false,
    "exercises": [
-    "Reverse lunge 4x10",
-    "Pike push-up 3x8",
+    "Rear-foot-raised split squat (Bulgarian) 4x10",
+    "Pike push-up with feet on a chair 3x8",
     "Superman hold 3x30s",
-    "Single-leg glute bridge 3x10",
+    "Hip thrust (shoulders on a chair) 3x10",
     "Lying leg raise 3x12"
    ]
   },
@@ -14641,9 +14614,9 @@
    "circuit": false,
    "exercises": [
     "Step touch 15min",
-    "Bodyweight squat 3x15",
-    "Push-up 3xAMRAP",
-    "Backpack row 3x12",
+    "Jump squat 3x15",
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "Doorway row (lean back) 3x12",
     "Bird dog 3x8",
     "Single-leg calf raise 3x15"
    ]
@@ -14709,17 +14682,18 @@
    "day": "Push",
    "circuit": true,
    "exercises": [
-    "Push-up 3xAMRAP",
-    "Close-grip wall push-up 3x12",
-    "Pike push-up 3x8",
-    "Plank 3x60s"
+    "Decline push-up (feet on a chair) 3xAMRAP",
+    "March in place 3x30s",
+    "Pike push-up with feet on a chair 4x8",
+    "Push-up 4x12"
    ]
   },
   {
    "day": "Legs",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x20",
+    "Jump squat 3x14",
+    "March in place 3x30s",
     "Single-leg calf raise 3x20"
    ]
   },
@@ -14727,10 +14701,11 @@
    "day": "Pull and core",
    "circuit": true,
    "exercises": [
-    "Wall angel 3x12",
-    "Superman hold 3x30s",
+    "March in place 4x15s",
+    "Seated march 3x30s",
     "Lying leg raise 3x12",
-    "Reverse snow angel 3x10"
+    "Step touch 3x30s",
+    "Shadow boxing 3x30s"
    ]
   },
   {
@@ -14738,17 +14713,19 @@
    "circuit": true,
    "exercises": [
     "Walk-jog intervals 3min",
-    "Bodyweight squat 3x6",
-    "Push-up 3xAMRAP",
-    "Single-leg calf raise 3x10"
+    "Jump squat 3x6",
+    "Doorway row (lean back) 3x6",
+    "Bird dog 3x6",
+    "Single-leg calf raise 3x6"
    ]
   },
   {
    "day": "Walk and core",
    "circuit": true,
    "exercises": [
-    "Walk-jog intervals 5min",
-    "Standing Y-T-W raise 3x10",
+    "Walk-jog intervals 3min",
+    "Push-up 3x12",
+    "Doorway row (lean back) 3x10",
     "Bird dog 3x10"
    ]
   }
@@ -14875,10 +14852,10 @@
    "day": "Full body A",
    "circuit": true,
    "exercises": [
-    "Bodyweight squat 3x12",
+    "Decline push-up (feet on a chair) 3x12",
     "Push-up 3x12",
     "Wall angel 3x10",
-    "Pike push-up 3x10",
+    "Jump squat 3x10",
     "Calf raise 2x15"
    ]
   },
@@ -14887,10 +14864,10 @@
    "circuit": true,
    "exercises": [
     "Push-up 3x8",
-    "Pike push-up 3x10",
+    "Decline push-up (feet on a chair) 3x10",
     "Superman hold 3x20s",
-    "Sit to stand (chair squat) 3x12",
-    "Lying leg raise 3x8"
+    "Jump squat 3x12",
+    "Plank with shoulder taps 3x8"
    ]
   },
   {

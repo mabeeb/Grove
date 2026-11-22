@@ -1,6 +1,6 @@
 # Library Check Report
 
-Library version 0.1-approved · 74 exercises · made by `library_tools.py check`
+Library version 0.2-approved · 74 exercises · made by `library_tools.py check`
 
 ## 1. Tag problems
 

@@ -2,6 +2,8 @@
 
 Written 17 Nov 2026 for an AI helper that **cannot see the owner's computer**. The owner will give you this brief and upload the files each task needs. Read all of it before you write any code.
 
+**Historical status note (21 Nov 2026):** the pending trainer-review statuses below were superseded by the project owner's report that the trainer reviewed the exercise and training content on 21 Nov. Current status and scope are recorded in `Plan engine.md` and the review metadata in the exercise, template, and focus-workout data. This does not imply legal approval, clinical validation, or production readiness.
+
 ---
 
 ## Part A. How you must work

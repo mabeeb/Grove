@@ -13,7 +13,7 @@ Usage (from this folder):  python model_test_report.py
 Everything is synthetic. This checks that the software follows the written rules; it is not clinical validation.
 Updated 11 Nov 2026 for the v12 picker: answers use `date_of_birth` (renamed from `birth_date` on 12 Nov) and `pregnancy_status`, the date is passed as
 `today=`, equipment follows the V1 list (no bottles, dumbbells or bands), and plans are built with the release gate
-on (all 58 exercises are marked approved).
+on (all 74 exercises are marked approved).
 """
 import copy
 import importlib.util
@@ -257,10 +257,11 @@ def main():
          f"{N_PEOPLE} made-up people, random seed {SEED}", "",
          "This report runs the decision model the way the app will: questionnaire answers in, a week's plan out; "
          "then the weekly review and the daily check-in. Everything here is synthetic. It shows the software follows "
-         "the written rules. It is **not** clinical validation: a trainer or physiotherapist still has to approve the "
-         "doses, thresholds and population allowlists. Since 11 Nov all 58 exercises are marked `approved` (your "
-         "trainer's review, as you reported it), so plans are built with the release gate on, as the app will. This run "
-         "uses the v12 picker and the V1 equipment list (no bottles, dumbbells or bands).", ""]
+         "the written rules. It is **not** clinical validation or independent verification of professional review. "
+         "The project owner reports trainer review of the exercise and training content on 21 Nov 2026 and doctor "
+         "review of specified clinical rules on 17 Nov 2026. All 74 exercises are marked `approved` based on those "
+         "owner-reported reviews, so plans are built with the release gate on, as the app will. This run uses the v12 "
+         "picker and the V1 equipment list (no bottles, dumbbells or bands).", ""]
 
     # 1
     unit = run_unit_tests()
@@ -504,8 +505,8 @@ def main():
           "plan; different answers give different plans; Gentle has no 'max' sets and each level is clearly harder "
           "than the one before; the weekly and daily rules behave as written. It also found the bugs listed above, "
           "which the 9 hand-made test users never hit.",
-          "- **Doesn't show:** that the exercises, doses and thresholds are right for real bodies. That needs the trainer "
-          "or physiotherapist review, then a small real-user pilot.", ""]
+          "- **Doesn't show:** that the exercises, doses and thresholds are right for real bodies. Owner-reported "
+          "professional content review is not clinical validation; a properly governed real-user pilot is still needed.", ""]
 
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("\n".join(L) + "\n", encoding="utf-8")

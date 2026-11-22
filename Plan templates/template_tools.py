@@ -636,7 +636,7 @@ def dose_mins(dose):
     return int(m[1]) if m else None
 
 
-# Sets per exercise, by level (owner decision, 21 Nov 2026; pending the trainer's review):
+# Sets per exercise, by level (owner decision, 21 Nov 2026; trainer review reported complete):
 # Gentle 1 to 3 (3 is the trainer-approved Gentle cap), Moderate 2 to 6, Challenging at least 3 with
 # no maximum yet (None). Applies to strength and balance moves, not to cardio minutes.
 LEVEL_SETS = {"g": (1, 3), "m": (2, 6), "c": (3, None)}
@@ -822,7 +822,7 @@ def write_plans(data, plans, lib):
     designs = {d["id"]: d for d in data["designs"]}
     lines = ["# Workout Templates", "",
              f"Version {data['version']} · {len(plans)} plans from {len(data['designs'])} designs · "
-             "made by `template_tools.py` from `templates.json` · draft for trainer and physiotherapist review", "",
+             "made by `template_tools.py` from `templates.json` · reviewer status recorded in `templates.json`", "",
              "Each table shows one session at all three levels. \"max\" means as many as you can, stopping 2 reps "
              "short. Checks are in `Template check report.md`.", ""]
     for d in data["designs"]:
@@ -1053,8 +1053,7 @@ def main():
             print(" -", p)
         sys.exit(1)
     write_plans(data, plans, lib)
-    # The checks use approved moves only, like every real plan (release mode): draft moves wait for
-    # the trainer and must not hide a gap or fill one in this report (21 Nov 2026).
+    # Match release behavior: unapproved moves cannot hide a gap or fill one in this report.
     approved = {k: e for k, e in lib.items() if e.get("review") == "approved"}
     issues, swap_issues, trim_issues = write_report(data, plans, approved, problems)
     print(f"{len(plans)} plans. {len(issues)} plan issues, {len(swap_issues)} swap-test gaps, "

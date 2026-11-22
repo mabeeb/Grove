@@ -1,4 +1,4 @@
-"""Sets per exercise by level (owner decision, 21 Nov 2026; pending the trainer's review):
+"""Sets per exercise by level (owner decision, 21 Nov 2026; trainer review reported complete):
 Gentle 1 to 3, Moderate 2 to 6, Challenging at least 3 with no maximum yet. Every plan keeps
 them, trimming for time never cuts below the minimum, and when the minimum doesn't fit the
 person's minutes, the plan says which minutes or days would work.

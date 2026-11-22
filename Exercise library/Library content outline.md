@@ -1,6 +1,6 @@
 # Library Content Outline
 
-58 exercises · made by `library_tools.py outline` from `exercises.json` · rerun it after changing the tags
+74 exercises · made by `library_tools.py outline` from `exercises.json` · rerun it after changing the tags
 
 Each exercise below is one topic. Write the same 10 subtopics for each, using the details listed under it. The writing rules and the return format are in `Writing brief.md`.
 
@@ -159,7 +159,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **Works:** chest · helpers: shoulders (heavy), arms and elbows (heavy), core (medium), wrists (heavy)
 - **Set-up:** plank, on the floor · no equipment · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
-- **Make it easier:** Knee push-up · **Make it harder:** none in the library yet
+- **Make it easier:** Knee push-up · **Make it harder:** Decline push-up (feet on a chair)
 - **Safety notes must cover:**
     - Sore wrists: make fists, or use the incline version
     - Needs getting down to the floor and back up (not offered to users who can't)
@@ -171,7 +171,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **Works:** shoulders · helpers: arms and elbows (heavy), upper back (light), core (medium), wrists (heavy)
 - **Set-up:** plank, on the floor · no equipment · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
-- **Make it easier:** Backpack overhead press · **Make it harder:** none in the library yet
+- **Make it easier:** Backpack overhead press · **Make it harder:** Pike push-up with feet on a chair
 - **Safety notes must cover:**
     - The head goes below the hips: left out of pregnancy plans until the reviewer approves it
     - High blood pressure is already a red flag at sign-up, so those users get no plan
@@ -194,7 +194,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 ### Backpack overhead press (`backpack-overhead-press`)
 
 - **Works:** shoulders · helpers: arms and elbows (heavy), upper back (light), core (medium)
-- **Set-up:** standing · backpack or bottles · small space · quiet · low impact
+- **Set-up:** standing · backpack · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
 - **Make it easier:** none in the library yet · **Make it harder:** Pike push-up
 - **With support or seated:** the same move, seated
@@ -203,16 +203,40 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
     - Not for anyone with shoulder pain when lifting the arm overhead
     - Stop if anything turns into sharp pain
 
-### Bottle side raise (`bottle-side-raise`)
+### Backpack side raise (`backpack-side-raise`)
 
 - **Works:** shoulders · helpers: upper back (light), neck (light)
-- **Set-up:** standing · backpack or bottles · small space · quiet · low impact
+- **Set-up:** standing · backpack · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
 - **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
 - **With support or seated:** the same move, seated
 - **Safety notes must cover:**
     - Lift to shoulder height only
-    - Light bottles; no shrugging
+    - Light backpack; no shrugging
+    - Stop if anything turns into sharp pain
+
+### Decline push-up (feet on a chair) (`decline-push-up`)
+
+- **Works:** chest · helpers: shoulders (heavy), arms and elbows (heavy), core (medium), wrists (heavy)
+- **Set-up:** plank, on the floor · sturdy chair · small space · quiet · low impact
+- **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Push-up · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - Chair against a wall so it can't slide; body in one straight line
+    - Sore wrists or shoulders: do regular push-ups instead
+    - Needs getting down to the floor and back up (not offered to users who can't)
+    - Stop if anything turns into sharp pain
+
+### Pike push-up with feet on a chair (`elevated-pike-push-up`)
+
+- **Works:** shoulders · helpers: arms and elbows (heavy), upper back (light), core (medium), wrists (heavy)
+- **Set-up:** plank, on the floor · sturdy chair · small space · quiet · low impact
+- **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Pike push-up · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - The head goes below the hips: not for pregnancy, or if you get dizzy
+    - Lower the top of your head slowly toward the floor, then press back up
+    - Needs getting down to the floor and back up (not offered to users who can't)
     - Stop if anything turns into sharp pain
 
 ## Pull and upper back
@@ -232,9 +256,9 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **Works:** upper back · helpers: arms and elbows (medium), shoulders (medium), lower back (medium), core (light)
 - **Set-up:** standing · backpack · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
-- **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
+- **Make it easier:** none in the library yet · **Make it harder:** Doorway row (lean back)
 - **Safety notes must cover:**
-    - Load with books or water bottles and start light
+    - Load with a backpack and start light
     - Flat back; one hand on a chair takes load off the lower back
     - Stop if anything turns into sharp pain
 
@@ -253,7 +277,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 ### Bent-over reverse fly (`reverse-fly`)
 
 - **Works:** upper back · helpers: shoulders (medium), lower back (light)
-- **Set-up:** standing · backpack or bottles · small space · quiet · low impact
+- **Set-up:** standing · backpack · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
 - **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
 - **With support or seated:** the same move, seated
@@ -273,12 +297,23 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
     - No weight; squeeze the shoulder blades, don't shrug
     - Stop if anything turns into sharp pain
 
+### Doorway row (lean back) (`doorway-row`)
+
+- **Works:** upper back · helpers: arms and elbows (heavy), shoulders (medium), core (light)
+- **Set-up:** standing · doorway · small space · quiet · low impact
+- **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Backpack row · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - Grip both sides of a solid door frame firmly; start with a small lean
+    - Walk the feet closer to the frame to make it harder; stop if your grip slips
+    - Stop if anything turns into sharp pain
+
 ## Arms
 
 ### Backpack curl (`backpack-curl`)
 
 - **Works:** arms and elbows · helpers: wrists (medium), shoulders (light), core (light)
-- **Set-up:** standing · backpack or bottles · small space · quiet · low impact
+- **Set-up:** standing · backpack · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
 - **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
 - **With support or seated:** the same move, seated
@@ -301,7 +336,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 ### Overhead triceps extension (`overhead-triceps-extension`)
 
 - **Works:** arms and elbows · helpers: shoulders (medium), core (light)
-- **Set-up:** standing · backpack or bottles · small space · quiet · low impact
+- **Set-up:** standing · backpack · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
 - **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
 - **With support or seated:** the same move, seated
@@ -319,6 +354,18 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **Safety notes must cover:**
     - Hands close together at chest height, elbows brushing the sides
     - The no-equipment arm exercise: works the triceps
+    - Stop if anything turns into sharp pain
+
+### Close-hands (diamond) push-up (`diamond-push-up`)
+
+- **Works:** arms and elbows · helpers: chest (heavy), shoulders (medium), core (medium), wrists (heavy)
+- **Set-up:** plank, on the floor · no equipment · small space · quiet · low impact
+- **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - Hands close together under the chest; elbows brush the ribs
+    - Too hard? Do it with the knees down or the hands on a table
+    - Needs getting down to the floor and back up (not offered to users who can't)
     - Stop if anything turns into sharp pain
 
 ## Lower back
@@ -347,6 +394,18 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
     - Small range first: reviewer to confirm for back problems
     - Stop if anything turns into sharp pain
 
+### Swimmers (alternating superman) (`swimmer`)
+
+- **Works:** lower back · helpers: upper back (medium), glutes (medium), shoulders (light)
+- **Set-up:** face down, on the floor · no equipment · small space · quiet · low impact
+- **Format:** timed · effort cue (fixed): "Stop when your form starts to slip, even before the time is up."
+- **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - Lift opposite arm and leg a little, slowly; neck long, eyes on the floor
+    - Needs getting down to the floor and back up (not offered to users who can't)
+    - Face down on the floor: not offered from age 65 by default, or after the first trimester of pregnancy
+    - Stop if anything turns into sharp pain
+
 ## Legs and glutes
 
 ### Sit to stand (chair squat) (`sit-to-stand`)
@@ -365,7 +424,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **Works:** thighs · helpers: glutes (heavy), knees (heavy), hips (medium), ankles and feet (medium), lower back (light), core (light)
 - **Set-up:** standing · no equipment · small space · quiet · low impact
 - **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
-- **Make it easier:** Sit to stand (chair squat) · **Make it harder:** none in the library yet
+- **Make it easier:** Sit to stand (chair squat) · **Make it harder:** Backpack squat (backpack held at the chest)
 - **Safety notes must cover:**
     - Knees follow the line of the toes
     - Stop if anything turns into sharp pain
@@ -376,7 +435,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **Works:** thighs · helpers: glutes (heavy), knees (heavy), hips (medium), ankles and feet (medium), calves and shins (light), core (light)
 - **Set-up:** standing · no equipment · small space · quiet · low impact
 - **Format:** per side reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
-- **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
+- **Make it easier:** none in the library yet · **Make it harder:** Side lunge
 - **With support or seated:** holding a chair or wall
 - **Safety notes must cover:**
     - Fills the 'Lunges' slot in the sample plan
@@ -464,7 +523,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **Works:** glutes · helpers: thighs (medium), lower back (light), core (medium)
 - **Set-up:** on back, on the floor · no equipment · small space · quiet · low impact
 - **Format:** per side reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
-- **Make it easier:** Glute bridge · **Make it harder:** none in the library yet
+- **Make it easier:** Glute bridge · **Make it harder:** Hip thrust (shoulders on a chair)
 - **Safety notes must cover:**
     - Hips stay level
     - Needs getting down to the floor and back up (not offered to users who can't)
@@ -533,6 +592,94 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
     - Balance: hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds
     - Stop if anything turns into sharp pain
 
+### Side lunge (`lateral-lunge`)
+
+- **Works:** thighs · helpers: hips (heavy), glutes (medium), knees (heavy), ankles and feet (light)
+- **Set-up:** standing · no equipment · small space · quiet · low impact
+- **Format:** per side reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Reverse lunge · **Make it harder:** Rear-foot-raised split squat (Bulgarian)
+- **With support or seated:** holding a chair or wall
+- **Safety notes must cover:**
+    - Sit back into one hip; the other leg stays straight
+    - Knee follows the toes
+    - Balance: hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds
+    - Stop if anything turns into sharp pain
+
+### Rear-foot-raised split squat (Bulgarian) (`bulgarian-split-squat`)
+
+- **Works:** thighs · helpers: glutes (heavy), knees (heavy), hips (medium), ankles and feet (medium), core (light)
+- **Set-up:** standing · sturdy chair · small space · quiet · low impact
+- **Format:** per side reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Side lunge · **Make it harder:** none in the library yet
+- **With support or seated:** holding a chair or wall
+- **Safety notes must cover:**
+    - Back foot on a sturdy chair against a wall; hold a wall with one hand if wobbly
+    - Front knee over the foot; go only as low as feels fine
+    - High balance demand: not offered from 65, in pregnancy, or to users who fail the one-leg check
+    - Stop if anything turns into sharp pain
+
+### Backpack squat (backpack held at the chest) (`backpack-squat`)
+
+- **Works:** thighs · helpers: glutes (heavy), knees (heavy), core (medium), lower back (light)
+- **Set-up:** standing · backpack · small space · quiet · low impact
+- **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Bodyweight squat · **Make it harder:** Jump squat
+- **Safety notes must cover:**
+    - Hug the backpack to your chest; chest up, heels down
+    - Start light (books or water bottles) and add weight slowly
+    - Stop if anything turns into sharp pain
+
+### Jump squat (`jump-squat`)
+
+- **Works:** thighs · helpers: glutes (heavy), knees (heavy), ankles and feet (heavy), calves and shins (medium)
+- **Set-up:** standing · no equipment · small space · loud · high impact
+- **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Backpack squat (backpack held at the chest) · **Make it harder:** Single-leg sit to stand (chair)
+- **Safety notes must cover:**
+    - Land softly through the whole foot, knees over the toes, then sink into the next squat
+    - Skip it on a hard floor, or if knees or ankles complain
+    - High impact: left out of quiet plans and, by default, from age 65
+    - Stop if anything turns into sharp pain
+
+### Single-leg sit to stand (chair) (`single-leg-sit-to-stand`)
+
+- **Works:** thighs · helpers: glutes (heavy), knees (heavy), ankles and feet (medium), core (medium)
+- **Set-up:** standing · sturdy chair · small space · quiet · low impact
+- **Format:** per side reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Jump squat · **Make it harder:** none in the library yet
+- **With support or seated:** holding a chair or wall
+- **Safety notes must cover:**
+    - Sit down slowly on one leg, stand back up on the same leg
+    - Use a higher seat, or push off lightly with the other foot, until you're strong enough
+    - High balance demand: not offered from 65, in pregnancy, or to users who fail the one-leg check
+    - Stop if anything turns into sharp pain
+
+### Single-leg hip hinge (single-leg deadlift) (`single-leg-hip-hinge`)
+
+- **Works:** glutes · helpers: thighs (heavy), lower back (medium), core (medium), ankles and feet (medium)
+- **Set-up:** standing · no equipment · small space · quiet · low impact
+- **Format:** per side reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
+- **With support or seated:** holding a chair or wall
+- **Safety notes must cover:**
+    - Back flat; hinge at the hip as the back leg lifts
+    - Fingertips on a wall for balance
+    - High balance demand: not offered from 65, in pregnancy, or to users who fail the one-leg check
+    - Stop if anything turns into sharp pain
+
+### Hip thrust (shoulders on a chair) (`hip-thrust`)
+
+- **Works:** glutes · helpers: thighs (medium), lower back (light), core (light)
+- **Set-up:** on back, on the floor · sturdy chair · small space · quiet · low impact
+- **Format:** reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Single-leg glute bridge · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - Chair against a wall so it can't slide; upper back on the seat edge
+    - Chin tucked, ribs down; squeeze the glutes at the top
+    - Needs getting down to the floor and back up (not offered to users who can't)
+    - Lying on the back: not offered after the first trimester of pregnancy
+    - Stop if anything turns into sharp pain
+
 ## Core
 
 ### Incline plank (`incline-plank`)
@@ -550,7 +697,7 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **Works:** core · helpers: shoulders (medium), lower back (light), glutes (light)
 - **Set-up:** plank, on the floor · no equipment · small space · quiet · low impact
 - **Format:** timed · effort cue (fixed): "Stop when your form starts to slip, even before the time is up."
-- **Make it easier:** Incline plank · **Make it harder:** none in the library yet
+- **Make it easier:** Incline plank · **Make it harder:** Side plank
 - **Safety notes must cover:**
     - Hips level, not sagging or piked
     - Needs getting down to the floor and back up (not offered to users who can't)
@@ -617,6 +764,52 @@ The effort cue and the general stop rule are fixed text; the app adds them, so d
 - **With support or seated:** the same move, seated
 - **Safety notes must cover:**
     - Sit tall; hold the chair seat lightly
+    - Stop if anything turns into sharp pain
+
+### Side plank (`side-plank`)
+
+- **Works:** core · helpers: shoulders (heavy), hips (medium), glutes (light)
+- **Set-up:** side lying, on the floor · no equipment · small space · quiet · low impact
+- **Format:** per side timed · effort cue (fixed): "Stop when your form starts to slip, even before the time is up."
+- **Make it easier:** Plank · **Make it harder:** Plank with shoulder taps
+- **Safety notes must cover:**
+    - Elbow under the shoulder; body in one straight line
+    - Knees bent makes it easier
+    - Needs getting down to the floor and back up (not offered to users who can't)
+    - Stop if anything turns into sharp pain
+
+### Hollow hold (`hollow-hold`)
+
+- **Works:** core · helpers: hips (medium), lower back (light)
+- **Set-up:** on back, on the floor · no equipment · small space · quiet · low impact
+- **Format:** timed · effort cue (fixed): "Stop when your form starts to slip, even before the time is up."
+- **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - Lower back stays pressed to the floor; bend the knees if it lifts
+    - Needs getting down to the floor and back up (not offered to users who can't)
+    - Lying on the back: not offered after the first trimester of pregnancy
+    - Stop if anything turns into sharp pain
+
+### Plank with shoulder taps (`plank-shoulder-tap`)
+
+- **Works:** core · helpers: shoulders (heavy), wrists (heavy), arms and elbows (medium)
+- **Set-up:** plank, on the floor · no equipment · small space · quiet · low impact
+- **Format:** per side reps · effort cue (fixed): "Stop 2 reps before you couldn't do another one."
+- **Make it easier:** Side plank · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - Feet wide; hips stay still while one hand taps the other shoulder
+    - Needs getting down to the floor and back up (not offered to users who can't)
+    - Stop if anything turns into sharp pain
+
+### Mountain climbers (steady) (`mountain-climber`)
+
+- **Works:** core · helpers: shoulders (heavy), hips (medium), thighs (medium), wrists (heavy)
+- **Set-up:** plank, on the floor · no equipment · small space · some · low impact
+- **Format:** timed · effort cue (fixed): "Stop when your form starts to slip, even before the time is up."
+- **Make it easier:** none in the library yet · **Make it harder:** none in the library yet
+- **Safety notes must cover:**
+    - Steady knee drives, hips level; slow down rather than letting the hips bounce
+    - Needs getting down to the floor and back up (not offered to users who can't)
     - Stop if anything turns into sharp pain
 
 ## Balance

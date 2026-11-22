@@ -2,7 +2,7 @@
 
 Issue 4 (12 Nov 2026): a Gentle dose never goes over 3 sets, 12 reps or 30 seconds (or the
 trainer's lower cap), and Gentle never uses "max".
-Owner decisions, 21 Nov 2026 (pending the trainer's review): every step-up adds a set to the main
+Owner decisions, 21 Nov 2026 (trainer review reported complete): every step-up adds a set to the main
 exercises (the person's target sets); each level keeps its sets (Gentle 1 to 3, Moderate 2 to 6,
 Challenging 3 or more); a "harder" step adds 2 reps or 10 seconds per set, up to 20 reps or 60
 seconds; an easier week is one set fewer, never below the level's minimum.

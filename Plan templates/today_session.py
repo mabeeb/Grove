@@ -1,4 +1,4 @@
-"""Today's session, changed for today only (owner decisions, 21 Nov 2026; pending the trainer's review).
+"""Today's session, changed for today only (owner decisions, 21 Nov 2026; trainer review reported complete).
 
 The weekly plan, the level and the progression never change here: these are one-day choices.
 - minutes: short on time today. The session is cut to fit (sets first, then moves at the end of the

@@ -1,8 +1,8 @@
-# Focus workouts (draft for the trainer's review)
+# Focus workouts (review status: approved)
 
-Made by `focus_workouts.py` from `focus_workouts.json` (0.1-draft, 2026-11-17). Review status: **waiting for the trainer**. Nothing here is a new exercise or a new dose: moves come from the approved library, and doses from the approved templates (or the engine's standard dose for an added move). How the moves are chosen is at the top of `focus_workouts.py`.
+Made by `focus_workouts.py` from `focus_workouts.json` (0.1-reviewed, 2026-11-21). The project owner reports that trainer and doctor review was completed on the dates in `focus_workouts.json`. Nothing here is a new exercise or a new dose: moves come from the approved library, and doses from the approved templates (or the engine's standard dose for an added move). How the moves are chosen is at the top of `focus_workouts.py`.
 
-**Please check:** that each list is a sensible workout for the area and level, the doses, and the rest-day rule (no focus workout on a rest day at Gentle or Moderate).
+This records content review only; it is not legal review, production readiness, or evidence of real-world safety or effectiveness.
 
 ## Core
 

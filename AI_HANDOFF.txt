@@ -10,8 +10,8 @@ trainer and legal review are still required before real users rely on it.
   the exercise library. This remains a development prototype, not a production service.
 - The API and app currently use loopback addresses. A phone or another computer cannot
   reach the API over Wi-Fi yet.
-- Latest checks: 162 plan-template tests, 74 decision-model tests, 189 app tests pass;
-  TypeScript check is clean. The 400-person synthetic model test built 361 plans, with
+- Latest checks: 164 plan-template tests, 74 decision-model tests, 189 app tests pass;
+  TypeScript check is clean. The 400-person synthetic model test built 360 plans, with
   no crashes, unsafe exercises, time overruns, or unexplained coverage gaps.
 
 3. KNOWN LIMITS
@@ -30,15 +30,19 @@ trainer and legal review are still required before real users rely on it.
 - The check-in sync audit log was changed to omit body status and energy level.
 - Before launch: set WORKOUT_APP_SECRET_KEY, upgrade python-jose and
   python-multipart, and complete security/privacy review.
-- Trainer review is still needed for doses, exercise safety, 65+ and pregnancy rules,
-  and draft content. Legal review is needed for teens and health-data processing.
+- The owner reports trainer review of exercises, doses, substitutions, focus workouts,
+  and training rules on 21 Nov 2026, and qualified-doctor review of pregnancy/postpartum,
+  older-adult, red-flag/check-in, and progression/dose rules on 17 Nov 2026. Reviewer
+  names and signed records were not supplied; these reports are not independent
+  verification or proof of real-world safety/effectiveness. Legal review remains needed
+  for teens and health-data processing.
 
 5. RUNNING AND CHECKING
 - Start locally with .\Start-WorkoutApp.ps1 from the project folder. Keep its API and
   web terminals open. The API binds to 127.0.0.1:8000; the web UI is localhost:8081.
 - Use Python 3.14 (.venv314), not the system Python 3.15.
 - Plan tests: from Plan templates, ..\.venv314\Scripts\python.exe -m unittest
-  discover -p "test_*.py" (162).
+  discover -p "test_*.py" (164).
 - Decision-model tests: from Decision Model, the same command (74).
 - The app has 189 unit tests; its TypeScript type check also passed.
 - All 194 HTML screens are in Design source/screens/. For an offline UI download,

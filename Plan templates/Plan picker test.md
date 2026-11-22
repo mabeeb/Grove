@@ -129,19 +129,19 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 **Filters:** items: backpack, doorway, stable step, sturdy chair, table or counter, wall.
 
-**Changes from the template:** swaps: Calf raise → Single-leg calf raise; Calf raise → Single-leg calf raise. trimmed to fit: 7 min cardio.
+**Changes from the template:** swaps: Push-up → Decline push-up (feet on a chair); Pike push-up → Pike push-up with feet on a chair; Plank → Plank with shoulder taps; Bodyweight squat → Jump squat; Reverse lunge → Rear-foot-raised split squat (Bulgarian); Calf raise → Single-leg calf raise; Single-leg glute bridge → Hip thrust (shoulders on a chair); Backpack row → Doorway row (lean back); Bodyweight squat → Jump squat; Push-up → Decline push-up (feet on a chair); Backpack row → Doorway row (lean back); Calf raise → Single-leg calf raise. trimmed to fit: 7 min cardio.
 
 | Day | Session | Exercises | Minutes |
 | --- | --- | --- | --- |
-| Mon | Push | Push-up 4 × 15; Knee push-up 3 × 12; Pike push-up 4 × 8; Chair dip 4 × 12 | 30.1 |
-| Tue | Legs | Bodyweight squat 4 × 20; Reverse lunge 4 × 12 each side; Step-up 3 × 15 each side; Single-leg calf raise 3 × 20 each side; Single-leg glute bridge 3 × 10 each side | 45.3 |
-| Thu | Pull and core | Wall angel 4 × 12; Superman hold 3 × 30 s; Lying leg raise 4 × 12; Standing Y-T-W raise 3 × 10; Backpack row 3 × 12 | 32.6 |
-| Sat | Cardio and full body | Walk-jog intervals 13 min; Bodyweight squat 3 × 20; Push-up 3 × 15; Wall angel 3 × 12; Bird dog 3 × 10 each side; Single-leg calf raise 3 × 20 each side | 50 |
+| Mon | Push | Decline push-up (feet on a chair) 4 × 15; Push-up 3 × 12; Pike push-up with feet on a chair 4 × 8; Pike push-up 4 × 12 | 30.1 |
+| Tue | Legs | Jump squat 4 × 20; Rear-foot-raised split squat (Bulgarian) 4 × 12 each side; Step-up 3 × 15 each side; Single-leg calf raise 3 × 20 each side; Backpack squat (backpack held at the chest) 3 × 10 | 43.8 |
+| Thu | Pull and core | Doorway row (lean back) 4 × 12; Superman hold 3 × 30 s; Mountain climbers (steady) 4 × 30 s; Wall angel 3 × 10; Standing Y-T-W raise 3 × 12 | 32.2 |
+| Sat | Cardio and full body | Walk-jog intervals 13 min; Jump squat 3 × 20; Decline push-up (feet on a chair) 3 × 15; Doorway row (lean back) 3 × 12; Bird dog 3 × 10 each side; Single-leg calf raise 3 × 20 each side | 50 |
 
 **Notes the app shows:**
 
-- Some sessions may take a few minutes longer than the 45 minutes you chose, because of the exercises, sets and rests in them, so you can do every exercise in your plan: Tue about 45 min, Sat about 50 min (never more than 5 extra minutes).
-- Challenging: 2 moves use a harder version where your answers allow it (Single-leg calf raise instead of Calf raise; Single-leg calf raise instead of Calf raise).
+- Some sessions may take a few minutes longer than the 45 minutes you chose, because of the exercises, sets and rests in them, so you can do every exercise in your plan: Sat about 50 min (never more than 5 extra minutes).
+- Challenging: 12 moves use a harder version where your answers allow it (Decline push-up (feet on a chair) instead of Push-up; Pike push-up with feet on a chair instead of Pike push-up; Plank with shoulder taps instead of Plank).
 - Under 18: "max" sets are fixed reps, every set stops 2 reps short, and a parent or guardian should know about the plan.
 - Reminders: afternoon on Mon, Tue, Thu, Sat.
 
@@ -159,7 +159,7 @@ Each test user's questionnaire answers go through the picker. The checks confirm
 
 | Day | Session | Exercises | Minutes |
 | --- | --- | --- | --- |
-| Mon | Full body A | Bodyweight squat 3 × 12; Push-up 3 × max; Wall angel 3 × 10; Plank 3 × 30 s; Calf raise 2 × 15 | 25.1 |
+| Mon | Full body A | Bodyweight squat 3 × 12; Push-up 3 × max; Wall angel 3 × 10; Mountain climbers (steady) 3 × 30 s; Calf raise 2 × 15 | 25.1 |
 | Wed | Full body B | Reverse lunge 3 × 8 each side; Backpack overhead press 3 × 10; Standing hip hinge (good morning) 3 × 10; Sit to stand (chair squat) 3 × 12; Standing bird dog 3 × 8 each side | 27.6 |
 | Fri | Cardio and full body | Step touch 14 min; Bodyweight squat 2 × 15; Push-up 2 × max; Wall angel 2 × 12; Standing bird dog 2 × 8 each side; Calf raise 2 × 15 | 34.5 |
 

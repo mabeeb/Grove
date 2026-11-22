@@ -1,4 +1,4 @@
-"""Flexibility in the weekly progression (owner decisions, 21 Nov 2026; pending the trainer's review):
+"""Flexibility in the weekly progression (owner decisions, 21 Nov 2026; trainer review reported complete):
 single moves and body regions rated on their own, and coming back after a break.
 Run from the Decision Model folder:
     python -m unittest test_flexibility_progression

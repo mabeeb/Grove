@@ -1,6 +1,6 @@
 {
-  "version": "0.1-approved",
-  "updated": "2026-11-11",
+  "version": "0.2-approved",
+  "updated": "2026-11-21",
   "note": "Tags only. Write-ups come from 'Library content outline.md' and are matched back by id. The project owner reports that Mr Laycon, a personal trainer, reviewed the exercise library on 2026-11-08 and approved it on 2026-11-10. The approval record is user-reported and applies to the exercise library only; it is not whole-app, medical, legal, or privacy approval.",
   "review_record": {
     "reviewer": "Mr Laycon",
@@ -12,6 +12,20 @@
     "scope_note": "Exercise-library approval as reported by the project owner; detailed per-exercise comments and special-population review are not separately recorded.",
     "approval_status": "approved"
   },
+  "supplemental_review_records": [
+    {
+      "reviewer": "Not named in the project record",
+      "role": "Personal trainer (per project owner)",
+      "reviewed_on": "2026-11-21",
+      "scope": "The 16 harder exercise records added on 2026-11-21, including their difficulty, movement tags, equipment, cautions, and family/rank."
+    },
+    {
+      "reviewer": "Not named in the project record",
+      "role": "Qualified doctor (per project owner)",
+      "reviewed_on": "2026-11-17",
+      "scope": "Clinical review of the app's pregnancy/postpartum and older-adult restrictions, red-flag/check-in guidance, and progression/dose limits; not a per-exercise review of the 16 new records added on 2026-11-21."
+    }
+  ],
   "exercises": [
     {
       "id": "march-in-place",
@@ -2267,7 +2281,7 @@
         "Sore wrists or shoulders: do regular push-ups instead"
       ],
       "free_exercise_db": null,
-      "review": "draft",
+      "review": "approved",
       "head_below_hips": true
     },
     {
@@ -2306,7 +2320,7 @@
         "Too hard? Do it with the knees down or the hands on a table"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "elevated-pike-push-up",
@@ -2346,7 +2360,7 @@
         "Lower the top of your head slowly toward the floor, then press back up"
       ],
       "free_exercise_db": null,
-      "review": "draft",
+      "review": "approved",
       "head_below_hips": true
     },
     {
@@ -2386,7 +2400,7 @@
         "Walk the feet closer to the frame to make it harder; stop if your grip slips"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "swimmer",
@@ -2422,7 +2436,7 @@
         "Lift opposite arm and leg a little, slowly; neck long, eyes on the floor"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "lateral-lunge",
@@ -2460,7 +2474,7 @@
         "Knee follows the toes"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "bulgarian-split-squat",
@@ -2501,7 +2515,7 @@
         "Front knee over the foot; go only as low as feels fine"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "backpack-squat",
@@ -2541,7 +2555,7 @@
         "Start light (books or water bottles) and add weight slowly"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "jump-squat",
@@ -2579,7 +2593,7 @@
         "Skip it on a hard floor, or if knees or ankles complain"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "single-leg-sit-to-stand",
@@ -2619,7 +2633,7 @@
         "Use a higher seat, or push off lightly with the other foot, until you're strong enough"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "single-leg-hip-hinge",
@@ -2657,7 +2671,7 @@
         "Fingertips on a wall for balance"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "hip-thrust",
@@ -2696,7 +2710,7 @@
         "Chin tucked, ribs down; squeeze the glutes at the top"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "side-plank",
@@ -2733,7 +2747,7 @@
         "Knees bent makes it easier"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "hollow-hold",
@@ -2768,7 +2782,7 @@
         "Lower back stays pressed to the floor; bend the knees if it lifts"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "plank-shoulder-tap",
@@ -2804,7 +2818,7 @@
         "Feet wide; hips stay still while one hand taps the other shoulder"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     },
     {
       "id": "mountain-climber",
@@ -2841,7 +2855,7 @@
         "Steady knee drives, hips level; slow down rather than letting the hips bounce"
       ],
       "free_exercise_db": null,
-      "review": "draft"
+      "review": "approved"
     }
   ]
 }

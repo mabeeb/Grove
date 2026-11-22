@@ -74,7 +74,7 @@ Equipment: every item, including a wall and a doorway, must be ticked by the per
 
 ## Added 9 Nov 2026: home equipment
 
-These follow `Home equipment and new features (9 Nov 2026).md`. The existing 58 exercises keep their tags; the new fields are empty or `none` for them until the reviewer fills them in.
+These follow `Home equipment and new features (9 Nov 2026).md`. The original 58 exercises keep their tags; the 16 added on 21 Nov 2026 have the newer fields populated.
 
 **11 Nov 2026:** version 1 has no bottles, dumbbells or resistance bands. So:
 - `bottles`, `dumbbells` and `resistance_bands` aren't used yet.
@@ -83,7 +83,7 @@ These follow `Home equipment and new features (9 Nov 2026).md`. The existing 58 
 - `load` is `none` or `light_kit` (the backpack).
 
 In the equipment filters below, "weights" means the backpack until home kit returns. Also since 11 Nov:
-- all 58 exercises are `approved`, from your trainer's review;
+- all 74 exercises are `approved`, based on the project owner's report of trainer review; the 16 harder records were reportedly reviewed on 21 Nov 2026;
 - `wall` and `doorway` are offered as choices, and since 12 Nov the code uses them only when ticked.
 
 ### New tags

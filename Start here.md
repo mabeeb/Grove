@@ -28,7 +28,7 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
 | 8b | `Look and feel.md` | Colours (light and dark), type, basics, and CSS to copy |
 | 9 | `Backend and database.md` | Your server: accounts, sign-in and recovery, roles and admin rights, database tables, API, agreed points rules, privacy |
 | 9b | `Community (12 Nov 2026).md` | The members' community: who can join, posts and progress cards, the rules, reports and blocks, moderation, how long things are kept, its tables, API and tests |
-| 10 | `Exercise library/` | `Library fields.md` (the tags and write-up fields), `exercises.json` (58 exercises), the content outline, the lessons outline (33 lessons), and the writing brief for the other chat. The fields, brief and lessons were updated on 9 Nov 2026 for home equipment, variations, form, overdoing it, equipment pages and animation notes |
+| 10 | `Exercise library/` | `Library fields.md` (the tags and write-up fields), `exercises.json` (74 exercises), the content outline, the lessons outline (33 lessons), and the writing brief for the other chat. The fields, brief and lessons were updated on 9 Nov 2026 for home equipment, variations, form, overdoing it, equipment pages and animation notes |
 | 11 | `Plan templates/` | `Templates.md` (24 plans side by side), `plan_picker.py` and `template_tools.py` (the v12 versions since 11 Nov), six test files, `test_users.json` (the v12 test user plus the 9 hand-made users), and the three test reports |
 | 7b | `Home equipment and new features (9 Nov 2026).md` | Your 9 Nov improvements as rules: home equipment in 1.0, load by level, equipment rules by age and pregnancy, "Make it harder", "Change my plan", quick workouts, rest days, the beginner course, daily sign-in, the library fields, data for a future AI, and the 1.1 and 2.0 plans |
 | 12 | `Decision Model/` | Reference code for the daily check-in (`daily_adjustments.py`) and weekly progression (`weekly_progression.py`), their tests, `Implementation_Contract.md`, and the v4 review reports in `Reports/`. **`model_test_report.py`** runs 400 made-up people through the whole model and writes `Reports/Model test report.md`: the file to show others that the model works |
@@ -152,12 +152,12 @@ Marked **[OPEN, 11 Nov]** or **[OPEN, 9 Nov review]** where they appear. Fixed s
 - The **open questions** above.
 - Your **other improvements**: you said you'd bring them once the design is finished.
 - **Backend choices:** the stack is decided (11 Nov): React Native, Python/FastAPI, PostgreSQL. Still open: the hosting region and an email service (`Backend and database.md`, section 13).
-- **Your exercise content:** you said the literature is already written. Bring it, and it'll be mapped to the 58 exercises before anything new is written.
+- **Your exercise content:** you said the literature is already written. Bring it, and it'll be mapped to the 74 exercises before anything new is written.
 - The goal-focus and aerobic-ramp rules are now in `Plan engine.md`, section 6. The aerobic increment remains provisional for professional review.
 - Your **real questionnaire answers**, to rerun your own plan (or edit `Plan templates/test_users.json`).
 - The **open items** at the end of `Questionnaire.md`, and the open decisions in `Plan engine.md`, section 12.
 - **Your trainer:**
-  - The 58 exercises are marked `approved` from your report of their review (8 to 10 Nov).
+  - All 74 exercises are marked `approved` based on your report of trainer review (the 16 harder records were reviewed on 21 Nov 2026).
   - Still for them: the Gentle dose caps, the pregnancy, after-birth and 65+ allowlists, the harder variants, and about 46 `[CHECK]` points in the lessons.
 
 ## Sources to download
