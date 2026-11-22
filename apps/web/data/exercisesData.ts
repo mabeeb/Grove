@@ -78,3 +78,62 @@ export async function loadExerciseLibrary(): Promise<Exercise[]> {
 
   return [];
 }
+export function buildApprovedLibraryMap(exercises: Exercise[]): Record<string, Exercise> {
+  const map: Record<string, Exercise> = {};
+  for (const ex of exercises) {
+    if (ex && typeof ex.id === 'string' && ex.review === 'approved') {
+      map[ex.id] = ex;
+    }
+  }
+  return map;
+}
+
+export function validateSessionLibrary(
+  sessionItems: Array<{ id: string; dose: string }>,
+  exercises: Exercise[]
+): { ok: true; libraryMap: Record<string, Exercise>; byId: Map<string, Exercise> } | { ok: false; error: string } {
+  if (!Array.isArray(exercises) || exercises.length === 0) {
+    return {
+      ok: false,
+      error: 'Exercise library is unavailable offline. Connect once to cache your approved exercises before checking in.',
+    };
+  }
+
+  const byId = new Map<string, Exercise>();
+  const libraryMap: Record<string, Exercise> = {};
+  for (const ex of exercises) {
+    if (ex && typeof ex.id === 'string') {
+      byId.set(ex.id, ex);
+      if (ex.review === 'approved') {
+        libraryMap[ex.id] = ex;
+      }
+    }
+  }
+
+  const unapprovedIds: string[] = [];
+  const missingIds: string[] = [];
+
+  for (const item of sessionItems) {
+    const found = byId.get(item.id);
+    if (!found) {
+      missingIds.push(item.id);
+    } else if (found.review !== 'approved') {
+      unapprovedIds.push(item.id);
+    }
+  }
+
+  if (missingIds.length > 0) {
+    return {
+      ok: false,
+      error: `Cannot verify today's workout: missing exercise data for ${missingIds.join(', ')}.`,
+    };
+  }
+  if (unapprovedIds.length > 0) {
+    return {
+      ok: false,
+      error: `Workout blocked: unapproved exercise content (${unapprovedIds.join(', ')}).`,
+    };
+  }
+
+  return { ok: true, libraryMap, byId };
+}

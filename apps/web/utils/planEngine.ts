@@ -886,6 +886,47 @@ function localIsoDate(today: Date = new Date()): string {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 }
 
+const WEEKDAY_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+export function localWeekdayName(today: Date = new Date()): string {
+  return WEEKDAY_ORDER[(today.getDay() + 6) % 7];
+}
+
+export function selectTodaySession(
+  plan: PlanResult | null | undefined,
+  today: Date = new Date()
+): { status: 'session'; session: FormattedScheduleDay; weekday: string } | { status: 'rest_day'; weekday: string } | { status: 'no_session'; reason: string } {
+  if (!plan || typeof plan !== 'object') {
+    return { status: 'no_session', reason: 'No active workout plan found.' };
+  }
+  const schedule: FormattedScheduleDay[] = Array.isArray(plan.schedule)
+    ? plan.schedule
+    : Array.isArray(plan.raw?.formatted_schedule)
+      ? plan.raw.formatted_schedule
+      : [];
+
+  if (schedule.length === 0) {
+    return { status: 'no_session', reason: "Today's scheduled session is unavailable in your saved plan." };
+  }
+
+  const weekday = localWeekdayName(today);
+  const found = schedule.find((d) => d && d.weekday === weekday);
+  if (!found) {
+    return { status: 'rest_day', weekday };
+  }
+  if (!Array.isArray(found.items) || found.items.length === 0) {
+    return { status: 'no_session', reason: `Scheduled session for ${weekday} has no exercises.` };
+  }
+  return { status: 'session', session: found, weekday };
+}
+
+export function toEvaluatorPlanItems(session: Pick<FormattedScheduleDay, 'items'>): DailyPlanItem[] {
+  return session.items.map((item) => ({
+    id: item.id,
+    dose: item.dose,
+  }));
+}
+
 export async function fetchPlan(answers: UserAnswers, accessToken?: string | null): Promise<PlanResult> {
   const body: Record<string, any> = { ...answers };
   if (typeof body.focus_area === 'string') {
@@ -920,3 +961,89 @@ export async function fetchPlan(answers: UserAnswers, accessToken?: string | nul
     raw: data,
   };
 }
+export function chooseSafeReplacement(
+  candidates: Array<{ id: string; review?: string; passes_all_filters?: boolean }>,
+  currentId: string
+): { status: 'replacement'; exercise_id: string } | { status: 'none' } {
+  for (const c of candidates) {
+    if (!c || !c.id || c.id === currentId) continue;
+    if (c.review !== 'approved') continue;
+    if (c.passes_all_filters === false) continue;
+    return { status: 'replacement', exercise_id: c.id };
+  }
+  return { status: 'none' };
+}
+export type VerifiedProfileResult =
+  | { ok: true; profile: UserProfile; age: number; derivedLevel: 'g' | 'm' | 'c' }
+  | { ok: false; status: 'rest' | 'blocked'; reason: string };
+
+export function buildVerifiedUserProfile(
+  answers: UserAnswers | null | undefined,
+  today: Date = new Date()
+): VerifiedProfileResult {
+  if (!answers || typeof answers !== 'object') {
+    return {
+      ok: false,
+      status: 'blocked',
+      reason: 'Complete your safety questionnaire before we can verify safe exercise replacements.',
+    };
+  }
+  if (typeof answers.date_of_birth !== 'string' || !answers.date_of_birth.trim()) {
+    return {
+      ok: false,
+      status: 'blocked',
+      reason: 'Date of birth is required to verify age-based safety rules.',
+    };
+  }
+
+  let age: number;
+  try {
+    age = ageOn(answers.date_of_birth, today);
+  } catch (e) {
+    return {
+      ok: false,
+      status: 'blocked',
+      reason: (e as Error).message || 'Invalid date of birth.',
+    };
+  }
+
+  const gate = safetyGate(answers, age, today);
+  if (gate) {
+    return {
+      ok: false,
+      status: gate.status === 'wait_clearance' ? 'blocked' : 'blocked',
+      reason: gate.message,
+    };
+  }
+
+  if (age >= 65 && typeof answers.fall_last_year !== 'boolean') {
+    return {
+      ok: false,
+      status: 'blocked',
+      reason: 'Please complete the 65+ balance and fall-history safety question before continuing.',
+    };
+  }
+
+  if (answers.sick_today === true) {
+    return {
+      ok: false,
+      status: 'rest',
+      reason: 'You reported feeling sick today. Rest until you recover before starting a workout.',
+    };
+  }
+
+  const { missing, invalid } = validateAnswers(answers, age);
+  if (missing.length > 0 || invalid.length > 0) {
+    return {
+      ok: false,
+      status: 'blocked',
+      reason: 'Please complete all required questionnaire safety answers before starting.',
+    };
+  }
+
+  const profile = buildProfile(answers, age, today);
+  const { level } = startingLevel(answers, age);
+  return { ok: true, profile, age, derivedLevel: level };
+}
+
+export { safetyGate, validateAnswers, localIsoDate };

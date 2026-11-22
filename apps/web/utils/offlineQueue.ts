@@ -14,7 +14,14 @@ export interface QueuedCheckIn {
   planId: string;
   planItems: Array<{ id: string; dose: string }>;
   library: Record<string, any>;
-  options?: { returning_areas?: string[]; goal_areas?: string[]; require_approved?: boolean };
+  options?: {
+    returning_areas?: string[];
+    goal_areas?: string[];
+    require_approved?: boolean;
+    level?: 'g' | 'm' | 'c';
+    profile?: any;
+  };
+  adjustedWorkout?: any;
   timestamp: number;
   retryCount: number;
   status: 'pending' | 'syncing' | 'synced' | 'failed';
@@ -131,8 +138,40 @@ export async function queueCheckIn(
   planId: string,
   planItems: Array<{ id: string; dose: string }>,
   library: Record<string, any>,
-  options?: { returning_areas?: string[]; goal_areas?: string[]; require_approved?: boolean }
+  options?: {
+    returning_areas?: string[];
+    goal_areas?: string[];
+    require_approved?: boolean;
+    level?: 'g' | 'm' | 'c';
+    profile?: any;
+  },
+  adjustedWorkout?: any
 ): Promise<string> {
+  const requireApproved = options?.require_approved !== false;
+  if (requireApproved && library && typeof library === 'object') {
+    for (const [exId, ex] of Object.entries(library)) {
+      if (!ex || ex.review !== 'approved') {
+        throw new Error(`Cannot queue unapproved or unverified exercise: ${exId}`);
+      }
+    }
+    if (adjustedWorkout && Array.isArray(adjustedWorkout.items)) {
+      for (const it of adjustedWorkout.items) {
+        const libEx = library[it.id];
+        if (!libEx || libEx.review !== 'approved') {
+          throw new Error(`Cannot queue unverified workout item: ${it.id}`);
+        }
+      }
+    }
+    if (adjustedWorkout && Array.isArray(adjustedWorkout.replacedItems)) {
+      for (const rep of adjustedWorkout.replacedItems) {
+        const repEx = library[rep.toId];
+        if (!repEx || repEx.review !== 'approved') {
+          throw new Error(`Cannot queue unverified replacement exercise: ${rep.toId}`);
+        }
+      }
+    }
+  }
+
   const queue = await getQueue<QueuedCheckIn>(CHECKIN_QUEUE_KEY);
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   
@@ -143,6 +182,7 @@ export async function queueCheckIn(
     planItems,
     library,
     options,
+    adjustedWorkout,
     timestamp: Date.now(),
     retryCount: 0,
     status: 'pending',

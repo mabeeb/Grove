@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
-import { getData, saveData, STORAGE_KEYS } from '../utils/storage';
-import { PLAN_CACHE_KEY } from '../utils/planEngine';
-import { loadExerciseLibrary, Exercise } from '../data/exercisesData';
+import { getData, removeData, saveData, STORAGE_KEYS } from '../utils/storage';
+import { PLAN_CACHE_KEY, localIsoDate } from '../utils/planEngine';
+import { loadExerciseLibrary } from '../data/exercisesData';
+import { resolveWorkoutScreenSession } from '../utils/checkinHelpers';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -31,6 +32,7 @@ export default function WorkoutScreen({ navigation }: any) {
   const [sessionMinutes, setSessionMinutes] = useState<number>(20);
   const [exercises, setExercises] = useState<any[]>([]);
   const [skippedNames, setSkippedNames] = useState<string[]>([]);
+  const [replacedItems, setReplacedItems] = useState<Array<{ fromId: string; fromName: string; toId: string; toName: string }>>([]);
   const [wentLighter, setWentLighter] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [hurtsReported, setHurtsReported] = useState(false);
@@ -39,6 +41,12 @@ export default function WorkoutScreen({ navigation }: any) {
     let active = true;
 
     async function loadSession() {
+      const todayIso = localIsoDate();
+      const weekday = todayWeekday();
+      const checkinSession =
+        navigation?.getState?.()?.routes?.find((r: any) => r.name === 'Workout')?.params?.checkinWorkout ||
+        (await getData('@workout_app_checkin_session'));
+
       const [cachedPlan, checkin, library, answers] = await Promise.all([
         getData(PLAN_CACHE_KEY),
         getData('@workout_app_last_checkin'),
@@ -49,56 +57,26 @@ export default function WorkoutScreen({ navigation }: any) {
       if (!active) return;
       setMostlySitting(Boolean(answers?.mostly_sitting));
 
-      const libMap = new Map<string, Exercise>(library.map((ex) => [ex.id, ex]));
-      const painAreas: string[] = Array.isArray(checkin?.pain_areas) ? checkin.pain_areas : [];
-      const lighter = Boolean(checkin?.went_lighter);
-      setWentLighter(lighter);
+      const resolved = resolveWorkoutScreenSession({
+        todayIso,
+        todayWeekday: weekday,
+        checkinSession,
+        cachedPlan,
+        lastCheckin: checkin,
+        library,
+      });
 
-      // planEngine.ts saves the API's formatted_schedule as `schedule` (the raw reply is kept in `raw`).
-      const schedule: any[] = cachedPlan?.schedule || cachedPlan?.raw?.formatted_schedule || [];
-      const todaySession = schedule.find((d: any) => d.weekday === todayWeekday());
-      if (schedule.length > 0 && !todaySession) {
-        // Not a training day: never fall back to another day's session (no two sessions in one day).
-        setRestDay(true);
+      setRestDay(resolved.restDay);
+      if (resolved.restDay) {
+        const schedule: any[] = cachedPlan?.schedule || cachedPlan?.raw?.formatted_schedule || [];
         setNextSession(nextSessionAfterToday(schedule));
       }
-      if (todaySession) {
-        setSessionTitle(`${todaySession.weekday}: ${todaySession.name}`);
-        setSessionMinutes(todaySession.minutes || 20);
-
-        const activeItems: any[] = [];
-        const skipped: string[] = [];
-
-        for (const item of todaySession.items || []) {
-          const meta = libMap.get(item.id);
-          const loadedAreas = meta
-            ? [...(meta.primary || []), ...Object.keys(meta.secondary || {})]
-            : [];
-
-          const hitsPain = painAreas.some((area) => loadedAreas.includes(area));
-          if (hitsPain) {
-            skipped.push(item.name);
-            continue;
-          }
-
-          let doseDisplay = item.dose_text || '';
-          if (lighter && doseDisplay) {
-            // Reduce multi-set doses (e.g. "2 × 8" -> "1 × 8 (lighter)")
-            doseDisplay = doseDisplay.replace(/^([2-9])\s*×/, '1 ×') + ' (lighter)';
-          }
-
-          activeItems.push({
-            id: item.id,
-            name: item.name,
-            dose: doseDisplay,
-            caution: item.cautions?.[0] || meta?.cautions?.[0] || '',
-          });
-        }
-
-        setExercises(activeItems);
-        setSkippedNames(skipped);
-      }
-
+      setSessionTitle(resolved.sessionTitle);
+      setSessionMinutes(resolved.sessionMinutes);
+      setWentLighter(resolved.wentLighter);
+      setSkippedNames(resolved.skippedNames);
+      setReplacedItems(resolved.replacedItems);
+      setExercises(resolved.exercises);
       setLoading(false);
     }
 
@@ -110,13 +88,14 @@ export default function WorkoutScreen({ navigation }: any) {
 
   const handleFinish = async () => {
     const log = {
-      date: new Date().toISOString().split('T')[0],
+      date: localIsoDate(),
       session: sessionTitle,
       finished_at: new Date().toISOString(),
       ended_early: hurtsReported,
       went_lighter: wentLighter,
     };
     await saveData('@workout_app_last_log', log);
+    await removeData('@workout_app_checkin_session');
     setCompleted(true);
   };
 
@@ -168,6 +147,15 @@ export default function WorkoutScreen({ navigation }: any) {
       <Text style={styles.subtitle}>
         Estimated {sessionMinutes} mins {wentLighter ? '• Lighter pace active today' : ''}
       </Text>
+
+      {replacedItems.length > 0 && (
+        <View style={styles.replacedBox}>
+          <Text style={styles.replacedText}>
+            Safely replaced today:{' '}
+            {replacedItems.map((r) => `${r.fromName} → ${r.toName}`).join(', ')}
+          </Text>
+        </View>
+      )}
 
       {skippedNames.length > 0 && (
         <View style={styles.skipBox}>
@@ -221,6 +209,8 @@ const styles = StyleSheet.create({
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: '#ffffff' },
   title: { fontSize: 24, fontWeight: 'bold', marginBottom: 5 },
   subtitle: { fontSize: 14, color: '#666666', marginBottom: 20 },
+  replacedBox: { backgroundColor: '#e6f4ea', padding: 12, borderRadius: 8, marginBottom: 12 },
+  replacedText: { color: '#137333', fontSize: 13, fontWeight: '600' },
   skipBox: { backgroundColor: '#fdf2f2', padding: 12, borderRadius: 8, marginBottom: 15 },
   skipText: { color: '#c93b2b', fontSize: 13, fontWeight: '600' },
   successTitle: { fontSize: 28, fontWeight: 'bold', color: '#006400', marginBottom: 10, textAlign: 'center' },
