@@ -1,6 +1,6 @@
 # Workout App: Overview for a New Agent
 
-Updated 21 Nov 2026. Read this first, then `AI_HANDOFF.txt` (a one-page summary) and `Start here.md` (the file map and open questions). Where this file and an older document disagree, the newest dated decision wins. The decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`.
+Updated 21 Nov 2026; current code/status is `dev` at `ac5188f`. Read this first, then `AI_HANDOFF.txt` (a one-page summary) and `Start here.md` (the file map and open questions). Where this file and an older document disagree, the newest dated decision wins. The decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`.
 
 **Links:**
 - **Repository** (private): https://github.com/mabeeb/workout-app
@@ -20,7 +20,14 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
   - **It treats a skipped or declined safety answer as unknown, never as "No".**
   - Sessions may run up to 5 minutes over the chosen time to preserve exercises; the app tells the person the estimated duration.
 - **Version 1 is free,** with no payments. AI-made plans wait for version 2; V1 is rule-based.
-- **Status:** the Python engine and API are working locally, with an Expo app UI and passing tests. This is still a development prototype, not a production service. The owner reports trainer review on 21 Nov and qualified-doctor review on 17 Nov for the listed exercise/training and clinical rules; reviewer names and signed records were not supplied. Legal approval, implementation, and real-world validation remain open.
+- **Status:** as of 21 Nov 2026, branch `dev` is at commit `ac5188f` (pushed to GitHub). The Python plan engine and FastAPI API run locally; the Expo app has a working UI and local storage, and the test suites pass. This remains a development prototype, not a production service. The owner reports trainer review on 21 Nov and qualified-doctor review on 17 Nov for the scoped exercise/training and clinical rules; reviewer names and signed records were not supplied. Legal approval, full app integration, and real-world validation remain open.
+
+### Current implementation snapshot
+
+- **Working locally:** API-backed weekly plan generation; release-mode serving of the approved exercise bundle and reviewed focus workouts; Python plan and decision-model tests; the Expo app UI; and local storage/offline queue infrastructure.
+- **Reviewed content reported by the owner:** 74 approved exercise records, 24 weekly templates for 2–5 days, and focus workouts for Core, Glutes, Legs, Arms, and Upper body. Approval metadata records the reported reviews; it is not independent verification or proof of clinical effectiveness.
+- **Not yet end-to-end:** the app's offline check-in evaluation and safe replacement flow; TypeScript/Python rule parity; a network setup that lets a phone reach the API; production accounts/database and server-backed sync; and several specified product areas such as points, leaderboard, community moderation, and trainer tools.
+- **Do not treat every feature below as shipped.** Sections 3 and 4 describe the V1 product rules and architecture; section 5 separates implemented work from open integration and release gates.
 
 ## 2. How the owner works, and the rules for any AI helper
 
@@ -36,6 +43,8 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 - **Flag, don't guess,** anything about exercise safety (for the trainer) or law (for the legal review).
 
 ## 3. What the app does (V1 functionality)
+
+This section describes the intended V1 behavior. Some items are implemented in the reference Python engine, API, or prototype UI, while others remain specifications or incomplete app flows; use sections 4–7 for the current implementation status.
 
 ### 3.1 Onboarding questionnaire
 
@@ -148,14 +157,14 @@ The spec is `Community (12 Nov 2026).md`.
 
 - **The app:** **React Native with Expo (TypeScript)**, for phone and web. It has local storage and an offline queue, but the mobile/offline engine is not at parity with Python yet.
 - **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. The local launcher binds the API to `127.0.0.1`, so other devices cannot reach it over Wi-Fi.
-- **The plan engine:** the Python engine is the reference and the API uses it. The TypeScript copy is behind the Python rules; plan generation uses the API, but the check-in screen currently passes an empty exercise library to its local rules.
-- **Latest synthetic model test:** 400 people; 360 plans, 20 time-fit reviews, 18 doctor gates and 2 clearance gates. It reported no crashes, unsafe exercises, time overruns or unexplained coverage gaps.
+- **The plan engine:** the Python engine is the reference and the API uses it for plan generation. The TypeScript copy is behind the Python rules. The local check-in path is not integrated: its evaluator is unused, the handlers queue empty plan items and an empty library, and the screen attempts to read `plan.q` instead of the API's formatted schedule. The offline queue and cached content loader exist, but they are not yet wired into a safe, evaluated workout start.
+- **Latest synthetic model test:** 400 synthetic people; 360 plans, 20 time-fit reviews, 18 doctor gates, and 2 clearance gates. It reported no crashes, disallowed exercises, time overruns, or unexplained coverage gaps. This is software-rule testing, not clinical or real-world validation.
 
 | Folder | What it is |
 | --- | --- |
 | `Plan templates/` | `templates.json`, `plan_picker.py`, `template_tools.py`, test users, tests and reports: the reference engine |
 | `Decision Model/` | `daily_adjustments.py`, `weekly_progression.py`, tests, and the 400-person model test report |
-| `Exercise library/` | `exercises.json` (58), `library_tools.py` (filters: `mode_for`) |
+| `Exercise library/` | `exercises.json` (74 approved exercises), `library_tools.py` (filters: `mode_for`) |
 | `Design source/screens/` | All 194 screens as HTML, plus `canvas.json`; generator scripts in `Design source/tools/` |
 | `apps/api/` | FastAPI backend using the Python plan engine and exercise library |
 | `apps/web/` | Expo React Native app UI and local storage/check-in code |
@@ -187,26 +196,33 @@ The spec is `Community (12 Nov 2026).md`.
   - Removed the unused `passlib` dependency (it fails with bcrypt 5; password sign-in is not implemented).
   - Removed check-in body status and energy from the sync audit log; added a development-secret warning.
   - Latest checks: 164 plan-template tests, 74 decision-model tests, 189 app tests and a clean TypeScript check.
-- **Open app limitations:** check-in currently passes an empty library to the offline rules; the API binds only to loopback, so phones on the network cannot connect. The TypeScript engine is behind the current Python rules.
-- **Git and GitHub** are set up; work is on branch `dev`.
+- **Latest 21 Nov update (commit `ac5188f` on `dev`):**
+  - Recorded the owner's report that the trainer reviewed the exercise and training content on 21 Nov and a qualified doctor reviewed the specified clinical rules on 17 Nov. Reviewer names and signed records were not supplied; these reports are not independent verification.
+  - Marked the 74 exercise records, including 16 harder additions, as approved and updated related review metadata. Release-mode content remains gated by approval status.
+  - Regenerated the library, template, plan-picker, and synthetic model reports. The library check found 0 tag problems; the template report found 0 template problems, while its swap tests still find 4 Gentle knee-injury thigh-coverage gaps. The 400-person model report recorded 360 plans and no reported crash, exercise-safety, time, or unexplained-coverage failures.
+  - Updated progression/reporting details and API/startup documentation. The server audit log no longer records check-in body status or energy.
+- **Current app limitations:** local check-in rules are not called from the screen, and check-in queue entries receive empty plan/library data. The check-in modal code is behind an earlier return. The API binds only to loopback, so a phone on Wi-Fi cannot reach it. The TypeScript engine is behind the Python reference.
+- **Git and GitHub:** the work is on `dev`; latest commit `ac5188f` is pushed to `origin/dev`.
 - **Start the API locally:** `.\.venv314\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (set `$env:WORKOUT_APP_DRAFTS = "1"` for local draft testing). This loopback address is for local development only.
 
 ## 6. Next steps, in order
 
 Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026).md`** (Part E), after reconciling its date-specific status with the current code:
 
-1. **Resolve the check-in limitation:** supply the exercise library to the app's local check-in rules and test safe offline substitutions.
+1. **Resolve the check-in limitation:** supply the approved exercise library and today's actual scheduled session to local evaluation; apply only safe, approved adjustments; block safely when inputs or cache are missing; test online and offline behavior.
 2. **Make the API reachable to a phone:** choose a safe local-network/deployment setup; do not expose the development server directly to the internet.
-3. **Keep the TypeScript engine in parity** with the Python engine and test both against the same cases.
-4. **Legal approvals:** teen consent, health-data processing, and other jurisdiction-specific requirements. Trainer and qualified-doctor reviews of the listed rules are reported complete by the owner; see the scope and limitations at the top of `Plan engine.md`.
-5. **Implementation and product work:** trainer profiles, flexible-option screens, offline parity, and 1-day plans (designed, but not implemented).
-6. **Before production:** configure `WORKOUT_APP_SECRET_KEY`, review and update the pinned `python-jose` and `python-multipart` versions, and complete security/privacy review.
-7. **Later backend work:** PostgreSQL migrations, accounts, offline sync and weekly points (max 117) per `Backend and database.md`.
+3. **Review and verify pregnancy-question routing and the 65+ opt-in** across questionnaire, API, and plan generation; missing or declined safety answers must remain fail-closed.
+4. **Keep the TypeScript engine in parity** with the Python engine and test both against the same cases.
+5. **Implement remaining product flows:** trainer profiles, flexible-option screens, 1-day plans, and the specified points, leaderboard, lessons, community, and admin services where not yet integrated.
+6. **Complete legal/privacy and release gates:** teen consent, health-data processing, jurisdiction-specific requirements, and security/privacy review. Owner-reported trainer/doctor reviews do not replace these gates.
+7. **Before production:** configure `WORKOUT_APP_SECRET_KEY` and review/update the pinned `python-jose` and `python-multipart` versions.
+8. **Later backend work:** PostgreSQL migrations, production accounts, reliable offline sync, and weekly points (max 117) per `Backend and database.md`.
 
 ## 7. Gates and open questions
 
 - **Reported professional reviews (per the owner):** the trainer approved the exercise/training rules, doses, substitutions, draft moves and focus workouts on 21 Nov 2026; a qualified doctor reviewed the pregnancy/postpartum and older-adult restrictions, red-flag/check-in guidance, and progression/dose limits on 17 Nov 2026. Reviewer names and signed records were not supplied. This is not independent verification or real-world validation.
-- **Still open after review:** the 1-day plans are not implemented; add beginner moves to reduce library gaps; replace/rename "Bottle side raise" and reword the "books or water bottles" cautions before release.
+- **Still open after review:** the 1-day plans are not implemented; the library has thin areas and the Gentle knee swap tests still lack thigh coverage. The approved exercise library/templates now use "Backpack side raise", but the older written-content entry still says "Bottle side raise" and includes books/water-bottle wording; align that user-facing content with the V1 equipment list before release.
+- **Pregnancy routing remains an implementation/review gate:** the questionnaire currently routes those questions by gender. Verify this cannot miss someone who may be pregnant; do not treat a skipped or declined answer as "No." See `Questionnaire.md` and `Plan engine.md`.
 - **The legal review** (Nigeria Data Protection Act): teen accounts and the consent checkbox, date of birth and health data, the community rules, self-declared age, and where the servers are.
 - **The owner** must confirm: the trimming order, and the easier-week rhythm (every 4th week on a step).
 - **Housekeeping:** the screens download (zip and PDF) isn't kept in the project. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
