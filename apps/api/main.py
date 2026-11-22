@@ -94,12 +94,31 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# Enable CORS - restrict to allowed origins in production
-ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081,http://localhost:19006,exp://localhost:19000").split(",")
+# Enable CORS - restrict to explicit local/configured origins (never "*")
+DEFAULT_ALLOWED_ORIGINS = [
+    "http://localhost:8081",
+    "http://127.0.0.1:8081",
+    "http://localhost:19006",
+    "exp://localhost:19000",
+]
+
+
+def _parse_allowed_origins(raw: str | None) -> list[str]:
+    if not raw or not raw.strip():
+        return list(DEFAULT_ALLOWED_ORIGINS)
+    origins: list[str] = []
+    for item in raw.split(","):
+        cleaned = item.strip().rstrip("/")
+        if cleaned and cleaned != "*" and cleaned not in origins:
+            origins.append(cleaned)
+    return origins or list(DEFAULT_ALLOWED_ORIGINS)
+
+
+ALLOWED_ORIGINS = _parse_allowed_origins(os.environ.get("ALLOWED_ORIGINS"))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )

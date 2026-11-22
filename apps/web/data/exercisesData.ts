@@ -1,6 +1,5 @@
 import { getData, saveData } from '../utils/storage';
-
-const API_BASE = 'http://127.0.0.1:8000';
+import { API_BASE_URL } from '../utils/planEngine';
 const BUNDLE_CACHE_KEY = '@workout_app_content_bundle';
 
 export interface Exercise {
@@ -59,7 +58,7 @@ function normalizeExercise(raw: any): Exercise {
 
 export async function loadExerciseLibrary(): Promise<Exercise[]> {
   try {
-    const response = await fetch(`${API_BASE}/v1/content/bundle`);
+    const response = await fetch(`${API_BASE_URL}/v1/content/bundle`);
     if (response.ok) {
       const bundle = await response.json();
       if (Array.isArray(bundle.exercises) && bundle.exercises.length > 0) {

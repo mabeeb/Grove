@@ -156,7 +156,7 @@ The spec is `Community (12 Nov 2026).md`.
 ## 4. Technology and structure
 
 - **The app:** **React Native with Expo (TypeScript)**, for phone and web. It has local storage and an offline queue, but the mobile/offline engine is not at parity with Python yet.
-- **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. The local launcher binds the API to `127.0.0.1`, so other devices cannot reach it over Wi-Fi.
+- **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. Normal `Start-WorkoutApp.ps1` is loopback-only (`127.0.0.1`); `Start-WorkoutApp.ps1 -Lan` adds development-only local-Wi-Fi access (never public internet) when phone and laptop are on the same Wi-Fi, with an additive `LocalSubnet` Windows Firewall rule for port `8000` and unchanged offline cache behavior.
 - **The plan engine:** the Python engine is the reference and the API uses it for plan generation. The TypeScript copy is behind the Python rules. The local check-in path is not integrated: its evaluator is unused, the handlers queue empty plan items and an empty library, and the screen attempts to read `plan.q` instead of the API's formatted schedule. The offline queue and cached content loader exist, but they are not yet wired into a safe, evaluated workout start.
 - **Latest synthetic model test:** 400 synthetic people; 360 plans, 20 time-fit reviews, 18 doctor gates, and 2 clearance gates. It reported no crashes, disallowed exercises, time overruns, or unexplained coverage gaps. This is software-rule testing, not clinical or real-world validation.
 

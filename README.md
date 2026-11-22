@@ -4,7 +4,7 @@ A home-first workout app for Nigeria, for phone and laptop. It builds a safe wee
 
 **Status (21 Nov 2026):**
 - The Expo app has a working local UI, and the FastAPI server uses the Python plan engine and exercise library. This is still a development prototype, not a production service.
-- The API launcher binds to `127.0.0.1`, so other devices (including a phone on the same Wi-Fi) cannot reach it yet. The check-in screen also passes an empty exercise library to its local check-in rules; offline substitutions are not ready.
+- By default, `Start-WorkoutApp.ps1` binds the API to `127.0.0.1` (loopback-only). Passing `Start-WorkoutApp.ps1 -Lan` enables development-only local-Wi-Fi access (without exposing the API to the public internet) and sets `EXPO_PUBLIC_API_URL` so both the exercise bundle and plan/check-in requests reach the LAN API while preserving offline cache fallback.
 - The latest checks reported 164 plan-template tests, 74 decision-model tests and 189 app tests passing, with a clean TypeScript check. In the 400-person synthetic model test, 360 plans were built with no crashes, unsafe exercises, time overruns or unexplained coverage gaps.
 - The owner reports trainer review of exercises and training rules (21 Nov) and qualified-doctor review of the listed clinical rules (17 Nov). Reviewer names and signed records were not supplied; these reports are not independent verification or proof of real-world safety/effectiveness. Legal review and production readiness remain open. See `Plan engine.md`.
 
@@ -17,6 +17,14 @@ Run this once from the project root in PowerShell:
 ```
 
 The launcher creates the Python 3.14 environment and installs missing dependencies if needed, starts the API and Expo web app in separate terminals, reuses them if they are already responding, and opens `http://localhost:8081/`. Keep the two server terminals open while using the app.
+
+### Local Wi-Fi testing (`-Lan`, development-only)
+
+- Normal `.\Start-WorkoutApp.ps1` is **loopback-only** (`127.0.0.1:8000` and `localhost:8081`).
+- Run `.\Start-WorkoutApp.ps1 -Lan` to enable **local-Wi-Fi access** for a phone on the same Wi-Fi network. This is **development-only**; the API is never exposed to the public internet or router port forwarding.
+- Keep your phone and Windows laptop on the same Wi-Fi network.
+- Windows Defender Firewall may block inbound LAN connections to port `8000`. Run `.\Start-WorkoutApp.ps1 -Lan -EnsureFirewall` in an elevated PowerShell (or run the printed `New-NetFirewallRule` command) to add an additive `LocalSubnet`-only rule for TCP port `8000`.
+- Offline exercise-bundle caching and local safety fallbacks remain active; `-Lan` adds local-network connectivity only.
 
 The API starts without auto-reload, which is lightest on the laptop: after changing API code, press Ctrl+C in its terminal and run the launcher again. To have it restart itself on save, run `.\Start-WorkoutApp.ps1 -Reload` (it watches only `apps\api`, `Plan templates` and `Exercise library`). The web app builds with 2 workers to keep memory down, and the launcher warns if less than 1.5 GB of memory is free.
 
