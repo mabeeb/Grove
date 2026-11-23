@@ -15,6 +15,8 @@ import WorkoutScreen from './screens/WorkoutScreen';
 import LibraryScreen from './screens/LibraryScreen';
 import ExerciseDetailScreen from './screens/ExerciseDetailScreen';
 import FocusWorkoutScreen from './screens/FocusWorkoutScreen';
+import CommitScreen from './screens/CommitScreen';
+import { StreakCard } from './components/StreakCard';
 import { UserProvider, useUser } from './utils/UserContext';
 import type { UserAnswers } from './utils/planEngine';
 
@@ -38,13 +40,13 @@ function HomeScreen({ navigation }: any) {
     await regeneratePlan(updated);
   };
 
-  // Reload on focus
+  // Refresh the streak each time Home comes back into view (after a workout or a check-in).
+  const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', () => {
-      // Data is already in context, but we can refresh if needed
-    });
+    const unsubscribe = navigation.addListener('focus', () => setRefreshKey((k) => k + 1));
     return unsubscribe;
   }, [navigation]);
+  const trainingDays = (planResult?.schedule || []).map((d: any) => d.weekday);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -53,6 +55,8 @@ function HomeScreen({ navigation }: any) {
       {loading ? (
         <ActivityIndicator size="large" color="#006400" style={{ marginTop: 80 }} />
       ) : planResult && planResult.status === 'plan' ? (
+        <>
+        <StreakCard name={answers?.nickname} trainingDays={trainingDays} refreshKey={refreshKey} />
         <View style={styles.planCard}>
           <Text style={styles.welcome}>Welcome back, {answers?.nickname || 'Friend'}!</Text>
           <Text style={styles.planHeader}>Your Personalized Weekly Plan</Text>
@@ -62,7 +66,7 @@ function HomeScreen({ navigation }: any) {
               <Text style={styles.badgeText}>{planResult.family}</Text>
             </View>
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>{planResult.level} Level</Text>
+              <Text style={styles.badgeText}>{({ g: 'Gentle', m: 'Moderate', c: 'Challenging' } as Record<string, string>)[String(planResult.level)] || planResult.level} level</Text>
             </View>
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{planResult.days} Days / wk</Text>
@@ -124,6 +128,7 @@ function HomeScreen({ navigation }: any) {
             <Text style={styles.retakeButtonText}>Retake Questionnaire</Text>
           </TouchableOpacity>
         </View>
+        </>
       ) : planResult && planResult.status === 'focus_unavailable' ? (
         <View style={styles.planCard}>
           <Text style={styles.welcome}>Hello, {answers?.nickname || 'Friend'}</Text>
@@ -220,13 +225,15 @@ export default function App() {
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Home">
         <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Today' }} />
-        <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ title: 'About You' }} />
+        {/* The guided screens draw their own top bar (back arrow and progress), so no header. */}
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ title: 'About You', headerShown: false }} />
         <Stack.Screen name="TeenConsent" component={TeenConsentScreen} options={{ title: 'Parent/Guardian Consent' }} />
-        <Stack.Screen name="HealthCheck" component={HealthCheckScreen} options={{ title: 'Health Check' }} />
-        <Stack.Screen name="StartingPoint" component={StartingPointScreen} options={{ title: 'Starting Point' }} />
-        <Stack.Screen name="YourGoal" component={YourGoalScreen} options={{ title: 'Your Goal' }} />
-        <Stack.Screen name="WhereAndWhen" component={WhereAndWhenScreen} options={{ title: 'Where & When' }} />
-        <Stack.Screen name="DailyHabits" component={DailyHabitsScreen} options={{ title: 'Daily Habits' }} />
+        <Stack.Screen name="HealthCheck" component={HealthCheckScreen} options={{ title: 'Health Check', headerShown: false }} />
+        <Stack.Screen name="StartingPoint" component={StartingPointScreen} options={{ title: 'Starting Point', headerShown: false }} />
+        <Stack.Screen name="YourGoal" component={YourGoalScreen} options={{ title: 'Your Goal', headerShown: false }} />
+        <Stack.Screen name="WhereAndWhen" component={WhereAndWhenScreen} options={{ title: 'Where & When', headerShown: false }} />
+        <Stack.Screen name="DailyHabits" component={DailyHabitsScreen} options={{ title: 'Daily Habits', headerShown: false }} />
+        <Stack.Screen name="Commit" component={CommitScreen} options={{ title: 'Your Plan', headerShown: false }} />
         <Stack.Screen name="Checkin" component={CheckinScreen} options={{ title: 'Daily Check-in' }} />
         <Stack.Screen name="Workout" component={WorkoutScreen} options={{ title: 'Workout Session' }} />
         <Stack.Screen name="Library" component={LibraryScreen} options={{ title: 'Exercise Library' }} />

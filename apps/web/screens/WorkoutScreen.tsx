@@ -4,6 +4,7 @@ import { getData, removeData, saveData, STORAGE_KEYS } from '../utils/storage';
 import { PLAN_CACHE_KEY, localIsoDate } from '../utils/planEngine';
 import { loadExerciseLibrary } from '../data/exercisesData';
 import { resolveWorkoutScreenSession } from '../utils/checkinHelpers';
+import { recordWorkoutDone } from '../utils/streaks';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -95,6 +96,8 @@ export default function WorkoutScreen({ navigation }: any) {
       went_lighter: wentLighter,
     };
     await saveData('@workout_app_last_log', log);
+    // Streaks: a finished session counts, lighter or shorter ones included.
+    await recordWorkoutDone(log.date).catch(() => {});
     await removeData('@workout_app_checkin_session');
     setCompleted(true);
   };

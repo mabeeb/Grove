@@ -14,6 +14,7 @@ import {
 } from '../utils/planEngine';
 import { Exercise, buildApprovedLibraryMap, loadExerciseLibrary, validateSessionLibrary } from '../data/exercisesData';
 import { useUser } from '../utils/UserContext';
+import { recordProtectedDay } from '../utils/streaks';
 
 import {
   BodyChoice,
@@ -180,6 +181,8 @@ export default function CheckinScreen({ navigation }: any) {
     setStatusMessage(null);
 
     if (bodyStatus === 'unwell') {
+      // A rest day for health never breaks a streak.
+      await recordProtectedDay().catch(() => {});
       Alert.alert('Rest Today', 'When you have a fever or feel unwell, skip exercise until you recover.', [
         { text: 'OK', onPress: () => navigation.navigate('Home') },
       ]);
@@ -228,10 +231,12 @@ export default function CheckinScreen({ navigation }: any) {
       });
 
       if (evalResult.status === 'rest_recommended') {
+        await recordProtectedDay().catch(() => {});
         setStatusMessage('Rest is recommended today before starting a workout.');
         return;
       }
       if (evalResult.status === 'safety_stop') {
+        await recordProtectedDay().catch(() => {});
         setStatusMessage(
           evalResult.seek_medical_help
             ? 'Stop exercising today and seek medical advice.'

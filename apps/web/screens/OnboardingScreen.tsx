@@ -1,36 +1,40 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, Platform, Alert } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
+import { Button, Chip, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
+import { Avatar, AvatarLook, DEFAULT_LOOK, HAIR_STYLES, SKIN_TONES } from '../components/Avatar';
+import { type, useTokens } from '../theme';
 
 const MONTHS = [
-  { val: '01', label: 'Jan' },
-  { val: '02', label: 'Feb' },
-  { val: '03', label: 'Mar' },
-  { val: '04', label: 'Apr' },
-  { val: '05', label: 'May' },
-  { val: '06', label: 'Jun' },
-  { val: '07', label: 'Jul' },
-  { val: '08', label: 'Aug' },
-  { val: '09', label: 'Sep' },
-  { val: '10', label: 'Oct' },
-  { val: '11', label: 'Nov' },
-  { val: '12', label: 'Dec' },
+  { val: '01', label: 'Jan' }, { val: '02', label: 'Feb' }, { val: '03', label: 'Mar' }, { val: '04', label: 'Apr' },
+  { val: '05', label: 'May' }, { val: '06', label: 'Jun' }, { val: '07', label: 'Jul' }, { val: '08', label: 'Aug' },
+  { val: '09', label: 'Sep' }, { val: '10', label: 'Oct' }, { val: '11', label: 'Nov' }, { val: '12', label: 'Dec' },
 ];
 
 function calculateAge(dob: string): number {
   const [y, m, d] = dob.split('-').map(Number);
   const today = new Date();
-  const birthDate = new Date(Date.UTC(y, m - 1, d));
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
-  }
+  let age = today.getFullYear() - y;
+  const monthDiff = today.getMonth() + 1 - m;
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) age--;
   return age;
 }
 
+function isValidCalendarDate(iso: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+const STEPS = ['welcome', 'name', 'avatar', 'dob', 'gender'] as const;
+
 export default function OnboardingScreen({ navigation }: any) {
+  const t = useTokens();
+  const { reaction, react, clear } = useReaction();
+  const [step, setStep] = useState(0);
   const [nickname, setNickname] = useState('');
+  const [look, setLook] = useState<AvatarLook>(DEFAULT_LOOK);
   // Date of birth starts empty: a pre-filled date would quietly set someone's age
   // (it decides the under-13, teen and 65+ rules), so the person must enter their own.
   const [dob, setDob] = useState('');
@@ -40,166 +44,146 @@ export default function OnboardingScreen({ navigation }: any) {
   const [gender, setGender] = useState('');
   const [error, setError] = useState('');
 
-  const getSelectedIsoDate = () => {
-    if (Platform.OS === 'web') return dob;
-    return `${year}-${month}-${day.padStart(2, '0')}`;
-  };
+  const go = (n: number) => { clear(); setError(''); setStep(n); };
+  const next = () => go(step + 1);
+  const back = () => (step > 0 ? go(step - 1) : navigation.canGoBack() ? navigation.goBack() : undefined);
+  const name = nickname.trim();
 
-  const isValidCalendarDate = (iso: string) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
-    const [y, m, d] = iso.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
-  };
+  const getSelectedIsoDate = () => (Platform.OS === 'web' ? dob : `${year}-${month}-${day.padStart(2, '0')}`);
 
-  const handleNext = async () => {
+  const checkDob = () => {
     const finalDob = getSelectedIsoDate();
     if (!isValidCalendarDate(finalDob)) {
       setError('Please enter your full date of birth: day, month and year.');
       return;
     }
-    if (!gender) {
-      setError('Please select a gender option.');
+    if (calculateAge(finalDob) < 13) {
+      setError("This app is for ages 13 and over. We can't make an account or a personal plan for anyone under 13. Entered the wrong date? Change it above.");
+      react('This app is for ages 13 and over.', 'serious', undefined, 60000);
       return;
     }
-
-    const age = calculateAge(finalDob);
-    if (age < 13) {
-      setError('This app is for ages 13 and over. We can\'t make an account or a personal plan for anyone under 13. Entered the wrong date? Go back and change it.');
-      return;
-    }
-
-    setError('');
-
-    const existing = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
-    const answers = {
-      ...existing,
-      nickname: nickname.trim(),
-      date_of_birth: finalDob,
-      gender,
-    };
-    await saveData(STORAGE_KEYS.USER_ANSWERS, answers);
-
-    // Navigate to TeenConsentScreen for ages 13-17
-    if (age >= 13 && age < 18) {
-      navigation.navigate('TeenConsent');
-    } else {
-      navigation.navigate('HealthCheck');
-    }
+    react('Got it.', 'nod', next, 900);
   };
 
+  const finish = async (chosenGender: string) => {
+    const finalDob = getSelectedIsoDate();
+    const age = calculateAge(finalDob);
+    const existing = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
+    await saveData(STORAGE_KEYS.USER_ANSWERS, { ...existing, nickname: name, date_of_birth: finalDob, gender: chosenGender });
+    await saveData(STORAGE_KEYS.AVATAR, look);
+    // Ages 13 to 17 see the parent or guardian consent screen first.
+    navigation.navigate(age < 18 ? 'TeenConsent' : 'HealthCheck');
+  };
+
+  const id = STEPS[step];
   const todayIso = new Date().toISOString().slice(0, 10);
+  const common = { section: SECTIONS[0], sectionIndex: 0, step, steps: STEPS.length, reaction, onBack: step > 0 ? back : undefined };
 
-  return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>About you</Text>
+  if (id === 'welcome') {
+    return (
+      <GuidedScreen {...common} big mood="cheer"
+        say="Hi! I'm Ayo. I'll ask a few questions and build a plan that's safe for you and fits your home."
+        footer={<Button label="Let's start" onPress={next} />}>
+        <Hint>Takes about 4 minutes. Your health answers stay on your phone.</Hint>
+      </GuidedScreen>
+    );
+  }
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+  if (id === 'name') {
+    return (
+      <GuidedScreen {...common} say="What should I call you?" sub="A name or nickname. Only you see it."
+        footer={<Button label="Next" onPress={() => react(name ? `Nice to meet you, ${name}!` : 'Nice to meet you!', 'hop', next, 1200)} />}>
+        <TextInput
+          style={[styles.input, { borderColor: t.lineStrong, color: t.text, backgroundColor: t.surface }]}
+          value={nickname}
+          onChangeText={setNickname}
+          placeholder="Name or nickname (optional)"
+          placeholderTextColor={t.text3}
+          autoComplete="nickname"
+          accessibilityLabel="Name or nickname"
+          returnKeyType="next"
+        />
+        <Hint>You can change it later.</Hint>
+      </GuidedScreen>
+    );
+  }
 
-      <Text style={styles.label}>What should we call you? (optional)</Text>
-      <TextInput
-        style={styles.input}
-        value={nickname}
-        onChangeText={setNickname}
-        placeholder="Nickname"
-      />
+  if (id === 'avatar') {
+    return (
+      <GuidedScreen {...common} say="Let's make your avatar. It cheers you on and shows your streak."
+        sub="It never changes body shape. It earns outfits instead."
+        footer={<>
+          <Button label="This is me" onPress={() => react('Looking good!', 'hop', next, 1000)} />
+          <Button label="Skip for now" ghost onPress={next} />
+        </>}>
+        <View style={{ alignItems: 'center' }}><Avatar look={look} size={140} /></View>
+        <Text style={[type.label, { color: t.text3 }]}>Skin tone</Text>
+        <View style={styles.row}>
+          {SKIN_TONES.map((c, i) => (
+            <Pressable key={c} onPress={() => setLook({ ...look, tone: i })} accessibilityRole="button"
+              accessibilityLabel={`Skin tone ${i + 1}`} accessibilityState={{ selected: look.tone === i }}
+              style={[styles.swatch, { backgroundColor: c, borderColor: look.tone === i ? t.primary : 'transparent' }]} />
+          ))}
+        </View>
+        <Text style={[type.label, { color: t.text3 }]}>Hair</Text>
+        <View style={styles.row}>
+          {HAIR_STYLES.map((h) => (
+            <Chip key={h.id} label={h.label} selected={look.hair === h.id} onPress={() => setLook({ ...look, hair: h.id })} />
+          ))}
+        </View>
+      </GuidedScreen>
+    );
+  }
 
-      <Text style={styles.label}>What's your date of birth?</Text>
-      {Platform.OS === 'web' ? (
-        <View style={styles.webDateWrapper}>
+  if (id === 'dob') {
+    return (
+      <GuidedScreen {...common} say="What's your date of birth?" sub="It sets the right rules for your age. It stays private."
+        footer={<Button label="Next" onPress={checkDob} />}>
+        {Platform.OS === 'web' ? (
           <input
             type="date"
             value={dob}
             max={todayIso}
             min="1920-01-01"
-            onChange={(e) => setDob(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '12px',
-              fontSize: '16px',
-              borderRadius: '8px',
-              border: '1px solid #cccccc',
-              backgroundColor: '#ffffff',
-              color: '#000000',
-              fontFamily: 'inherit',
-              boxSizing: 'border-box',
-            }}
+            aria-label="Date of birth"
+            onChange={(e) => { setDob(e.target.value); setError(''); clear(); }}
+            style={{ width: '100%', padding: '13px 14px', fontSize: '17px', borderRadius: '12px', border: `1.5px solid ${t.lineStrong}`,
+              backgroundColor: t.surface, color: t.text, fontFamily: 'inherit', boxSizing: 'border-box' }}
           />
-        </View>
-      ) : (
-        <View style={styles.mobileDateRow}>
-          <TextInput
-            style={[styles.input, { flex: 1 }]}
-            value={day}
-            onChangeText={setDay}
-            keyboardType="numeric"
-            maxLength={2}
-            placeholder="DD"
-          />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 2 }}>
-            {MONTHS.map((m) => (
-              <TouchableOpacity
-                key={m.val}
-                style={[styles.monthChip, month === m.val && styles.selected]}
-                onPress={() => setMonth(m.val)}>
-                <Text style={month === m.val ? styles.selectedText : styles.text}>{m.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-          <TextInput
-            style={[styles.input, { flex: 1.4 }]}
-            value={year}
-            onChangeText={setYear}
-            keyboardType="numeric"
-            maxLength={4}
-            placeholder="YYYY"
-          />
-        </View>
-      )}
+        ) : (
+          <View style={styles.dateRow}>
+            <TextInput style={[styles.input, { flex: 1, borderColor: t.lineStrong, color: t.text }]} value={day} onChangeText={setDay}
+              keyboardType="numeric" maxLength={2} placeholder="DD" accessibilityLabel="Day" />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 2 }}>
+              {MONTHS.map((m) => <Chip key={m.val} label={m.label} selected={month === m.val} onPress={() => setMonth(m.val)} />)}
+            </ScrollView>
+            <TextInput style={[styles.input, { flex: 1.4, borderColor: t.lineStrong, color: t.text }]} value={year} onChangeText={setYear}
+              keyboardType="numeric" maxLength={4} placeholder="YYYY" accessibilityLabel="Year" />
+          </View>
+        )}
+        {error ? <Text style={[type.bodySmall, { color: t.danger, fontWeight: '600' }]}>{error}</Text> : null}
+      </GuidedScreen>
+    );
+  }
 
-      <Text style={styles.label}>What's your gender?</Text>
-      <View style={styles.buttonRow}>
-        <TouchableOpacity
-          style={[styles.choice, gender === 'male' && styles.selected]}
-          onPress={() => setGender('male')}>
-          <Text style={gender === 'male' ? styles.selectedText : styles.text}>Male</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.choice, gender === 'female' && styles.selected]}
-          onPress={() => setGender('female')}>
-          <Text style={gender === 'female' ? styles.selectedText : styles.text}>Female</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.choice, gender === 'prefer_not' && styles.selected]}
-          onPress={() => setGender('prefer_not')}>
-          <Text style={gender === 'prefer_not' ? styles.selectedText : styles.text}>Prefer not to say</Text>
-        </TouchableOpacity>
-      </View>
-
-      <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-        <Text style={styles.nextButtonText}>Next</Text>
-      </TouchableOpacity>
-      <View style={{ height: 40 }} />
-    </ScrollView>
+  // gender
+  return (
+    <GuidedScreen {...common} say="What's your gender?" sub="It decides which health questions apply to you.">
+      {[
+        { id: 'male', label: 'Male' },
+        { id: 'female', label: 'Female' },
+        { id: 'prefer_not', label: 'Prefer not to say' },
+      ].map((o) => (
+        <OptionCard key={o.id} title={o.label} selected={gender === o.id}
+          onPress={() => { setGender(o.id); react('Thanks. Now a quick health check.', 'nod', () => finish(o.id), 1300); }} />
+      ))}
+    </GuidedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#ffffff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 15 },
-  errorText: { color: '#c93b2b', fontSize: 14, marginBottom: 10, fontWeight: '600' },
-  label: { fontSize: 16, marginTop: 15, marginBottom: 8, fontWeight: '500' },
-  input: { borderWidth: 1, borderColor: '#cccccc', padding: 12, borderRadius: 8, fontSize: 16 },
-  webDateWrapper: { marginBottom: 10 },
-  mobileDateRow: { flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 10 },
-  monthChip: { padding: 10, borderWidth: 1, borderColor: '#cccccc', borderRadius: 8, marginRight: 6 },
-  buttonRow: { flexDirection: 'row', gap: 10, marginTop: 5, marginBottom: 30 },
-  choice: { padding: 12, borderWidth: 1, borderColor: '#cccccc', borderRadius: 8, flex: 1, alignItems: 'center' },
-  selected: { backgroundColor: '#006400', borderColor: '#006400' },
-  text: { color: '#000000' },
-  selectedText: { color: '#ffffff', fontWeight: 'bold' },
-  nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center' },
-  nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
+  input: { borderWidth: 1.5, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 12, fontSize: 17 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 3 },
+  dateRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
 });

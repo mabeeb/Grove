@@ -1,51 +1,42 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Alert } from 'react-native';
-import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
-import { PLAN_CACHE_KEY } from '../utils/planEngine';
-import { useUser } from '../utils/UserContext';
-
-const OptionGroup = ({ label, options, selected, onSelect }: any) => (
-  <View style={styles.questionBlock}>
-    <Text style={styles.label}>{label}</Text>
-    <View style={styles.buttonRow}>
-      {options.map((opt: any) => (
-        <TouchableOpacity 
-          key={opt.id}
-          style={[styles.choice, selected === opt.id && styles.selected]} 
-          onPress={() => onSelect(opt.id)}>
-          <Text style={selected === opt.id ? styles.selectedText : styles.text}>{opt.label}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  </View>
-);
+import { ActivityIndicator, Text } from 'react-native';
+import { getData, STORAGE_KEYS } from '../utils/storage';
+import { useUser, UserAnswersWithConsent } from '../utils/UserContext';
+import { Button, GuidedScreen, OptionCard, SECTIONS, useReaction } from '../components/Guided';
+import { type, useTokens } from '../theme';
 
 export default function DailyHabitsScreen({ navigation }: any) {
+  const t = useTokens();
   const { registerUser } = useUser();
+  const { reaction, react, clear } = useReaction();
   const [mostlySitting, setMostlySitting] = useState('mostly_sitting');
   const [sleepHours, setSleepHours] = useState('6-8');
   const [sleepQuality, setSleepQuality] = useState('ok');
+  const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleFinishOnboarding = async () => {
+  const steps = ['sitting', 'sleepHours', 'sleepQuality', 'making'];
+  const step = Math.min(index, steps.length - 1);
+  const id = steps[step];
+  const next = () => { clear(); setIndex(step + 1); };
+  const back = () => (step > 0 && !loading ? (clear(), setIndex(step - 1)) : step === 0 && navigation.canGoBack() && navigation.goBack());
+
+  const finish = async (quality: string) => {
+    setIndex(steps.length - 1);
     const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
     const updatedAnswers = {
       ...existingAnswers,
       mostly_sitting: mostlySitting === 'mostly_sitting',
       sleep_hours: sleepHours,
-      sleep_quality: sleepQuality,
-    };
+      sleep_quality: quality,
+    } as UserAnswersWithConsent;
 
     setLoading(true);
     setError('');
-
     try {
       await registerUser(updatedAnswers);
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'Home' }],
-      });
+      navigation.reset({ index: 0, routes: [{ name: 'Commit' }] });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to generate plan. Please try again.');
       console.error('Plan generation failed:', e);
@@ -54,61 +45,45 @@ export default function DailyHabitsScreen({ navigation }: any) {
     }
   };
 
-  return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>Daily habits</Text>
+  const common = { section: SECTIONS[5], sectionIndex: 5, step, steps: steps.length, reaction, onBack: loading ? undefined : back };
 
-      {error && <Text style={styles.errorText}>{error}</Text>}
-
-      <OptionGroup 
-        label="Is your day mostly sitting, or mostly on your feet?" 
-        options={[
-          { id: 'mostly_sitting', label: 'Mostly sitting' },
-          { id: 'mostly_on_feet', label: 'Mostly on my feet' }
-        ]}
-        selected={mostlySitting} onSelect={setMostlySitting} 
-      />
-
-      <OptionGroup 
-        label="How many hours do you usually sleep?" 
-        options={[
-          { id: '<6', label: 'Under 6' },
-          { id: '6-8', label: '6 to 8' },
-          { id: '>8', label: 'Over 8' }
-        ]}
-        selected={sleepHours} onSelect={setSleepHours} 
-      />
-
-      <OptionGroup 
-        label="How well do you usually sleep? (For your personal history)" 
-        options={[
-          { id: 'poor', label: 'Poor' },
-          { id: 'ok', label: 'OK' },
-          { id: 'good', label: 'Good' }
-        ]}
-        selected={sleepQuality} onSelect={setSleepQuality} 
-      />
-
-      <TouchableOpacity style={[styles.nextButton, loading && styles.disabled]} onPress={handleFinishOnboarding} disabled={loading}>
-        <Text style={styles.nextButtonText}>{loading ? 'Generating Plan...' : 'Complete Questionnaire'}</Text>
-      </TouchableOpacity>
-      <View style={{ height: 40 }} />
-    </ScrollView>
-  );
+  switch (id) {
+    case 'sitting':
+      return (
+        <GuidedScreen {...common} say="Is your day mostly sitting, or mostly on your feet?">
+          <OptionCard title="Mostly sitting" selected={mostlySitting === 'mostly_sitting'}
+            onPress={() => { setMostlySitting('mostly_sitting'); react("I'll add short movement breaks, rest days too.", 'nod', next); }} />
+          <OptionCard title="Mostly on my feet" selected={mostlySitting === 'mostly_on_feet'}
+            onPress={() => { setMostlySitting('mostly_on_feet'); react('Got it.', 'nod', next, 900); }} />
+        </GuidedScreen>
+      );
+    case 'sleepHours':
+      return (
+        <GuidedScreen {...common} say="How many hours do you usually sleep?" sub="For your own history. It never changes your plan.">
+          {[{ id: '<6', label: 'Under 6' }, { id: '6-8', label: '6 to 8' }, { id: '>8', label: 'Over 8' }].map((o) => (
+            <OptionCard key={o.id} title={o.label} selected={sleepHours === o.id}
+              onPress={() => { setSleepHours(o.id); react('Thanks.', 'nod', next, 800); }} />
+          ))}
+        </GuidedScreen>
+      );
+    case 'sleepQuality':
+      return (
+        <GuidedScreen {...common} say="How well do you usually sleep?" sub="For your own history.">
+          {[{ id: 'poor', label: 'Poor' }, { id: 'ok', label: 'OK' }, { id: 'good', label: 'Good' }].map((o) => (
+            <OptionCard key={o.id} title={o.label} selected={sleepQuality === o.id}
+              onPress={() => { setSleepQuality(o.id); react('That was the last question!', 'hop', () => finish(o.id), 1200); }} />
+          ))}
+        </GuidedScreen>
+      );
+    default:
+      return (
+        <GuidedScreen {...common} big mood={error ? 'care' : 'think'}
+          say={error ? "Something went wrong making your plan." : 'Making your plan…'}
+          sub={error || 'This takes a few seconds.'}
+          footer={error ? <Button label="Try again" onPress={() => finish(sleepQuality)} /> : undefined}>
+          {loading ? <ActivityIndicator size="large" color={t.primary} /> : null}
+          {error ? <Text style={[type.note, { color: t.text3, textAlign: 'center' }]}>Check your connection, then try again.</Text> : null}
+        </GuidedScreen>
+      );
+  }
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#ffffff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
-  questionBlock: { marginBottom: 25 },
-  label: { fontSize: 16, marginBottom: 10, fontWeight: '500' },
-  buttonRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-  choice: { padding: 12, borderWidth: 1, borderColor: '#cccccc', borderRadius: 8, flexGrow: 1, alignItems: 'center', minWidth: '30%' },
-  selected: { backgroundColor: '#006400', borderColor: '#006400' },
-  text: { color: '#000000' },
-  selectedText: { color: '#ffffff', fontWeight: 'bold' },
-  nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 10 },
-  nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
-  disabled: { opacity: 0.6 },
-  errorText: { color: '#c93b2b', fontSize: 14, marginBottom: 15, fontWeight: '500', textAlign: 'center' },
-});

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
+import { Button, Chip, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
+import { type, useTokens } from '../theme';
 
 const GOAL_OPTIONS = [
   { id: 'health', label: 'Feel healthier overall' },
@@ -22,21 +24,21 @@ const AREA_OPTIONS = [
 ];
 
 const FOCUS_MODES = [
-  {
-    id: 'general',
-    label: 'General full-body',
-    desc: 'Whole-body balance with no focus bias.',
-  },
-  {
-    id: 'balanced',
-    label: 'Balanced full-body with focus priority',
-    desc: 'Keeps full-body coverage while prioritizing your selected areas.',
-  },
-  {
-    id: 'focused',
-    label: 'Focused (with whole-body base)',
-    desc: 'Focuses most strength moves on your chosen area while keeping a small whole-body base across all muscle groups.',
-  },
+  { id: 'general', label: 'Full body', desc: 'The whole body evenly, as designed.' },
+  { id: 'balanced', label: 'Balanced', desc: 'Whole body evenly, with your area picked wherever two moves train the same muscles.' },
+  { id: 'focused', label: 'Focused', desc: 'Mostly your area, with a small base for the rest of your body.' },
+];
+
+// Workout styles (owner decision, 23 Nov 2026; `Workout styles (23 Nov 2026).md`). Only Normal
+// workout is built; the others wait for their moves and the trainer's review.
+const STYLES = [
+  { id: 'general', label: 'Normal workout', desc: 'Strength, cardio, balance and stretching', ready: true },
+  { id: 'calisthenics', label: 'Calisthenics', desc: 'Bodyweight strength and skills', ready: false },
+  { id: 'yoga', label: 'Yoga-style stretch', desc: 'Poses, balance and breathing', ready: false },
+  { id: 'pilates', label: 'Pilates', desc: 'Slow core and control work', ready: false },
+  { id: 'barre', label: 'Ballet-inspired (barre)', desc: 'Pliés and leg lifts at a chair', ready: false },
+  { id: 'walking', label: 'Walking workouts', desc: 'Indoor walking intervals', ready: false },
+  { id: 'dance', label: 'Dance cardio', desc: 'Afrobeats steps, low-impact options', ready: false },
 ];
 
 export function normalizeFocusAreas(raw: unknown): string[] {
@@ -52,224 +54,135 @@ export function normalizeFocusAreas(raw: unknown): string[] {
 }
 
 export default function YourGoalScreen({ navigation }: any) {
+  const t = useTokens();
+  const { reaction, react, clear } = useReaction();
   const [goals, setGoals] = useState<string[]>([]);
   const [focusAreas, setFocusAreas] = useState<string[]>([]);
   const [focusMode, setFocusMode] = useState<string>('balanced');
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
     let active = true;
     (async () => {
       const existing = await getData(STORAGE_KEYS.USER_ANSWERS);
       if (!active || !existing) return;
-      if (Array.isArray(existing.goals)) {
-        setGoals(existing.goals.slice(0, 2));
-      }
+      if (Array.isArray(existing.goals)) setGoals(existing.goals.slice(0, 2));
       const normalizedAreas = normalizeFocusAreas(existing.focus_area);
-      if (normalizedAreas.length > 0) {
-        setFocusAreas(normalizedAreas);
-      }
-      if (existing.focus_mode === 'focused' || existing.focus_mode === 'focused_only') {
-        setFocusMode('focused');
-      } else if (existing.focus_mode === 'general' || existing.focus_mode === 'balanced') {
-        setFocusMode(existing.focus_mode);
-      }
+      if (normalizedAreas.length > 0) setFocusAreas(normalizedAreas);
+      if (existing.focus_mode === 'focused' || existing.focus_mode === 'focused_only') setFocusMode('focused');
+      else if (existing.focus_mode === 'general' || existing.focus_mode === 'balanced') setFocusMode(existing.focus_mode);
     })();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
-  const toggleGoal = (id: string) => {
-    if (goals.includes(id)) {
-      const nextGoals = goals.filter((g) => g !== id);
-      setGoals(nextGoals);
-      if (id === 'shape_area') {
+  const shaping = goals.includes('shape_area');
+  const steps = ['goals', ...(shaping ? ['areas', 'mode'] : []), 'style'];
+  const step = Math.min(index, steps.length - 1);
+  const id = steps[step];
+  const next = () => { clear(); setIndex(step + 1); };
+  const back = () => (step > 0 ? (clear(), setIndex(step - 1)) : navigation.canGoBack() && navigation.goBack());
+
+  const toggleGoal = (gid: string) => {
+    if (goals.includes(gid)) {
+      setGoals(goals.filter((g) => g !== gid));
+      if (gid === 'shape_area') {
         setFocusAreas([]);
         setFocusMode('balanced');
       }
-    } else {
-      if (goals.length >= 2) {
-        alert('You can pick up to 2 goals. Remove one first to change.');
-        return;
-      }
-      setGoals([...goals, id]);
+      return;
     }
+    if (goals.length >= 2) {
+      react('You can pick up to 2. Tap one to remove it first.', 'think', undefined, 2400);
+      return;
+    }
+    setGoals([...goals, gid]);
   };
 
-  const toggleFocusArea = (id: string) => {
-    if (id === 'no_preference') {
+  const toggleFocusArea = (aid: string) => {
+    if (aid === 'no_preference') {
       setFocusAreas((prev) => (prev.includes('no_preference') ? [] : ['no_preference']));
       return;
     }
     setFocusAreas((prev) => {
       const withoutNoPref = prev.filter((a) => a !== 'no_preference');
-      return withoutNoPref.includes(id)
-        ? withoutNoPref.filter((a) => a !== id)
-        : [...withoutNoPref, id];
+      return withoutNoPref.includes(aid) ? withoutNoPref.filter((a) => a !== aid) : [...withoutNoPref, aid];
     });
   };
 
-  const handleNext = async () => {
-    if (goals.length === 0) {
-      alert('Please pick at least 1 goal (up to 2).');
-      return;
-    }
-    if (goals.includes('shape_area') && focusAreas.length === 0) {
-      alert('Please choose at least one area (or No preference).');
-      return;
-    }
-
+  const save = async () => {
     const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
-    const updatedAnswers: Record<string, any> = {
-      ...existingAnswers,
-      goals,
-    };
-
-    if (goals.includes('shape_area')) {
+    const updatedAnswers: Record<string, any> = { ...existingAnswers, goals, workout_style: 'general' };
+    if (shaping) {
       updatedAnswers.focus_area = focusAreas;
       updatedAnswers.focus_mode = focusMode;
     } else {
       delete updatedAnswers.focus_area;
       delete updatedAnswers.focus_mode;
     }
-
     await saveData(STORAGE_KEYS.USER_ANSWERS, updatedAnswers);
     navigation.navigate('WhereAndWhen');
   };
 
-  return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>Your goal</Text>
+  const common = { section: SECTIONS[3], sectionIndex: 3, step, steps: steps.length, reaction, onBack: back };
 
-      <View style={styles.questionBlock}>
-        <Text style={styles.label}>What do you want most? Pick your main goal first (up to 2).</Text>
-        <Text style={styles.hint}>
-          {goals.length === 1
-            ? 'Your main goal guides 100% of exercise prioritization.'
-            : 'Main goal carries 60% weight; Second goal carries 40% weight.'}
-        </Text>
-        <View style={styles.buttonCol}>
-          {GOAL_OPTIONS.map((opt) => {
-            const idx = goals.indexOf(opt.id);
-            const isSelected = idx !== -1;
-            const roleBadge =
-              idx === 0
-                ? goals.length === 1
-                  ? 'Main goal (100%)'
-                  : 'Main goal (60%)'
-                : idx === 1
-                ? 'Second goal (40%)'
-                : null;
+  if (id === 'goals') {
+    return (
+      <GuidedScreen {...common} say="What do you want most? Pick up to 2." sub="Your first pick is your main goal."
+        footer={<Button label="Next" disabled={goals.length === 0} onPress={() => react('Great goals.', 'hop', next, 1000)} />}>
+        {GOAL_OPTIONS.map((o) => {
+          const i = goals.indexOf(o.id);
+          return (
+            <OptionCard key={o.id} title={o.label} selected={i !== -1}
+              tag={i === 0 ? 'Main goal' : i === 1 ? 'Second goal' : undefined}
+              onPress={() => toggleGoal(o.id)} />
+          );
+        })}
+      </GuidedScreen>
+    );
+  }
 
-            return (
-              <TouchableOpacity
-                key={opt.id}
-                style={[styles.choice, isSelected && styles.selected]}
-                onPress={() => toggleGoal(opt.id)}>
-                <Text style={isSelected ? styles.selectedText : styles.text}>{opt.label}</Text>
-                {roleBadge && (
-                  <View style={styles.roleBadge}>
-                    <Text style={styles.roleBadgeText}>{roleBadge}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            );
-          })}
+  if (id === 'areas') {
+    return (
+      <GuidedScreen {...common} say="Which area? Pick one or more, or No preference."
+        footer={<Button label="Next" disabled={focusAreas.length === 0} onPress={() => react('Got it.', 'nod', next, 900)} />}>
+        <View style={styles.wrap}>
+          {AREA_OPTIONS.map((o) => (
+            <Chip key={o.id} label={o.label} selected={focusAreas.includes(o.id)} onPress={() => toggleFocusArea(o.id)} />
+          ))}
         </View>
-      </View>
+        <Hint>Your whole body still gets trained. No plan can burn fat from one spot.</Hint>
+      </GuidedScreen>
+    );
+  }
 
-      {goals.includes('shape_area') && (
-        <>
-          <View style={styles.questionBlock}>
-            <Text style={styles.label}>Which areas? (pick one or more, or No preference)</Text>
-            <View style={styles.buttonRow}>
-              {AREA_OPTIONS.map((opt) => {
-                const active = focusAreas.includes(opt.id);
-                return (
-                  <TouchableOpacity
-                    key={opt.id}
-                    style={[styles.areaChoice, active && styles.selected]}
-                    onPress={() => toggleFocusArea(opt.id)}>
-                    <Text style={active ? styles.selectedText : styles.text}>{opt.label}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
+  if (id === 'mode') {
+    return (
+      <GuidedScreen {...common} say="How much should your plan focus on that area?">
+        {FOCUS_MODES.map((m) => (
+          <OptionCard key={m.id} title={m.label} detail={m.desc} selected={focusMode === m.id}
+            onPress={() => { setFocusMode(m.id); react(`${m.label} it is.`, 'nod', next, 1000); }} />
+        ))}
+      </GuidedScreen>
+    );
+  }
 
-          <View style={styles.questionBlock}>
-            <Text style={styles.label}>How strongly should your plan focus on these areas?</Text>
-            <View style={styles.buttonCol}>
-              {FOCUS_MODES.map((m) => {
-                const active = focusMode === m.id;
-                return (
-                  <TouchableOpacity
-                    key={m.id}
-                    style={[styles.modeChoice, active && styles.selected]}
-                    onPress={() => setFocusMode(m.id)}>
-                    <Text style={active ? styles.selectedText : styles.modeTitle}>{m.label}</Text>
-                    <Text style={active ? styles.selectedSubText : styles.modeDesc}>{m.desc}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        </>
-      )}
-
-      <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-        <Text style={styles.nextButtonText}>Next</Text>
-      </TouchableOpacity>
-      <View style={{ height: 40 }} />
-    </ScrollView>
+  // style
+  return (
+    <GuidedScreen {...common} say="What kind of workouts do you want?" sub="Your whole plan uses this style. You can change it anytime.">
+      {STYLES.map((s) => (
+        <OptionCard key={s.id} title={s.label} detail={s.desc} disabled={!s.ready}
+          tag={s.ready ? undefined : 'Coming soon'} selected={s.ready}
+          onPress={() => s.ready
+            ? react('Normal workout it is!', 'hop', save, 1100)
+            : react(`${s.label} is coming soon. Your plan starts as a Normal workout for now.`, 'nod', undefined, 4000)} />
+      ))}
+      <Text style={[type.note, { color: t.text3, textAlign: 'center' }]}>
+        New styles are being prepared and checked by our trainer.
+      </Text>
+    </GuidedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#ffffff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 15 },
-  questionBlock: { marginBottom: 24 },
-  label: { fontSize: 16, marginBottom: 6, fontWeight: '600', color: '#111' },
-  hint: { fontSize: 13, color: '#555', marginBottom: 12 },
-  buttonCol: { gap: 10 },
-  buttonRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-  choice: {
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#cccccc',
-    borderRadius: 8,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  modeChoice: {
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#cccccc',
-    borderRadius: 8,
-  },
-  modeTitle: { fontSize: 15, fontWeight: '600', color: '#111', marginBottom: 3 },
-  modeDesc: { fontSize: 13, color: '#555' },
-  selectedSubText: { fontSize: 13, color: '#e6f4ea', marginTop: 3 },
-  areaChoice: {
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#cccccc',
-    borderRadius: 8,
-    flexGrow: 1,
-    alignItems: 'center',
-    minWidth: '30%',
-  },
-  selected: { backgroundColor: '#006400', borderColor: '#006400' },
-  text: { color: '#000000', fontSize: 15 },
-  selectedText: { color: '#ffffff', fontWeight: 'bold', fontSize: 15 },
-  roleBadge: {
-    backgroundColor: '#e6f4ea',
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 12,
-  },
-  roleBadgeText: { color: '#006400', fontSize: 12, fontWeight: 'bold' },
-  nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 10 },
-  nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

@@ -4,6 +4,9 @@ const STORAGE_KEYS = {
   USER_ANSWERS: '@workout_app_answers',
   CURRENT_PLAN: '@workout_app_plan',
   PLAN_METADATA: '@workout_app_plan_metadata',
+  AVATAR: '@workout_app_avatar',            // the avatar's look (not a health answer)
+  ACTIVITY: '@workout_app_activity',        // streaks: start day, finished days, protected days
+  STREAKS_CACHE: '@workout_app_streaks',    // the last streak result, for offline use
 };
 
 // Save a key-value pair

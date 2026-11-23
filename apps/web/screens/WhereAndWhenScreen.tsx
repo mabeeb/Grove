@@ -1,168 +1,143 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
+import { Button, Chip, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
+
+const WHERE_OPTIONS = [
+  { id: 'small_indoor', label: 'Indoors in a small space' },
+  { id: 'indoor_room', label: 'Indoors with room' },
+  { id: 'outside', label: 'Backyard or outside' },
+  { id: 'anywhere', label: 'Anywhere' },
+];
+
+const EQUIPMENT_OPTIONS = [
+  { id: 'sturdy_chair', label: 'Sturdy chair without wheels' },
+  { id: 'wall', label: 'Wall' },
+  { id: 'table_or_counter', label: 'Table or kitchen counter' },
+  { id: 'doorway', label: 'Doorway' },
+  { id: 'stable_step', label: 'A step or stairs' },
+  { id: 'backpack', label: 'Backpack' },
+];
+
+// Labels that encourage (Questionnaire.md, P7).
+const DAYS = [
+  { n: 2, tag: 'Solid start' },
+  { n: 3, tag: 'Good' },
+  { n: 4, tag: 'Great' },
+  { n: 5, tag: 'Excellent' },
+];
+const MINUTES = [
+  { n: 10, tag: 'Short and sharp' },
+  { n: 20, tag: 'Steady' },
+  { n: 30, tag: 'Solid' },
+  { n: 45, tag: 'Full session' },
+];
 
 export default function WhereAndWhenScreen({ navigation }: any) {
+  const { reaction, react, clear } = useReaction();
   const [where, setWhere] = useState('indoor_room');
   const [equipment, setEquipment] = useState<string[]>(['wall', 'doorway']);
   const [quiet, setQuiet] = useState('no');
   const [days, setDays] = useState(3);
   const [minutes, setMinutes] = useState(20);
   const [preferredTime, setPreferredTime] = useState('morning');
+  const [index, setIndex] = useState(0);
 
-  const WHERE_OPTIONS = [
-    { id: 'small_indoor', label: 'Indoors in a small space' },
-    { id: 'indoor_room', label: 'Indoors with room' },
-    { id: 'outside', label: 'Backyard or outside' },
-    { id: 'anywhere', label: 'Anywhere' },
-  ];
+  const steps = ['where', 'equipment', 'quiet', 'days', 'minutes', 'time'];
+  const step = Math.min(index, steps.length - 1);
+  const id = steps[step];
+  const next = () => { clear(); setIndex(step + 1); };
+  const back = () => (step > 0 ? (clear(), setIndex(step - 1)) : navigation.canGoBack() && navigation.goBack());
 
-  const EQUIPMENT_OPTIONS = [
-    { id: 'sturdy_chair', label: 'Sturdy chair without wheels' },
-    { id: 'wall', label: 'Wall' },
-    { id: 'table_or_counter', label: 'Table or kitchen counter' },
-    { id: 'doorway', label: 'Doorway' },
-    { id: 'stable_step', label: 'A step or stairs' },
-    { id: 'backpack', label: 'Backpack' },
-  ];
-
-  const toggleEquipment = (id: string) => {
-    if (id === 'none') {
+  const toggleEquipment = (eid: string) => {
+    if (eid === 'none') {
       setEquipment(['none']);
       return;
     }
     let updated = equipment.filter((e) => e !== 'none');
-    if (updated.includes(id)) {
-      updated = updated.filter((e) => e !== id);
-    } else {
-      updated.push(id);
-    }
+    updated = updated.includes(eid) ? updated.filter((e) => e !== eid) : [...updated, eid];
     setEquipment(updated.length > 0 ? updated : ['none']);
   };
 
-  const handleNext = async () => {
+  const save = async (time: string) => {
     const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
-    const updatedAnswers = {
+    await saveData(STORAGE_KEYS.USER_ANSWERS, {
       ...existingAnswers,
       where,
       equipment,
       quiet: quiet === 'yes',
       days,
       minutes,
-      preferred_time: preferredTime,
-    };
-
-    await saveData(STORAGE_KEYS.USER_ANSWERS, updatedAnswers);
+      preferred_time: time,
+    });
     navigation.navigate('DailyHabits');
   };
 
-  return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>Where and when</Text>
+  const common = { section: SECTIONS[4], sectionIndex: 4, step, steps: steps.length, reaction, onBack: back };
 
-      <Text style={styles.label}>Where can you train?</Text>
-      <View style={styles.col}>
-        {WHERE_OPTIONS.map((opt) => (
-          <TouchableOpacity
-            key={opt.id}
-            style={[styles.choice, where === opt.id && styles.selected]}
-            onPress={() => setWhere(opt.id)}>
-            <Text style={where === opt.id ? styles.selectedText : styles.text}>{opt.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      <Text style={styles.label}>Which of these do you have? (Wall and Doorway start ticked)</Text>
-      <View style={styles.col}>
-        {EQUIPMENT_OPTIONS.map((opt) => {
-          const isChecked = equipment.includes(opt.id);
-          return (
-            <TouchableOpacity
-              key={opt.id}
-              style={[styles.choice, isChecked && styles.selected]}
-              onPress={() => toggleEquipment(opt.id)}>
-              <Text style={isChecked ? styles.selectedText : styles.text}>{opt.label}</Text>
-            </TouchableOpacity>
-          );
-        })}
-        <TouchableOpacity
-          style={[styles.choice, equipment.includes('none') && styles.selected]}
-          onPress={() => toggleEquipment('none')}>
-          <Text style={equipment.includes('none') ? styles.selectedText : styles.text}>None of these</Text>
-        </TouchableOpacity>
-      </View>
-
-      <Text style={styles.label}>Do you need quiet, low-impact workouts?</Text>
-      <View style={styles.row}>
-        <TouchableOpacity
-          style={[styles.subChoice, quiet === 'yes' && styles.selected]}
-          onPress={() => setQuiet('yes')}>
-          <Text style={quiet === 'yes' ? styles.selectedText : styles.text}>Yes</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.subChoice, quiet === 'no' && styles.selected]}
-          onPress={() => setQuiet('no')}>
-          <Text style={quiet === 'no' ? styles.selectedText : styles.text}>No</Text>
-        </TouchableOpacity>
-      </View>
-
-      <Text style={styles.label}>How many days a week can you train? (2–5 in V1)</Text>
-      <View style={styles.row}>
-        {[2, 3, 4, 5].map((d) => (
-          <TouchableOpacity
-            key={d}
-            style={[styles.subChoice, days === d && styles.selected]}
-            onPress={() => setDays(d)}>
-            <Text style={days === d ? styles.selectedText : styles.text}>{d}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      <Text style={styles.label}>How long per session?</Text>
-      <View style={styles.row}>
-        {[10, 20, 30, 45].map((m) => (
-          <TouchableOpacity
-            key={m}
-            style={[styles.subChoice, minutes === m && styles.selected]}
-            onPress={() => setMinutes(m)}>
-            <Text style={minutes === m ? styles.selectedText : styles.text}>{m} min</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      <Text style={styles.label}>When do you prefer to train?</Text>
-      <View style={styles.row}>
-        {['morning', 'afternoon', 'evening'].map((t) => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.subChoice, preferredTime === t && styles.selected]}
-            onPress={() => setPreferredTime(t)}>
-            <Text style={preferredTime === t ? styles.selectedText : styles.text} suppressHighlighting={true}>
-              {t.charAt(0).toUpperCase() + t.slice(1)}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-        <Text style={styles.nextButtonText}>Next</Text>
-      </TouchableOpacity>
-      <View style={{ height: 40 }} />
-    </ScrollView>
-  );
+  switch (id) {
+    case 'where':
+      return (
+        <GuidedScreen {...common} say="Where can you train?">
+          {WHERE_OPTIONS.map((o) => (
+            <OptionCard key={o.id} title={o.label} selected={where === o.id}
+              onPress={() => { setWhere(o.id); react('Got it.', 'nod', next, 900); }} />
+          ))}
+        </GuidedScreen>
+      );
+    case 'equipment':
+      return (
+        <GuidedScreen {...common} say="Which of these do you have? Pick all that apply."
+          sub="Wall and Doorway are ticked for you: untick them if you don't have one."
+          footer={<Button label="Next" onPress={() => react('Thanks. Your plan only uses what you have.', 'nod', next)} />}>
+          <View style={styles.wrap}>
+            {EQUIPMENT_OPTIONS.map((o) => (
+              <Chip key={o.id} label={o.label} selected={equipment.includes(o.id)} onPress={() => toggleEquipment(o.id)} />
+            ))}
+            <Chip label="None of these" selected={equipment.includes('none')} onPress={() => toggleEquipment('none')} />
+          </View>
+        </GuidedScreen>
+      );
+    case 'quiet':
+      return (
+        <GuidedScreen {...common} say="Do you need quiet, low-impact workouts?" sub="For example neighbours, family sleeping, or sore joints.">
+          <OptionCard title="Yes" selected={quiet === 'yes'} onPress={() => { setQuiet('yes'); react('No jumping or noisy moves in your plan.', 'nod', next); }} />
+          <OptionCard title="No" selected={quiet === 'no'} onPress={() => { setQuiet('no'); react('OK.', 'nod', next, 800); }} />
+        </GuidedScreen>
+      );
+    case 'days':
+      return (
+        <GuidedScreen {...common} say="How many days a week can you train?">
+          {DAYS.map((d) => (
+            <OptionCard key={d.n} title={`${d.n} days a week`} tag={d.tag} selected={days === d.n}
+              onPress={() => { setDays(d.n); react(`${d.n} days. Nice!`, 'hop', next, 1000); }} />
+          ))}
+        </GuidedScreen>
+      );
+    case 'minutes':
+      return (
+        <GuidedScreen {...common} say="How long per session?" sub="A session may run up to 5 minutes over, and your plan always says so.">
+          {MINUTES.map((m) => (
+            <OptionCard key={m.n} title={`${m.n} minutes`} tag={m.tag} selected={minutes === m.n}
+              onPress={() => { setMinutes(m.n); react(`${m.n} minutes. Got it.`, 'nod', next, 1000); }} />
+          ))}
+          <OptionCard title="I'm not sure" tag="We'll start at 20"
+            onPress={() => { setMinutes(20); react("We'll start with 20 minutes. Change it anytime.", 'nod', next); }} />
+        </GuidedScreen>
+      );
+    default:
+      return (
+        <GuidedScreen {...common} say="When do you prefer to train?" sub="For your reminders.">
+          {['morning', 'afternoon', 'evening'].map((tm) => (
+            <OptionCard key={tm} title={tm.charAt(0).toUpperCase() + tm.slice(1)} selected={preferredTime === tm}
+              onPress={() => { setPreferredTime(tm); react('Perfect.', 'nod', () => save(tm), 900); }} />
+          ))}
+          <Hint>Reminders only start if you turn them on.</Hint>
+        </GuidedScreen>
+      );
+  }
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#ffffff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
-  label: { fontSize: 16, marginTop: 20, marginBottom: 10, fontWeight: '500' },
-  col: { gap: 10 },
-  row: { flexDirection: 'row', gap: 10 },
-  choice: { padding: 12, borderWidth: 1, borderColor: '#cccccc', borderRadius: 8, alignItems: 'center' },
-  subChoice: { padding: 12, borderWidth: 1, borderColor: '#cccccc', borderRadius: 8, flex: 1, alignItems: 'center' },
-  selected: { backgroundColor: '#006400', borderColor: '#006400' },
-  text: { color: '#000000' },
-  selectedText: { color: '#ffffff', fontWeight: 'bold' },
-  nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 30 },
-  nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

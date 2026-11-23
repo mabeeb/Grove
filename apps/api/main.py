@@ -74,6 +74,7 @@ FOCUS_DATA = fw.load_focus()
 # Load daily adjustments for check-in evaluation
 DECISION_DIR = ROOT_DIR / "Decision Model"
 da = _load_module("daily_adjustments", DECISION_DIR / "daily_adjustments.py")
+streaks = _load_module("streaks", DECISION_DIR / "streaks.py")
 # Unreviewed content is hidden by default. WORKOUT_APP_DRAFTS=1 is only for local testing.
 SHOW_DRAFTS = os.environ.get("WORKOUT_APP_DRAFTS") == "1"
 
@@ -746,6 +747,23 @@ def today_swap_options(payload: SwapOptionsRequest, request: Request, user: dict
         moved_sessions=payload.moved_sessions, conditions=payload.conditions,
     )
     return _to_json_safe({k: v for k, v in result.items() if k not in ("q", "profile")})
+
+
+class StreakRequest(BaseModel):
+    history: list[Dict[str, Any]]  # [{"date": "YYYY-MM-DD", "planned": bool, "done": bool, "protected": bool}]
+    local_date: str | None = None
+    goal_weeks: int | None = None  # 2, 4 or 8
+
+
+@app.post("/v1/streaks")
+@limiter.limit("30/minute")
+def compute_streaks(payload: StreakRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """Session and week streaks from the app's history (owner decision, 23 Nov 2026). Protected
+    days (check-in rest days) never break a streak; nothing about them is logged."""
+    result = streaks.compute_streaks(payload.history, _user_today(payload.local_date), payload.goal_weeks)
+    if result["status"] != "ok":
+        raise HTTPException(status_code=400, detail=result["error"])
+    return result
 
 
 class WorkoutCompleteRequest(BaseModel):
