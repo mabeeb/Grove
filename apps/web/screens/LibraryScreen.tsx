@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Adire, Card, Icon, IconWell, Note, Page } from '../components/ui';
+import { radius, type, useTokens } from '../theme';
 import { loadExerciseLibrary, Exercise } from '../data/exercisesData';
 import { loadFocusList, FocusList } from '../utils/focusWorkouts';
 
 export default function LibraryScreen({ navigation }: any) {
+  const t = useTokens();
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -32,113 +35,99 @@ export default function LibraryScreen({ navigation }: any) {
       ex.category.toLowerCase().includes(search.toLowerCase())
   );
 
+  // Each focus workout gets its own colour; the first sits on forest.
+  const tileLooks = [
+    { bg: '', fg: t.onForest, sub: t.mint },
+    { bg: t.mint, fg: t.onMint, sub: t.onMint },
+    { bg: t.gold, fg: t.onGold, sub: t.onGold },
+    { bg: t.infoSoft, fg: t.info, sub: t.info },
+    { bg: t.flameSoft, fg: t.flameInk, sub: t.flameInk },
+  ];
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Exercise Library</Text>
-      <Text style={styles.subtitle}>
-        {loading
-          ? 'Loading approved exercises...'
-          : `${filteredExercises.length} of ${exercises.length} trainer-approved movements`}
+    <Page>
+      <View style={[styles.search, { backgroundColor: t.surface, borderColor: t.line }]}>
+        <Icon name="search" color={t.text3} size={20} />
+        <TextInput
+          style={[type.body, styles.searchInput, { color: t.text }]}
+          placeholder="Search by name, body area or type"
+          placeholderTextColor={t.text3}
+          value={search}
+          onChangeText={setSearch}
+          accessibilityLabel="Search exercises"
+        />
+      </View>
+      <Text style={[type.note, { color: t.text3 }]}>
+        {loading ? 'Loading approved exercises…' : `${filteredExercises.length} of ${exercises.length} trainer-approved moves`}
       </Text>
 
       {focus && focus.workouts.length > 0 && (
-        <View style={styles.focusSection}>
-          <Text style={styles.focusTitle}>Focus workouts</Text>
-          <Text style={styles.focusSub}>
-            {focus.available
-              ? "A short extra workout for one area. It doesn't change your weekly plan."
-              : "Coming soon: waiting for the trainer's review."}
-          </Text>
-          {focus.available && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              {focus.workouts.map((w) => (
-                <TouchableOpacity
-                  key={w.id}
-                  style={styles.focusCard}
-                  onPress={() => navigation.navigate('FocusWorkout', { workoutId: w.id, name: w.name, blurb: w.blurb })}>
-                  <Text style={styles.focusCardText}>{w.name}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+        <View style={{ gap: 10 }}>
+          <View style={styles.rowBetween}>
+            <Text style={[type.heading, { color: t.text }]}>Focus workouts</Text>
+            <Text style={[type.note, { color: t.text3 }]}>10, 20 or 30 min</Text>
+          </View>
+          {focus.available ? (
+            <>
+              <View style={styles.tiles}>
+                {focus.workouts.map((w, i) => {
+                  const look = tileLooks[i % tileLooks.length];
+                  const inner = (
+                    <>
+                      <Text style={[type.heading, { color: look.fg }]}>{w.name}</Text>
+                      <Text style={[type.note, { color: look.sub, fontWeight: '600' }]}>Extra workout</Text>
+                    </>
+                  );
+                  return (
+                    <Pressable key={w.id} style={styles.tileWrap} accessibilityRole="button" accessibilityLabel={`${w.name} focus workout`}
+                      onPress={() => navigation.navigate('FocusWorkout', { workoutId: w.id, name: w.name, blurb: w.blurb })}>
+                      {look.bg ? <View style={[styles.tile, { backgroundColor: look.bg }]}>{inner}</View> : <Adire style={styles.tile}>{inner}</Adire>}
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text style={[type.note, { color: t.text3 }]}>A short extra workout for one area. It doesn't change your weekly plan.</Text>
+            </>
+          ) : (
+            <Note tone="info">Coming soon: waiting for the trainer's review.</Note>
           )}
         </View>
       )}
 
-      <TextInput
-        style={styles.searchBar}
-        placeholder="Search by name, muscle area, or category..."
-        value={search}
-        onChangeText={setSearch}
-      />
-
+      <Text style={[type.heading, { color: t.text, marginTop: 6 }]}>Exercises</Text>
       {loading ? (
-        <ActivityIndicator size="large" color="#006400" style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color={t.primary} style={{ marginTop: 40 }} />
       ) : exercises.length === 0 ? (
-        <Text style={styles.emptyText}>
-          Could not load exercises. Ensure the FastAPI server is running on port 8000.
-        </Text>
+        <Note tone="warn">Could not load exercises. Check that the server is running on port 8000.</Note>
       ) : (
-        <ScrollView contentContainerStyle={styles.listContainer}>
-          {filteredExercises.map((ex: Exercise) => (
-            <TouchableOpacity
+        <Card style={{ gap: 0, paddingVertical: 4 }}>
+          {filteredExercises.map((ex: Exercise, idx: number) => (
+            <Pressable
               key={ex.id}
-              style={styles.card}
+              accessibilityRole="button"
+              accessibilityLabel={`${ex.name}, ${ex.primaryArea}`}
+              style={({ pressed }) => [styles.row, { borderTopColor: t.line }, idx === 0 && { borderTopWidth: 0 }, pressed && { opacity: 0.7 }]}
               onPress={() => navigation.navigate('ExerciseDetail', { exerciseId: ex.id })}>
-              <View style={{ flex: 1, paddingRight: 10 }}>
-                <Text style={styles.exerciseName}>{ex.name}</Text>
-                <Text style={styles.exerciseArea}>
-                  {ex.primaryArea} • {ex.level} ({ex.category})
-                </Text>
+              <IconWell name="person" bg={t.primarySoft} color={t.primary} size={40} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[type.bodySmall, { color: t.text, fontWeight: '600' }]}>{ex.name}</Text>
+                <Text style={[type.note, { color: t.text3 }]}>{ex.primaryArea} · {ex.level} · {ex.category}</Text>
               </View>
-              <Text style={styles.chevron}>→</Text>
-            </TouchableOpacity>
+              <Icon name="chevron" color={t.text3} size={18} />
+            </Pressable>
           ))}
-        </ScrollView>
+        </Card>
       )}
-    </View>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#ffffff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 5 },
-  subtitle: { fontSize: 14, color: '#666666', marginBottom: 15 },
-  searchBar: {
-    borderWidth: 1,
-    borderColor: '#cccccc',
-    padding: 12,
-    borderRadius: 8,
-    fontSize: 16,
-    marginBottom: 20,
-    backgroundColor: '#f9f9f9',
-  },
-  focusSection: { marginBottom: 16 },
-  focusTitle: { fontSize: 17, fontWeight: '600', color: '#17201B', marginBottom: 2 },
-  focusSub: { fontSize: 13, color: '#58645D', marginBottom: 8 },
-  focusCard: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#1E6B4A',
-    backgroundColor: '#E2F1E8',
-  },
-  focusCardText: { color: '#1E6B4A', fontWeight: '600', fontSize: 15 },
-  listContainer: { paddingBottom: 40 },
-  emptyText: { fontSize: 15, color: '#c93b2b', textAlign: 'center', marginTop: 30 },
-  card: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: '#fcfcfc',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#eee',
-    marginBottom: 12,
-  },
-  exerciseName: { fontSize: 16, fontWeight: 'bold', color: '#222', marginBottom: 4 },
-  exerciseArea: { fontSize: 13, color: '#006400', fontWeight: '500' },
-  chevron: { fontSize: 18, color: '#999', fontWeight: 'bold' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5 },
+  searchInput: { flex: 1, height: 48 },
+  rowBetween: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tileWrap: { width: '48%', flexGrow: 1 },
+  tile: { borderRadius: radius.lg, padding: 14, height: 96, justifyContent: 'space-between' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1 },
 });

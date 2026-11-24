@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Alert, Platform } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
+import { light, radius, type } from '../theme';
 
 export default function TeenConsentScreen({ navigation }: any) {
   const [consentGiven, setConsentGiven] = useState(false);
@@ -121,38 +122,27 @@ export default function TeenConsentScreen({ navigation }: any) {
 // Need to import TextInput
 import { TextInput } from 'react-native';
 
+// UI 2.0 colours and shapes only: the wording here waits for the legal review, so it is unchanged.
+const c = light;
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#ffffff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 15 },
-  errorText: { color: '#c93b2b', fontSize: 14, marginBottom: 10, fontWeight: '600' },
-  infoBox: {
-    backgroundColor: '#f5f5f5',
-    padding: 15,
-    borderRadius: 8,
-    marginBottom: 15,
-  },
-  infoText: { fontSize: 15, lineHeight: 22, color: '#333333' },
-  bold: { fontWeight: 'bold' },
-  label: { fontSize: 16, marginTop: 15, marginBottom: 8, fontWeight: '500' },
-  consentButton: {
-    padding: 15,
-    borderWidth: 2,
-    borderColor: '#cccccc',
-    borderRadius: 8,
-    alignItems: 'center',
-    backgroundColor: '#ffffff',
-  },
-  consentSelected: {
-    backgroundColor: '#e8f5e9',
-    borderColor: '#006400',
-  },
-  consentText: { color: '#000000', fontSize: 16 },
-  consentSelectedText: { color: '#006400', fontSize: 16, fontWeight: 'bold' },
+  container: { flex: 1, padding: 20, backgroundColor: c.bg },
+  title: { ...type.title, color: c.text, marginBottom: 15 },
+  errorText: { ...type.bodySmall, color: c.danger, marginBottom: 10, fontWeight: '600' },
+  infoBox: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, padding: 16, borderRadius: radius.lg, marginBottom: 12 },
+  infoText: { ...type.bodySmall, color: c.text },
+  bold: { fontWeight: '700' },
+  label: { ...type.subheading, color: c.text, marginTop: 15, marginBottom: 8 },
+  consentButton: { minHeight: 56, padding: 15, borderWidth: 2, borderColor: c.line, borderRadius: radius.lg, alignItems: 'center',
+    justifyContent: 'center', backgroundColor: c.surface },
+  consentSelected: { backgroundColor: c.primarySoft, borderColor: c.primary },
+  consentText: { ...type.body, color: c.text },
+  consentSelectedText: { ...type.body, color: c.primaryText, fontWeight: '700' },
   guardianFields: { marginTop: 15 },
-  input: { borderWidth: 1, borderColor: '#cccccc', padding: 12, borderRadius: 8, fontSize: 16 },
-  nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 20 },
-  nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
-  skipText: { textAlign: 'center', marginTop: 20, color: '#666666' },
-  skipButton: { padding: 10 },
-  skipButtonText: { color: '#006400', fontSize: 15, fontWeight: '500', textDecorationLine: 'underline' },
+  input: { ...type.body, borderWidth: 1.5, borderColor: c.lineStrong, backgroundColor: c.surface, paddingHorizontal: 14, height: 52,
+    borderRadius: radius.sm, color: c.text },
+  nextButton: { backgroundColor: c.primary, minHeight: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', marginTop: 20 },
+  nextButtonText: { ...type.subheading, color: c.onPrimary },
+  skipText: { ...type.note, textAlign: 'center', marginTop: 20, color: c.text3 },
+  skipButton: { minHeight: 44, justifyContent: 'center', padding: 10 },
+  skipButtonText: { ...type.bodySmall, color: c.primaryText, fontWeight: '600', textDecorationLine: 'underline', textAlign: 'center' },
 });

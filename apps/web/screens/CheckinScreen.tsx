@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getData, saveData, STORAGE_KEYS } from '../utils/storage';
 import { queueCheckIn, useOfflineQueue } from '../utils/offlineQueue';
 import {
@@ -15,6 +15,10 @@ import {
 import { Exercise, buildApprovedLibraryMap, loadExerciseLibrary, validateSessionLibrary } from '../data/exercisesData';
 import { useUser } from '../utils/UserContext';
 import { recordProtectedDay } from '../utils/streaks';
+import { Ayo, Speech } from '../components/Guide';
+import { Button, Chip, OptionCard } from '../components/Guided';
+import { Note, Page } from '../components/ui';
+import { radius, type, useTokens } from '../theme';
 
 import {
   BodyChoice,
@@ -94,6 +98,11 @@ const BODY_AREAS = [
   { id: 'neck', label: 'Neck' },
 ];
 
+const ENERGY_WORDS: Record<number, string> = { 1: 'Empty', 2: 'Low', 3: 'Okay', 4: 'Good', 5: 'Great' };
+
+// Why the check-in turned today into a rest day. Each one protects the streak.
+type RestReason = { kind: 'unwell' } | { kind: 'rest' } | { kind: 'stop'; medical: boolean };
+
 const SEVERITIES: Array<{ id: SoreSeverity; label: string }> = [
   { id: 'mild', label: 'Mild' },
   { id: 'moderate', label: 'Moderate' },
@@ -101,6 +110,7 @@ const SEVERITIES: Array<{ id: SoreSeverity; label: string }> = [
 ];
 
 export default function CheckinScreen({ navigation }: any) {
+  const t = useTokens();
   const { plan, answers } = useUser();
   const { pendingCounts } = useOfflineQueue();
 
@@ -112,6 +122,8 @@ export default function CheckinScreen({ navigation }: any) {
   const [goLighterSelected, setGoLighterSelected] = useState<boolean>(false);
   const [evaluating, setEvaluating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [restReason, setRestReason] = useState<RestReason | null>(null);
+  const [typing, setTyping] = useState(false);
 
   const [pendingEval, setPendingEval] = useState<{
     checkin: CheckIn;
@@ -183,9 +195,7 @@ export default function CheckinScreen({ navigation }: any) {
     if (bodyStatus === 'unwell') {
       // A rest day for health never breaks a streak.
       await recordProtectedDay().catch(() => {});
-      Alert.alert('Rest Today', 'When you have a fever or feel unwell, skip exercise until you recover.', [
-        { text: 'OK', onPress: () => navigation.navigate('Home') },
-      ]);
+      setRestReason({ kind: 'unwell' });
       return;
     }
 
@@ -232,16 +242,12 @@ export default function CheckinScreen({ navigation }: any) {
 
       if (evalResult.status === 'rest_recommended') {
         await recordProtectedDay().catch(() => {});
-        setStatusMessage('Rest is recommended today before starting a workout.');
+        setRestReason({ kind: 'rest' });
         return;
       }
       if (evalResult.status === 'safety_stop') {
         await recordProtectedDay().catch(() => {});
-        setStatusMessage(
-          evalResult.seek_medical_help
-            ? 'Stop exercising today and seek medical advice.'
-            : 'Workout stopped for your safety today.'
-        );
+        setRestReason({ kind: 'stop', medical: Boolean(evalResult.seek_medical_help) });
         return;
       }
       if (
@@ -340,265 +346,183 @@ export default function CheckinScreen({ navigation }: any) {
     const summary = buildAdjustmentModalSummary(result, prepared);
 
     return (
-      <View style={styles.modalOverlay}>
-        <View style={styles.modal}>
-          <Text style={styles.modalTitle}>Check-in Adjustments</Text>
+      <View style={[styles.overlay, { backgroundColor: 'rgba(14, 59, 44, 0.45)' }]}>
+        <View style={[styles.sheet, { backgroundColor: t.surface }]} accessibilityViewIsModal>
+          <View style={[styles.handle, { backgroundColor: t.line }]} />
+          <View style={styles.guideRow}>
+            <Ayo mood="nod" size={64} />
+            <View style={{ flex: 1 }}>
+              <Text style={[type.title, { color: t.text, fontSize: 24, lineHeight: 28 }]}>Today, adjusted</Text>
+              <Text style={[type.note, { color: t.text3 }]}>Just for today. Your plan stays the same.</Text>
+            </View>
+          </View>
 
           {summary.replacements.length > 0 && (
-            <View style={styles.modalSection}>
-              <Text style={styles.modalLabel}>Safely Replaced</Text>
+            <View style={[styles.box, { borderColor: t.line }]}>
+              <Text style={[type.label, { color: t.primaryText }]}>Swapped for a safer move</Text>
               {summary.replacements.map((rep, idx) => (
-                <Text key={idx} style={styles.modalItem}>
-                  • {rep.fromName} → {rep.toName}
-                </Text>
+                <View key={idx} style={{ gap: 2 }}>
+                  <Text style={[type.note, { color: t.text3, textDecorationLine: 'line-through' }]}>{rep.fromName}</Text>
+                  <Text style={[type.bodySmall, { color: t.text, fontWeight: '600' }]}>{rep.toName}</Text>
+                </View>
               ))}
             </View>
           )}
 
           {summary.dropped.length > 0 && (
-            <View style={styles.modalSection}>
-              <Text style={styles.modalLabel}>Removed (No Safe Replacement)</Text>
+            <View style={[styles.box, { borderColor: t.line }]}>
+              <Text style={[type.label, { color: t.flameInk }]}>Taken out today</Text>
               {summary.dropped.map((name, idx) => (
-                <Text key={idx} style={styles.modalItem}>
-                  • {name}
+                <Text key={idx} style={[type.bodySmall, { color: t.text }]}>
+                  <Text style={{ fontWeight: '600' }}>{name}</Text>
+                  <Text style={{ color: t.text3 }}> · no safe swap today</Text>
                 </Text>
               ))}
             </View>
           )}
 
-          {summary.goLighter && (
-            <View style={styles.modalSection}>
-              <Text style={styles.modalText}>Go Lighter Today is active for your session.</Text>
-            </View>
-          )}
+          {summary.goLighter && <Note tone="info" icon="down" title="Go lighter today">is on for your session.</Note>}
+          {summary.goalAreaNote && <Note tone="info">{summary.goalAreaNote}</Note>}
+          {summary.guidance && <Note tone="warn" title="Rest and medical advice:">{summary.guidance}</Note>}
 
-          {summary.goalAreaNote && (
-            <View style={styles.modalSection}>
-              <Text style={styles.modalText}>{summary.goalAreaNote}</Text>
-            </View>
-          )}
-
-          {summary.guidance && (
-            <View style={styles.modalSection}>
-              <Text style={styles.modalLabel}>Rest & Medical Guidance</Text>
-              <Text style={styles.modalText}>{summary.guidance}</Text>
-            </View>
-          )}
-
-          <View style={styles.modalActions}>
-            <TouchableOpacity
-              style={styles.modalCancelButton}
-              onPress={() => setShowAdjustmentModal(false)}>
-              <Text style={styles.modalCancelText}>Back</Text>
-            </TouchableOpacity>
-            {summary.canContinue && (
-              <TouchableOpacity style={styles.modalConfirmButton} onPress={handleConfirmAdjustments}>
-                <Text style={styles.modalConfirmButtonText}>Continue</Text>
-              </TouchableOpacity>
-            )}
+          <View style={{ gap: 10, marginTop: 4 }}>
+            {summary.canContinue && <Button label="Start the adjusted workout" onPress={handleConfirmAdjustments} />}
+            <Button ghost label="Back" onPress={() => setShowAdjustmentModal(false)} />
           </View>
         </View>
       </View>
     );
   };
 
+  if (restReason) {
+    const title = restReason.kind === 'stop' ? "Let's stop for today" : "Let's rest today";
+    const text = restReason.kind === 'unwell'
+      ? "You said you feel unwell. When you have a fever or feel unwell, skip exercise until you recover. See a doctor if you're worried."
+      : restReason.kind === 'rest'
+        ? 'Your check-in says rest is the safer choice today. Your plan picks up again next time.'
+        : restReason.medical
+          ? 'Stop exercising today and get medical advice.'
+          : "We've stopped today's workout to keep you safe.";
+    return (
+      <Page gap={18} padTop={28}>
+        <View style={[styles.restCircle, { backgroundColor: t.fill }]}><Ayo mood="care" size={150} /></View>
+        <Text style={[type.title, { color: t.text, textAlign: 'center' }]}>{title}</Text>
+        <Text style={[type.body, { color: t.text2, textAlign: 'center' }]}>{text}</Text>
+        <Note tone="protect" title="Your streak is protected.">A rest day from the check-in never breaks it.</Note>
+        <Note tone="danger">Chest pain, fainting or trouble breathing? Call emergency services now (112 in Nigeria).</Note>
+        <Button label="Okay, rest today" onPress={() => navigation.navigate('Home')} />
+      </Page>
+    );
+  }
+
+  const bodyChoices: Array<{ id: BodyChoice; label: string; dot: string }> = [
+    { id: 'fine', label: 'Feeling fine and ready', dot: t.primary },
+    { id: 'sore', label: 'Muscle soreness', dot: t.accent },
+    { id: 'pain', label: 'Something hurts or feels wrong', dot: t.flame },
+    { id: 'unwell', label: 'Unwell or fever · rest today', dot: t.danger },
+  ];
+
   return (
-    <View style={{ flex: 1 }}>
-      <ScrollView style={styles.container}>
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <Page gap={12} padTop={8}>
         {pendingCounts.checkins > 0 && (
-          <View style={styles.offlineBanner}>
-            <Text style={styles.offlineText}>
-              {pendingCounts.checkins} check-in{pendingCounts.checkins > 1 ? 's' : ''} queued for sync
-            </Text>
-          </View>
+          <Note tone="info">
+            {pendingCounts.checkins} check-in{pendingCounts.checkins > 1 ? 's' : ''} waiting to sync
+          </Note>
         )}
 
-        <Text style={styles.title}>Daily Check-in</Text>
-        <Text style={styles.subtitle}>How are you feeling today before your session?</Text>
+        <View style={styles.guideRow}>
+          <Ayo mood={typing ? 'talk' : 'idle'} size={64} />
+          <Speech text="How are you feeling before your session?" onTyping={setTyping} />
+        </View>
 
-        <Text style={styles.label}>Energy Level (1 to 5)</Text>
-        <View style={styles.row}>
-          {([1, 2, 3, 4, 5] as EnergyChoice[]).map((lvl) => (
-            <TouchableOpacity
-              key={lvl}
-              style={[styles.subChoice, energy === lvl && styles.selected]}
-              onPress={() => handleSelectEnergy(lvl)}>
-              <Text style={energy === lvl ? styles.selectedText : styles.text}>{lvl}</Text>
-            </TouchableOpacity>
-          ))}
+        <Text style={[type.subheading, styles.q, { color: t.text }]}>Energy</Text>
+        <View style={styles.energy}>
+          {([1, 2, 3, 4, 5] as EnergyChoice[]).map((lvl) => {
+            const on = energy === lvl;
+            return (
+              <Pressable key={lvl} onPress={() => handleSelectEnergy(lvl)} accessibilityRole="button"
+                accessibilityLabel={`Energy ${lvl}, ${ENERGY_WORDS[lvl]}`} accessibilityState={{ selected: on }}
+                style={[styles.tile, { backgroundColor: on ? t.primarySoft : t.surface, borderColor: on ? t.primary : t.line }]}>
+                <Text style={[type.heading, { color: t.text, fontSize: 22, lineHeight: 26 }]}>{lvl}</Text>
+                <Text style={[type.label, { textTransform: 'none', letterSpacing: 0, color: on ? t.primaryText : t.text3 }]}>{ENERGY_WORDS[lvl]}</Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         {energy <= 2 && (
-          <TouchableOpacity
-            style={[styles.choice, goLighterSelected && styles.selected, { marginTop: 10 }]}
-            onPress={() => setGoLighterSelected((v) => !v)}>
-            <Text style={goLighterSelected ? styles.selectedText : styles.text}>
-              {goLighterSelected ? 'Go Lighter Today selected' : 'Select "Go Lighter Today"'}
-            </Text>
-          </TouchableOpacity>
+          <OptionCard title="Go lighter today" detail="Fewer sets, same moves. Just for today."
+            selected={goLighterSelected} onPress={() => setGoLighterSelected((v) => !v)} />
         )}
 
-        <Text style={styles.label}>How did you sleep? (For personal history only)</Text>
-        <View style={styles.row}>
-          {(['poor', 'ok', 'good'] as const).map((s) => (
-            <TouchableOpacity
-              key={s}
-              style={[styles.subChoice, sleep === s && styles.selected]}
-              onPress={() => setSleep(s)}>
-              <Text style={sleep === s ? styles.selectedText : styles.text}>
-                {s.charAt(0).toUpperCase() + s.slice(1)}
-              </Text>
-            </TouchableOpacity>
+        <Text style={[type.subheading, styles.q, { color: t.text }]}>
+          Sleep <Text style={[type.note, { color: t.text3 }]}>· for your history only</Text>
+        </Text>
+        <View style={styles.wrap}>
+          {(['poor', 'ok', 'good'] as const).map((sl) => (
+            <Chip key={sl} label={sl === 'poor' ? 'Poor' : sl === 'ok' ? 'Okay' : 'Good'} selected={sleep === sl} onPress={() => setSleep(sl)} />
           ))}
         </View>
 
-        <Text style={styles.label}>How does your body feel?</Text>
-        <View style={styles.col}>
-          {(
-            [
-              { id: 'fine', label: 'Feeling fine and ready' },
-              { id: 'sore', label: 'Muscle soreness' },
-              { id: 'pain', label: 'Something hurts or feels wrong' },
-              { id: 'unwell', label: 'Feeling unwell / fever (Rest today)' },
-            ] as Array<{ id: BodyChoice; label: string }>
-          ).map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              style={[styles.choice, bodyStatus === item.id && styles.selected]}
-              onPress={() => handleSelectBody(item.id)}>
-              <Text style={bodyStatus === item.id ? styles.selectedText : styles.text}>{item.label}</Text>
-            </TouchableOpacity>
+        <Text style={[type.subheading, styles.q, { color: t.text }]}>Your body</Text>
+        <View style={{ gap: 8 }}>
+          {bodyChoices.map((item) => (
+            <OptionCard key={item.id} title={item.label} selected={bodyStatus === item.id} onPress={() => handleSelectBody(item.id)}
+              icon={<View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: item.dot }} />} />
           ))}
         </View>
 
         {bodyStatus === 'sore' && (
-          <View style={{ marginTop: 15 }}>
-            <Text style={styles.label}>Soreness severity</Text>
-            <View style={styles.row}>
+          <>
+            <Text style={[type.subheading, styles.q, { color: t.text }]}>How strong is it?</Text>
+            <View style={styles.wrap}>
               {SEVERITIES.map((sev) => (
-                <TouchableOpacity
-                  key={sev.id}
-                  style={[styles.subChoice, severity === sev.id && styles.selected]}
-                  onPress={() => setSeverity(sev.id)}>
-                  <Text style={severity === sev.id ? styles.selectedText : styles.text}>{sev.label}</Text>
-                </TouchableOpacity>
+                <Chip key={sev.id} label={sev.label} selected={severity === sev.id} onPress={() => setSeverity(sev.id)} />
               ))}
             </View>
-          </View>
+          </>
         )}
 
         {(bodyStatus === 'pain' || bodyStatus === 'sore') && (
-          <View style={{ marginTop: 15 }}>
-            <Text style={styles.label}>Which body area?</Text>
-            <View style={styles.chipWrap}>
-              {BODY_AREAS.map((area) => {
-                const active = selectedAreas.includes(area.id);
-                return (
-                  <TouchableOpacity
-                    key={area.id}
-                    style={[styles.chip, active && styles.selected]}
-                    onPress={() => toggleArea(area.id)}>
-                    <Text style={active ? styles.selectedText : styles.text}>{area.label}</Text>
-                  </TouchableOpacity>
-                );
-              })}
+          <>
+            <Text style={[type.subheading, styles.q, { color: t.text }]}>Which area?</Text>
+            <View style={styles.wrap}>
+              {BODY_AREAS.map((area) => (
+                <Chip key={area.id} label={area.label} selected={selectedAreas.includes(area.id)} onPress={() => toggleArea(area.id)} />
+              ))}
             </View>
-          </View>
+            {selectedAreas.length > 0 && (
+              <Note tone="lighter">Moves that load {selectedAreas.length === 1 ? 'this area' : 'these areas'} will be swapped or taken out today.</Note>
+            )}
+          </>
         )}
 
-        {statusMessage && (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorText}>{statusMessage}</Text>
-          </View>
-        )}
+        {statusMessage && <Note tone="warn">{statusMessage}</Note>}
 
-        <TouchableOpacity style={styles.nextButton} onPress={handleStartWorkout} disabled={evaluating}>
-          <Text style={styles.nextButtonText}>
-            {bodyStatus === 'unwell' ? 'Take a Rest Day' : evaluating ? 'Evaluating...' : "Start Today's Workout"}
-          </Text>
-        </TouchableOpacity>
-
-        <View style={{ height: 40 }} />
-      </ScrollView>
+        <View style={{ marginTop: 8 }}>
+          <Button
+            icon={bodyStatus === 'unwell' ? undefined : 'play'}
+            label={bodyStatus === 'unwell' ? 'Take a rest day' : evaluating ? 'Checking today…' : "Start today's workout"}
+            onPress={handleStartWorkout}
+            disabled={evaluating}
+          />
+        </View>
+      </Page>
       {renderAdjustmentModal()}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#ffffff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 5 },
-  subtitle: { fontSize: 14, color: '#666666', marginBottom: 20 },
-  label: { fontSize: 16, marginTop: 20, marginBottom: 10, fontWeight: '500' },
-  row: { flexDirection: 'row', gap: 10 },
-  col: { gap: 10 },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 8, paddingHorizontal: 12, borderWidth: 1, borderColor: '#cccccc', borderRadius: 20 },
-  subChoice: { padding: 12, borderWidth: 1, borderColor: '#cccccc', borderRadius: 8, flex: 1, alignItems: 'center' },
-  choice: { padding: 12, borderWidth: 1, borderColor: '#cccccc', borderRadius: 8, alignItems: 'center' },
-  selected: { backgroundColor: '#006400', borderColor: '#006400' },
-  text: { color: '#000000' },
-  selectedText: { color: '#ffffff', fontWeight: 'bold' },
-  nextButton: { backgroundColor: '#000000', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 24 },
-  nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
-  offlineBanner: {
-    backgroundColor: '#fff3e0',
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 15,
-    borderLeftWidth: 4,
-    borderLeftColor: '#ff9800',
-  },
-  offlineText: { color: '#e65100', fontSize: 13, fontWeight: '500' },
-  errorBox: {
-    backgroundColor: '#fdecea',
-    padding: 12,
-    borderRadius: 8,
-    marginTop: 16,
-    borderLeftWidth: 4,
-    borderLeftColor: '#c93b2b',
-  },
-  errorText: { color: '#b3261e', fontSize: 13, fontWeight: '500' },
-  modalOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modal: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 20,
-    maxWidth: 420,
-    width: '100%',
-    maxHeight: '85%',
-  },
-  modalTitle: { fontSize: 20, fontWeight: 'bold', marginBottom: 14, color: '#006400' },
-  modalSection: { marginBottom: 14 },
-  modalLabel: { fontSize: 15, fontWeight: 'bold', marginBottom: 6, color: '#222' },
-  modalText: { fontSize: 14, color: '#444', lineHeight: 20 },
-  modalItem: { fontSize: 13, color: '#333', marginTop: 4 },
-  modalActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  modalCancelButton: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: '#666',
-    padding: 14,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  modalCancelText: { color: '#333', fontWeight: 'bold' },
-  modalConfirmButton: {
-    flex: 1,
-    backgroundColor: '#006400',
-    padding: 14,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  modalConfirmButtonText: { color: '#ffffff', fontSize: 15, fontWeight: 'bold' },
+  guideRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  q: { marginTop: 8 },
+  energy: { flexDirection: 'row', gap: 8 },
+  tile: { flex: 1, height: 68, borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  restCircle: { width: 196, height: 196, borderRadius: 98, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end', alignItems: 'center' },
+  sheet: { width: '100%', maxWidth: 600, maxHeight: '90%', borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 20, paddingBottom: 28, gap: 12 },
+  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, marginBottom: 4 },
+  box: { borderWidth: 1, borderRadius: radius.lg, padding: 14, gap: 10 },
 });

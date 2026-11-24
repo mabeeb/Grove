@@ -17,8 +17,8 @@ export const DEFAULT_LOOK: AvatarLook = { tone: 2, hair: 'low' };
 
 const HAIR_COLOUR = '#221B17';
 
-export function Avatar({ look = DEFAULT_LOOK, size = 120, celebrate = 0 }: {
-  look?: AvatarLook | null; size?: number; celebrate?: number;
+export function Avatar({ look = DEFAULT_LOOK, size = 120, celebrate = 0, ring }: {
+  look?: AvatarLook | null; size?: number; celebrate?: number; ring?: string;
 }) {
   const t = useTokens();
   const reduce = useReduceMotion();
@@ -46,7 +46,7 @@ export function Avatar({ look = DEFAULT_LOOK, size = 120, celebrate = 0 }: {
     <Animated.View
       accessible
       accessibilityLabel="Your avatar"
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.primarySoft, overflow: 'hidden',
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: ring ?? t.primarySoft, overflow: 'hidden',
         transform: [{ translateY: hop }] }}>
       <View style={{ position: 'absolute', left: u(20), top: u(68), width: u(60), height: u(50), borderRadius: u(30), backgroundColor: t.primary }} />
       <View style={{ position: 'absolute', left: u(44), top: u(56), width: u(12), height: u(14), borderRadius: u(4), backgroundColor: skin }} />
@@ -73,7 +73,7 @@ export function Avatar({ look = DEFAULT_LOOK, size = 120, celebrate = 0 }: {
         </View>
       ))}
       <View style={{ position: 'absolute', left: u(44), top: u(48), width: u(12), height: u(6), borderBottomWidth: Math.max(1.5, u(2)),
-        borderColor: l.tone >= 3 ? '#F3D3C4' : '#5A2E22', borderBottomLeftRadius: u(6), borderBottomRightRadius: u(6) }} />
+        borderColor: l.tone >= 3 ? t.smileLight : t.smile, borderBottomLeftRadius: u(6), borderBottomRightRadius: u(6) }} />
     </Animated.View>
   );
 }

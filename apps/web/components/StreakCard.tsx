@@ -1,10 +1,10 @@
-// Home's streak card: the avatar, the streak, Ayo's line, this week's days and the streak goal.
+// Home's streak card (UI 2.0): the flame and count, Ayo's line, this week's days, the goal and the rule
+// that keeps it fair. The engine works the numbers out; this card only shows them.
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Avatar, AvatarLook } from './Avatar';
 import { Ayo, Speech } from './Guide';
 import { Flame } from './Guided';
-import { getData, STORAGE_KEYS } from '../utils/storage';
+import { Icon, Pill } from './ui';
 import { ActivityLog, fetchStreaks, getActivity, startTracking, StreakResult } from '../utils/streaks';
 import { localIsoDate } from '../utils/planEngine';
 import { type, useTokens } from '../theme';
@@ -21,9 +21,8 @@ function thisWeek(today = new Date()): { name: string; iso: string; isToday: boo
   });
 }
 
-export function StreakCard({ name, trainingDays, refreshKey }: { name?: string; trainingDays: string[]; refreshKey: number }) {
+export function StreakCard({ trainingDays, refreshKey }: { trainingDays: string[]; refreshKey: number }) {
   const t = useTokens();
-  const [look, setLook] = useState<AvatarLook | null>(null);
   const [log, setLog] = useState<ActivityLog | null>(null);
   const [streak, setStreak] = useState<StreakResult | null>(null);
   const [typing, setTyping] = useState(false);
@@ -31,7 +30,6 @@ export function StreakCard({ name, trainingDays, refreshKey }: { name?: string; 
   useEffect(() => {
     let active = true;
     (async () => {
-      setLook(await getData<AvatarLook>(STORAGE_KEYS.AVATAR).catch(() => null));
       await startTracking().catch(() => {});
       const activity = await getActivity();
       const result = await fetchStreaks(trainingDays);
@@ -43,30 +41,32 @@ export function StreakCard({ name, trainingDays, refreshKey }: { name?: string; 
   }, [refreshKey, trainingDays.join(',')]);
 
   const count = streak?.session_streak ?? 0;
+  const weeks = streak?.week_streak ?? 0;
   const message = streak?.message ?? 'Your first session starts your streak.';
   const week = thisWeek();
   const done = new Set(log?.done ?? []);
   const prot = new Set(log?.protected ?? []);
   const goal = streak?.goal;
+  const sub = count > 0 ? `in a row · ${weeks} full ${weeks === 1 ? 'week' : 'weeks'}` : 'in a row';
 
   return (
     <View style={[styles.card, { backgroundColor: t.surface, borderColor: t.line }]}>
       <View style={styles.row}>
-        <View style={[styles.row, { gap: 12 }]}>
-          <Avatar look={look} size={52} celebrate={count} />
-          <View>
-            <Text style={[type.label, { color: t.text3 }]}>Today</Text>
-            <Text style={[type.subheading, { color: t.text }]}>Hi {name || 'there'}</Text>
+        <View style={[styles.row, { gap: 12, justifyContent: 'flex-start', flex: 1 }]} accessible
+          accessibilityLabel={`${count} ${count === 1 ? 'session' : 'sessions'} in a row, ${weeks} full ${weeks === 1 ? 'week' : 'weeks'}`}>
+          <Flame size={36} />
+          <View style={{ flex: 1 }}>
+            <Text style={[type.heading, { color: t.text, fontSize: 24, lineHeight: 28, fontVariant: ['tabular-nums'] }]}>
+              {count} {count === 1 ? 'session' : 'sessions'}
+            </Text>
+            <Text style={[type.note, { color: t.text3 }]}>{sub}</Text>
           </View>
         </View>
-        <View style={[styles.row, { gap: 4 }]} accessible accessibilityLabel={`${count} ${count === 1 ? 'session' : 'sessions'} in a row`}>
-          <Flame size={22} />
-          <Text style={[type.heading, { color: t.accent, fontVariant: ['tabular-nums'] }]}>{count}</Text>
-        </View>
+        {goal ? <Pill tone="soft" label={goal.reached ? `Goal reached` : `Goal ${goal.weeks} wks`} /> : null}
       </View>
 
       <View style={styles.guideRow}>
-        <Ayo mood={typing ? 'talk' : streak?.today.done ? 'cheer' : streak?.today.protected ? 'care' : 'idle'} size={64} />
+        <Ayo mood={typing ? 'talk' : streak?.today.done ? 'cheer' : streak?.today.protected ? 'care' : 'idle'} size={56} />
         <Speech text={message} onTyping={setTyping} />
       </View>
 
@@ -75,16 +75,22 @@ export function StreakCard({ name, trainingDays, refreshKey }: { name?: string; 
           const planned = trainingDays.includes(d.name);
           const isDone = done.has(d.iso);
           const isProt = prot.has(d.iso) && !isDone;
-          const label = `${d.name}: ${isDone ? 'done' : isProt ? 'rest day for your health' : planned ? 'planned' : 'rest day'}`;
+          const isToday = d.isToday && planned && !isDone && !isProt;
+          const label = `${d.name}${d.isToday ? ', today' : ''}: ${isDone ? 'done' : isProt ? 'rest day for your health, streak protected' : planned ? 'planned' : 'rest day'}`;
           return (
             <View key={d.name} style={styles.dayCol} accessible accessibilityLabel={label}>
-              <Text style={[type.note, { color: d.isToday ? t.text : t.text3, fontWeight: d.isToday ? '600' : '400' }]}>{d.name.charAt(0)}</Text>
               <View style={[styles.dot, { backgroundColor: t.fill },
-                planned && { backgroundColor: t.surface, borderWidth: 2, borderColor: t.primary },
-                isProt && { backgroundColor: t.surface, borderWidth: 2, borderColor: t.warning, borderStyle: 'dashed' },
+                planned && { backgroundColor: t.surface, borderWidth: 2, borderColor: t.lineStrong },
+                isToday && { backgroundColor: t.primarySoft, borderWidth: 2.5, borderColor: t.primary },
+                isProt && { backgroundColor: t.accentSoft, borderWidth: 0 },
                 isDone && { backgroundColor: t.primary, borderWidth: 0 }]}>
-                {isDone ? <Text style={{ color: t.onPrimary, fontWeight: '700', fontSize: 13 }}>✓</Text> : null}
+                {isDone ? <Icon name="check" color={t.onPrimary} size={16} stroke={3.2} />
+                  : isProt ? <Icon name="shield" color={t.accent} size={16} stroke={2.2} />
+                  : isToday ? <Icon name="play" color={t.primary} size={13} /> : null}
               </View>
+              <Text style={[type.label, { textTransform: 'none', letterSpacing: 0, color: d.isToday ? t.primaryText : t.text3 }]}>
+                {d.isToday ? 'Today' : d.name}
+              </Text>
             </View>
           );
         })}
@@ -97,21 +103,27 @@ export function StreakCard({ name, trainingDays, refreshKey }: { name?: string; 
             <Text style={[type.note, { color: t.text2 }]}>{goal.progress} of {goal.weeks} weeks</Text>
           </View>
           <View style={[styles.bar, { backgroundColor: t.fill }]}>
-            <View style={[styles.barFill, { backgroundColor: t.accent, width: `${Math.round((goal.progress / goal.weeks) * 100)}%` }]} />
+            <View style={[styles.barFill, { backgroundColor: t.primary, width: `${Math.round((goal.progress / goal.weeks) * 100)}%` }]} />
           </View>
         </View>
       ) : null}
+
+      <View style={[styles.rule, { borderTopColor: t.line }]}>
+        <Icon name="shield" color={t.accent} size={16} />
+        <Text style={[type.note, { color: t.text2, flex: 1 }]}>Rest days and check-in rest days never break your streak.</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { width: '100%', maxWidth: 600, borderWidth: 1, borderRadius: 16, padding: 16, gap: 14, marginBottom: 16 },
+  card: { width: '100%', borderWidth: 1, borderRadius: 20, padding: 16, gap: 14 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   guideRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
-  dayCol: { alignItems: 'center', gap: 4, flex: 1 },
-  dot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  dayCol: { alignItems: 'center', gap: 6, flex: 1 },
+  dot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   bar: { height: 8, borderRadius: 4, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
+  rule: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 12, borderTopWidth: 1 },
 });

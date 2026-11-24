@@ -148,7 +148,7 @@ export function Speech({ text, sub, onTyping, center }: {
   const done = shown >= text.length;
   return (
     <View
-      style={[styles.bubble, { backgroundColor: t.fill }, center && styles.bubbleCenter]}
+      style={[styles.bubble, { backgroundColor: t.surface, shadowColor: t.forest }, center ? styles.bubbleCenter : styles.bubbleRow]}
       accessible
       accessibilityLiveRegion="polite"
       accessibilityLabel={sub ? `${text} ${sub}` : text}>
@@ -159,6 +159,10 @@ export function Speech({ text, sub, onTyping, center }: {
 }
 
 const styles = StyleSheet.create({
-  bubble: { flex: 1, borderRadius: 16, borderBottomLeftRadius: 4, paddingVertical: 12, paddingHorizontal: 14, minHeight: 48 },
-  bubbleCenter: { flex: 0, borderBottomLeftRadius: 16, maxWidth: 320, alignSelf: 'center' },
+  // Ayo's bubble: white on paper, the tail corner at the bottom-left, the one soft shadow in the app.
+  bubble: { borderRadius: 20, borderBottomLeftRadius: 6, paddingVertical: 14, paddingHorizontal: 16, minHeight: 52,
+    shadowOpacity: 0.08, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  bubbleRow: { flex: 1 },
+  // Centred under a big Ayo: sized by its text (on the web, flex 0 would collapse it to its min height).
+  bubbleCenter: { borderBottomLeftRadius: 20, maxWidth: 320, alignSelf: 'center' },
 });

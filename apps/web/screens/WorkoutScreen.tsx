@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getData, removeData, saveData, STORAGE_KEYS } from '../utils/storage';
 import { PLAN_CACHE_KEY, localIsoDate } from '../utils/planEngine';
 import { loadExerciseLibrary } from '../data/exercisesData';
 import { resolveWorkoutScreenSession } from '../utils/checkinHelpers';
-import { recordWorkoutDone } from '../utils/streaks';
+import { fetchStreaks, recordWorkoutDone, StreakResult } from '../utils/streaks';
+import { Avatar, AvatarLook } from '../components/Avatar';
+import { Ayo } from '../components/Guide';
+import { Button, Flame } from '../components/Guided';
+import { Adire, Card, Eyebrow, Note, Page, Pill } from '../components/ui';
+import { radius, type, useTokens } from '../theme';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -25,6 +31,12 @@ function nextSessionAfterToday(schedule: any[]): any | null {
 }
 
 export default function WorkoutScreen({ navigation }: any) {
+  const t = useTokens();
+  const insets = useSafeAreaInsets();
+  const [trainingDays, setTrainingDays] = useState<string[]>([]);
+  const [look, setLook] = useState<AvatarLook | null>(null);
+  const [nickname, setNickname] = useState('');
+  const [streak, setStreak] = useState<StreakResult | null>(null);
   const [restDay, setRestDay] = useState(false);
   const [nextSession, setNextSession] = useState<any>(null);
   const [mostlySitting, setMostlySitting] = useState(false);
@@ -57,6 +69,9 @@ export default function WorkoutScreen({ navigation }: any) {
 
       if (!active) return;
       setMostlySitting(Boolean(answers?.mostly_sitting));
+      setNickname(answers?.nickname || '');
+      setTrainingDays(((cachedPlan?.schedule || cachedPlan?.raw?.formatted_schedule || []) as any[]).map((d) => d.weekday));
+      getData<AvatarLook>(STORAGE_KEYS.AVATAR).then((l) => { if (active) setLook(l); }).catch(() => {});
 
       const resolved = resolveWorkoutScreenSession({
         todayIso,
@@ -100,6 +115,7 @@ export default function WorkoutScreen({ navigation }: any) {
     await recordWorkoutDone(log.date).catch(() => {});
     await removeData('@workout_app_checkin_session');
     setCompleted(true);
+    fetchStreaks(trainingDays).then(setStreak).catch(() => {});
   };
 
   const handleSomethingHurts = () => {
@@ -109,145 +125,145 @@ export default function WorkoutScreen({ navigation }: any) {
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#006400" />
+      <View style={[styles.center, { backgroundColor: t.bg }]}>
+        <ActivityIndicator size="large" color={t.primary} />
       </View>
     );
   }
 
   if (restDay) {
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.successTitle}>Rest day</Text>
-        <Text style={styles.successSub}>
-          There's no session planned for today. Rest helps your body get stronger.
-          {nextSession ? `\n\nNext session: ${nextSession.weekday}, ${nextSession.name}.` : ''}
-          {'\n\n'}A relaxed walk is fine if you feel like it.
-          {mostlySitting ? '\nYou sit most of the day, so short movement breaks still help today.' : ''}
-        </Text>
-        <TouchableOpacity style={styles.nextButton} onPress={() => navigation.navigate('Home')}>
-          <Text style={styles.nextButtonText}>Back to Today</Text>
-        </TouchableOpacity>
-      </View>
+      <Page>
+        <View style={[styles.restHero, { backgroundColor: t.primarySoft }]}>
+          <View style={styles.restAyo} pointerEvents="none"><Ayo mood="idle" size={140} /></View>
+          <Eyebrow color={t.primaryText}>Today</Eyebrow>
+          <Text style={[type.hero, { color: t.text }]}>Rest day</Text>
+          <Text style={[type.bodySmall, { color: t.text2, maxWidth: 210 }]}>
+            There's no session planned for today. Rest helps your body get stronger.
+          </Text>
+          {nextSession ? (
+            <View style={[styles.nextBox, { backgroundColor: t.surface }]}>
+              <Eyebrow>Next workout</Eyebrow>
+              <Text style={[type.subheading, { color: t.text, fontSize: 15 }]}>{nextSession.weekday} · {nextSession.name}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Note tone="ok">A relaxed walk is fine if you feel like it.{mostlySitting ? ' You sit most of the day, so short movement breaks still help today.' : ''}</Note>
+        <Button label="Back to Today" onPress={() => navigation.navigate('Home')} />
+      </Page>
     );
   }
 
   if (completed) {
+    const count = streak?.session_streak;
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.successTitle}>Workout Complete!</Text>
-        <Text style={styles.successSub}>Great job staying consistent today.</Text>
-        <TouchableOpacity style={styles.nextButton} onPress={() => navigation.navigate('Home')}>
-          <Text style={styles.nextButtonText}>Back to Today</Text>
-        </TouchableOpacity>
-      </View>
+      <Adire style={{ flex: 1 }}>
+        <Page bg="transparent" style={{ alignItems: 'center', paddingTop: 32 + insets.top }} gap={16}>
+          <View style={styles.celebrate}>
+            <Ayo mood="cheer" size={160} />
+            <Avatar look={look} size={96} celebrate={1} ring={t.forestGlass} />
+          </View>
+          <Text style={[type.display, { color: t.onForest, textAlign: 'center' }]}>Workout complete!</Text>
+          <Text style={[type.body, { color: t.onForestMuted, textAlign: 'center' }]}>
+            Great job showing up today{nickname ? `, ${nickname}` : ''}.
+            {hurtsReported ? ' You listened to your body, and that counts too.' : ''}
+          </Text>
+          <View style={styles.stats}>
+            <View style={[styles.stat, { backgroundColor: t.forestGlass }]}>
+              <Text style={[type.heading, { color: t.onForest, fontSize: 24 }]}>{sessionMinutes}</Text>
+              <Text style={[type.note, { color: t.onForestMuted }]}>minutes</Text>
+            </View>
+            <View style={[styles.stat, { backgroundColor: t.forestGlass }]}>
+              <Text style={[type.heading, { color: t.onForest, fontSize: 24 }]}>{exercises.length}</Text>
+              <Text style={[type.note, { color: t.onForestMuted }]}>moves</Text>
+            </View>
+          </View>
+          {typeof count === 'number' ? (
+            <View style={[styles.streakRow, { backgroundColor: t.surface }]} accessible
+              accessibilityLabel={`Streak: ${count} ${count === 1 ? 'session' : 'sessions'} in a row`}>
+              <Flame size={40} />
+              <View>
+                <Text style={[type.note, { color: t.text3 }]}>Streak</Text>
+                <Text style={[type.heading, { color: t.text, fontSize: 24 }]}>{count} {count === 1 ? 'session' : 'sessions'} in a row</Text>
+              </View>
+            </View>
+          ) : null}
+          <View style={{ alignSelf: 'stretch', marginTop: 6 }}>
+            <Button variant="mint" label="Back to Today" onPress={() => navigation.navigate('Home')} />
+          </View>
+        </Page>
+      </Adire>
     );
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>{sessionTitle}</Text>
-      <Text style={styles.subtitle}>
-        Estimated {sessionMinutes} mins {wentLighter ? '• Lighter pace active today' : ''}
-      </Text>
+    <Page>
+      <Adire style={styles.hero}>
+        <View style={styles.heroAyo} pointerEvents="none"><Ayo mood="cheer" size={112} /></View>
+        <Eyebrow color={t.mint}>Today's session</Eyebrow>
+        <Text style={[type.hero, { color: t.onForest, maxWidth: 230 }]}>{sessionTitle}</Text>
+        <View style={styles.pills}>
+          <Pill tone="glass" label={`About ${sessionMinutes} min`} />
+          <Pill tone="glass" label={`${exercises.length} moves`} />
+          {wentLighter ? <Pill tone="lighter" label="Lighter today" /> : null}
+        </View>
+      </Adire>
 
       {replacedItems.length > 0 && (
-        <View style={styles.replacedBox}>
-          <Text style={styles.replacedText}>
-            Safely replaced today:{' '}
-            {replacedItems.map((r) => `${r.fromName} → ${r.toName}`).join(', ')}
-          </Text>
-        </View>
+        <Note tone="ok" title="Swapped today:">{replacedItems.map((r) => `${r.fromName} → ${r.toName}`).join(', ')}</Note>
       )}
-
       {skippedNames.length > 0 && (
-        <View style={styles.skipBox}>
-          <Text style={styles.skipText}>
-            Skipped to protect sore areas: {skippedNames.join(', ')}
-          </Text>
-        </View>
+        <Note tone="lighter" title="Left out to protect sore areas:">{skippedNames.join(', ')}</Note>
       )}
 
       {exercises.length === 0 ? (
-        <Text style={styles.subtitle}>
+        <Note tone="warn">
           {skippedNames.length > 0
-            ? 'Every move in today\'s session works an area you said hurts, so none are left for today. If the pain lasts about a week or gets worse, see a doctor or physiotherapist.'
+            ? "Every move in today's session works an area you said hurts, so none are left for today. If the pain lasts about a week or gets worse, see a doctor or physiotherapist."
             : 'No plan found yet. Finish the questionnaire on the Today screen to get your weekly plan.'}
-        </Text>
+        </Note>
       ) : (
-        exercises.map((ex, idx) => (
-          <View key={`${ex.id}-${idx}`} style={styles.exerciseCard}>
-            <View style={styles.cardTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.exerciseName}>
-                  {idx + 1}. {ex.name}
-                </Text>
-                <Text style={styles.exerciseSets}>{ex.dose}</Text>
+        <Card style={{ gap: 0, paddingVertical: 6 }}>
+          {exercises.map((ex, idx) => (
+            <View key={`${ex.id}-${idx}`} style={[styles.move, { borderTopColor: t.line }, idx === 0 && { borderTopWidth: 0 }]}>
+              <View style={[styles.num, { backgroundColor: t.fill }]}>
+                <Text style={[type.note, { color: t.text2, fontWeight: '700' }]}>{idx + 1}</Text>
               </View>
-              <TouchableOpacity
-                style={styles.detailLink}
-                onPress={() => navigation.navigate('ExerciseDetail', { exerciseId: ex.id })}>
-                <Text style={styles.detailLinkText}>Form →</Text>
-              </TouchableOpacity>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[type.bodySmall, { color: t.text, fontWeight: '600' }]}>{ex.name}</Text>
+                <Text style={[type.note, { color: t.primaryText, fontWeight: '600' }]}>{ex.dose}</Text>
+                {ex.caution ? <Text style={[type.note, { color: t.text3 }]}>Tip: {ex.caution}</Text> : null}
+              </View>
+              <Pressable onPress={() => navigation.navigate('ExerciseDetail', { exerciseId: ex.id })} accessibilityRole="button"
+                accessibilityLabel={`How to do ${ex.name}`} style={[styles.form, { backgroundColor: t.primarySoft }]}>
+                <Text style={[type.note, { color: t.primaryText, fontWeight: '700' }]}>Form</Text>
+              </Pressable>
             </View>
-            {ex.caution ? <Text style={styles.cautionText}>Tip: {ex.caution}</Text> : null}
-          </View>
-        ))
+          ))}
+        </Card>
       )}
 
-      <TouchableOpacity style={styles.hurtsButton} onPress={handleSomethingHurts}>
-        <Text style={styles.hurtsButtonText}>Something hurts</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.nextButton} onPress={handleFinish}>
-        <Text style={styles.nextButtonText}>Finish Workout</Text>
-      </TouchableOpacity>
-      <View style={{ height: 40 }} />
-    </ScrollView>
+      <View style={{ gap: 10, marginTop: 4 }}>
+        <Button variant="danger" label="Something hurts" onPress={handleSomethingHurts} />
+        <Button icon="check" label="Finish workout" onPress={handleFinish} />
+      </View>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#ffffff' },
-  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: '#ffffff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 5 },
-  subtitle: { fontSize: 14, color: '#666666', marginBottom: 20 },
-  replacedBox: { backgroundColor: '#e6f4ea', padding: 12, borderRadius: 8, marginBottom: 12 },
-  replacedText: { color: '#137333', fontSize: 13, fontWeight: '600' },
-  skipBox: { backgroundColor: '#fdf2f2', padding: 12, borderRadius: 8, marginBottom: 15 },
-  skipText: { color: '#c93b2b', fontSize: 13, fontWeight: '600' },
-  successTitle: { fontSize: 28, fontWeight: 'bold', color: '#006400', marginBottom: 10, textAlign: 'center' },
-  successSub: { fontSize: 16, color: '#333', marginBottom: 30, textAlign: 'center' },
-  exerciseCard: {
-    backgroundColor: '#f9f9f9',
-    padding: 15,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#eee',
-    marginBottom: 12,
-  },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  exerciseName: { fontSize: 16, fontWeight: '600', marginBottom: 4, color: '#222' },
-  exerciseSets: { fontSize: 14, color: '#006400', fontWeight: '500' },
-  cautionText: { fontSize: 13, color: '#555', marginTop: 6 },
-  detailLink: { paddingVertical: 6, paddingHorizontal: 10, backgroundColor: '#e6f4ea', borderRadius: 6 },
-  detailLinkText: { color: '#137333', fontWeight: 'bold', fontSize: 12 },
-  hurtsButton: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#c93b2b',
-    padding: 15,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 15,
-  },
-  hurtsButtonText: { color: '#c93b2b', fontSize: 16, fontWeight: 'bold' },
-  nextButton: {
-    backgroundColor: '#006400',
-    padding: 15,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 15,
-  },
-  nextButtonText: { color: '#ffffff', fontSize: 16, fontWeight: 'bold' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  hero: { borderRadius: radius.xl, padding: 20, gap: 10, minHeight: 170, position: 'relative' },
+  heroAyo: { position: 'absolute', right: -4, bottom: -12 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, maxWidth: 240 },
+  restHero: { borderRadius: radius.xl, padding: 20, gap: 10, minHeight: 250, overflow: 'hidden', position: 'relative' },
+  restAyo: { position: 'absolute', right: -10, bottom: -8 },
+  nextBox: { marginTop: 'auto', alignSelf: 'flex-start', borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14, gap: 2, maxWidth: 200 },
+  celebrate: { flexDirection: 'row', alignItems: 'flex-end' },
+  stats: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },
+  stat: { flex: 1, borderRadius: radius.md, padding: 12, gap: 2 },
+  streakRow: { flexDirection: 'row', alignItems: 'center', gap: 14, alignSelf: 'stretch', borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16 },
+  move: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1 },
+  num: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  form: { minHeight: 44, minWidth: 56, paddingHorizontal: 12, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
 });

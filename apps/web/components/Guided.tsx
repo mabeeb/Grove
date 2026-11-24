@@ -5,7 +5,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ayo, Mood, Speech } from './Guide';
-import { Tokens, type, useTokens } from '../theme';
+import { Icon, IconName } from './ui';
+import { radius, Tokens, type, useTokens } from '../theme';
 
 export const SECTIONS = ['About you', 'Health check', 'Your starting point', 'Your goal', 'Where and when', 'Daily habits'];
 
@@ -59,7 +60,7 @@ export function GuidedScreen({ section, sectionIndex, step, steps, say, sub, moo
       <View style={s.topbar}>
         {onBack ? (
           <Pressable onPress={onBack} style={s.back} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8}>
-            <Text style={[type.heading, { color: t.text }]}>‹</Text>
+            <Icon name="back" color={t.text} size={18} stroke={2.4} />
           </Pressable>
         ) : <View style={s.backSpacer} />}
         <View style={s.prog}>
@@ -104,13 +105,13 @@ export function OptionCard({ title, detail, tag, selected, disabled, icon, onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
-      style={({ pressed }) => [s.card, selected && s.cardOn, disabled && s.cardOff, pressed && !disabled && { borderColor: t.lineStrong }]}>
+      style={({ pressed }) => [s.card, selected && s.cardOn, disabled && s.cardOff, pressed && !disabled && !selected && { borderColor: t.lineStrong }]}>
       {icon ? <View style={[s.icon, selected && { backgroundColor: t.surface }]}>{icon}</View> : null}
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, gap: 2 }}>
         <Text style={[type.body, { color: t.text, fontWeight: '600' }]}>{title}</Text>
         {detail ? <Text style={[type.note, { color: t.text3 }]}>{detail}</Text> : null}
       </View>
-      {tag ? <Text style={[type.note, { color: t.text3, fontWeight: '500' }]}>{tag}</Text> : null}
+      {tag ? <Text style={[type.label, { color: selected ? t.primaryText : t.text2, textTransform: 'none', letterSpacing: 0 }]}>{tag}</Text> : null}
     </Pressable>
   );
 }
@@ -126,13 +127,28 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
   );
 }
 
-export function Button({ label, onPress, ghost, disabled }: { label: string; onPress: () => void; ghost?: boolean; disabled?: boolean }) {
+export type ButtonVariant = 'primary' | 'ghost' | 'mint' | 'glass' | 'danger';
+
+// The main action. Primary at most once per screen; mint and glass only on forest.
+export function Button({ label, onPress, ghost, disabled, variant, icon }: {
+  label: string; onPress: () => void; ghost?: boolean; disabled?: boolean; variant?: ButtonVariant; icon?: IconName;
+}) {
   const t = useTokens();
-  const s = makeStyles(t);
+  const v: ButtonVariant = variant ?? (ghost ? 'ghost' : 'primary');
+  const look = {
+    primary: { bg: t.primary, fg: t.onPrimary, border: t.primary },
+    ghost: { bg: 'transparent', fg: t.text, border: t.lineStrong },
+    mint: { bg: t.mint, fg: t.onMint, border: t.mint },
+    glass: { bg: t.forestGlass, fg: t.onForest, border: 'transparent' },
+    danger: { bg: 'transparent', fg: t.danger, border: t.danger },
+  }[v];
+  const fg = disabled ? t.text3 : look.fg;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [ghost ? s.btnGhost : s.btn, disabled && { opacity: 0.45 }, pressed && { opacity: 0.85 }]}>
-      <Text style={[type.body, { fontWeight: '600', color: ghost ? t.text : t.onPrimary, textAlign: 'center' }]}>{label}</Text>
+      style={({ pressed }) => [styles.btn, { backgroundColor: disabled ? t.fill : look.bg, borderColor: disabled ? t.fill : look.border },
+        pressed && !disabled && { opacity: 0.85 }]}>
+      {icon ? <Icon name={icon} color={fg} size={18} /> : null}
+      <Text style={[type.subheading, { color: fg, textAlign: 'center' }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -159,27 +175,30 @@ export function Flame({ size = 18 }: { size?: number }) {
 
 function makeStyles(t: Tokens) {
   return StyleSheet.create({
-    screen: { flex: 1, backgroundColor: t.surface },
+    screen: { flex: 1, backgroundColor: t.bg },
     topbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 },
     back: { width: 40, height: 40, borderRadius: 20, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' },
     backSpacer: { width: 40, height: 40 },
     prog: { flex: 1, gap: 6 },
     progName: { color: t.text3, textAlign: 'center' },
-    bar: { height: 6, borderRadius: 3, backgroundColor: t.fill, overflow: 'hidden' },
+    bar: { height: 6, borderRadius: 3, backgroundColor: t.line, overflow: 'hidden' },
     barFill: { height: 6, borderRadius: 3, backgroundColor: t.primary },
-    body: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 24, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
+    body: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 24, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
     guideRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
     bigGuide: { alignItems: 'center', gap: 14, paddingTop: 12 },
-    foot: { paddingHorizontal: 18, paddingTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.surface,
+    foot: { paddingHorizontal: 20, paddingTop: 14, gap: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.surface,
       width: '100%', maxWidth: 560, alignSelf: 'center' },
-    card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderWidth: 1.5, borderColor: t.line,
-      borderRadius: 14, paddingVertical: 13, paddingHorizontal: 14 },
+    card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderWidth: 2, borderColor: t.line,
+      borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 16, minHeight: 60 },
     cardOn: { borderColor: t.primary, backgroundColor: t.primarySoft },
     cardOff: { opacity: 0.55 },
-    icon: { width: 36, height: 36, borderRadius: 10, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' },
-    chip: { borderWidth: 1.5, borderColor: t.line, backgroundColor: t.surface, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14 },
+    icon: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' },
+    chip: { borderWidth: 1.5, borderColor: t.line, backgroundColor: t.surface, borderRadius: radius.pill, minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
     chipOn: { borderColor: t.primary, backgroundColor: t.primarySoft },
-    btn: { backgroundColor: t.primary, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 18 },
-    btnGhost: { backgroundColor: 'transparent', borderRadius: 12, paddingVertical: 13, paddingHorizontal: 18, borderWidth: 1.5, borderColor: t.lineStrong },
   });
 }
+
+const styles = StyleSheet.create({
+  btn: { minHeight: 56, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'center', gap: 8 },
+});
