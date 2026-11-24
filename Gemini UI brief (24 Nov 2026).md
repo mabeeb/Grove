@@ -3,6 +3,7 @@
 Workout App · 24 Nov 2026 · for design work in Google Stitch or a Gemini chat · written from the specs in this folder, the "Workout App UI 2.0" canvas and the code on `dev` at `9b794f8`
 
 **How to use this brief**
+- **A Gemini chat that can't open files (paste instead):** use the folder `Gemini UI brief (24 Nov 2026) - paste files`. Paste `00 Paste first` once, then one area file (A to N) at a time. Each file stands on its own and includes its Stitch prompt.
 - **A Gemini chat that can read this repository:** read sections 1 to 4 once, then design one area of section 5 at a time. Every screen lists the files to read for its content.
 - **Google Stitch:** paste the "Design rules" block from section 7 first, then one area prompt from section 7 at a time. Stitch can't read this repository, so the prompts carry the facts it needs.
 - **This brief is for design only.** Don't change the app code in `apps/web/`: another agent is building the UI there, and two editors would clash. Hand back designs (images, Figma or HTML mock-ups) and a list of questions.
@@ -328,6 +329,14 @@ Paste the design rules once at the start of a project, then one area prompt at a
 **A + Today extras**
 
 > Design: (1) the bottom tab bar with Today, Progress, Library, Me; (2) the Today screen after today's workout is done: the forest hero says "Done for today" with what was done and the streak, no start button; (3) a system-states board: offline with "3 check-ins waiting to sync", loading, empty list, "Update the app", maintenance message, and an announcement card.
+
+**C: Sign-up additions**
+
+> Design sign-up additions in the same guided style (Ayo asks in a bubble, big answer cards, progress bar at the top). (1) "Before the health questions": why we ask, answers stay on this phone, skipping is allowed and counts as unknown, Continue. (2) Pregnancy follow-ups (due date, complications yes or no, exercised before) and after-birth follow-ups (weeks since birth, C-section, cleared by a doctor or midwife, exercised before); "Prefer not to say" keeps the plan locked. (3) "Let's wait for your doctor's or midwife's OK": the library and lessons stay open, and "I've been cleared". (4) Equipment as a picture grid with ticks: sturdy chair without wheels, wall (ticked for you), table or kitchen counter, doorway (ticked for you), step or stairs, backpack, none of these. No bottles, dumbbells, bands or mats. (5) A simple front-on body picture with tappable zones next to area chips, for "where does it hurt". (6) A quick strength check: push-ups in a row 0 / 1–5 / 6–15 / 16+, which only suggests a level. (7) "Making your plan" on forest with Ayo thinking and steps ticking as they finish. (8) Reminders opt-in showing the real notification text, time chips and "only on workout days". Mark all health wording as draft.
+
+**L: Teens**
+
+> Show the same app for a 15-year-old: the Me tab without Community or Leaderboard rows, Progress without the Board tab, and Workout complete without "Share to Community". Nothing says "locked"; those things simply aren't there. Also the parent or guardian consent screen: a consent tick, the guardian's name and email, and "Use the app offline only". Mark the consent wording as draft for legal review.
 
 **D: Make today work**
 
