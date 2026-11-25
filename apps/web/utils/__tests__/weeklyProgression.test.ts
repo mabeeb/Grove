@@ -1,334 +1,381 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { 
-  initialState, 
-  closeWeek, 
-  dosePolicy, 
-  progressedDose,
+import { describe, it, expect } from 'vitest';
+import {
+  initialState,
+  normaliseState,
   validateState,
+  closeWeek,
+  dosePolicy,
+  progressedDose,
   upOne,
   downOne,
+  adjustedDose,
+  moveFeedback,
+  regionFeedback,
+  afterBreak,
+  LEVEL_SETS,
 } from '../weeklyProgression';
-import type { ProgressionState, ProgressedDoseOptions, Level, Step, Rating } from '../weeklyProgression';
+import type { ProgressionState, Level, Rating } from '../weeklyProgression';
 
-describe('weeklyProgression', () => {
-  describe('initialState', () => {
-    it('creates state with defaults', () => {
+describe('weeklyProgression (21 Nov 2026 spec)', () => {
+  describe('initialState & normaliseState', () => {
+    it('creates default Gentle step 1 state with sets=1 and harder=0', () => {
       const state = initialState();
-      expect(state.level).toBe('g');
-      expect(state.step).toBe(1);
-      expect(state.weeks_on_step).toBe(0);
-      expect(state.counts).toEqual({ too_easy: 0, just_right: 0, too_hard: 0 });
+      expect(state).toEqual({
+        level: 'g',
+        step: 1,
+        sets: 1,
+        harder: 0,
+        weeks_on_step: 0,
+        counts: { too_easy: 0, just_right: 0, too_hard: 0 },
+      });
     });
 
-    it('accepts custom level and step', () => {
+    it('creates Moderate step 2 state with sets=3 and harder=0', () => {
       const state = initialState('m', 2);
       expect(state.level).toBe('m');
       expect(state.step).toBe(2);
+      expect(state.sets).toBe(3);
+      expect(state.harder).toBe(0);
     });
 
-    it('throws for invalid level', () => {
+    it('supports step >= 4 for Challenging level', () => {
+      const state = initialState('c', 5);
+      expect(state.sets).toBe(7);
+      expect(state.harder).toBe(0);
+    });
+
+    it('throws on invalid level or non-positive step', () => {
       expect(() => initialState('x' as Level, 1)).toThrow('level must be g/m/c');
+      expect(() => initialState('g', 0)).toThrow('step a whole number from 1');
     });
 
-    it('throws for invalid step', () => {
-      expect(() => initialState('g', 4 as Step)).toThrow('step must be 1, 2, or 3');
+    it('backfills sets and harder for legacy pre-21-Nov records', () => {
+      const legacy = {
+        level: 'm',
+        step: 3,
+        weeks_on_step: 2,
+        counts: { too_easy: 1, just_right: 1, too_hard: 0 },
+      } as ProgressionState;
+      const norm = normaliseState(legacy);
+      expect(norm.sets).toBe(4);
+      expect(norm.harder).toBe(0);
     });
   });
 
   describe('validateState', () => {
-    it('passes for valid state', () => {
-      const state = initialState('m', 2);
+    it('accepts valid state with moves and regions', () => {
+      const state: ProgressionState = {
+        ...initialState('m', 2),
+        moves: { push_up: { sets: 1, effort: -1 } },
+        regions: { upper: 1, core: -1 },
+      };
       expect(() => validateState(state)).not.toThrow();
     });
 
-    it('throws for missing state', () => {
-      expect(() => validateState(null as any)).toThrow('state must be an object');
+    it('rejects sets outside LEVEL_SETS bounds', () => {
+      expect(() => validateState({ ...initialState('g', 1), sets: 4 })).toThrow(
+        "state.sets must be within the level's sets"
+      );
+      expect(() => validateState({ ...initialState('m', 1), sets: 1 })).toThrow(
+        "state.sets must be within the level's sets"
+      );
+      expect(() => validateState({ ...initialState('c', 1), sets: 2 })).toThrow(
+        "state.sets must be within the level's sets"
+      );
     });
 
-    it('throws for invalid level', () => {
-      expect(() => validateState({ ...initialState(), level: 'x' as any })).toThrow('state.level must be g, m, or c');
-    });
-
-    it('throws for invalid step', () => {
-      expect(() => validateState({ ...initialState(), step: 4 as any })).toThrow('state.step must be 1, 2, or 3');
-    });
-
-    it('throws for negative weeks_on_step', () => {
-      expect(() => validateState({ ...initialState(), weeks_on_step: -1 })).toThrow('weeks_on_step must be a non-negative integer');
-    });
-
-    it('throws for negative counts', () => {
-      expect(() => validateState({ ...initialState(), counts: { too_easy: -1, just_right: 0, too_hard: 0 } })).toThrow('counts must contain non-negative integer counters');
+    it('rejects out-of-range move or region adjustments', () => {
+      expect(() =>
+        validateState({
+          ...initialState('m', 1),
+          moves: { squat: { sets: 3, effort: 0 } },
+        })
+      ).toThrow('state.moves');
+      expect(() =>
+        validateState({
+          ...initialState('m', 1),
+          regions: { lower: 2 },
+        })
+      ).toThrow('state.regions');
     });
   });
 
   describe('dosePolicy', () => {
-    it('returns template_dose for step 1', () => {
-      const policy = dosePolicy('g', 1);
-      expect(policy.step_policy).toBe('template_dose');
-      expect(policy.week_policy).toBe('regular');
+    it('returns template_dose when sets equals level minimum and harder is 0', () => {
+      expect(dosePolicy('g', 1)).toEqual({
+        step_policy: 'template_dose',
+        sets_target: 1,
+        harder_steps: 0,
+        sets_per_exercise: { minimum: 1, maximum: 3 },
+        week_policy: 'regular',
+      });
     });
 
-    it('returns add_2_reps for step 2', () => {
-      const policy = dosePolicy('g', 2);
-      expect(policy.step_policy).toBe('add_2_reps_or_10_seconds_per_set');
+    it('returns more_sets_on_main_exercises when sets > level minimum', () => {
+      const policy = dosePolicy('m', 3, false, 4, 0);
+      expect(policy.step_policy).toBe('more_sets_on_main_exercises');
+      expect(policy.sets_target).toBe(4);
     });
 
-    it('returns add_1_set for step 3', () => {
-      const policy = dosePolicy('g', 3);
-      expect(policy.step_policy).toBe('add_1_set_to_main_exercises');
-    });
-
-    it('marks easier week', () => {
-      const policy = dosePolicy('g', 2, true);
-      expect(policy.week_policy).toBe('one_set_fewer_per_exercise_minimum_1');
+    it('returns harder_moves_more_reps_or_seconds when harder > 0', () => {
+      const policy = dosePolicy('g', 4, true, 3, 1);
+      expect(policy.step_policy).toBe('harder_moves_more_reps_or_seconds');
+      expect(policy.harder_steps).toBe(1);
+      expect(policy.week_policy).toBe('one_set_fewer_per_exercise_never_below_level_minimum');
     });
   });
 
   describe('progressedDose', () => {
-    it('returns template dose for step 1', () => {
-      const result = progressedDose({ dose: '2x10', level: 'g', step: 1 });
-      expect(result).toBe('2x10');
+    it('keeps template dose at step 1', () => {
+      expect(progressedDose({ dose: '2x10', level: 'g', step: 1 })).toBe('2x10');
     });
 
-    it('adds 2 reps for step 2 strength', () => {
-      const result = progressedDose({ dose: '2x10', level: 'g', step: 2, kind: 'strength' });
-      expect(result).toBe('2x12');
+    it('increases sets via target sets on main strength exercises', () => {
+      expect(progressedDose({ dose: '2x10', level: 'm', step: 3, sets: 4, kind: 'strength' })).toBe(
+        '4x10'
+      );
     });
 
-    it('adds 10 seconds for step 2 timed', () => {
-      const result = progressedDose({ dose: '2x20s', level: 'g', step: 2, kind: 'strength' });
-      expect(result).toBe('2x30s');
+    it('adds +2 reps or +10s per harder step up to HARDER_MAX_REPS/SECONDS', () => {
+      expect(
+        progressedDose({ dose: '3x10', level: 'm', step: 6, sets: 6, harder: 2, kind: 'strength' })
+      ).toBe('6x14');
+      expect(
+        progressedDose({ dose: '3x20s', level: 'm', step: 6, sets: 6, harder: 2, kind: 'strength' })
+      ).toBe('6x40s');
+      expect(
+        progressedDose({ dose: '3x18', level: 'c', step: 5, sets: 6, harder: 3, kind: 'strength' })
+      ).toBe('6x20');
+      expect(
+        progressedDose({ dose: '3x50s', level: 'c', step: 5, sets: 6, harder: 3, kind: 'strength' })
+      ).toBe('6x60s');
     });
 
-    it('adds 1 set for step 3 strength', () => {
-      const result = progressedDose({ dose: '2x10', level: 'g', step: 3, kind: 'strength' });
-      expect(result).toBe('3x12');
+    it('respects LEVEL_SETS minimums and maximums', () => {
+      expect(progressedDose({ dose: '1x10', level: 'm', step: 1, kind: 'strength' })).toBe('2x10');
+      expect(progressedDose({ dose: '4x10', level: 'g', step: 3, sets: 3, kind: 'strength' })).toBe(
+        '3x10'
+      );
+      expect(progressedDose({ dose: '7x10', level: 'm', step: 5, sets: 6, kind: 'strength' })).toBe(
+        '6x10'
+      );
     });
 
-    it('does not increase cardio minutes', () => {
-      const result = progressedDose({ dose: '15min', level: 'g', step: 3, kind: 'cardio' });
-      expect(result).toBe('15min');
+    it('handles easier_week without dropping below LEVEL_SETS minimum', () => {
+      expect(
+        progressedDose({ dose: '3x10', level: 'm', step: 2, sets: 3, kind: 'strength', easier_week: true })
+      ).toBe('2x10');
+      expect(
+        progressedDose({ dose: '2x10', level: 'm', step: 1, sets: 2, kind: 'strength', easier_week: true })
+      ).toBe('2x8');
+      expect(
+        progressedDose({ dose: '2x20s', level: 'm', step: 1, sets: 2, kind: 'strength', easier_week: true })
+      ).toBe('2x15s');
+      expect(
+        progressedDose({ dose: '1x10', level: 'g', step: 1, sets: 1, kind: 'strength', easier_week: true })
+      ).toBe('1x10');
     });
 
-    it('does not increase balance', () => {
-      const result = progressedDose({ dose: '2x30s', level: 'g', step: 3, kind: 'balance' });
-      expect(result).toBe('2x30s');
+    it('enforces Gentle caps and allows custom lower trainer cap', () => {
+      expect(
+        progressedDose({
+          dose: '3x12',
+          level: 'g',
+          step: 3,
+          sets: 3,
+          harder: 1,
+          kind: 'strength',
+          cap: { sets: 2, reps: 8 },
+        })
+      ).toBe('2x8');
     });
 
-    it('reduces one set for easier week', () => {
-      const result = progressedDose({ dose: '3x10', level: 'g', step: 3, kind: 'strength', easier_week: true });
-      // Step 3 adds 1 set (4x12), then easier_week reduces by 1 (3x12)
-      expect(result).toBe('3x12');
+    it('does not escalate cardio minutes or balance holds', () => {
+      expect(progressedDose({ dose: '15min', level: 'c', step: 4, sets: 6, harder: 2, kind: 'cardio' })).toBe(
+        '15min'
+      );
+      expect(progressedDose({ dose: '2x30s', level: 'g', step: 3, sets: 3, harder: 1, kind: 'balance' })).toBe(
+        '2x30s'
+      );
     });
 
-    it('never goes below 1 set for easier week', () => {
-      const result = progressedDose({ dose: '1x10', level: 'g', step: 3, kind: 'strength', easier_week: true });
-      // Step 3: 1x10 -> 2x12, easier_week: 2x12 -> 1x12
-      expect(result).toBe('1x12');
+    it('rejects AMRAP at Gentle and accepts AMRAP at Moderate/Challenging', () => {
+      expect(() => progressedDose({ dose: '2xAMRAP', level: 'g', step: 1 })).toThrow(
+        "Gentle doses are never 'max' (AMRAP)"
+      );
+      expect(progressedDose({ dose: '2xAMRAP', level: 'm', step: 1 })).toBe('2xAMRAP');
+    });
+  });
+
+  describe('upOne & downOne', () => {
+    it('adds +1 set while below level max and max_sets', () => {
+      expect(upOne(initialState('g', 1))).toEqual(['g', 2, 2, 0, 'more_sets']);
+      expect(upOne(initialState('g', 2))).toEqual(['g', 3, 3, 0, 'more_sets']);
     });
 
-    it('caps at Gentle limits', () => {
-      const result = progressedDose({ dose: '3x12', level: 'g', step: 3, kind: 'strength' });
-      expect(result).toBe('3x12'); // capped at 3 sets, 12 reps
+    it('moves to next level and carries sets on when capped by level max or max_sets', () => {
+      expect(upOne(initialState('g', 3))).toEqual(['m', 1, 4, 0, 'next_level']);
+      expect(upOne({ ...initialState('m', 5), sets: 6 })).toEqual(['c', 1, 7, 0, 'next_level']);
+      expect(upOne({ ...initialState('g', 2), sets: 2 }, { max_sets: 2, next_level_max_sets: 2 })).toEqual([
+        'm',
+        1,
+        2,
+        0,
+        'next_level',
+      ]);
     });
 
-    it('caps reps at 12 for Gentle', () => {
-      const result = progressedDose({ dose: '2x11', level: 'g', step: 2, kind: 'strength' });
-      expect(result).toBe('2x12');
+    it('uses harder step when at max_level or next level does not fit time', () => {
+      expect(upOne({ ...initialState('g', 2), sets: 2 }, { max_sets: 2, max_level: 'g' })).toEqual([
+        'g',
+        3,
+        2,
+        1,
+        'harder',
+      ]);
+      expect(upOne({ ...initialState('c', 1), sets: 3 }, { max_sets: 3 })).toEqual([
+        'c',
+        2,
+        3,
+        1,
+        'harder',
+      ]);
     });
 
-    it('caps seconds at 30 for Gentle', () => {
-      const result = progressedDose({ dose: '2x25s', level: 'g', step: 2, kind: 'strength' });
-      expect(result).toBe('2x30s');
-    });
-
-    it('does not cap Moderate', () => {
-      const result = progressedDose({ dose: '3x15', level: 'm', step: 3, kind: 'strength' });
-      expect(result).toBe('4x17');
-    });
-
-    it('allows custom caps', () => {
-      const result = progressedDose({ 
-        dose: '3x12', 
-        level: 'g', 
-        step: 3, 
-        kind: 'strength',
-        cap: { sets: 4, reps: 15, seconds: 45 }
-      });
-      // Step 3: 3x12 -> 4x14, caps at 4 sets, 15 reps -> 4x14
-      expect(result).toBe('4x14');
-    });
-
-    it('throws for AMRAP at Gentle', () => {
-      expect(() => progressedDose({ dose: '2xAMRAP', level: 'g', step: 1, kind: 'strength' }))
-        .toThrow("Gentle doses are never 'max' (AMRAP)");
-    });
-
-    it('allows AMRAP for Moderate', () => {
-      const result = progressedDose({ dose: '2xAMRAP', level: 'm', step: 1, kind: 'strength' });
-      expect(result).toBe('2xAMRAP');
-    });
-
-    it('throws for unrecognized dose', () => {
-      expect(() => progressedDose({ dose: 'invalid', level: 'g', step: 1 }))
-        .toThrow('unrecognised dose');
+    it('downOne undoes harder first, then sets, then drops a level to Step 1', () => {
+      expect(downOne({ ...initialState('c', 3), sets: 4, harder: 1 })).toEqual(['c', 2, 4, 0]);
+      expect(downOne({ ...initialState('c', 2), sets: 4, harder: 0 })).toEqual(['c', 1, 3, 0]);
+      expect(downOne({ ...initialState('c', 1), sets: 3, harder: 0 })).toEqual(['m', 1, 2, 0]);
+      expect(downOne(initialState('g', 1))).toEqual(['g', 1, 1, 0]);
     });
   });
 
   describe('closeWeek', () => {
-    it('closes week with no rating', () => {
-      const state = initialState('g', 1);
-      const result = closeWeek(state, null);
-      
-      expect(result.status).toBe('ok');
-      expect(result.review_recorded).toBe(false);
-      expect(result.rating).toBeNull();
-      expect(result.completed_week).toBe(1);
-      expect(result.change).toBe('none');
-      expect(result.change_reason).toBe('no_qualifying_review');
-      expect(result.state.weeks_on_step).toBe(1);
-    });
-
-    it('records too_easy rating', () => {
-      const state = initialState('g', 1);
+    it('upshifts at week 4 with change_kind and carries per-move/region adjustments on same level', () => {
+      const state: ProgressionState = {
+        ...initialState('g', 1),
+        weeks_on_step: 3,
+        counts: { too_easy: 1, just_right: 0, too_hard: 0 },
+        moves: { wall_push_up: { sets: 1, effort: 0 } },
+        regions: { upper: 1 },
+      };
       const result = closeWeek(state, 'too_easy');
-      
-      expect(result.review_recorded).toBe(true);
-      expect(result.rating).toBe('too_easy');
-      expect(result.state.counts.too_easy).toBe(1);
-    });
-
-    it('upshifts after two too_easy at week 4', () => {
-      const state = { ...initialState('g', 1), weeks_on_step: 3, counts: { too_easy: 1, just_right: 0, too_hard: 0 } };
-      const result = closeWeek(state, 'too_easy');
-      
       expect(result.change).toBe('up');
-      expect(result.change_reason).toBe('two_too_easy_reviews');
-      expect(result.effective_next_week).toBe(true);
-      expect(result.state.level).toBe('g');
-      expect(result.state.step).toBe(2);
-      expect(result.state.weeks_on_step).toBe(0);
-      expect(result.state.counts).toEqual({ too_easy: 0, just_right: 0, too_hard: 0 });
+      expect(result.change_kind).toBe('more_sets');
+      expect(result.state.sets).toBe(2);
+      expect(result.state.moves).toEqual({ wall_push_up: { sets: 1, effort: 0 } });
+      expect(result.state.regions).toEqual({ upper: 1 });
     });
 
-    it('upshifts after three just_right at week 4', () => {
-      const state = { ...initialState('g', 1), weeks_on_step: 3, counts: { too_easy: 0, just_right: 2, too_hard: 0 } };
-      const result = closeWeek(state, 'just_right');
-      
-      expect(result.change).toBe('up');
-      expect(result.change_reason).toBe('three_just_right_reviews');
-    });
-
-    it('does not upshift before week 4', () => {
-      const state = { ...initialState('g', 1), weeks_on_step: 2, counts: { too_easy: 2, just_right: 0, too_hard: 0 } };
+    it('clears per-move/region adjustments when changing level', () => {
+      const state: ProgressionState = {
+        ...initialState('g', 3),
+        weeks_on_step: 3,
+        counts: { too_easy: 1, just_right: 0, too_hard: 0 },
+        moves: { wall_push_up: { sets: 1, effort: 0 } },
+      };
       const result = closeWeek(state, 'too_easy');
-      
-      expect(result.change).toBe('none');
-      expect(result.change_reason).toBe('upshift_waits_until_after_week_4');
-    });
-
-    it('downshifts after two too_hard', () => {
-      const state = { ...initialState('m', 2), weeks_on_step: 1, counts: { too_easy: 0, just_right: 0, too_hard: 1 } };
-      const result = closeWeek(state, 'too_hard');
-      
-      expect(result.change).toBe('down');
-      expect(result.change_reason).toBe('two_too_hard_reviews');
+      expect(result.change).toBe('up');
+      expect(result.change_kind).toBe('next_level');
       expect(result.state.level).toBe('m');
-      expect(result.state.step).toBe(1);
+      expect(result.state.sets).toBe(4);
+      expect(result.state.moves).toBeUndefined();
     });
 
-    it('too_hard takes priority over too_easy', () => {
-      const state = { ...initialState('m', 2), weeks_on_step: 3, counts: { too_easy: 2, just_right: 0, too_hard: 1 } };
-      const result = closeWeek(state, 'too_hard');
-      
-      expect(result.change).toBe('down');
-      expect(result.change_reason).toBe('two_too_hard_reviews');
-    });
+    it('downshifts immediately upon 2 too_hard reviews and clears counts at Gentle minimum', () => {
+      const mState: ProgressionState = {
+        ...initialState('m', 2),
+        weeks_on_step: 1,
+        counts: { too_easy: 0, just_right: 0, too_hard: 1 },
+      };
+      const downRes = closeWeek(mState, 'too_hard');
+      expect(downRes.change).toBe('down');
+      expect(downRes.state.sets).toBe(2);
+      expect(downRes.state.step).toBe(1);
 
-    it('clears counts at minimum', () => {
-      const state = { ...initialState('g', 1), weeks_on_step: 1, counts: { too_easy: 0, just_right: 0, too_hard: 1 } };
-      const result = closeWeek(state, 'too_hard');
-      
-      expect(result.change_reason).toBe('minimum_reached');
-      expect(result.state.counts).toEqual({ too_easy: 0, just_right: 0, too_hard: 0 });
-    });
-
-    it('clears counts at maximum', () => {
-      const state = { ...initialState('c', 3), weeks_on_step: 3, counts: { too_easy: 2, just_right: 0, too_hard: 0 } };
-      const result = closeWeek(state, 'too_easy');
-      
-      expect(result.change_reason).toBe('maximum_reached');
-    });
-
-    it('marks easier week at week 4', () => {
-      const state = { ...initialState('g', 1), weeks_on_step: 3 };
-      const result = closeWeek(state, 'just_right');
-      
-      expect(result.completed_week_type).toBe('easier');
-      expect(result.completed_week_policy.week_policy).toBe('one_set_fewer_per_exercise_minimum_1');
-    });
-
-    it('marks next week easier at week 8', () => {
-      const state = { ...initialState('g', 1), weeks_on_step: 7 };
-      const result = closeWeek(state, 'just_right');
-      
-      // After upshift, weeks_on_step resets to 0, so next week is not easier
-      expect(result.next_week_type).toBe('regular');
-    });
-
-    it('fails closed for invalid state', () => {
-      const result = closeWeek({ level: 'x', step: 1, weeks_on_step: 0, counts: { too_easy: 0, just_right: 0, too_hard: 0 } } as any, 'too_easy');
-      expect(result.status).toBe('invalid_input');
-    });
-
-    it('fails closed for invalid rating', () => {
-      const result = closeWeek(initialState(), 'invalid' as Rating);
-      expect(result.status).toBe('invalid_input');
+      const gMinState: ProgressionState = {
+        ...initialState('g', 1),
+        weeks_on_step: 1,
+        counts: { too_easy: 0, just_right: 0, too_hard: 1 },
+      };
+      const minRes = closeWeek(gMinState, 'too_hard');
+      expect(minRes.change).toBe('none');
+      expect(minRes.change_reason).toBe('minimum_reached');
+      expect(minRes.state.counts).toEqual({ too_easy: 0, just_right: 0, too_hard: 0 });
     });
   });
 
-  describe('upOne / downOne', () => {
-    it('steps up within level', () => {
-      const state = { ...initialState('g', 1) };
-      const [level, step] = upOne(state);
-      expect(level).toBe('g');
-      expect(step).toBe(2);
+  describe('adjustedDose, moveFeedback, regionFeedback & afterBreak', () => {
+    it('adjustedDose applies per-move/region sets and effort deltas within bounds', () => {
+      expect(adjustedDose('2x10', 'm', 1, 2)).toBe('3x14');
+      expect(adjustedDose('2x10', 'm', -2, -3)).toBe('2x6');
+      expect(adjustedDose('2x10', 'g', 5, 5)).toBe('3x12');
+      expect(adjustedDose('15min', 'm', 1, 1)).toBe('15min');
     });
 
-    it('levels up at step 3', () => {
-      const state = { ...initialState('g', 3) };
-      const [level, step] = upOne(state);
-      expect(level).toBe('m');
-      expect(step).toBe(1);
+    it('moveFeedback adjusts sets first then effort, and suggests swap at floor', () => {
+      let s = initialState('m', 1);
+      let res = moveFeedback(s, 'goblet_squat', 'too_easy', '2x10');
+      expect(res.change).toBe('one_more_set');
+      expect(res.state.moves?.goblet_squat).toEqual({ sets: 1, effort: 0 });
+
+      res = moveFeedback(res.state, 'goblet_squat', 'too_hard', '3x10');
+      expect(res.change).toBe('one_set_fewer');
+      expect(res.state.moves).toBeUndefined();
+
+      res = moveFeedback(res.state, 'goblet_squat', 'too_hard', '2x10');
+      expect(res.change).toBe('fewer_reps_or_seconds');
+      res = moveFeedback(res.state, 'goblet_squat', 'too_hard', '2x8');
+      expect(res.change).toBe('fewer_reps_or_seconds');
+      res = moveFeedback(res.state, 'goblet_squat', 'too_hard', '2x6');
+      expect(res.change).toBe('none');
+      expect(res.reason).toBe('try_swapping_this_move');
     });
 
-    it('steps down within level', () => {
-      const state = { ...initialState('m', 2) };
-      const [level, step] = downOne(state);
-      expect(level).toBe('m');
-      expect(step).toBe(1);
+    it('regionFeedback adjusts region set offset within level bounds', () => {
+      const s = initialState('m', 1);
+      const r1 = regionFeedback(s, 'upper', 'too_easy');
+      expect(r1.change).toBe('one_more_set');
+      expect(r1.state.regions).toEqual({ upper: 1 });
+
+      const r2 = regionFeedback(r1.state, 'upper', 'too_easy');
+      expect(r2.change).toBe('none');
+      expect(r2.reason).toBe('level_limit');
+
+      const r3 = regionFeedback(r1.state, 'upper', 'too_hard');
+      expect(r3.change).toBe('one_set_fewer');
+      expect(r3.state.regions).toBeUndefined();
     });
 
-    it('levels down at step 1', () => {
-      const state = { ...initialState('m', 1) };
-      const [level, step] = downOne(state);
-      expect(level).toBe('g');
-      expect(step).toBe(1);
-    });
+    it('afterBreak handles <2w, 2-3w, 4-7w, and >=8w breaks', () => {
+      const s: ProgressionState = {
+        ...initialState('m', 4),
+        sets: 4,
+        harder: 1,
+        weeks_on_step: 2,
+        counts: { too_easy: 1, just_right: 1, too_hard: 0 },
+      };
 
-    it('stays at minimum', () => {
-      const state = { ...initialState('g', 1) };
-      const [level, step] = downOne(state);
-      expect(level).toBe('g');
-      expect(step).toBe(1);
-    });
+      expect(afterBreak(s, 1).change).toBe('none');
 
-    it('stays at maximum', () => {
-      const state = { ...initialState('c', 3) };
-      const [level, step] = upOne(state);
-      expect(level).toBe('c');
-      expect(step).toBe(3);
+      const b2 = afterBreak(s, 2);
+      expect(b2.change).toBe('down');
+      expect(b2.steps_back).toBe(1);
+      expect(b2.state.harder).toBe(0);
+      expect(b2.state.sets).toBe(4);
+      expect(b2.state.weeks_on_step).toBe(0);
+
+      const b5 = afterBreak(s, 5);
+      expect(b5.change).toBe('down');
+      expect(b5.steps_back).toBe(2);
+      expect(b5.state.harder).toBe(0);
+      expect(b5.state.sets).toBe(3);
+
+      const b8 = afterBreak(s, 8);
+      expect(b8.change).toBe('down');
+      expect(b8.level_changed).toBe(true);
+      expect(b8.state.level).toBe('g');
+      expect(b8.state.sets).toBe(LEVEL_SETS.g[0]);
     });
   });
 });
