@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import OnboardingScreen from './screens/OnboardingScreen';
 import TeenConsentScreen from './screens/TeenConsentScreen';
@@ -17,6 +18,10 @@ import LibraryScreen from './screens/LibraryScreen';
 import ExerciseDetailScreen from './screens/ExerciseDetailScreen';
 import FocusWorkoutScreen from './screens/FocusWorkoutScreen';
 import CommitScreen from './screens/CommitScreen';
+import ProgressScreen from './screens/ProgressScreen';
+import MeScreen from './screens/MeScreen';
+import ChangeAvatarScreen from './screens/ChangeAvatarScreen';
+import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { Avatar, AvatarLook } from './components/Avatar';
 import { Ayo } from './components/Guide';
@@ -282,7 +287,29 @@ function HomeScreen({ navigation }: any) {
   );
 }
 
+const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+function MainTabs() {
+  const { width } = useWindowDimensions();
+  const isWide = width >= 768;
+
+  return (
+    <Tab.Navigator
+      initialRouteName="Today"
+      screenOptions={{
+        headerShown: false,
+        tabBarPosition: isWide ? 'left' : 'bottom',
+      }}
+      tabBar={(props) => <AppTabBar {...props} isWide={isWide} />}
+    >
+      <Tab.Screen name="Today" component={HomeScreen} />
+      <Tab.Screen name="Progress" component={ProgressScreen} />
+      <Tab.Screen name="Library" component={LibraryScreen} />
+      <Tab.Screen name="Me" component={MeScreen} />
+    </Tab.Navigator>
+  );
+}
 
 export default function App() {
   const t = useTokens();
@@ -299,7 +326,7 @@ export default function App() {
         headerTitleStyle: { fontFamily: fonts.display, fontWeight: '700', fontSize: 18, color: t.text },
         contentStyle: { backgroundColor: t.bg },
       }}>
-        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Today', headerShown: false }} />
+        <Stack.Screen name="Home" component={MainTabs} options={{ title: 'Today', headerShown: false }} />
         {/* The guided screens draw their own top bar (back arrow and progress), so no header. */}
         <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ title: 'About you', headerShown: false }} />
         <Stack.Screen name="TeenConsent" component={TeenConsentScreen} options={{ title: 'Before you start' }} />
@@ -311,9 +338,9 @@ export default function App() {
         <Stack.Screen name="Commit" component={CommitScreen} options={{ title: 'Your plan', headerShown: false }} />
         <Stack.Screen name="Checkin" component={CheckinScreen} options={{ title: 'Check-in' }} />
         <Stack.Screen name="Workout" component={WorkoutScreen} options={{ title: 'Workout' }} />
-        <Stack.Screen name="Library" component={LibraryScreen} options={{ title: 'Library' }} />
         <Stack.Screen name="ExerciseDetail" component={ExerciseDetailScreen} options={{ title: 'Exercise' }} />
         <Stack.Screen name="FocusWorkout" component={FocusWorkoutScreen} options={{ title: 'Focus workout' }} />
+        <Stack.Screen name="ChangeAvatar" component={ChangeAvatarScreen} options={{ title: 'Change my avatar' }} />
       </Stack.Navigator>
     </NavigationContainer>
     </UserProvider>

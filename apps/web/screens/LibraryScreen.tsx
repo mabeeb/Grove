@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Adire, Card, Icon, IconWell, Note, Page } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { loadExerciseLibrary, Exercise } from '../data/exercisesData';
@@ -7,6 +8,7 @@ import { loadFocusList, FocusList } from '../utils/focusWorkouts';
 
 export default function LibraryScreen({ navigation }: any) {
   const t = useTokens();
+  const insets = useSafeAreaInsets();
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -45,7 +47,8 @@ export default function LibraryScreen({ navigation }: any) {
   ];
 
   return (
-    <Page>
+    <Page padTop={insets.top + 18}>
+      <Text style={[type.title, { color: t.text }]}>Library</Text>
       <View style={[styles.search, { backgroundColor: t.surface, borderColor: t.line }]}>
         <Icon name="search" color={t.text3} size={20} />
         <TextInput

@@ -11,6 +11,8 @@ const WEB = Platform.OS === 'web';
 // Rounded line icons on a 24px grid. On the web they are inline SVG; on phones an empty box of
 // the same size stands in until react-native-svg is added (every icon sits beside words).
 const PATHS = {
+  home: 'M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z',
+  chart: 'M6 19v-6M12 19V7M18 19v-9',
   play: 'M7 4.5v15l12-7.5z',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   shield: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',
