@@ -8,6 +8,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Done
 
+- **25 Nov 2026 (Task 0):** kept and fixed `weeklyProgression.ts` and `weeklyProgression.test.ts` (`57c1f82`), extracted the 15 UI 2.0 round 3 prototype files into `Design source/ui-2.0-prototype/` (`3d8e8bd`), verified all 4 baseline checks (449 tests passing, 0 TypeScript errors), and committed the build guide (`c7412c7`).
 - **24 Nov 2026:** UI 2.0 first pass built into the app (commit `9b794f8`).
   - Covered: tokens, fonts, shared components, Home, check-in, workout, Library, exercise detail, focus workouts, teen consent.
 - **24 Nov 2026:** Gemini UI brief and paste files (`c106a74`, `f044350`).
@@ -20,10 +21,11 @@ The shared memory for every AI helper. Read it before every answer. After each s
 - Plan templates: `Ran 167 tests ... OK`
 - Decision Model: `Ran 88 tests ... OK`
 - App: `Tests 194 passed (194)`
-- Type check: 3 errors, all in the uncommitted `weeklyProgression` files
+- Type check: 0 errors
 
 ## Decisions the owner made
 
+- **25 Nov 2026:** Keep `apps/web/utils/weeklyProgression.ts` and `apps/web/utils/__tests__/weeklyProgression.test.ts` (21 Nov 2026 rules) and fix the 3 TypeScript errors.
 - **Look:** UI 2.0 "Fresh green, evolved" (23 Nov 2026).
 - **Workflow:** step-by-step vibe coding (the AI gives code, the owner pastes, tests and commits), and Claude reviews.
 - **Product decisions:** the facts in section 9 of the build guide.
