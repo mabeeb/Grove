@@ -8,6 +8,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Done
 
+- **25 Nov 2026 (Task 3):** built the full Progress screen (`apps/web/screens/ProgressScreen.tsx`) covering Area G (`G1`?`G4`, `G6`): summary stats strip (completed workouts, session streak, full weeks), 4-tab switcher (**Streak**, **Path**, **History**, **Points**), streak goal selector (`Off`, `2`, `4`, `8` weeks), Monday-first month streak calendar with done ticks, protected shields, today/planned rings, and zero red failure marks, level roadmap with the user's avatar on their current stage, week-grouped history (no health answers shown), and the `60 base ? 117 max` weekly points guide. Extracted pure calendar/history helpers to `apps/web/utils/progressHelpers.ts` with 4 unit tests in `progressHelpers.test.ts` (208 app tests passing).
 - **25 Nov 2026 (Task 2):** added `isWorkoutDoneToday` and `countDoneThisWeek` in `apps/web/utils/streaks.ts` (with 5 new unit tests in `streaks.test.ts`, bringing app tests to 199 passing). Updated `HomeScreen` in `apps/web/App.tsx` so finished sessions show the **"Done for today"** forest card (with Ayo cheering, weekly count, streak, and next workout card, without the start button) and added **offline**, **sync waiting**, **loading skeleton**, and **error (with Try again)** states.
 - **25 Nov 2026 (Task 1):** built the 4-tab app shell (`Today`, `Progress`, `Library`, `Me`) with `@react-navigation/bottom-tabs`, a bottom bar on phones (`< 768px`), and a `248px` Forest Adire side menu on wide screens (`>= 768px`). Added `ProgressScreen` (first version with `StreakCard` and this week's list), `MeScreen` (first version with avatar, nickname, "Your plan", "Change my avatar", and "Retake the questionnaire"), and `ChangeAvatarScreen`.
 - **25 Nov 2026 (Task 0):** kept and fixed `weeklyProgression.ts` and `weeklyProgression.test.ts` (`57c1f82`), extracted the 15 UI 2.0 round 3 prototype files into `Design source/ui-2.0-prototype/` (`3d8e8bd`), verified all 4 baseline checks (449 tests passing, 0 TypeScript errors), and committed the build guide (`c7412c7`).
@@ -21,7 +22,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 - Plan templates: `Ran 167 tests ... OK`
 - Decision Model: `Ran 88 tests ... OK`
-- App: `Tests 199 passed (199)`
+- App: `Tests 208 passed (208)`
 - Type check: `0 errors`
 
 ## Decisions the owner made
