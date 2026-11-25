@@ -11,6 +11,7 @@ import {
 import { Exercise } from '../data/exercisesData';
 import { Exercise as LibraryExercise, modeFor, validateExercise } from './libraryTools';
 import { LEVELS, THEME_GROUPS, doseText } from './templateTools';
+import { applyOverrideToSchedule, TodayOverride } from './todaySession';
 
 export type BodyChoice = 'fine' | 'sore' | 'pain' | 'unwell';
 export type EnergyChoice = 1 | 2 | 3 | 4 | 5;
@@ -35,6 +36,8 @@ export interface EvaluatedCheckinWorkout {
   }>;
   advice: string | null;
   goalAreaNote: string | null;
+  todayNotes?: string[];
+  splitPart?: 1 | 2;
 }
 
 export type SafeReplacementSelection =
@@ -205,7 +208,6 @@ export function selectSafeReplacement(params: {
     }
     verifiedProfile = vp.profile;
     age = vp.age;
-    // Use the stricter of requestedLevel and derived safety level
     if (requestedLevel) {
       effectiveLevel =
         LEVELS.indexOf(requestedLevel) < LEVELS.indexOf(vp.derivedLevel)
@@ -218,7 +220,6 @@ export function selectSafeReplacement(params: {
       effectiveLevel = 'm';
     }
   } else if (explicitProfile && typeof explicitProfile === 'object') {
-    // Fail closed if 65+ or pregnancy flags are ambiguous without full answers
     if (explicitProfile.pregnant && explicitProfile.pregnant_after_t1 === undefined) {
       return {
         status: 'blocked',
@@ -244,7 +245,6 @@ export function selectSafeReplacement(params: {
     };
   }
 
-  // Merge check-in pain/soreness areas into profile.avoid using existing library semantics
   const mergedAvoid: Record<string, 'pain' | 'moderate' | 'strong'> = {
     ...(verifiedProfile.avoid || {}),
   };
@@ -288,20 +288,16 @@ export function selectSafeReplacement(params: {
     if (!candidate || typeof candidate.id !== 'string') continue;
     if (sessionSet.has(candidate.id)) continue;
 
-    // 1. Strict approval & schema/tag validation
     if (candidate.review !== 'approved') continue;
     if (validateExercise(candidate).length > 0) continue;
 
-    // 2. Category & role compatibility
     if (candidate.category !== affectedEx.category) continue;
     if (origRoles.includes('main') && !candidate.roles.includes('main')) continue;
     if (!candidate.roles.some((r) => origRoles.includes(r))) continue;
 
-    // 3. Full user profile + check-in pain/soreness check via libraryTools.modeFor
     const allowedMode = modeFor(candidate, evaluationProfile);
     if (!allowedMode) continue;
 
-    // 4. Never increase difficulty or family rank beyond approved plan rules
     const candDiffRank = DIFFICULTY_ORDER[candidate.difficulty] ?? 99;
     if (candDiffRank > origDiffRank) continue;
     if (effectiveLevel === 'g' && candidate.difficulty !== 'beginner') continue;
@@ -317,13 +313,11 @@ export function selectSafeReplacement(params: {
       continue;
     }
 
-    // 5. Session theme / muscle-group relevance check
     const sharedPrimary = candidate.primary.filter((p) => origPrimary.has(p)).length;
     const sameGroup = Boolean(affectedEx.group && candidate.group === affectedEx.group);
     const fitsTheme = themeGroups ? themeGroups.has(candidate.group) : false;
     if (!sameGroup && sharedPrimary === 0 && !fitsTheme) continue;
 
-    // 6. Dose compatibility & reviewed dose verification
     const compatibleDose = resolveCompatibleDose(affectedEx, originalDose, candidate, effectiveLevel, age);
     if (!compatibleDose) continue;
     const formattedDoseText = doseText(candidate, compatibleDose);
@@ -455,6 +449,8 @@ export function applyEvaluationToSession(params: {
   level?: 'g' | 'm' | 'c';
   sessionTheme?: string;
   today?: Date;
+  todayNotes?: string[];
+  splitPart?: 1 | 2;
 }): {
   ok: boolean;
   blockReason?: string;
@@ -472,11 +468,12 @@ export function applyEvaluationToSession(params: {
     level,
     sessionTheme,
     today = new Date(),
+    todayNotes,
+    splitPart,
   } = params;
 
   const actionById = new Map(result.actions.map((a) => [a.item_id, a]));
 
-  // Build approved library map for replacement verification
   const approvedLib: Record<string, LibraryExercise> = {};
   if (fullLibrary) {
     for (const [id, ex] of Object.entries(fullLibrary)) {
@@ -588,6 +585,8 @@ export function applyEvaluationToSession(params: {
     items: hardBlockReason ? [] : nextItems,
     advice: result.professional_advice || null,
     goalAreaNote: result.goal_area_note || null,
+    todayNotes: todayNotes && todayNotes.length > 0 ? todayNotes : undefined,
+    splitPart,
   };
 
   if (hardBlockReason) {
@@ -633,6 +632,7 @@ export function resolveWorkoutScreenSession(params: {
   cachedPlan: PlanResult | null | undefined;
   lastCheckin: any;
   library: Exercise[];
+  todayOverride?: TodayOverride | null;
 }): {
   restDay: boolean;
   sessionTitle: string;
@@ -641,8 +641,10 @@ export function resolveWorkoutScreenSession(params: {
   skippedNames: string[];
   replacedItems: Array<{ fromId: string; fromName: string; toId: string; toName: string }>;
   exercises: Array<{ id: string; name: string; dose: string; caution: string }>;
+  todayNotes: string[];
+  splitPart?: 1 | 2;
 } {
-  const { todayIso, todayWeekday, checkinSession, cachedPlan, lastCheckin, library } = params;
+  const { todayIso, todayWeekday, checkinSession, cachedPlan, lastCheckin, library, todayOverride } = params;
 
   if (
     checkinSession &&
@@ -668,6 +670,12 @@ export function resolveWorkoutScreenSession(params: {
           caution: it.cautions?.[0] || '',
         };
       }),
+      todayNotes: Array.isArray(checkinSession.todayNotes)
+        ? checkinSession.todayNotes
+        : Array.isArray(todayOverride?.result?.notes)
+          ? todayOverride!.result.notes
+          : [],
+      splitPart: checkinSession.splitPart ?? (todayOverride?.split ? (todayOverride.selectedPart || 1) : undefined),
     };
   }
 
@@ -680,8 +688,8 @@ export function resolveWorkoutScreenSession(params: {
       : [];
   const lighter = Boolean(lastCheckin?.went_lighter);
 
-  const schedule: any[] = cachedPlan?.schedule || cachedPlan?.raw?.formatted_schedule || [];
-  const todaySession = schedule.find((d: any) => d.weekday === todayWeekday);
+  const baseSchedule: FormattedScheduleDay[] = cachedPlan?.schedule || cachedPlan?.raw?.formatted_schedule || [];
+  const { schedule, todaySession } = applyOverrideToSchedule(baseSchedule, todayOverride, todayWeekday);
 
   if (schedule.length > 0 && !todaySession) {
     return {
@@ -692,6 +700,7 @@ export function resolveWorkoutScreenSession(params: {
       skippedNames: [],
       replacedItems: [],
       exercises: [],
+      todayNotes: [],
     };
   }
 
@@ -704,6 +713,7 @@ export function resolveWorkoutScreenSession(params: {
       skippedNames: [],
       replacedItems: [],
       exercises: [],
+      todayNotes: [],
     };
   }
 
@@ -743,5 +753,7 @@ export function resolveWorkoutScreenSession(params: {
     skippedNames: skipped,
     replacedItems: [],
     exercises: activeItems,
+    todayNotes: Array.isArray(todayOverride?.result?.notes) ? todayOverride!.result.notes : [],
+    splitPart: todayOverride?.split ? (todayOverride.selectedPart || 1) : undefined,
   };
 }

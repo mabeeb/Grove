@@ -7,14 +7,18 @@ import {
   DailyAdjustmentResult,
   FormattedScheduleDay,
   UserAnswers,
+  UserProfile,
   buildVerifiedUserProfile,
   evaluate,
+  localIsoDate,
+  localWeekdayName,
   selectTodaySession,
   toEvaluatorPlanItems,
 } from '../utils/planEngine';
 import { Exercise, buildApprovedLibraryMap, loadExerciseLibrary, validateSessionLibrary } from '../data/exercisesData';
 import { useUser } from '../utils/UserContext';
 import { recordProtectedDay } from '../utils/streaks';
+import { applyOverrideToSchedule, getTodayOverride } from '../utils/todaySession';
 import { Ayo, Speech } from '../components/Guide';
 import { Button, Chip, OptionCard } from '../components/Guided';
 import { Note, Page } from '../components/ui';
@@ -193,7 +197,6 @@ export default function CheckinScreen({ navigation }: any) {
     setStatusMessage(null);
 
     if (bodyStatus === 'unwell') {
-      // A rest day for health never breaks a streak.
       await recordProtectedDay().catch(() => {});
       setRestReason({ kind: 'unwell' });
       return;
@@ -211,26 +214,50 @@ export default function CheckinScreen({ navigation }: any) {
       return;
     }
 
-    const todaySel = selectTodaySession(plan);
-    if (todaySel.status === 'rest_day') {
-      setStatusMessage(`Today (${todaySel.weekday}) is a scheduled rest day.`);
+    const todayIso = localIsoDate();
+    const todayWd = localWeekdayName();
+    const todayOverride = await getTodayOverride(todayIso);
+    const baseSchedule: FormattedScheduleDay[] = Array.isArray(plan?.schedule)
+      ? plan!.schedule
+      : Array.isArray(plan?.raw?.formatted_schedule)
+        ? plan!.raw.formatted_schedule
+        : [];
+    const applied = applyOverrideToSchedule(baseSchedule, todayOverride, todayWd);
+
+    if (applied.movedAwayTo) {
+      setStatusMessage(`Today (${todayWd}) was moved to ${applied.movedAwayTo}.`);
       return;
     }
-    if (todaySel.status === 'no_session') {
-      setStatusMessage(todaySel.reason);
-      return;
+
+    let effectiveSession: FormattedScheduleDay;
+    let effectiveWeekday: string;
+    if (applied.todaySession && applied.todaySession.items.length > 0) {
+      effectiveSession = applied.todaySession;
+      effectiveWeekday = applied.todaySession.weekday;
+    } else {
+      const todaySel = selectTodaySession(plan);
+      if (todaySel.status === 'rest_day') {
+        setStatusMessage(`Today (${todaySel.weekday}) is a scheduled rest day.`);
+        return;
+      }
+      if (todaySel.status === 'no_session') {
+        setStatusMessage(todaySel.reason);
+        return;
+      }
+      effectiveSession = todaySel.session;
+      effectiveWeekday = todaySel.weekday;
     }
 
     setEvaluating(true);
     try {
       const exercises = await loadExerciseLibrary();
-      const libCheck = validateSessionLibrary(toEvaluatorPlanItems(todaySel.session), exercises);
+      const libCheck = validateSessionLibrary(toEvaluatorPlanItems(effectiveSession), exercises);
       if (!libCheck.ok) {
         setStatusMessage(libCheck.error);
         return;
       }
 
-      const sessionItems = toEvaluatorPlanItems(todaySel.session);
+      const sessionItems = toEvaluatorPlanItems(effectiveSession);
       const approvedLibrary = buildApprovedLibraryMap(exercises);
       const evaluatorLibrary = toEvaluatorLibraryMap(exercises, approvedLibrary);
       const effectiveAnswers =
@@ -262,11 +289,32 @@ export default function CheckinScreen({ navigation }: any) {
 
       const verifiedProf = effectiveAnswers ? buildVerifiedUserProfile(effectiveAnswers) : null;
       const derivedLevel = verifiedProf && verifiedProf.ok ? verifiedProf.derivedLevel : plan?.level;
-      const derivedProfile = verifiedProf && verifiedProf.ok ? verifiedProf.profile : plan?.profile;
+      const baseProfile = verifiedProf && verifiedProf.ok ? verifiedProf.profile : plan?.profile;
+      let derivedProfile: UserProfile | undefined = baseProfile ? { ...baseProfile } : undefined;
+
+      if (derivedProfile && todayOverride?.conditions) {
+        const cond = todayOverride.conditions;
+        if (cond.where === 'small_indoor') {
+          derivedProfile.small_space = true;
+          derivedProfile.no_outdoor = true;
+        } else if (cond.where === 'indoor_room') {
+          derivedProfile.small_space = false;
+          derivedProfile.no_outdoor = true;
+        } else if (cond.where === 'outside' || cond.where === 'anywhere') {
+          derivedProfile.small_space = false;
+          derivedProfile.no_outdoor = false;
+        }
+        if (typeof cond.quiet === 'boolean') {
+          derivedProfile.quiet = cond.quiet;
+        }
+        if (Array.isArray(cond.equipment)) {
+          derivedProfile.equipment = new Set(cond.equipment);
+        }
+      }
 
       const prepared = applyEvaluationToSession({
-        session: todaySel.session,
-        weekday: todaySel.weekday,
+        session: effectiveSession,
+        weekday: effectiveWeekday,
         result: evalResult,
         checkin: norm.checkin,
         byId: libCheck.byId,
@@ -274,6 +322,8 @@ export default function CheckinScreen({ navigation }: any) {
         answers: effectiveAnswers,
         profile: derivedProfile,
         level: derivedLevel,
+        todayNotes: todayOverride?.result?.notes,
+        splitPart: todayOverride?.split ? (todayOverride.selectedPart || 1) : undefined,
       });
 
       const planId = plan?.plan_id || 'unknown';

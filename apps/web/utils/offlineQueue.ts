@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { CheckIn, DailyAdjustmentResult } from './planEngine';
-import { useUser } from './UserContext';
 import { API_BASE_URL } from './planEngine';
+import { getData, STORAGE_KEYS } from './storage';
 
 // ============================================================
 // Types
@@ -24,7 +24,7 @@ export interface QueuedCheckIn {
   adjustedWorkout?: any;
   timestamp: number;
   retryCount: number;
-  status: 'pending' | 'syncing' | 'synced' | 'failed';
+  status: 'pending' | 'syncing' | 'synced' | 'failed' | 'local_only';
   serverResponse?: DailyAdjustmentResult;
 }
 
@@ -35,7 +35,7 @@ export interface QueuedWorkout {
   completedItems: Array<{ id: string; dose: string; actualReps?: number; actualSeconds?: number; completed: boolean }>;
   timestamp: number;
   retryCount: number;
-  status: 'pending' | 'syncing' | 'synced' | 'failed';
+  status: 'pending' | 'syncing' | 'synced' | 'failed' | 'local_only';
 }
 
 const CHECKIN_QUEUE_KEY = '@workout_app_checkin_queue';
@@ -43,13 +43,18 @@ const WORKOUT_QUEUE_KEY = '@workout_app_workout_queue';
 const MAX_RETRIES = 5;
 const BASE_RETRY_DELAY = 1000; // 1 second
 
-// Helper to get auth token
+class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+// Sync endpoints need an account token; until the user signs in, records stay on this phone.
 async function getAuthToken(): Promise<string | null> {
   try {
-    const { useUser } = await import('./UserContext');
-    // We can't use the hook here, so we'll read from storage directly
-    const token = await AsyncStorage.getItem('@workout_app_access_token');
-    return token;
+    const auth = await getData<{ accessToken?: string }>(STORAGE_KEYS.AUTH);
+    return auth?.accessToken || null;
   } catch {
     return null;
   }
@@ -57,25 +62,40 @@ async function getAuthToken(): Promise<string | null> {
 
 async function apiPost(endpoint: string, body: any): Promise<any> {
   const token = await getAuthToken();
+  if (!token) {
+    throw new ApiError(401, 'Not signed in');
+  }
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
   };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  
+
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
   });
-  
+
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Unknown error' }));
-    throw new Error(error.detail || `HTTP ${response.status}`);
+    throw new ApiError(response.status, error.detail || `HTTP ${response.status}`);
   }
-  
+
   return response.json();
+}
+
+async function markQueueLocalOnly<T extends { status: string }>(key: string): Promise<void> {
+  const queue = await getQueue<T>(key);
+  let changed = false;
+  const next = queue.map((item) => {
+    if (item.status === 'synced' || item.status === 'local_only') return item;
+    changed = true;
+    return { ...item, status: 'local_only' } as T;
+  });
+  if (changed) {
+    await setQueue(key, next);
+  }
 }
 
 // ============================================================
@@ -273,96 +293,134 @@ export async function updateWorkoutQueueItem(id: string, updates: Partial<Queued
 // Sync Logic
 // ============================================================
 
+// One run at a time: queueing a check-in and a connectivity change can both trigger sync.
+let checkInSync: Promise<void> | null = null;
+let workoutSync: Promise<void> | null = null;
+
 async function syncCheckInQueue(): Promise<void> {
   if (!isOnline) return;
-  
+  if (!checkInSync) {
+    checkInSync = runCheckInSync().finally(() => { checkInSync = null; });
+  }
+  return checkInSync;
+}
+
+async function runCheckInSync(): Promise<void> {
+  if (!(await getAuthToken())) {
+    await markQueueLocalOnly<QueuedCheckIn>(CHECKIN_QUEUE_KEY);
+    return;
+  }
+
   const queue = await getQueue<QueuedCheckIn>(CHECKIN_QUEUE_KEY);
-  const pending = queue.filter(item => item.status === 'pending' || item.status === 'failed');
-  
+  // A previous run killed mid-flight can leave items stuck on 'syncing'; retry those too.
+  const pending = queue.filter(item => item.status === 'pending' || item.status === 'failed' || item.status === 'syncing');
+
   for (const item of pending) {
+    if (!isOnline) break;
     if (item.retryCount >= MAX_RETRIES) {
-      await updateCheckInQueueItem(item.id, { status: 'failed' });
+      await removeCheckInFromQueue(item.id);
       continue;
     }
-    
+
     await updateCheckInQueueItem(item.id, { status: 'syncing' });
-    
+
     try {
-      // First evaluate locally for immediate feedback
+      // Evaluate locally first, so the queued result matches what the user saw offline
       const { evaluate } = await import('./planEngine');
       const localResult = evaluate(item.checkin, item.planItems, item.library, item.options);
-      
-      // Then sync to server
-      const serverResult = await apiPost('/v1/checkin/sync', {
-        user_id: '', // Will be filled from token
+
+      await apiPost('/v1/checkin/sync', {
         plan_id: item.planId,
         checkin: item.checkin,
       });
-      
-      await updateCheckInQueueItem(item.id, { 
-        status: 'synced', 
+
+      await updateCheckInQueueItem(item.id, {
+        status: 'synced',
         serverResponse: localResult,
       });
     } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        await markQueueLocalOnly<QueuedCheckIn>(CHECKIN_QUEUE_KEY);
+        return;
+      }
       console.error('Failed to sync check-in:', error);
-      const delay = BASE_RETRY_DELAY * Math.pow(2, item.retryCount);
-      await new Promise(resolve => setTimeout(resolve, delay));
-      await updateCheckInQueueItem(item.id, { 
-        status: 'failed', 
-        retryCount: item.retryCount + 1 
-      });
+      const retryCount = item.retryCount + 1;
+      await updateCheckInQueueItem(item.id, { status: 'failed', retryCount });
+      if (retryCount >= MAX_RETRIES) {
+        await removeCheckInFromQueue(item.id);
+        continue;
+      }
+      await new Promise(resolve => setTimeout(resolve, BASE_RETRY_DELAY * Math.pow(2, item.retryCount)));
     }
   }
-  
-  // Clean up synced items older than 7 days
+
+  // Re-read after the loop: the snapshot above still has the pre-sync statuses.
+  // Synced and local-only records are history, so drop them once they age out.
+  const current = await getQueue<QueuedCheckIn>(CHECKIN_QUEUE_KEY);
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const cleaned = queue.filter(item => 
-    item.status !== 'synced' || item.timestamp > weekAgo
-  );
-  await setQueue(CHECKIN_QUEUE_KEY, cleaned);
+  await setQueue(CHECKIN_QUEUE_KEY, current.filter(item =>
+    item.timestamp > weekAgo || (item.status !== 'synced' && item.status !== 'local_only')
+  ));
 }
 
 async function syncWorkoutQueue(): Promise<void> {
   if (!isOnline) return;
-  
+  if (!workoutSync) {
+    workoutSync = runWorkoutSync().finally(() => { workoutSync = null; });
+  }
+  return workoutSync;
+}
+
+async function runWorkoutSync(): Promise<void> {
+  if (!(await getAuthToken())) {
+    await markQueueLocalOnly<QueuedWorkout>(WORKOUT_QUEUE_KEY);
+    return;
+  }
+
   const queue = await getQueue<QueuedWorkout>(WORKOUT_QUEUE_KEY);
-  const pending = queue.filter(item => item.status === 'pending' || item.status === 'failed');
-  
+  const pending = queue.filter(item => item.status === 'pending' || item.status === 'failed' || item.status === 'syncing');
+
   for (const item of pending) {
+    if (!isOnline) break;
     if (item.retryCount >= MAX_RETRIES) {
-      await updateWorkoutQueueItem(item.id, { status: 'failed' });
+      await removeWorkoutFromQueue(item.id);
       continue;
     }
-    
+
     await updateWorkoutQueueItem(item.id, { status: 'syncing' });
-    
+
     try {
-      // Sync workout completion to server
       await apiPost('/v1/workouts/complete', {
         plan_id: item.planId,
         day_name: item.dayName,
         completed_items: item.completedItems,
         completed_at: new Date(item.timestamp).toISOString(),
       });
-      
+
       await updateWorkoutQueueItem(item.id, { status: 'synced' });
     } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        await markQueueLocalOnly<QueuedWorkout>(WORKOUT_QUEUE_KEY);
+        return;
+      }
       console.error('Failed to sync workout:', error);
-      const delay = BASE_RETRY_DELAY * Math.pow(2, item.retryCount);
-      await new Promise(resolve => setTimeout(resolve, delay));
-      await updateWorkoutQueueItem(item.id, { 
-        status: 'failed', 
-        retryCount: item.retryCount + 1 
-      });
+      const retryCount = item.retryCount + 1;
+      await updateWorkoutQueueItem(item.id, { status: 'failed', retryCount });
+      if (retryCount >= MAX_RETRIES) {
+        await removeWorkoutFromQueue(item.id);
+        continue;
+      }
+      await new Promise(resolve => setTimeout(resolve, BASE_RETRY_DELAY * Math.pow(2, item.retryCount)));
     }
   }
-  
-  // Clean up synced items older than 30 days
+
+  // Re-read after the loop: the snapshot above still has the pre-sync statuses.
+  // Synced and local-only records are history, so drop them once they age out.
+  const current = await getQueue<QueuedWorkout>(WORKOUT_QUEUE_KEY);
   const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const cleaned = queue.filter(item => 
-    item.status !== 'synced' || item.timestamp > monthAgo
-  );
-  await setQueue(WORKOUT_QUEUE_KEY, cleaned);
+  await setQueue(WORKOUT_QUEUE_KEY, current.filter(item =>
+    item.timestamp > monthAgo || (item.status !== 'synced' && item.status !== 'local_only')
+  ));
 }
 
 // ============================================================

@@ -23,6 +23,7 @@ import MeScreen from './screens/MeScreen';
 import ChangeAvatarScreen from './screens/ChangeAvatarScreen';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
+import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
 import { Avatar, AvatarLook } from './components/Avatar';
 import { Ayo } from './components/Guide';
 import { Button, OptionCard } from './components/Guided';
@@ -40,6 +41,12 @@ import {
   isWorkoutDoneToday,
   StreakResult,
 } from './utils/streaks';
+import {
+  applyOverrideToSchedule,
+  clearTodayOverride,
+  getTodayOverride,
+  TodayOverride,
+} from './utils/todaySession';
 import { useOfflineQueue } from './utils/offlineQueue';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -87,6 +94,7 @@ function HomeScreen({ navigation }: any) {
     error,
     regenerationError,
     answers,
+    accessToken,
     saveAnswers,
     regeneratePlan,
     loadUserData,
@@ -98,6 +106,8 @@ function HomeScreen({ navigation }: any) {
   const [look, setLook] = useState<AvatarLook | null>(null);
   const [activityLog, setActivityLog] = useState<ActivityLog | null>(null);
   const [streak, setStreak] = useState<StreakResult | null>(null);
+  const [todayOverride, setTodayOverride] = useState<TodayOverride | null>(null);
+  const [makeTodayOpen, setMakeTodayOpen] = useState(false);
 
   const handleDoctorClearance = async () => {
     if (!answers) return;
@@ -125,14 +135,20 @@ function HomeScreen({ navigation }: any) {
     }
   };
 
-  // Refresh the avatar, streak, and today's completion state each time Home comes back into view.
+  // Refresh the avatar, streak, today-only override, and completion state each time Home comes back into view.
   const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => setRefreshKey((k) => k + 1));
     return unsubscribe;
   }, [navigation]);
 
-  const schedule: FormattedScheduleDay[] = planResult?.schedule || [];
+  const baseSchedule: FormattedScheduleDay[] = planResult?.schedule || [];
+  const today = todayWeekday();
+  const todayIso = localIsoDate();
+  const { schedule, session, movedAwayTo } = (() => {
+    const applied = applyOverrideToSchedule(baseSchedule, todayOverride, today);
+    return { schedule: applied.schedule, session: applied.todaySession, movedAwayTo: applied.movedAwayTo };
+  })();
   const trainingDays = schedule.map((d) => d.weekday);
 
   useEffect(() => {
@@ -143,20 +159,21 @@ function HomeScreen({ navigation }: any) {
     getActivity()
       .then((log) => { if (active) setActivityLog(log); })
       .catch(() => { if (active) setActivityLog(null); });
+    getTodayOverride(todayIso)
+      .then((ov) => { if (active) setTodayOverride(ov); })
+      .catch(() => { if (active) setTodayOverride(null); });
     if (trainingDays.length > 0) {
       fetchStreaks(trainingDays)
         .then((res) => { if (active) setStreak(res); })
         .catch(() => {});
     }
     return () => { active = false; };
-  }, [refreshKey, trainingDays.join(',')]);
+  }, [refreshKey, todayIso, trainingDays.join(',')]);
 
-  const today = todayWeekday();
-  const todayIso = localIsoDate();
-  const session = schedule.find((d) => d.weekday === today) || null;
   const next = nextSession(schedule);
   const name = answers?.nickname || 'Welcome';
   const doneToday = isWorkoutDoneToday(activityLog, todayIso);
+  const pendingSplitPart2 = Boolean(todayOverride?.split && todayOverride.selectedPart === 2);
   const doneThisWeek = countDoneThisWeek(activityLog, todayIso);
   const streakCount = streak?.session_streak ?? 0;
   const pendingSyncCount = pendingCounts.checkins + pendingCounts.workouts;
@@ -237,7 +254,7 @@ function HomeScreen({ navigation }: any) {
 
     body = (
       <>
-        {session && doneToday ? (
+        {session && doneToday && !pendingSplitPart2 ? (
           <>
             <Adire style={styles.hero}>
               <View style={styles.heroAyo} pointerEvents="none"><Ayo mood="cheer" size={124} /></View>
@@ -278,9 +295,13 @@ function HomeScreen({ navigation }: any) {
               <Pill tone="glass" label={`${Math.round(session.minutes)} min`} />
               <Pill tone="glass" label={`${session.items?.length ?? 0} moves`} />
               {session.circuit ? <Pill tone="glass" label="Circuit" /> : null}
+              {pendingSplitPart2 ? <Pill tone="lighter" label="Part 2 of 2" /> : todayOverride ? <Pill tone="lighter" label="Adjusted today" /> : null}
             </View>
-            <View style={{ marginTop: 8 }}>
+            <View style={{ marginTop: 8, gap: 8 }}>
               <Button variant="mint" icon="play" label="Check in and start" onPress={() => navigation.navigate('Checkin')} />
+              {answers ? (
+                <Button variant="glass" label="Make today work" onPress={() => setMakeTodayOpen(true)} />
+              ) : null}
             </View>
           </Adire>
         ) : (
@@ -288,9 +309,25 @@ function HomeScreen({ navigation }: any) {
             <View style={styles.restAyo} pointerEvents="none"><Ayo mood={doneToday ? 'cheer' : 'idle'} size={140} /></View>
             <Eyebrow color={t.primaryText}>Today · {FULL_DAY[today]}</Eyebrow>
             <Text style={[type.hero, { color: t.text }]}>Rest day</Text>
-            <Text style={[type.bodySmall, { color: t.text2, maxWidth: 200 }]}>
-              {doneToday ? 'Extra workout logged today. Rest well now.' : 'Muscles get stronger while you rest. Enjoy it.'}
+            <Text style={[type.bodySmall, { color: t.text2, maxWidth: 210 }]}>
+              {movedAwayTo
+                ? `Moved today's session to ${FULL_DAY[movedAwayTo] || movedAwayTo}. Your streak follows your updated schedule.`
+                : doneToday
+                  ? 'Extra workout logged today. Rest well now.'
+                  : 'Muscles get stronger while you rest. Enjoy it.'}
             </Text>
+            {movedAwayTo ? (
+              <View style={{ alignSelf: 'flex-start', marginTop: 4 }}>
+                <Button
+                  ghost
+                  label="Undo move"
+                  onPress={async () => {
+                    await clearTodayOverride();
+                    setTodayOverride(null);
+                  }}
+                />
+              </View>
+            ) : null}
             {next ? (
               <View style={[styles.nextBox, { backgroundColor: t.surface }]}>
                 <Eyebrow>Next workout</Eyebrow>
@@ -300,6 +337,12 @@ function HomeScreen({ navigation }: any) {
             ) : null}
           </View>
         )}
+
+        {todayOverride && todayOverride.result.notes?.length > 0 ? (
+          <Note tone="ok" title="Today only:">
+            {todayOverride.result.notes[0]}
+          </Note>
+        ) : null}
 
         <StreakCard trainingDays={trainingDays} refreshKey={refreshKey} />
 
@@ -430,6 +473,19 @@ function HomeScreen({ navigation }: any) {
         {systemBanners}
         {body}
       </Page>
+      {answers ? (
+        <MakeTodayWorkSheet
+          visible={makeTodayOpen}
+          onClose={() => setMakeTodayOpen(false)}
+          answers={answers}
+          accessToken={accessToken}
+          baseSchedule={baseSchedule}
+          todayWeekday={today}
+          currentSession={session}
+          activeOverride={todayOverride}
+          onApplied={(ov) => setTodayOverride(ov)}
+        />
+      ) : null}
       <StatusBar style="dark" />
     </View>
   );

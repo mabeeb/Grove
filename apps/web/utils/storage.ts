@@ -7,6 +7,8 @@ const STORAGE_KEYS = {
   AVATAR: '@workout_app_avatar',            // the avatar's look (not a health answer)
   ACTIVITY: '@workout_app_activity',        // streaks: start day, finished days, protected days
   STREAKS_CACHE: '@workout_app_streaks',    // the last streak result, for offline use
+  TODAY_OVERRIDE: '@workout_app_today_override', // today-only changes (D1-D7); never mutates the weekly plan
+  AUTH: '@workout_app_auth',                // user id and access token once the user signs in
 };
 
 // Save a key-value pair

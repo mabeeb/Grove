@@ -1,10 +1,16 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
-import { getData, saveData, STORAGE_KEYS } from './storage';
+import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 import { fetchPlan, PlanResult, UserAnswers, PlanMetadata, CachedPlan } from './planEngine';
 
 // ============================================================
 // Types
 // ============================================================
+
+interface StoredAuth {
+  userId: string;
+  accessToken: string;
+  syncAllowed: boolean;
+}
 
 export interface TeenConsent {
   given: boolean;
@@ -163,7 +169,7 @@ interface UserContextType extends UserState {
   saveAnswers: (answers: Partial<UserAnswersWithConsent>) => Promise<void>;
   regeneratePlan: (newAnswers?: Partial<UserAnswersWithConsent>) => Promise<void>;
   registerUser: (answers: UserAnswersWithConsent, teenConsent?: TeenConsent) => Promise<void>;
-  loginUser: (userId: string, accessToken: string, syncAllowed: boolean) => void;
+  loginUser: (userId: string, accessToken: string, syncAllowed: boolean) => Promise<void>;
   logoutUser: () => Promise<void>;
   clearError: () => void;
   clearRegenerationError: () => void;
@@ -182,10 +188,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const hydrate = async () => {
       try {
-        const [savedAnswers, savedPlan, savedMetadata] = await Promise.all([
+        const [savedAnswers, savedPlan, savedMetadata, savedAuth] = await Promise.all([
           getData<UserAnswersWithConsent>(STORAGE_KEYS.USER_ANSWERS),
           getData<PlanResult>(STORAGE_KEYS.CURRENT_PLAN),
           getData<PlanMetadata>(STORAGE_KEYS.PLAN_METADATA),
+          getData<StoredAuth>(STORAGE_KEYS.AUTH),
         ]);
 
         if (savedAnswers) {
@@ -205,6 +212,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
               planMetadata: planIsValid ? savedMetadata : null,
               teenConsent,
               syncAllowed: (savedAnswers as UserAnswersWithConsent).teen_consent?.sync_allowed ?? true,
+              ...(savedAuth?.accessToken
+                ? { userId: savedAuth.userId, accessToken: savedAuth.accessToken, syncAllowed: savedAuth.syncAllowed }
+                : {}),
             },
           });
 
@@ -237,10 +247,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const loadUserData = async () => {
     dispatch({ type: 'SET_LOADING', payload: true });
     try {
-      const [savedAnswers, savedPlan, savedMetadata] = await Promise.all([
+      const [savedAnswers, savedPlan, savedMetadata, savedAuth] = await Promise.all([
         getData<UserAnswersWithConsent>(STORAGE_KEYS.USER_ANSWERS),
         getData<PlanResult>(STORAGE_KEYS.CURRENT_PLAN),
         getData<PlanMetadata>(STORAGE_KEYS.PLAN_METADATA),
+        getData<StoredAuth>(STORAGE_KEYS.AUTH),
       ]);
 
       if (savedAnswers) {
@@ -255,6 +266,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
             planMetadata: planIsValid ? savedMetadata : null,
             teenConsent,
             syncAllowed: (savedAnswers as UserAnswersWithConsent).teen_consent?.sync_allowed ?? true,
+            ...(savedAuth?.accessToken
+              ? { userId: savedAuth.userId, accessToken: savedAuth.accessToken, syncAllowed: savedAuth.syncAllowed }
+              : {}),
           },
         });
       } else {
@@ -340,14 +354,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const loginUser = (userId: string, accessToken: string, syncAllowed: boolean) => {
+  const loginUser = async (userId: string, accessToken: string, syncAllowed: boolean) => {
     dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed } });
+    await saveData(STORAGE_KEYS.AUTH, { userId, accessToken, syncAllowed });
   };
 
   const logoutUser = async () => {
     await saveData(STORAGE_KEYS.USER_ANSWERS, null);
     await saveData(STORAGE_KEYS.CURRENT_PLAN, null);
     await saveData(STORAGE_KEYS.PLAN_METADATA, null);
+    await removeData(STORAGE_KEYS.AUTH);
     dispatch({ type: 'CLEAR_USER' });
   };
 
