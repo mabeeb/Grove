@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import OnboardingScreen from './screens/OnboardingScreen';
 import TeenConsentScreen from './screens/TeenConsentScreen';
@@ -31,10 +31,27 @@ import { getData, STORAGE_KEYS } from './utils/storage';
 import { loadWebFonts } from './utils/fonts';
 import { fonts, radius, type, useTokens } from './theme';
 import { UserProvider, useUser } from './utils/UserContext';
-import type { FormattedScheduleDay, UserAnswers } from './utils/planEngine';
+import { localIsoDate, type FormattedScheduleDay, type UserAnswers } from './utils/planEngine';
+import {
+  ActivityLog,
+  countDoneThisWeek,
+  fetchStreaks,
+  getActivity,
+  isWorkoutDoneToday,
+  StreakResult,
+} from './utils/streaks';
+import { useOfflineQueue } from './utils/offlineQueue';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const FULL_DAY: Record<string, string> = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+const FULL_DAY: Record<string, string> = {
+  Mon: 'Monday',
+  Tue: 'Tuesday',
+  Wed: 'Wednesday',
+  Thu: 'Thursday',
+  Fri: 'Friday',
+  Sat: 'Saturday',
+  Sun: 'Sunday',
+};
 const LEVEL_NAME: Record<string, string> = { g: 'Gentle', m: 'Moderate', c: 'Challenging' };
 
 function todayWeekday(): string {
@@ -64,9 +81,23 @@ function nextSession(schedule: FormattedScheduleDay[]): FormattedScheduleDay | n
 function HomeScreen({ navigation }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
-  const { plan, loading, answers, saveAnswers, regeneratePlan } = useUser();
+  const {
+    plan,
+    loading,
+    error,
+    regenerationError,
+    answers,
+    saveAnswers,
+    regeneratePlan,
+    loadUserData,
+    clearError,
+    clearRegenerationError,
+  } = useUser();
+  const { pendingCounts, online } = useOfflineQueue();
   const planResult = plan;
   const [look, setLook] = useState<AvatarLook | null>(null);
+  const [activityLog, setActivityLog] = useState<ActivityLog | null>(null);
+  const [streak, setStreak] = useState<StreakResult | null>(null);
 
   const handleDoctorClearance = async () => {
     if (!answers) return;
@@ -84,22 +115,52 @@ function HomeScreen({ navigation }: any) {
     await regeneratePlan(updated);
   };
 
-  // Refresh the streak and the avatar each time Home comes back into view.
+  const handleRetry = async () => {
+    clearError();
+    clearRegenerationError();
+    if (answers) {
+      await regeneratePlan(answers);
+    } else {
+      await loadUserData();
+    }
+  };
+
+  // Refresh the avatar, streak, and today's completion state each time Home comes back into view.
   const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => setRefreshKey((k) => k + 1));
     return unsubscribe;
   }, [navigation]);
-  useEffect(() => {
-    getData<AvatarLook>(STORAGE_KEYS.AVATAR).then(setLook).catch(() => setLook(null));
-  }, [refreshKey]);
 
   const schedule: FormattedScheduleDay[] = planResult?.schedule || [];
   const trainingDays = schedule.map((d) => d.weekday);
+
+  useEffect(() => {
+    let active = true;
+    getData<AvatarLook>(STORAGE_KEYS.AVATAR)
+      .then((saved) => { if (active) setLook(saved); })
+      .catch(() => { if (active) setLook(null); });
+    getActivity()
+      .then((log) => { if (active) setActivityLog(log); })
+      .catch(() => { if (active) setActivityLog(null); });
+    if (trainingDays.length > 0) {
+      fetchStreaks(trainingDays)
+        .then((res) => { if (active) setStreak(res); })
+        .catch(() => {});
+    }
+    return () => { active = false; };
+  }, [refreshKey, trainingDays.join(',')]);
+
   const today = todayWeekday();
+  const todayIso = localIsoDate();
   const session = schedule.find((d) => d.weekday === today) || null;
   const next = nextSession(schedule);
   const name = answers?.nickname || 'Welcome';
+  const doneToday = isWorkoutDoneToday(activityLog, todayIso);
+  const doneThisWeek = countDoneThisWeek(activityLog, todayIso);
+  const streakCount = streak?.session_streak ?? 0;
+  const pendingSyncCount = pendingCounts.checkins + pendingCounts.workouts;
+  const activeError = regenerationError || error;
 
   const header = (
     <View style={styles.header}>
@@ -111,6 +172,31 @@ function HomeScreen({ navigation }: any) {
     </View>
   );
 
+  const systemBanners = (
+    <>
+      {!online ? (
+        <Note tone="warn" title="Offline:">
+          Your plan, timer and local health records keep working on this device.
+        </Note>
+      ) : null}
+      {pendingSyncCount > 0 ? (
+        <Note tone="info" title="Sync waiting:">
+          {online
+            ? `${pendingSyncCount} local ${pendingSyncCount === 1 ? 'update is' : 'updates are'} saved on this phone and waiting to sync.`
+            : `${pendingSyncCount} local ${pendingSyncCount === 1 ? 'update' : 'updates'} will sync when you are back online.`}
+        </Note>
+      ) : null}
+      {activeError && planResult ? (
+        <Card style={{ gap: 10 }}>
+          <Note tone="danger" title="Could not refresh your plan:">
+            {activeError}
+          </Note>
+          <Button ghost label="Try again" onPress={handleRetry} />
+        </Card>
+      ) : null}
+    </>
+  );
+
   const libraryLink = (
     <RowLink icon="book" iconBg={t.accentSoft} iconColor={t.accentInk} title="Exercise library"
       sub="Every move with how to do it, plus focus workouts" onPress={() => navigation.navigate('Library')} />
@@ -118,11 +204,67 @@ function HomeScreen({ navigation }: any) {
 
   let body: React.ReactNode;
   if (loading) {
-    body = <ActivityIndicator size="large" color={t.primary} style={{ marginTop: 80 }} />;
-  } else if (planResult && planResult.status === 'plan') {
+    body = (
+      <View accessibilityLabel="Loading today's plan" style={{ gap: 14 }}>
+        <View style={[styles.skeletonHero, { backgroundColor: t.fill }]} />
+        <View style={[styles.skeletonCard, { backgroundColor: t.fill }]} />
+        <View style={[styles.skeletonCard, { backgroundColor: t.fill }]} />
+      </View>
+    );
+  } else if (activeError && !planResult) {
     body = (
       <>
-        {session ? (
+        <Card style={{ gap: 14 }}>
+          <View style={styles.guideRow}>
+            <Ayo mood="care" size={76} />
+            <Text style={[type.title, { color: t.text, flex: 1, fontSize: 24, lineHeight: 28 }]}>
+              Could not load your plan
+            </Text>
+          </View>
+          <Note tone="danger">{activeError}</Note>
+          <Text style={[type.bodySmall, { color: t.text2 }]}>
+            Your saved answers on this phone are safe. Check your connection and try again.
+          </Text>
+          <Button label="Try again" onPress={handleRetry} />
+        </Card>
+        {libraryLink}
+      </>
+    );
+  } else if (planResult && planResult.status === 'plan') {
+    const doneSummary =
+      `This week: ${doneThisWeek} of ${planResult.days} ${planResult.days === 1 ? 'session' : 'sessions'} done` +
+      (streakCount > 0 ? ` · ${streakCount}-session streak` : '');
+
+    body = (
+      <>
+        {session && doneToday ? (
+          <>
+            <Adire style={styles.hero}>
+              <View style={styles.heroAyo} pointerEvents="none"><Ayo mood="cheer" size={124} /></View>
+              <Pill
+                tone="glass"
+                icon={<Icon name="check" color={t.mint} size={14} stroke={2.6} />}
+                label="Done for today"
+              />
+              <Text style={[type.hero, { color: t.onForest, maxWidth: 230 }]}>{session.name} complete</Text>
+              <Text style={[type.bodySmall, { color: t.mint, maxWidth: 225, fontSize: 14, lineHeight: 20 }]}>
+                {doneSummary}
+              </Text>
+            </Adire>
+
+            {next ? (
+              <Card>
+                <Eyebrow>Next workout</Eyebrow>
+                <Text style={[type.subheading, { color: t.text }]}>
+                  {FULL_DAY[next.weekday] || next.weekday} · {next.name}
+                </Text>
+                <Text style={[type.note, { color: t.text2 }]}>
+                  {Math.round(next.minutes)} min · Rest days help your muscles recover and never break your streak.
+                </Text>
+              </Card>
+            ) : null}
+          </>
+        ) : session ? (
           <Adire style={styles.hero}>
             <View style={styles.heroAyo} pointerEvents="none"><Ayo mood="idle" size={124} /></View>
             <Eyebrow color={t.mint}>Today · {FULL_DAY[today]}</Eyebrow>
@@ -143,10 +285,12 @@ function HomeScreen({ navigation }: any) {
           </Adire>
         ) : (
           <View style={[styles.restHero, { backgroundColor: t.primarySoft }]}>
-            <View style={styles.restAyo} pointerEvents="none"><Ayo mood="idle" size={140} /></View>
+            <View style={styles.restAyo} pointerEvents="none"><Ayo mood={doneToday ? 'cheer' : 'idle'} size={140} /></View>
             <Eyebrow color={t.primaryText}>Today · {FULL_DAY[today]}</Eyebrow>
             <Text style={[type.hero, { color: t.text }]}>Rest day</Text>
-            <Text style={[type.bodySmall, { color: t.text2, maxWidth: 200 }]}>Muscles get stronger while you rest. Enjoy it.</Text>
+            <Text style={[type.bodySmall, { color: t.text2, maxWidth: 200 }]}>
+              {doneToday ? 'Extra workout logged today. Rest well now.' : 'Muscles get stronger while you rest. Enjoy it.'}
+            </Text>
             {next ? (
               <View style={[styles.nextBox, { backgroundColor: t.surface }]}>
                 <Eyebrow>Next workout</Eyebrow>
@@ -166,6 +310,7 @@ function HomeScreen({ navigation }: any) {
           </View>
           {schedule.map((day, index) => {
             const isToday = day.weekday === today;
+            const dayDone = isToday && doneToday;
             return (
               <View key={`${day.weekday}-${index}`} style={[styles.dayRow, { borderTopColor: t.line }, index === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
                 <View style={styles.rowBetween}>
@@ -173,7 +318,9 @@ function HomeScreen({ navigation }: any) {
                     <Text style={{ fontWeight: '700', color: isToday ? t.primaryText : t.text }}>{isToday ? 'Today' : day.weekday}</Text>
                     {'  ·  '}{day.name}{day.circuit ? ' (circuit)' : ''}
                   </Text>
-                  <Text style={[type.note, { color: t.text3 }]}>{Math.round(day.minutes)} min</Text>
+                  <Text style={[type.note, { color: dayDone ? t.primaryText : t.text3, fontWeight: dayDone ? '600' : '400' }]}>
+                    {dayDone ? 'Done' : `${Math.round(day.minutes)} min`}
+                  </Text>
                 </View>
                 {day.items?.length ? (
                   <Text style={[type.note, { color: t.text3 }]}>{day.items.map((i) => `${i.name} (${i.dose_text})`).join(' · ')}</Text>
@@ -280,6 +427,7 @@ function HomeScreen({ navigation }: any) {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Page padTop={insets.top + 18}>
         {header}
+        {systemBanners}
         {body}
       </Page>
       <StatusBar style="dark" />
@@ -359,4 +507,6 @@ const styles = StyleSheet.create({
   dayRow: { gap: 4, paddingTop: 10, borderTopWidth: 1 },
   guideRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   lockWell: { width: 56, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  skeletonHero: { height: 190, borderRadius: radius.xl },
+  skeletonCard: { height: 120, borderRadius: radius.lg },
 });

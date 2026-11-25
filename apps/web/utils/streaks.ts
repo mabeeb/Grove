@@ -72,6 +72,32 @@ export function setStreakGoal(goalWeeks: number | null) {
   });
 }
 
+export function isWorkoutDoneToday(
+  log: Pick<ActivityLog, 'done'> | null | undefined,
+  today: string = localIsoDate()
+): boolean {
+  return Array.isArray(log?.done) && log.done.includes(today);
+}
+
+export function countDoneThisWeek(
+  log: Pick<ActivityLog, 'done'> | null | undefined,
+  today: string = localIsoDate()
+): number {
+  if (!Array.isArray(log?.done) || log.done.length === 0) return 0;
+  const end = parseDay(today);
+  const monday = new Date(end);
+  monday.setDate(end.getDate() - ((end.getDay() + 6) % 7));
+  const doneSet = new Set(log.done);
+  let count = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const iso = localIsoDate(d);
+    if (iso <= today && doneSet.has(iso)) count++;
+  }
+  return count;
+}
+
 function parseDay(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d);

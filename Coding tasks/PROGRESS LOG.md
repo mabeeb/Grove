@@ -4,10 +4,11 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Current task and step
 
-**Task 1 ? step 4 of 4 (complete) ? Next: Task 2 ? step 1 of 3:** Today: "Done for today" and system states.
+**Task 2 ? step 3 of 3 (complete) ? Next: Task 3 ? step 1 of 3:** Progress: full screen (history, streaks, and streak goal).
 
 ## Done
 
+- **25 Nov 2026 (Task 2):** added `isWorkoutDoneToday` and `countDoneThisWeek` in `apps/web/utils/streaks.ts` (with 5 new unit tests in `streaks.test.ts`, bringing app tests to 199 passing). Updated `HomeScreen` in `apps/web/App.tsx` so finished sessions show the **"Done for today"** forest card (with Ayo cheering, weekly count, streak, and next workout card, without the start button) and added **offline**, **sync waiting**, **loading skeleton**, and **error (with Try again)** states.
 - **25 Nov 2026 (Task 1):** built the 4-tab app shell (`Today`, `Progress`, `Library`, `Me`) with `@react-navigation/bottom-tabs`, a bottom bar on phones (`< 768px`), and a `248px` Forest Adire side menu on wide screens (`>= 768px`). Added `ProgressScreen` (first version with `StreakCard` and this week's list), `MeScreen` (first version with avatar, nickname, "Your plan", "Change my avatar", and "Retake the questionnaire"), and `ChangeAvatarScreen`.
 - **25 Nov 2026 (Task 0):** kept and fixed `weeklyProgression.ts` and `weeklyProgression.test.ts` (`57c1f82`), extracted the 15 UI 2.0 round 3 prototype files into `Design source/ui-2.0-prototype/` (`3d8e8bd`), verified all 4 baseline checks (449 tests passing, 0 TypeScript errors), and committed the build guide (`c7412c7`).
 - **24 Nov 2026:** UI 2.0 first pass built into the app (commit `9b794f8`).
@@ -20,7 +21,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 - Plan templates: `Ran 167 tests ... OK`
 - Decision Model: `Ran 88 tests ... OK`
-- App: `Tests 194 passed (194)`
+- App: `Tests 199 passed (199)`
 - Type check: `0 errors`
 
 ## Decisions the owner made
@@ -40,7 +41,6 @@ See the build guide, section 4.4 (11 questions). Move each one here, with its an
 - Check-in sync returns 401 "Not authenticated" (no real accounts yet).
 - The TypeScript engine copy (`apps/web/utils/planEngine.ts`) is behind the Python engine (`Plan templates/`).
 - Icons show only on the web until `react-native-svg` is added.
-- Home's today card still says "Check in and start" after the workout is done (Task 2).
 - Owner noted a few Task 1 UI items to fix and will share a compiled list later.
 
 ## Ideas for later

@@ -6,7 +6,7 @@ vi.mock('../storage', () => ({
   STORAGE_KEYS: { ACTIVITY: 'a', STREAKS_CACHE: 's', AVATAR: 'v', USER_ANSWERS: 'u', CURRENT_PLAN: 'p', PLAN_METADATA: 'm' },
 }));
 
-import { buildHistory, ActivityLog } from '../streaks';
+import { buildHistory, countDoneThisWeek, isWorkoutDoneToday, ActivityLog } from '../streaks';
 
 const MWF = ['Mon', 'Wed', 'Fri'];
 const log = (over: Partial<ActivityLog> = {}): ActivityLog => ({ start: '2026-11-16', done: [], protected: [], goalWeeks: null, ...over });
@@ -45,5 +45,31 @@ describe('buildHistory', () => {
     const h = buildHistory(['Mon'], log({ start: '2020-01-06' }), '2026-11-16');
     expect(h.length).toBeLessThanOrEqual(53);
     expect(h[h.length - 1].date).toBe('2026-11-16');
+  });
+});
+
+describe('isWorkoutDoneToday', () => {
+  it('returns false when no workout has been logged', () => {
+    expect(isWorkoutDoneToday(null, '2026-11-25')).toBe(false);
+    expect(isWorkoutDoneToday(log(), '2026-11-25')).toBe(false);
+  });
+
+  it('returns true when today is in the done list', () => {
+    expect(isWorkoutDoneToday(log({ done: ['2026-11-23', '2026-11-25'] }), '2026-11-25')).toBe(true);
+  });
+
+  it('returns false on the next day so the normal card shows again', () => {
+    expect(isWorkoutDoneToday(log({ done: ['2026-11-25'] }), '2026-11-26')).toBe(false);
+  });
+});
+
+describe('countDoneThisWeek', () => {
+  it('counts only workouts finished in the current Mon-Sun week up to today', () => {
+    const activity = log({
+      done: ['2026-11-16', '2026-11-23', '2026-11-25', '2026-11-27'],
+    });
+    // 2026-11-25 is Wednesday of the week starting Monday 2026-11-23
+    expect(countDoneThisWeek(activity, '2026-11-25')).toBe(2);
+    expect(countDoneThisWeek(null, '2026-11-25')).toBe(0);
   });
 });
