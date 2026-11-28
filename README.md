@@ -23,6 +23,7 @@ The launcher makes the Python environment (`.venv314`, with `python3.14`) and in
 
 - `./start-workout-app.sh --reload`: the API restarts itself when you save a `.py` file in `apps/api`, `Plan templates` or `Exercise library`. Without it the API doesn't auto-reload, which is lightest on memory.
 - `./start-workout-app.sh --lan`: **development-only** access from a phone on the same Wi-Fi. The API is never exposed to the public internet. It prints the addresses to use, and the `ufw` commands if your firewall blocks ports 8000 and 8081. Without `--lan` a phone can't reach the app (both servers listen only on this computer).
+- `./start-workout-app.sh --tunnel`: **development-only** access from a phone on any network (mobile data or shared Wi-Fi). It needs `cloudflared` and `npx expo login` once, and gives the app and the API temporary public addresses while it runs (build guide 6.1).
 - No Python 3.14? `WORKOUT_APP_PYTHON=python3.13 ./start-workout-app.sh` (3.13 passes every test).
 - The web app builds with 2 workers to keep memory down, and the launcher warns if less than 1.5 GB of memory is free.
 
