@@ -322,7 +322,7 @@ flowchart TD
     lesson --> check
     quiz --> check
     check -->|Fail| none
-    check -->|Pass| ledger["Points saved:<br/>at most 117 a week under current rules"]
+    check -->|Pass| ledger["Points saved:<br/>no fixed weekly cap since 28 Nov 2026;<br/>each action has its own limit"]
     ledger --> joined{"On the leaderboard?"}
     joined -->|No| private["Points shown only to you"]
     joined -->|Yes| loc["Optional: my country<br/>(picked by me; no GPS)"]

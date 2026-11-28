@@ -71,7 +71,7 @@ A post is a **progress card**, **up to 280 characters of text**, or both.
 
 - **Never on a card:** level, step, weights, pain, check-in answers, health answers, or why something was skipped.
 - **Quick workouts** can't be shared. They're outside the plan and earn no points, so the card would compare unlike things.
-- **Points:** posting, reacting and commenting earn nothing. The weekly maximum stays 117 (changing to no fixed cap, owner 28 Nov 2026: `New features plan (28 Nov 2026).md`, section 5; community actions still earn nothing).
+- **Points:** posting, reacting and commenting earn nothing. Community actions still earn nothing under the 28 Nov 2026 points rules (no fixed weekly cap: `Backend and database.md`, section 8).
 
 **Text rules** (checked when the person taps Post, before anything is saved):
 - Up to 280 characters for a post, and up to 280 for a comment.

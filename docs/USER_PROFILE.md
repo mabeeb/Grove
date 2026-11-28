@@ -49,6 +49,13 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 28 Nov 2026 | Daily tips should be automated, different every day and really helpful. | stated by user |
 | 28 Nov 2026 | Keep heart rate from the camera in the plan as a draft, to be decided. | stated by user |
 | 28 Nov 2026 | Uses an iPhone with Expo Go. | stated by user |
+| 28 Nov 2026 | Approved the new points table (streak bonuses, no fixed weekly cap, lower values for other actions, no sign-in point). | stated by user |
+| 28 Nov 2026 | All six new features are in V1: streak points, daily tips, daily pop-ups, progress photos, food scanner, run tracking. The AI coach stays V2. | stated by user |
+| 28 Nov 2026 | There's no UI for the new features: write a detailed UI description so Gemini can design the screens, then use it to work on the app. | stated by user |
+| 28 Nov 2026 | Daily tips: an extensive, large enough tip library, approved by AI. | stated by user |
+| 28 Nov 2026 | Daily pop-ups: both phone notifications and in-app pop-ups, always in the morning by 8:00 am, in every time zone (local time). | stated by user |
+| 28 Nov 2026 | A chef will review the food scanner content. | stated by user |
+| 28 Nov 2026 | Didn't know what barcode scanning or an Apple Developer account is; both explained, neither decided yet. | stated by user |
 
 ## Still to ask
 

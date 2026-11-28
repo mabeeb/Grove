@@ -2,7 +2,7 @@
 
 **The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
 
-- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/new-features-answers` (PR into `dev`): recorded the owner's answers on the new features plan.
+- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/new-features-ui-brief` (PR into `dev`): recorded the owner's second answers, the approved points table and the Gemini UI brief for the new features.
 - **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
 - **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
 
@@ -41,7 +41,7 @@
 | Accounts, database, leaderboard, community, admin site | NOT STARTED | `Backend and database.md`, `Community (12 Nov 2026).md` | Build guide 10, "Later tasks (blocked)". **When accounts are built:** plans already work with or without sign-in (`get_optional_user`, `apps/api/main.py`), but a token that is sent must be valid, so an expired token makes `/v1/plan/pick` fail. The app must refresh the token or retry without it (VERIFIED by reading the code, 28 Nov 2026) |
 | Engine tasks from the 17 Nov brief | NOT STARTED | `Coding tasks/02 Handoff brief for an AI helper (17 Nov 2026).md`, Part E | VERIFIED 28 Nov 2026: Task 5, variety without randomness (no `Plan templates/equivalents.json`, no `variant_seed` in `plan_picker.py`); Task 6, split reviewer notes from user tips (`exercises.json` cautions still include a reviewer note, "Fills the ... slot"); Task 7, the backend foundation. Tasks 1 to 4 of that brief are done (report tools, goal effect report, focus options, goal variants). Not in the build guide's task list: when to do them is the owner's call |
 | 1-day plans | NOT STARTED (waiting) | `Plan templates/1-day plans (proposal, 12 Nov 2026).md` | Waiting for trainer approval |
-| New features (owner's ideas, 28 Nov 2026): camera coach (V2), run tracking, streak points with no fixed cap, food scanner, progress photos, automated daily tips, daily pop-ups | NOT STARTED (planned only) | `New features plan (28 Nov 2026).md` | VERIFIED: nothing built; the plan only. After build guide Tasks 5 and 6 (owner, 28 Nov 2026). The proposed points numbers (section 5) and 6 more questions (section 12) wait for the owner. `screens/ProgressScreen.tsx` still shows "117 max": change it once the numbers are approved |
+| New features (owner's ideas, 28 Nov 2026): streak points with no fixed cap, automated daily tips, morning pop-ups at 8:00, progress photos, food scanner, run tracking (all V1); AI coach (V2) | NOT STARTED (planned; UI brief written) | `New features plan (28 Nov 2026).md`, `Gemini UI brief - new features (28 Nov 2026).md`, `Backend and database.md` section 8 (approved points) | VERIFIED: nothing built. After build guide Tasks 5 and 6 (owner, 28 Nov 2026). Next: Gemini designs the screens from the brief. `screens/ProgressScreen.tsx` still shows "117 max" until the points feature is built. 7 questions open (plan section 12) |
 
 ## Stopped at
 
@@ -74,10 +74,11 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **28 Nov 2026, stated by user:** delete `Start-WorkoutApp.ps1` (the Windows launcher), `Full chat - workout app.md`, `Gemini UI brief (24 Nov 2026).md` with its 17 paste files, and `Audit (7 Nov 2026).md`. Done; the Windows launcher's test, the build guide's Windows section and the references were removed. The audit's 12 accepted rules stay in `Design decisions (7 Nov 2026).md`, section 11.
 - **28 Nov 2026, stated by user (decision card):** merge the new features plan (PR #10). Done.
 - **28 Nov 2026, stated by user:** answers on the new features plan: new features after build guide Tasks 5 and 6; the AI coach is V2 (a virtual coach); streaks add points with no fixed weekly cap, other tasks give fewer; add the food scanner, a daily encouragement pop-up and a daily check-in and workout pop-up; add the safe progress photo; automated daily tips; camera heart rate stays as a draft, to be decided; iPhone with Expo Go. This changes three 23 Nov decisions (streak points, food scanner, body photos); `Upgrades from Simple and Liftoff (23 Nov 2026).md` and the points docs now say so. Details: `New features plan (28 Nov 2026).md`, section 0.1.
+- **28 Nov 2026, stated by user:** second answers on the new features plan: points table approved (no fixed weekly cap; streak bonuses; check-in 1, walk 2, review 3, lesson 2, quiz 3; no sign-in point); all six new features in V1, AI coach V2; a detailed UI brief for Gemini (written: `Gemini UI brief - new features (28 Nov 2026).md`); tips from a large library approved by AI; pop-ups as notifications and in the app at 8:00 local time; a chef reviews the food content; scan type and the Apple Developer account not decided. Details: `New features plan (28 Nov 2026).md`, section 0.2.
 
 ## Next 3 actions
 
 1. **Owner:** on the Linux computer, run `./start-workout-app.sh` and the tests in build guide section 6.2, and try Tasks 3 and 4 in the browser. Say if anything differs from this file.
 2. **Owner:** confirm the "end early" rule in `utils/workoutPlayer.ts` (Option A, kept as it is), and that the extra workout option should also show after a full session, not only after ending early.
-3. **Owner:** approve the points numbers and answer the 6 questions in `New features plan (28 Nov 2026).md`, section 12.
+3. **Owner:** give `Gemini UI brief - new features (28 Nov 2026).md` to Gemini for the screen designs, and answer the 7 questions in `New features plan (28 Nov 2026).md`, section 12.
 4. **Start Task 5, the weekly loop** (build guide section 10), after asking the owner its open question: when the weekly review opens (build guide 4.4, question 2).

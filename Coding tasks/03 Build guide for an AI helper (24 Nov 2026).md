@@ -229,7 +229,7 @@ Then stop. Record the answer in the progress log under "Decisions".
 If a task needs one of these, ask the owner:
 1. How an early finish counts for the streak.
 2. When the weekly review opens.
-3. The point values for check-ins, reviews, lessons, quizzes and the daily sign-in. **28 Nov 2026, stated by user:** no fixed weekly cap, streaks add points, other tasks give fewer; the numbers are proposed in `New features plan (28 Nov 2026).md`, section 5, and wait for approval.
+3. The point values for check-ins, reviews, lessons, quizzes and the daily sign-in. **28 Nov 2026, stated by user:** no fixed weekly cap, streaks add points, other tasks give fewer; the numbers were approved the same day and are in `Backend and database.md`, section 8.
 4. Password rules for email accounts.
 5. Teen weight-loss goals: hide, disallow or allow with limits?
 6. What happens when a teen turns 18.
@@ -546,7 +546,7 @@ Every route in `main.py` on 27 Nov 2026 (VERIFIED), and whether the app calls it
 | Daily check-in | Energy 1 to 5; sleep (history only); body: fine, sore, something hurts, unwell; soreness strength; 14 areas. Low energy offers "Go lighter today". Unwell or strong pain means rest today, and the streak is protected. Changes are **today only** |
 | Make today work | Short on time · swap a move · move to another day · somewhere different · split in two · feeling strong. Today only; the plan, level and progress never change. "Feeling strong" is hidden in an easier week, with pregnancy, after birth, a red flag, an ongoing condition, feeling sick or the stairs check |
 | Streaks | Session streak: planned sessions done in a row; rest days never break it; a check-in rest day is "protected" (never breaks, never adds); extra and quick workouts neither add nor break. Week streak: weeks with every planned session done. Streak goals: 2, 4 or 8 weeks |
-| Points | 60 for a full planned week at every level. Check-ins, reviews, lessons, quizzes and a daily sign-in add a little (values not decided: don't show numbers). Was 117 a week at most; **28 Nov 2026:** no fixed cap and streak points, numbers waiting for approval (`New features plan (28 Nov 2026).md`, section 5). Nothing for extra sessions, pushing through pain or community posts |
+| Points | 60 for a full planned week at every level. Check-ins, reviews, lessons, quizzes and a daily sign-in add a little (values not decided: don't show numbers). Was 117 a week at most; **28 Nov 2026:** no fixed cap, streak points and lower values for the other actions, approved (`Backend and database.md`, section 8). Nothing for extra sessions, pushing through pain or community posts |
 | Leaderboard | Adults with an account, opt-in. My group (default, up to 30 people who joined around the same time), country (optional), global. Resets Monday 00:00 WAT. Nickname only |
 | Community | Adults 18+ with an account. Me › Community. Posts: a progress card and/or up to 280 characters; no photos, profiles, followers or messages. Tabs Everyone and My group. Reactions: Well done, Strong, Keep going. Report (7 reasons), block, leave. Phone numbers, emails and links blocked. No points |
 | Recovery check | R1 to R5 questions; sent to a trainer reviewer only with consent and when R3 is "Not at all", R4 isn't "Yes" and R5 is "Yes"; decisions approve, keep lighter, or see a physiotherapist. Waits for legal review |

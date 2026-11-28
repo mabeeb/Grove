@@ -138,7 +138,7 @@ The rules are in `Plan engine.md`; the reference code is `Plan templates/plan_pi
 
 ### 3.6 Points and leaderboard (adults only for now)
 
-- **Points:** a completed planned week is worth 60, at every level. Check-ins, walks, reviews, lessons, quizzes and a daily sign-in add a little. **The weekly maximum is 117** (changing: on 28 Nov 2026 the owner decided on no fixed cap and points for streaks; numbers proposed in `New features plan (28 Nov 2026).md`, section 5). There are no points for extra sessions, pushing through pain, or community posts.
+- **Points:** a completed planned week is worth 60, at every level. Check-ins, walks, reviews, lessons, quizzes and a daily sign-in add a little. **Changed 28 Nov 2026:** streaks add points and there's no fixed weekly maximum (was 117); the approved table is in `Backend and database.md`, section 8. There are no points for extra sessions, pushing through pain, or community posts.
 - **Boards:** global; country (optional); and **"My group"**, an automatic group of up to 30 people who joined around the same time, which is the default. Every board resets **Monday 00:00 Nigeria time (WAT)**. Only the nickname is shown.
 
 ### 3.7 Community (V1, adults only)
