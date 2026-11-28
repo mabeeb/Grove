@@ -247,22 +247,25 @@ Every admin endpoint checks a permission key from section 5, never just "is staf
 
 ## 8. Points and the leaderboard (agreed)
 
-**Changing (28 Nov 2026, stated by user):** no fixed weekly cap; streaks add points; other tasks give fewer points. The new numbers are a proposal waiting for the owner's approval: `New features plan (28 Nov 2026).md`, section 5. Until then, the values below are the current ones.
+**Changed 28 Nov 2026, stated by user:** streaks add points, there's no fixed weekly cap, and the other actions give fewer points so farming doesn't pay. The table below is the approved one (the reasons and examples are in `New features plan (28 Nov 2026).md`, section 5).
 
 Points reward consistency, not intensity. A fully completed planned week is worth 60 workout points at every level, distributed across the user's planned days. There is no separate completion bonus.
 
 | Action | Points | Limit |
 | --- | --- | --- |
 | Finish a planned session (lighter or safe-swapped versions count fully) | 60 ÷ planned days: 1 day = 60 (added 12 Nov 2026); 2 days = 30 each; 3 = 20; 4 = 15; 5 = 12 | Each planned session, once |
-| Daily check-in | 2 | Up to 6 per week (12) |
-| Rest-day walk or movement break logged | 3 | Up to 3 per week (9) |
-| Weekly review | 5 | Once per week |
-| Read a lesson | 3 | First completion only; up to 3 lessons per week (9) |
-| Pass a quiz | 5 | First pass per unique quiz/account; up to 3 point-earning quiz passes per week (15) |
-| Daily sign-in (added 9 Nov 2026) | 1 | First app open each local day; up to 7 per week (7) |
+| Session streak bonus (28 Nov 2026) | +1 | Each planned session finished while the session streak is 3 or more |
+| Week streak bonus (28 Nov 2026) | 5, plus 1 for every 4 weeks of the current week streak (weeks 1 to 3: 5; 4 to 7: 6; 8 to 11: 7; week 52: 18). No top limit | Once per full streak week |
+| Daily check-in | 1 (was 2) | Up to 6 per week (6) |
+| Rest-day walk or movement break logged | 2 (was 3) | Up to 3 per week (6) |
+| Weekly review | 3 (was 5) | Once per week |
+| Read a lesson | 2 (was 3) | First completion only; up to 3 lessons per week (6) |
+| Pass a quiz | 3 (was 5) | First pass per unique quiz/account; up to 3 point-earning quiz passes per week (9) |
+| ~~Daily sign-in (added 9 Nov 2026)~~ | 0 (removed 28 Nov 2026; was 1) | |
 
-- **Weekly maximum: 117 points** (60 workout + 12 check-in + 9 movement + 5 review + 9 lessons + 15 quizzes + 7 sign-in). It was 110 before the daily sign-in was added on 9 Nov 2026.
-- Quiz access and retries remain unlimited. Repeating a quiz or passing the same quiz again earns no additional points. Enforce the cap and first-pass rule on the server.
+- **No fixed weekly maximum** (28 Nov 2026). Each action keeps its own limit, so the only part that grows is the week streak bonus. A full 3-day week is 96 in the first week, 98 once the session streak is 3 or more, and 111 after a year of full weeks. ~~Weekly maximum: 117 points~~ (the old rule).
+- Food scans, progress photos, reminders and tips earn nothing.
+- Quiz access and retries remain unlimited. Repeating a quiz or passing the same quiz again earns no additional points. Enforce the limits and first-pass rule on the server.
 - No points for extra sessions, “Make it harder,” extra reps, pushing through pain, or a separate weekly-completion bonus.
 - An unwell or medically stopped day is treated as rest, not as a failed workout. The app must never reward pushing through a safety stop.
 - Values live in `settings`; changed values take effect from the following Monday.
@@ -287,7 +290,7 @@ Points reward consistency, not intensity. A fully completed planned week is wort
 - **Checks on the server:**
   - A session counts only if it was open for at least half its planned time.
   - At most one planned session counts per day.
-  - The weekly limits above are enforced.
+  - The per-action weekly limits above are enforced.
 - **Who sees what:**
   - Others see your nickname, your initials badge, your state or country, and your points.
   - Nobody sees your level, plan, health answers or photo.
