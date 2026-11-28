@@ -6,10 +6,12 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Current task and step
 
-**NEEDS CONFIRMATION (27 Nov 2026).** This line said "Task 2 · step 3 of 3 (complete) · Next: Task 3 · step 1 of 3: Progress: full screen (history, streaks, and streak goal)". But the Progress screen is done (below), and two later commits aren't logged: `ff504aa` (guided workout player, build guide Task 4) and `147db3b` ("Make today work" sheet, sync and encoding fixes, build guide Task 3). The owner needs to say which task is current. See `docs/BUILD_STATE.md`, "Stopped at".
+**Task 4 is the last task built; next is Task 5, the weekly loop** (checked against the code on 27 Nov 2026; see `docs/BUILD_STATE.md`). This line used to say "Task 2 · step 3 of 3 (complete) · Next: Task 3", but the code already had Tasks 3 and 4 and the Progress screen.
 
 ## Done
 
+- **25 Nov 2026 (build guide Task 4, found in the code on 27 Nov):** guided workout player, E1 to E9 (`ff504aa`).
+- **25 Nov 2026 (build guide Task 3, found in the code on 27 Nov):** "Make today work" sheet with all six options, plus sync-queue and encoding fixes (`147db3b`).
 - **25 Nov 2026 (Task 3):** built the full Progress screen (`apps/web/screens/ProgressScreen.tsx`) covering Area G (`G1` to `G4`, `G6`): summary stats strip (completed workouts, session streak, full weeks), 4-tab switcher (**Streak**, **Path**, **History**, **Points**), streak goal selector (`Off`, `2`, `4`, `8` weeks), Monday-first month streak calendar with done ticks, protected shields, today/planned rings, and zero red failure marks, level roadmap with the user's avatar on their current stage, week-grouped history (no health answers shown), and the `60 base, 117 max` weekly points guide. Extracted pure calendar/history helpers to `apps/web/utils/progressHelpers.ts` with 4 unit tests in `progressHelpers.test.ts` (208 app tests passing).
 - **25 Nov 2026 (Task 2):** added `isWorkoutDoneToday` and `countDoneThisWeek` in `apps/web/utils/streaks.ts` (with 5 new unit tests in `streaks.test.ts`, bringing app tests to 199 passing). Updated `HomeScreen` in `apps/web/App.tsx` so finished sessions show the **"Done for today"** forest card (with Ayo cheering, weekly count, streak, and next workout card, without the start button) and added **offline**, **sync waiting**, **loading skeleton**, and **error (with Try again)** states.
 - **25 Nov 2026 (Task 1):** built the 4-tab app shell (`Today`, `Progress`, `Library`, `Me`) with `@react-navigation/bottom-tabs`, a bottom bar on phones (`< 768px`), and a `248px` Forest Adire side menu on wide screens (`>= 768px`). Added `ProgressScreen` (first version with `StreakCard` and this week's list), `MeScreen` (first version with avatar, nickname, "Your plan", "Change my avatar", and "Retake the questionnaire"), and `ChangeAvatarScreen`.
@@ -27,7 +29,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 - API: `Ran 3 tests ... OK` (`apps.api.test_cors`, from the project folder)
 - App: `Tests 225 passed (225)`
 - Type check: `0 errors`
-- `npm ci`: the react-native patch fails to apply (`docs/BUILD_STATE.md`)
+- `npm ci`: clean, after the broken react-native patch was removed on 27 Nov 2026
 
 ## Baseline checks (25 Nov 2026)
 

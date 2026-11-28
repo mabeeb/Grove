@@ -7,7 +7,7 @@ Updated 21 Nov 2026; current code/status is `dev` at `ac5188f`. Read this first,
 **Links:**
 - **Repository** (private): https://github.com/mabeeb/workout-app
 - **Design canvas** (194 screens, version 81): https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE
-- **On the owner's computer:** `C:\Users\HP\Downloads\Workout App\Workout App Project`
+- **On the owner's computer:** the owner moved to Linux on 27 Nov 2026; the project folder there is NEEDS CONFIRMATION. Until then it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
 
 ---
 
@@ -36,13 +36,13 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 - **The owner builds by step-by-step "vibe coding":** an AI gives the code one small step at a time (the file path, the complete file or block, and how to test it), and the owner pastes it into **VS Code**, runs it and commits. Claude reviews the work against the specs and tests.
 - Work in the **one folder** above. Commit after each working step. Bigger changes go on a branch and pull request.
 - **Never change files the step doesn't need.** Never invent exercises or doses, and never loosen a safety rule.
-- **Run the tests before every commit** (using `.\.venv314\Scripts\python.exe`, or `..\.venv314\Scripts\python.exe` from a subfolder). Results re-run on 27 Nov 2026:
-  - `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` in `Plan templates` (167 tests);
+- **Run the tests before every commit** (using `.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder; on Windows `.venv314\Scripts\python.exe`). Results re-run on 27 Nov 2026:
+  - `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` (167 tests);
   - the same in `Decision Model` (88 tests);
-  - `.\.venv314\Scripts\python.exe -m unittest apps.api.test_cors` from the project folder (3 tests);
+  - `.venv314/bin/python -m unittest apps.api.test_cors` from the project folder (3 tests);
   - in `apps/web`: `npx vitest run` (225 tests) and `npx tsc --noEmit -p .` (0 errors).
   - All the commands, with setup and troubleshooting: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
-- **Python:** use **3.14** for the virtual environment, `.venv314` in the project folder (`py -3.14 -m venv .venv314`). Python 3.15 is installed and is now the default `python`, but it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
+- **Python:** use **3.14** for the virtual environment, `.venv314` in the project folder (`python3.14 -m venv .venv314` on Linux, `py -3.14 -m venv .venv314` on Windows; 3.13 also works). Don't use Python 3.15: it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
 - **Never put real users' health data** in the repo or in prompts.
 - **Flag, don't guess,** anything about exercise safety (for the trainer) or law (for the legal review).
 
@@ -160,7 +160,7 @@ The spec is `Community (12 Nov 2026).md`.
 ## 4. Technology and structure
 
 - **The app:** **React Native with Expo (TypeScript)**, for phone and web. It has local storage and an offline queue, but the mobile/offline engine is not at parity with Python yet.
-- **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. Normal `Start-WorkoutApp.ps1` is loopback-only (`127.0.0.1`); `Start-WorkoutApp.ps1 -Lan` adds development-only local-Wi-Fi access (never public internet) when phone and laptop are on the same Wi-Fi, with an additive `LocalSubnet` Windows Firewall rule for port `8000` and unchanged offline cache behavior.
+- **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. Normal startup (`./start-workout-app.sh` on Linux, `Start-WorkoutApp.ps1` on Windows) is loopback-only (`127.0.0.1`); `--lan` (Windows: `-Lan`) adds development-only local-Wi-Fi access (never public internet) when phone and laptop are on the same Wi-Fi, with an additive `LocalSubnet` Windows Firewall rule for port `8000` and unchanged offline cache behavior.
 - **The plan engine:** the Python engine is the reference and the API uses it for plan generation. The TypeScript copy is behind the Python rules. The local check-in path is not integrated: its evaluator is unused, the handlers queue empty plan items and an empty library, and the screen attempts to read `plan.q` instead of the API's formatted schedule. The offline queue and cached content loader exist, but they are not yet wired into a safe, evaluated workout start.
 - **Latest synthetic model test:** 400 synthetic people; 360 plans, 20 time-fit reviews, 18 doctor gates, and 2 clearance gates. It reported no crashes, disallowed exercises, time overruns, or unexplained coverage gaps. This is software-rule testing, not clinical or real-world validation.
 
@@ -208,7 +208,7 @@ The spec is `Community (12 Nov 2026).md`.
 - **Current app limitations:** local check-in rules are not called from the screen, and check-in queue entries receive empty plan/library data. The check-in modal code is behind an earlier return. The API binds only to loopback, so a phone on Wi-Fi cannot reach it. The TypeScript engine is behind the Python reference.
 - **25 Nov updates (commits `c7412c7` to `147db3b` on `dev`):** Task 0 baseline; the four-tab shell (Today, Progress, Library, Me); "Done for today" and system states; the full Progress screen; the guided workout player; the "Make today work" sheet; sync-queue and text-encoding fixes. See `Coding tasks/PROGRESS LOG.md` and `docs/BUILD_STATE.md`.
 - **Git and GitHub:** the work is on `dev`; latest commit `147db3b` (25 Nov) is pushed to `origin/dev`.
-- **Start the API locally:** `.\.venv314\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (set `$env:WORKOUT_APP_DRAFTS = "1"` for local draft testing). This loopback address is for local development only.
+- **Start the API locally** (from the project folder): `.venv314/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (put `WORKOUT_APP_DRAFTS=1 ` in front for local draft testing). This loopback address is for local development only.
 
 ## 6. Next steps, in order
 
@@ -232,5 +232,5 @@ Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026
 - **Pregnancy routing remains an implementation/review gate:** the questionnaire currently routes those questions by gender. Verify this cannot miss someone who may be pregnant; do not treat a skipped or declined answer as "No." See `Questionnaire.md` and `Plan engine.md`.
 - **The legal review** (Nigeria Data Protection Act): teen accounts and the consent checkbox, date of birth and health data, the community rules, self-declared age, and where the servers are.
 - **The owner** must confirm: the trimming order, and the easier-week rhythm (every 4th week on a step).
-- **Housekeeping:** the screens download (zip and PDF) isn't kept in the project. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
+- **Housekeeping:** the screens download (zip and PDF) isn't kept in the project. For an offline copy of the screens, run `"Design source/tools/refresh_download.sh"` on Linux: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both. (The Windows `refresh_download.ps1` still points at old temporary folders.)
 - **API security:** `apps/api/requirements.txt` still pins `python-jose` 3.3.0 and `python-multipart` 0.0.6. Upgrade and validate them before launch; set a real `WORKOUT_APP_SECRET_KEY` on any deployed server.

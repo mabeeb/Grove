@@ -82,17 +82,17 @@ API: create persisted state with `weekly_progression.initial_state(level="g", st
 
 ## Re-run tests
 
-From the project folder (`Workout App Project`), one line at a time in PowerShell (it doesn't accept `&&`):
+From the project folder, on Linux (on Windows, use `..\.venv314\Scripts\python.exe` and run one line at a time):
 
-```powershell
+```bash
 cd "Exercise library"
-..\.venv314\Scripts\python.exe library_tools.py check
-cd "..\Plan templates"
-..\.venv314\Scripts\python.exe template_tools.py
-..\.venv314\Scripts\python.exe plan_picker.py
-..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py" -v
-cd "..\Decision Model"
-..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py" -v
+../.venv314/bin/python library_tools.py check
+cd "../Plan templates"
+../.venv314/bin/python template_tools.py
+../.venv314/bin/python plan_picker.py
+../.venv314/bin/python -m unittest discover -p "test_*.py" -v
+cd "../Decision Model"
+../.venv314/bin/python -m unittest discover -p "test_*.py" -v
 ```
 
 Results on 27 Nov 2026 and the other checks: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, sections 6.2 and 6.3.

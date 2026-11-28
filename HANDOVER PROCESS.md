@@ -11,7 +11,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 - Git saves every version, so nothing is lost between chats.
 - Zip handovers are still useful as archives, and for chats that can't reach GitHub.
 - **Not in GitHub:**
-  - the screens zip and PDF: rebuild them with `Design source/tools/refresh_download.ps1` when needed;
+  - the screens zip and PDF: rebuild them with `"Design source/tools/refresh_download.sh"` (Linux) when needed;
   - `venv` and `node_modules` in `apps/`: recreate them with `pip install -r requirements.txt` and `npm install`.
 - **Removed 14 Nov 2026:** the old "Older versions" folders and handover zips. Git's history (from 12 Nov) keeps every version from now on.
 
@@ -19,7 +19,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 
 ### Option 0: GitHub (recommended since 12 Nov 2026)
 
-1. **Claude desktop app:** open the Code tab with the folder `C:\Users\HP\Downloads\Workout App\Workout App Project`. It's already a Git repository linked to GitHub. Ask the chat to run `git pull` first, so it starts from the newest version.
+1. **Claude desktop app:** open the Code tab with the project folder (on Linux since 27 Nov 2026; until then `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows). It's already a Git repository linked to GitHub. Ask the chat to run `git pull` first, so it starts from the newest version.
 2. **Gemini or another AI:**
    - The repository is private, so the AI needs access first. Use its option to import code from GitHub and connect your GitHub account once.
    - Then give it the link, and the opening message below.
@@ -41,7 +41,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
    - then the `Workout App Project` folder zipped on its own (without the `Sources` PDFs, `venv` and `node_modules`);
    - then anything else the task needs.
 3. Paste the opening message below.
-4. Online links (the canvas) may not open in other chats. The screens are also in `Design source/screens/` as HTML, and an offline copy can be rebuilt with `Design source/tools/refresh_download.ps1`.
+4. Online links (the canvas) may not open in other chats. The screens are also in `Design source/screens/` as HTML, and an offline copy can be rebuilt with `"Design source/tools/refresh_download.sh"`.
 
 ### Opening message (copy and paste)
 

@@ -25,6 +25,10 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 27 Nov 2026 | Work on branch `dev`, and open pull requests into `dev`. | stated by user |
 | 27 Nov 2026 | Keep the GitHub docs up to date, especially the build doc (`Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`): thoroughly detailed, with correct file paths. | stated by user |
 | 27 Nov 2026 | Remove files that aren't needed. | stated by user |
+| 27 Nov 2026 | Moved from Windows to Linux. Fix the paths and commands in the docs and code for Linux. | stated by user |
+| 27 Nov 2026 | Approved deleting `Plan templates/qa-results.json` and the one-off design scripts (`update_9nov.py`, `update_9nov_b.py`, `update_11nov.py`, `pages_9nov.py`, `pages_community.py`). | stated by user |
+| 27 Nov 2026 | No rules note in every file; the entry files and main docs are enough. | stated by user |
+| 27 Nov 2026 | When I don't know where work stopped, check the code and tests yourself instead of asking me. | stated by user |
 
 ## Still to ask
 

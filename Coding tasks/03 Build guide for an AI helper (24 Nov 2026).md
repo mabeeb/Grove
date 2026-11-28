@@ -2,7 +2,7 @@
 
 > **Every AI: read `docs/AI_RULES.md` first.** Those are the owner's standing rules. They win over this guide. Then read `docs/BUILD_STATE.md`, the single source of truth for what's done, broken and next, and `docs/USER_PROFILE.md`.
 
-Written 24 Nov 2026 from the code on branch `dev` at commit `f044350`, the tests run that day, and the UI 2.0 prototype (round 3). **Updated 27 Nov 2026** from commit `147db3b`: every path, command and result in sections 3, 6 and 7 was checked against the code and re-run on a clean clone (Linux, Python 3.13, Node 22). The owner's Windows computer wasn't used, so the Windows results are NEEDS CONFIRMATION until the owner runs them. It replaces nothing: `02 Handoff brief for an AI helper (17 Nov 2026).md` still holds the engine rules and the patch-script template, and this guide repeats the parts you need.
+Written 24 Nov 2026 from the code on branch `dev` at commit `f044350`, the tests run that day, and the UI 2.0 prototype (round 3). **Updated 27 Nov 2026** from commit `147db3b`: every path, command and result in sections 3, 6 and 7 was checked against the code and re-run on a clean clone (Linux, Python 3.13, Node 22). The owner moved from Windows to Linux on 27 Nov 2026, so section 6 is now Linux-first; the owner's own computer hasn't run the commands yet (NEEDS CONFIRMATION). It replaces nothing: `02 Handoff brief for an AI helper (17 Nov 2026).md` still holds the engine rules and the patch-script template, and this guide repeats the parts you need.
 
 **Read all of it before you write any code.** Then send the first reply described in section 0.3, and nothing else.
 
@@ -26,7 +26,7 @@ These sit under the owner's standing rules in `docs/AI_RULES.md`. If anything he
 ### 0.2 How the owner uses this guide
 
 - The owner pastes this guide into a new chat, then pastes `Coding tasks/PROGRESS LOG.md`.
-- The owner builds the app by "vibe coding": you give the code one small step at a time, and the owner pastes it into **VS Code on Windows**, runs it, tests it, sends you the result, and commits.
+- The owner builds the app by "vibe coding": you give the code one small step at a time, and the owner pastes it into **VS Code on Linux** (Windows until 27 Nov 2026), runs it, tests it, sends you the result, and commits.
 - The owner is not a professional programmer. Explain each step in plain, short sentences. Explain any technical word in one line.
 - **Claude** (another AI with access to the files) reviews the work afterwards. Write so a reviewer can follow every step.
 
@@ -48,7 +48,7 @@ Don't write code in the first reply.
 
 **`docs/BUILD_STATE.md` says which task is current** ("Stopped at" and "Next 3 actions"). Section 10 has the whole list in order. If `BUILD_STATE.md`, the progress log and this guide disagree, show the owner the difference and ask.
 
-**Done since 24 Nov 2026** (VERIFIED from the commits on `dev`): Task 0 (`c7412c7`), Task 1, the four tabs (`c6b5b50`), Task 2, "Done for today" (`a450b9c`), and the Progress screen from Task 7 (`6b83c50`, logged as "Task 3"). Started but not logged: the guided workout player from Task 4 (`ff504aa`) and the "Make today work" sheet from Task 3 (`147db3b`). Whether those two are finished is NEEDS CONFIRMATION.
+**Done since 24 Nov 2026** (VERIFIED from the commits on `dev`): Task 0 (`c7412c7`), Task 1, the four tabs (`c6b5b50`), Task 2, "Done for today" (`a450b9c`), and the Progress screen from Task 7 (`6b83c50`, logged as "Task 3"). Also built, but not in the progress log: Task 3, "Make today work" (`147db3b`: all six options, D2 to D7), and Task 4, the guided workout player (`ff504aa`: E1 to E9, with ending early). Checked against the code on 27 Nov 2026 (VERIFIED); the owner's browser test of them is NEEDS CONFIRMATION. **The next task is Task 5, the weekly loop:** no screen calls `/v1/progression/close-week` yet.
 
 **Note on numbers:** the progress log numbered the Progress screen "Task 3", but in section 10 it's Task 7, and Task 3 is "Make today work". Use the numbers in section 10 unless the owner says otherwise.
 
@@ -88,12 +88,12 @@ Chats get long and you can lose track. These rules stop that.
 
 ### 3.1 The project and its tools
 
-- **Project folder:** `C:\Users\HP\Downloads\Workout App\Workout App Project`.
+- **Project folder:** on Linux, wherever the owner cloned the repository (the exact folder is NEEDS CONFIRMATION). Until 27 Nov 2026 it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
 - **Git:** branch `dev`, pushed to a private GitHub repo. Commit after each working step. Bigger changes go on their own branch, then a pull request.
-- **Windows PowerShell 5.1:** `&&` is an error there; use `;` or separate lines.
-- **Python:** always the 3.14 environment `.venv314` in the project folder (`.\.venv314\Scripts\python.exe`, or `..\.venv314\Scripts\python.exe` from a subfolder). The default `python` is 3.15, which is too new. Section 6.0 says how to make it.
+- **The terminal:** bash on Linux. (On Windows PowerShell 5.1, `&&` is an error: use separate lines.)
+- **Python:** always the 3.14 environment `.venv314` in the project folder (`.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder; on Windows `.\.venv314\Scripts\python.exe`). Don't use Python 3.15: it's too new. Section 6.0 says how to make it.
 - **The app:** Expo SDK 58, React Native 0.88, React 19.3, TypeScript, running mainly on the **web** (`apps/web`). Navigation is **React Navigation** with a native stack (in `App.tsx`). Keep React Navigation: don't switch to Expo Router, even though `apps/web/AGENTS.md` mentions it.
-- **The laptop has 8 GB of memory** and has frozen before. Don't suggest heavy tools. Never run `uvicorn --reload` over the whole project folder.
+- **The laptop had 8 GB of memory** and froze before (on Windows; whether that's the same computer on Linux is NEEDS CONFIRMATION). Don't suggest heavy tools. Never run `uvicorn --reload` over the whole project folder.
 - **New packages:** only after the owner agrees, and always with `npx expo install <package>` from `apps/web`, never `npm install`. Already installed: `@react-navigation/bottom-tabs` (Task 1, 25 Nov) and `@react-native-community/netinfo`. Packages you'll probably need later, so ask first:
   - `react-native-svg` (icons and the body picture on phones);
   - `expo-notifications` (reminders);
@@ -129,7 +129,7 @@ After a pass, give: the commit message, and the complete updated progress log. T
 
 ### 3.4 Patch script for large files
 
-The owner saves it as `patch_NN.py` in the project folder, runs `.\.venv314\Scripts\python.exe patch_NN.py`, and deletes it after the tests pass.
+The owner saves it as `patch_NN.py` in the project folder, runs `.venv314/bin/python patch_NN.py`, and deletes it after the tests pass.
 
 ```python
 # patch_NN.py: <what this patch does, in one line>
@@ -268,9 +268,9 @@ If a task needs one of these, ask the owner:
 
 ## 6. Where things are, and how to run them
 
-Every command in this section was run on 27 Nov 2026 from commit `147db3b` on a clean clone (Linux, Python 3.13, Node 22), and the results shown are the ones it gave. **VERIFIED** there; the Windows forms are NEEDS CONFIRMATION until the owner runs them. If a result stops matching, fix this section in the same commit as the change that broke it, and update `docs/BUILD_STATE.md`.
+**The owner moved to Linux on 27 Nov 2026** (stated by the owner), so the commands below are for Linux first, with the Windows ones in 6.6. Every Linux command was run on 27 Nov 2026 on a clean clone (Linux, Python 3.13, Node 22), and the results shown are the ones it gave: **VERIFIED** there. The owner's own Linux computer hasn't run them yet: NEEDS CONFIRMATION until they do. If a result stops matching, fix this section in the same commit as the change that broke it, and update `docs/BUILD_STATE.md`.
 
-Windows PowerShell 5.1 doesn't accept `&&`: run the commands one line at a time. Folder names have spaces, so keep the quotes.
+Folder names have spaces, so keep the quotes. Commands start from the **project folder** (the folder the repository was cloned into) unless they say otherwise.
 
 ### 6.0 First-time setup on a new computer
 
@@ -280,44 +280,48 @@ Windows PowerShell 5.1 doesn't accept `&&`: run the commands one line at a time.
 | --- | --- | --- |
 | Git | any recent | `git --version` |
 | VS Code | any recent | — |
-| Python | **3.14** for `.venv314` (3.13 also ran every test on 27 Nov). Not 3.15: some API packages have no ready-made builds for it yet | `py -0` lists the installed versions |
+| Python | **3.14** for `.venv314` (3.13 also ran every test on 27 Nov 2026). Not 3.15: some API packages have no ready-made builds for it yet | `python3.14 --version` |
+| `python3.14-venv` (Debian and Ubuntu only) | — | Without it, `python3.14 -m venv` fails with "ensurepip is not available" |
 | Node.js | **22.13 or newer in the 22 line, or 24.3 or newer** (LTS). Expo SDK 58 and React Native 0.88 refuse older versions (their `engines` field) | `node --version` |
 | npm | comes with Node.js (10.9 tested) | `npm --version` |
+| curl | any | `curl --version` (the launcher uses it) |
+| Google Chrome or Chromium, and `zip` | any | Only for the screens download (6.5) |
+
+If your Linux doesn't offer Python 3.14 yet, 3.13 works: use `python3.13` wherever this guide says `python3.14`, and keep the folder name `.venv314` so every command still matches.
 
 **Get the code** (the repository is private: https://github.com/mabeeb/workout-app):
 
-```powershell
-cd "C:\Users\HP\Downloads\Workout App"
-git clone https://github.com/mabeeb/workout-app.git "Workout App Project"
-cd "Workout App Project"
+```bash
+git clone https://github.com/mabeeb/workout-app.git
+cd workout-app
 git checkout dev
 ```
 
-On the owner's computer the clone already exists at `C:\Users\HP\Downloads\Workout App\Workout App Project`. Start each session there with `git pull`, then `git log --oneline -5`.
+Start each session in the project folder with `git pull`, then `git log --oneline -5`. (Where the owner keeps the project on the new Linux computer is NEEDS CONFIRMATION; the old Windows folder was `C:\Users\HP\Downloads\Workout App\Workout App Project`.)
 
 **The Python environment** (`.venv314`, in the project folder, used by the engine, the API and the launcher):
 
-```powershell
-py -3.14 -m venv .venv314
-.\.venv314\Scripts\python.exe -m pip install -r apps\api\requirements.txt
+```bash
+python3.14 -m venv .venv314
+.venv314/bin/python -m pip install -r apps/api/requirements.txt
 ```
 
-`requirements.txt` pins `fastapi`, `uvicorn`, `pydantic`, `python-jose[cryptography]`, `bcrypt`, `slowapi`, `python-multipart` and `structlog`. The engine and its tests use only Python's built-in modules. `Start-WorkoutApp.ps1` makes `.venv314` and installs these itself if they're missing.
+`requirements.txt` pins `fastapi`, `uvicorn`, `pydantic`, `python-jose[cryptography]`, `bcrypt`, `slowapi`, `python-multipart` and `structlog`. The engine and its tests use only Python's built-in modules. `./start-workout-app.sh` makes `.venv314` and installs these itself if they're missing.
 
 **The app's packages:**
 
-```powershell
-cd apps\web
+```bash
+cd apps/web
 npm ci
 ```
 
-`npm ci` installs exactly what's in `package-lock.json`. Then `postinstall` runs `patch-package`. **Known problem (27 Nov 2026):** it prints `**ERROR** Failed to apply patch for package react-native ... could not be parsed`. The install still finishes, and the tests, type check and web build still pass. See 7.5.
+`npm ci` installs exactly what's in `package-lock.json` (574 packages, about 10 seconds with a warm cache). It should finish with no errors. (Until 27 Nov 2026 it printed a `patch-package` error: that broken patch is gone, see 7.5.)
 
 ### 6.1 Folders and running
 
 | Folder | What's there |
 | --- | --- |
-| `apps/web/` | The app (Expo SDK 58, React Native 0.88, TypeScript): `App.tsx` (the navigator and Home), `screens/`, `components/`, `utils/` (with tests in `utils/__tests__/`), `data/`, `theme.ts`, `metro.config.js`, `patches/` |
+| `apps/web/` | The app (Expo SDK 58, React Native 0.88, TypeScript): `App.tsx` (the navigator and Home), `screens/`, `components/`, `utils/` (with tests in `utils/__tests__/`), `data/`, `theme.ts`, `metro.config.js` |
 | `apps/api/` | `main.py`, the FastAPI server, which loads the Python engine and the exercise library from the project folder; `test_cors.py`; `requirements.txt` |
 | `Plan templates/` | The plan engine (`plan_picker.py`, `template_tools.py`, `today_session.py`, `focus_workouts.py`), `templates.json`, `goal_variants.json`, `focus_workouts.json`, `test_users.json`, tests |
 | `Decision Model/` | `daily_adjustments.py` (check-in), `weekly_progression.py` (steps, reviews, breaks), `streaks.py`, `model_test_report.py`, `goal_effect_report.py`, tests, `Reports/` |
@@ -325,16 +329,24 @@ npm ci
 | `Design source/` | The old 194 design screens (`screens/*.dc.html`) and their scripts (`tools/`), and the UI 2.0 prototype (`ui-2.0-prototype/`: 14 HTML files and `HANDOFF.md`) |
 | `Coding tasks/` | The helper briefs, this guide, and `PROGRESS LOG.md` |
 | `docs/` | `AI_RULES.md` (the owner's standing rules), `BUILD_STATE.md` (status), `USER_PROFILE.md` |
-| Project root | `Start-WorkoutApp.ps1` (the launcher), `CLAUDE.md` and `AGENTS.md` (they point every AI to `docs/AI_RULES.md`), the specs |
+| Project root | `start-workout-app.sh` (Linux launcher), `Start-WorkoutApp.ps1` (Windows launcher), `CLAUDE.md` and `AGENTS.md` (they point every AI to `docs/AI_RULES.md`), the specs |
 
-**Starting everything** (Windows, from the project folder): `.\Start-WorkoutApp.ps1`. It makes `.venv314` and installs packages if they're missing, starts the API on `127.0.0.1:8000` and the app on `localhost:8081` in two new PowerShell windows (with 2 build workers, and a warning if less than 1.5 GB of memory is free), and opens the browser. Options (from the comments at the top of the script):
-- `-Reload`: restart the API when a `.py` file in `apps\api`, `Plan templates` or `Exercise library` is saved;
-- `-Lan`: development-only access from a phone on the same Wi-Fi (sets `EXPO_PUBLIC_API_URL` to the laptop's Wi-Fi address);
-- `-Lan -EnsureFirewall`: also adds a LocalSubnet-only Windows Firewall rule for port 8000 (needs an administrator PowerShell).
+**Starting everything** (from the project folder):
 
-**Or start them separately,** each in its own window:
+```bash
+./start-workout-app.sh
+```
+
+It makes `.venv314` and installs packages if they're missing, starts the API on `127.0.0.1:8000` and the app on `localhost:8081` (with 2 build workers, and a warning if less than 1.5 GB of memory is free), and opens the browser. Both run in that terminal; their output goes to `logs/api.log` and `logs/web.log` (ignored by Git). **Ctrl+C stops both.** If one is already running, it's reused. Options:
+- `--reload`: restart the API when a `.py` file in `apps/api`, `Plan templates` or `Exercise library` is saved;
+- `--lan`: development-only access from a phone on the same Wi-Fi. It prints the addresses to use, and sets `EXPO_PUBLIC_API_URL` and `ALLOWED_ORIGINS` for them. If you use the `ufw` firewall, it prints the command to allow port 8000 from your home network;
+- `WORKOUT_APP_PYTHON=python3.13 ./start-workout-app.sh`: make `.venv314` with another Python if 3.14 isn't installed.
+
+VERIFIED on 27 Nov 2026: from a fresh copy, it made the environment, installed the packages, answered on both ports, sent the right CORS header, and Ctrl+C stopped both servers. `--lan` wasn't tried (no Wi-Fi on the test machine): NEEDS CONFIRMATION.
+
+**Or start them separately,** each in its own terminal:
 - **API,** from the project folder (not from `apps/api`: `main.py` is loaded as `apps.api.main`):
-  `.\.venv314\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000`
+  `.venv314/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000`
 - **App,** from `apps/web`: `npm run web`
 
 Then open `http://localhost:8081`. The app needs the API for making plans; without it, sign-up ends with "Failed to fetch".
@@ -353,19 +365,19 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 
 ### 6.2 Tests (results on 27 Nov 2026)
 
-| Command (PowerShell) | Pass on 27 Nov 2026 (VERIFIED) |
+| Command | Pass on 27 Nov 2026 (VERIFIED) |
 | --- | --- |
-| From `Plan templates`: `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` | `Ran 167 tests ... OK` |
+| From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 167 tests ... OK` |
 | From `Decision Model`: the same command | `Ran 88 tests ... OK` |
-| From the project folder: `.\.venv314\Scripts\python.exe -m unittest apps.api.test_cors` | `Ran 3 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error |
+| From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors` | `Ran 3 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error |
 | From `apps/web`: `npx vitest run` | `Test Files 13 passed (13)`, `Tests 225 passed (225)` |
 | From `apps/web`: `npx tsc --noEmit -p .` | No output, 0 errors |
 
-The tests write nothing to the repository.
+The tests write nothing to the repository. One app test checks the Windows launcher's helpers; it only runs on Windows and passes without doing anything on Linux.
 
 ### 6.3 Check scripts and reports
 
-Run these after changing exercises, templates or rules. Each prints one line and **rewrites a report next to itself**: commit the report with the change that caused it.
+Run these after changing exercises, templates or rules. Each prints one line and **rewrites a report next to itself**: commit the report with the change that caused it. Use `../.venv314/bin/python` for `python`.
 
 | Run this | From | Result on 27 Nov 2026 (VERIFIED) | Rewrites |
 | --- | --- | --- | --- |
@@ -376,7 +388,7 @@ Run these after changing exercises, templates or rules. Each prints one line and
 | `python model_test_report.py` | `Decision Model` | `360 plans, 353 different weeks, 0 crashes, safety 0, time 0, coverage 0, Gentle max sets 0` | `Reports/Model test report.md`, `Reports/Model test data/` |
 | `python goal_effect_report.py` | `Decision Model` | `400 people -> 360 plans, 351 different plans (weeks: 353), max shared 5, templates used 20/24` | `Reports/Goal effect report.md` |
 
-Use `..\.venv314\Scripts\python.exe` for `python` on Windows. The two `Decision Model` reports are dated, so they always show as changed in Git; undo an unwanted refresh with `git restore "Decision Model/Reports"`.
+The two `Decision Model` reports are dated, so they always show as changed in Git; undo an unwanted refresh with `git restore "Decision Model/Reports"`.
 
 ### 6.4 Settings (environment variables)
 
@@ -385,26 +397,49 @@ There's no `.env` file. These are read from the environment (VERIFIED in the cod
 | Name | Read by | Default | What it does |
 | --- | --- | --- | --- |
 | `WORKOUT_APP_SECRET_KEY` | `apps/api/main.py` | `dev-secret-change-in-production` | Signs sign-in tokens. **A real server must set it**: with the default, anyone could make valid tokens |
-| `WORKOUT_APP_DRAFTS` | `apps/api/main.py` | off | `1` shows unreviewed content, for local testing only. The launcher sets it to `0` |
+| `WORKOUT_APP_DRAFTS` | `apps/api/main.py` | off | `1` shows unreviewed content, for local testing only. The launchers set it to `0` |
 | `ALLOWED_ORIGINS` | `apps/api/main.py` | `http://localhost:8081`, `http://127.0.0.1:8081`, `http://localhost:19006`, `exp://localhost:19000` | Comma-separated web addresses allowed to call the API. `*` is always dropped |
 | `EXPO_PUBLIC_API_URL` | `apps/web/utils/planEngine.ts` | `http://127.0.0.1:8000` | The API address the app calls. It's built into the app, where anyone can read it, so never put a secret in it |
-| `REACT_NATIVE_PACKAGER_HOSTNAME` | Expo | — | Set by `Start-WorkoutApp.ps1 -Lan` to the laptop's Wi-Fi address |
+| `REACT_NATIVE_PACKAGER_HOSTNAME` | Expo | — | Set by the launchers' LAN mode to the computer's Wi-Fi address |
+| `WORKOUT_APP_PYTHON` | `start-workout-app.sh` | `python3.14` | The Python used to make `.venv314` |
+| `WORKOUT_APP_EXPORT_DIR`, `WORKOUT_APP_EXPORT_DATE` | `Design source/tools/export.py`, `refresh_download.sh` | `build/ui-export`, today | Where the screens download is built, and the date on it |
+| `WORKOUT_APP_DESIGN_OUT` | `Design source/tools/lib.py` | `build/design-out` | Where the screen generator scripts write |
 
-`.env` and `.env.*` are ignored by Git (root `.gitignore`), and so are `*.key` and `*.pem`. Never commit secrets.
+To set one for one command: `WORKOUT_APP_DRAFTS=1 .venv314/bin/python -m uvicorn apps.api.main:app --port 8000`. `.env` and `.env.*` are ignored by Git (root `.gitignore`), and so are `*.key` and `*.pem`. Never commit secrets.
 
-### 6.5 When something goes wrong
+### 6.5 The design screens download
+
+`"Design source/tools/refresh_download.sh"` (Linux and macOS) makes the offline copy of the 194 screens: it runs `export.py`, screenshots every screen with headless Chrome or Chromium, prints a PDF, and writes `Workout App UI UX (<date>).zip` (open its `index.html`) and `Workout App UI UX (<date>).pdf` to the project folder. Git ignores both. VERIFIED on 27 Nov 2026: 194 of 194 screenshots, a 24 MB zip and a 12 MB PDF, in about a minute. It needs `python3`, `zip`, and `google-chrome`, `chromium` or `chromium-browser` (or `CHROME=/path/to/chrome`).
+
+### 6.6 On Windows
+
+The Windows versions still work the same way (they're how the project ran until 27 Nov 2026), but nobody has re-run them since the move to Linux:
+
+| Linux | Windows (PowerShell) |
+| --- | --- |
+| `./start-workout-app.sh` (`--reload`, `--lan`) | `.\Start-WorkoutApp.ps1` (`-Reload`, `-Lan`, `-Lan -EnsureFirewall`) |
+| `python3.14 -m venv .venv314` | `py -3.14 -m venv .venv314` |
+| `.venv314/bin/python` | `.\.venv314\Scripts\python.exe` |
+| `../.venv314/bin/python` (from a subfolder) | `..\.venv314\Scripts\python.exe` |
+| `"Design source/tools/refresh_download.sh"` | `refresh_download.ps1` and `shots.ps1` still use old temporary folders and won't run as they are |
+
+On Windows PowerShell 5.1, `&&` is an error: run commands one line at a time.
+
+### 6.7 When something goes wrong
 
 | What you see | What to do |
 | --- | --- |
-| `pip install` tries to compile something and fails (Rust, `cargo` or Visual C++) | The venv was made with Python 3.15. Delete `.venv314` and run `py -3.14 -m venv .venv314` again |
+| `ensurepip is not available` when making the venv | Install `python3.14-venv` (Debian and Ubuntu), or use another Python (6.0) |
+| `pip install` tries to compile something and fails (Rust, `cargo` or a C compiler) | The venv was made with Python 3.15. Delete `.venv314` and make it again with 3.14 (or 3.13) |
 | `No module named 'apps'` when starting the API or running `test_cors` | You're in `apps/api`. Run it from the project folder |
-| "address already in use" on port 8000 or 8081 | It's already running in another window. The launcher reuses running servers |
+| `Permission denied` running `./start-workout-app.sh` | `chmod +x start-workout-app.sh` (Git normally keeps it executable) |
+| "address already in use" on port 8000 or 8081 | It's already running somewhere. The launcher reuses a running API; to find what holds a port, `ss -ltnp | grep 8000` |
 | `npm` prints `EBADENGINE` for `expo` or `react-native` | Node.js is too old: install 22 LTS (22.13 or newer) or 24 LTS |
-| `Failed to apply patch for package react-native` during `npm ci` | Known (7.5). The install still finishes |
 | Sign-up ends with "Failed to fetch" | The API isn't running, or `EXPO_PUBLIC_API_URL` points somewhere else |
-| A phone can't reach the API | Use `.\Start-WorkoutApp.ps1 -Lan` on the same Wi-Fi, and check the firewall rule (6.1) |
+| A phone can't reach the API | Use `./start-workout-app.sh --lan` on the same Wi-Fi, and check the firewall (6.1) |
 | The app shows old code after a package change | Stop it, then `npx expo start -c` |
-| The laptop freezes during a build | Close browsers and other apps; the launcher already limits the build to 2 workers |
+| `ENOSPC: System limit for number of file watchers reached` | Linux limit for Metro's file watching: `echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf && sudo sysctl -p` |
+| The computer freezes during a build | Close browsers and other apps; the launcher already limits the build to 2 workers |
 
 ---
 
@@ -431,7 +466,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
   - the plan-on-hold state (with "My doctor has cleared me") and the focus-unavailable state;
   - a welcome card for new people;
   - "Done for today" once today's session is finished, and the offline, sync-waiting, loading and error states (Task 2, 25 Nov);
-  - the "Make today work" sheet (`components/MakeTodayWorkSheet.tsx`, added 25 Nov in `147db3b`; which options are finished is NEEDS CONFIRMATION).
+  - the "Make today work" sheet (`components/MakeTodayWorkSheet.tsx`, added 25 Nov in `147db3b`: all six options, D2 to D7; see Task 3).
 - **Check-in** (`CheckinScreen`):
   - energy, sleep, body, soreness, pain areas, "Go lighter today";
   - the "Today, adjusted" sheet;
@@ -486,9 +521,8 @@ Every route in `main.py` on 27 Nov 2026 (VERIFIED), and whether the app calls it
 - The TypeScript engine copy is behind the Python engine.
 - The API only listens on the laptop; a phone can't reach it except with `Start-WorkoutApp.ps1 -Lan` on the same Wi-Fi.
 - Before launch: set `WORKOUT_APP_SECRET_KEY`, and upgrade `python-jose` and `python-multipart`.
-- **`npm ci` can't apply `apps/web/patches/react-native+0.88.1.patch`** (VERIFIED 27 Nov 2026: `could not be parsed`). It was written by hand: its `index 1234567..abcdefg` line is a placeholder. It's meant to stop a `ReactDevToolsSettingsManager` error on the web (`metro.config.js`). Tests, type check and web build still pass without it; what it changes in the browser is NEEDS CONFIRMATION. Fix: remake it with `npx patch-package react-native`, or remove it, with the owner's OK.
-- **The offline screens download is broken:** `Design source/tools/refresh_download.ps1`, `export.py` and `lib.py` use hard-coded old temporary folders and a fixed 12 Nov date.
-- The progress log and the commits disagree on the current task (`docs/BUILD_STATE.md`, "Stopped at").
+- **Fixed 27 Nov 2026: the broken react-native patch.** `apps/web/patches/react-native+0.88.1.patch` was hand-written and `npm ci` couldn't apply it (`could not be parsed`). It was meant to stop a `ReactDevToolsSettingsManager` error on the web, but `setUpReactDevTools.js` isn't in the web bundle any more, and the app loaded in dev mode in Chrome with no errors without it. So the patch, `patch-package` and the `postinstall` step were removed (VERIFIED: clean `npm ci`, 225 tests, 0 type errors, the app loads).
+- **Fixed 27 Nov 2026: the screens download.** `export.py` and `lib.py` now use paths relative to the repository, and `Design source/tools/refresh_download.sh` makes the download on Linux (6.5). The Windows `refresh_download.ps1` and `shots.ps1` still point at old temporary folders.
 - Fixed since 24 Nov: the `weeklyProgression` files were kept and their 3 TypeScript errors fixed (Task 0, `57c1f82`).
 
 ---
@@ -590,7 +624,7 @@ See section 1. **Done when:**
 
 ### Task 3. Make today work (engine ready)
 
-**Status: started, NEEDS CONFIRMATION.** The sheet and `utils/todaySession.ts` were added in `147db3b` (25 Nov) but aren't in the progress log.
+**Status: built 25 Nov 2026** (`147db3b`, VERIFIED against the code on 27 Nov): `components/MakeTodayWorkSheet.tsx` has all six options (D2 short on time, D3 swap, D4 move a session, D5 somewhere different, D6 split in two, D7 feeling strong), using `/v1/today` and `/v1/today/swap-options` through `utils/todaySession.ts`, with tests in `todaySession.test.ts`. The owner's browser test ("done when") is NEEDS CONFIRMATION.
 
 - **Goal:** the "Make today work" sheet and its six options (prototype `D1` to `D7`), using `POST /v1/today` and `POST /v1/today/swap-options`.
 - **Order:** short on time → swap a move → move a session → somewhere different → split in two → feeling strong. One option per step.
@@ -600,7 +634,7 @@ See section 1. **Done when:**
 
 ### Task 4. The guided workout player
 
-**Status: started, NEEDS CONFIRMATION.** Built in `ff504aa` (25 Nov) but not in the progress log, and open question 1 (early finish) has no recorded answer.
+**Status: built 25 Nov 2026** (`ff504aa`, VERIFIED against the code on 27 Nov): `utils/workoutPlayer.ts` and `WorkoutScreen` have E1 warm-up, E2 move and set, E3 rest timer, E4 paused, E5 something hurts, E6 find your load (with the "Trainer's instructions go here" box), E7 cool-down, E8 rate each move (`/v1/progression/move-feedback`) and E9 complete, with tests in `workoutPlayer.test.ts`. Ending early: the code says "Option A (owner decision): ending early without pain leaves today open". That decision isn't in the progress log, so it's NEEDS CONFIRMATION. The owner's browser test is NEEDS CONFIRMATION.
 
 - **Goal:** one move at a time instead of a list (prototype `E1` to `E9`):
   - warm-up;
@@ -616,11 +650,15 @@ See section 1. **Done when:**
 
 ### Task 5. The weekly loop
 
+**Status: not started** (VERIFIED 27 Nov 2026: no screen calls `/v1/progression/start` or `/close-week`). **This is the next task.**
+
 - **Goal:** the weekly review, upper/lower/core ratings, "Your next week", level up and "What changed" (prototype `F1` to `F5`), using `POST /v1/progression/start` and `/close-week`. Plus "Make it harder" (`F6`) only if the lesson gate can be checked; otherwise ask.
 - **Ask first:** where the progression state is stored, and when the review opens (open question 2).
 - **Done when:** the review changes next week exactly as the engine returns it; easier weeks are explained; tests cover saving and loading the state.
 
 ### Task 6. Welcome back after a break
+
+**Status: not started** (no screen calls `/v1/progression/return`).
 
 - **Goal:** `D9`, using `POST /v1/progression/return`. The app works out the weeks away from the activity log, and never asks.
 - **Done when:** 2, 4 and 8 weeks away (set in a test) show the right change.
@@ -634,6 +672,8 @@ See section 1. **Done when:**
 
 ### Task 8. Me tab, full
 
+**Status: first version only** (`MeScreen`: avatar, nickname, Your plan, Change my avatar, Retake). The rest isn't started.
+
 - **Goal:**
   - My plan (read-only level and step);
   - Change my plan (its fixed reasons, days, minutes 10/20/30/45, sets or circuit, style) through the existing plan API;
@@ -646,10 +686,14 @@ See section 1. **Done when:**
 
 ### Task 9. Library additions
 
+**Status: not started** (no lesson or quiz screens).
+
 - **Goal:** lessons list, beginner course, lesson reader, quiz and result, style previews, equipment pages, and "Make it harder" in the exercise detail (prototype `H1` to `H7`).
 - **Ask first:** where the lesson text and quizzes are (the `Written content/` folder) and which are approved. Never write lesson text yourself.
 
 ### Task 10. Sign-up additions
+
+**Status: not started** (no "Before the health questions" or reminders opt-in screen).
 
 - **Goal:**
   - compare the built sign-up with prototype `C1` to `C8`;

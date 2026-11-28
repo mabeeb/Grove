@@ -74,7 +74,7 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
    - **Screens:** all 136 are coloured, and the 21 main screens also have a dark version (the "Dark mode" row near the top of the canvas).
    - **To code from:** `Look and feel.md` has the colour tokens, what each one is for, contrast results, type, basics, ready-made CSS, and how each wireframe grey maps to a token.
    - **Next:** the app name and icon, and an illustration style.
-   - **Download:** not kept in the project since 14 Nov 2026. For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
+   - **Download:** not kept in the project since 14 Nov 2026. For an offline copy of the screens, run `"Design source/tools/refresh_download.sh"` on Linux: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both. (The Windows `refresh_download.ps1` still points at old temporary folders.)
 4. **Points:** the agreed rules are in `Backend and database.md`, section 8: 60 workout points for a completed planned week, no completion bonus, and, since the daily sign-in point was added on 9 Nov, a 117-point weekly cap.
 5. **Screens updated for the 8 Nov clarifications (9 Nov 2026):** 34 screens, phone and laptop, plus their 7 dark copies, are updated on the canvas and in `Design source/screens`:
    - **Date of birth:** About you and laptop onboarding ask for day, month and year; Profile says "date of birth"; the under-13 screens say the app can't make an account or plan, with "Change my date of birth".
@@ -92,8 +92,8 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
    - **Beginner course:** opens from Lessons. **Equipment guide (dumbbells and homemade weights):** opens from Library.
    - **Find your weight** (first workout with weights) and **Help improve the app** (after week 1): they open on their own, so they're on the Shortcuts boards.
    - **Also changed:** Privacy gets a "Help improve the app" switch (off), and the rest day says "no jogging or strength work today".
-   - The script is `Design source/tools/pages_9nov.py`.
-7. **Screens updated for the 11 Nov decisions (11 Nov 2026):** 34 files on the canvas (version 77) and in `Design source/screens`, by `Design source/tools/update_11nov.py`. There are now 152 screens, plus 21 dark versions and 4 look boards.
+   - The script is `Design source/tools/pages_9nov.py` (removed 27 Nov 2026 after it had run; it's in the Git history).
+7. **Screens updated for the 11 Nov decisions (11 Nov 2026):** 34 files on the canvas (version 77) and in `Design source/screens`, by `Design source/tools/update_11nov.py` (removed 27 Nov 2026 after it had run; it's in the Git history). There are now 152 screens, plus 21 dark versions and 4 look boards.
    - **Equipment:**
      - Where and when and laptop Profile edit offer chair, wall, table or counter, doorway, step and backpack (no bottles, dumbbells or bands).
      - The two "Your equipment" screens are removed.
@@ -109,7 +109,7 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
      - admin location figures by country.
    - **Make it harder:** "Nothing changes today: your choice starts at your next step-up", and the button is now "Save my choice".
    - **Change my plan:** "less time" shortens today's workout only.
-8. **Community screens: done (12 Nov 2026).** 8 phone screens, 8 laptop pages and 1 admin page, in two new rows at the bottom of the canvas (version 80), by `Design source/tools/pages_community.py`. There are now 169 screens, plus 21 dark versions and 4 look boards.
+8. **Community screens: done (12 Nov 2026).** 8 phone screens, 8 laptop pages and 1 admin page, in two new rows at the bottom of the canvas (version 80), by `Design source/tools/pages_community.py` (removed 27 Nov 2026 after it had run; it's in the Git history). There are now 169 screens, plus 21 dark versions and 4 look boards.
    - **Your choices:** inside Me, next to Leaderboard; a progress card and up to 280 characters, no photos; everyone sees posts, with a "My group" filter.
    - **Screens:** join, the feed (Everyone and My group), new post, a post with its comments, report and block, community settings (blocked people, leave), and "your post was removed" with one appeal. The admin site has a new **Community posts** page.
    - **Links:** Me (phone and laptop), "Share to Community" on Workout done, the admin menu, the "Moderate community posts" permission in Roles, Privacy and Shortcuts.
@@ -183,5 +183,5 @@ These sources still need legal review. In particular, confirm the applicable req
 The project now lives in a normal folder (`Downloads\Workout App\Workout App Project`), so the commands run from there.
 
 - **Source checks:** `Exercise library/library_tools.py check`, `Plan templates/template_tools.py`, and `Plan templates/plan_picker.py`. Each writes a Markdown report next to it. The picker command writes synthetic previews in development-only mode; its `pick()` function defaults to a release gate that blocks unapproved exercise content.
-- **Tests** (re-run 27 Nov 2026): in `Plan templates/` and in `Decision Model/`, `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` (167 and 88 tests). The app and API tests, and every other command: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6. (`test_decision_model.py`, named here before, no longer exists.)
+- **Tests** (re-run 27 Nov 2026): in `Plan templates/` and in `Decision Model/`, `../.venv314/bin/python -m unittest discover -p "test_*.py"` (167 and 88 tests). The app and API tests, and every other command: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6. (`test_decision_model.py`, named here before, no longer exists.)
 - The daily and weekly modules are reference code, not yet joined to the picker or an app. See `Decision Model/Implementation_Contract.md` for the full commands and release blockers.

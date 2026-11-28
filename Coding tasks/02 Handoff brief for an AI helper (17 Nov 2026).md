@@ -690,7 +690,7 @@ They can also open old files on GitHub: `https://github.com/mabeeb/workout-app/b
   - `test_*.py`: tests;
   - `test_users.json`: example answer sets;
   - generated reports: `Templates.md`, `Template check report.md`, `Plan picker test.md`, `Focus workouts.md`;
-  - `qa-results.json`: Gemini's goal-focus test output;
+  - `qa-results.json`: Gemini's goal-focus test output (removed 27 Nov 2026 with the owner's OK);
   - the 1-day proposals.
 - **`Decision Model/`:**
   - `weekly_progression.py`: steps, reviews, Gentle caps;
