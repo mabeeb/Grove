@@ -22,7 +22,7 @@ From the project folder, in a terminal:
 The launcher makes the Python environment (`.venv314`, with `python3.14`) and installs missing packages if needed, starts the API (`127.0.0.1:8000`) and the Expo web app (`localhost:8081`), reuses either one if it's already running, and opens `http://localhost:8081/`. Both run in that terminal, with their output in `logs/`. **Ctrl+C stops both.**
 
 - `./start-workout-app.sh --reload`: the API restarts itself when you save a `.py` file in `apps/api`, `Plan templates` or `Exercise library`. Without it the API doesn't auto-reload, which is lightest on memory.
-- `./start-workout-app.sh --lan`: **development-only** access from a phone on the same Wi-Fi. The API is never exposed to the public internet. It prints the addresses to use, and the `ufw` command if your firewall blocks port 8000.
+- `./start-workout-app.sh --lan`: **development-only** access from a phone on the same Wi-Fi. The API is never exposed to the public internet. It prints the addresses to use, and the `ufw` commands if your firewall blocks ports 8000 and 8081. Without `--lan` a phone can't reach the app (both servers listen only on this computer).
 - No Python 3.14? `WORKOUT_APP_PYTHON=python3.13 ./start-workout-app.sh` (3.13 passes every test).
 - The web app builds with 2 workers to keep memory down, and the launcher warns if less than 1.5 GB of memory is free.
 
