@@ -10,6 +10,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Done
 
+- **28 Nov 2026 (owner approved):** deleted `Start-WorkoutApp.ps1`, `Full chat - workout app.md`, the Gemini UI brief and its 17 paste files, and `Audit (7 Nov 2026).md`; removed the Windows launcher test (174 app tests) and the build guide's Windows section.
 - **28 Nov 2026 (owner request: "remove the old and work with the new"):** removed the app's old on-device plan maker and weekly review (only tests used them; plans come from the API) with their 63 tests; the check-in and move ratings now ask the API first and use the phone's copy only offline (owner's choice); 880 shared parity cases keep the copy matching the Python rules. Removed `AI_HANDOFF.txt`, `Coding tasks/01` (done), and the broken Windows `refresh_download.ps1` and `shots.ps1`; removed notes about fixed issues from the docs.
 - **28 Nov 2026:** removed the 6 old v4 review reports in `Decision Model/Reports/` and `apps/web/LICENSE` (owner approved; PR #4).
 - **27 Nov 2026 (owner request):** "Do an extra workout" on the workout-complete screen, after a completed session or one ended early without pain; opens the focus workouts. Never after pain, a safety stop, "Go lighter today" or before Part 2 of a split (`canOfferExtraWorkout()` in `utils/workoutPlayer.ts`, 6 tests; 231 app tests pass).
@@ -30,7 +31,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 - Plan templates: `Ran 167 tests ... OK`
 - Decision Model: `Ran 89 tests ... OK`
 - API: `Ran 6 tests ... OK` (`apps.api.test_cors apps.api.test_checkin`, from the project folder)
-- App: `Test Files 15 passed (15)`, `Tests 175 passed (175)`
+- App: `Test Files 15 passed (15)`, `Tests 174 passed (174)`
 - Type check: `0 errors`
 - Web build: `npx expo export --platform web` with no errors
 

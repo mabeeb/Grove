@@ -82,7 +82,7 @@ API: create persisted state with `weekly_progression.initial_state(level="g", st
 
 ## Re-run tests
 
-From the project folder, on Linux (on Windows, use `..\.venv314\Scripts\python.exe` and run one line at a time):
+From the project folder:
 
 ```bash
 cd "Exercise library"

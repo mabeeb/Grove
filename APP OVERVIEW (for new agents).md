@@ -7,7 +7,7 @@ Updated 28 Nov 2026. The status of every part, with evidence, is in `docs/BUILD_
 **Links:**
 - **Repository** (private): https://github.com/mabeeb/workout-app
 - **Design canvas** (194 screens, version 81): https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE
-- **On the owner's computer:** the owner moved to Linux on 27 Nov 2026; the project is in `~/Downloads` (stated by the owner); the exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path). Until then it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
+- **On the owner's computer:** the owner moved to Linux on 27 Nov 2026; the project is in `~/Downloads` (stated by the owner); the exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path).
 
 ---
 
@@ -36,13 +36,13 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 - **The owner builds by step-by-step "vibe coding":** an AI gives the code one small step at a time (the file path, the complete file or block, and how to test it), and the owner pastes it into **VS Code**, runs it and commits. Claude reviews the work against the specs and tests.
 - Work in the **one folder** above. Commit after each working step. Bigger changes go on a branch and pull request.
 - **Never change files the step doesn't need.** Never invent exercises or doses, and never loosen a safety rule.
-- **Run the tests before every commit** (using `.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder; on Windows `.venv314\Scripts\python.exe`). Results re-run on 28 Nov 2026:
+- **Run the tests before every commit** (using `.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder). Results re-run on 28 Nov 2026:
   - `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` (167 tests);
   - the same in `Decision Model` (89 tests);
   - `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin` from the project folder (6 tests);
-  - in `apps/web`: `npx vitest run` (175 tests) and `npx tsc --noEmit -p .` (0 errors).
+  - in `apps/web`: `npx vitest run` (174 tests) and `npx tsc --noEmit -p .` (0 errors).
   - All the commands, with setup and troubleshooting: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
-- **Python:** use **3.14** for the virtual environment, `.venv314` in the project folder (`python3.14 -m venv .venv314` on Linux, `py -3.14 -m venv .venv314` on Windows; 3.13 also works). Don't use Python 3.15: it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
+- **Python:** use **3.14** for the virtual environment, `.venv314` in the project folder (`python3.14 -m venv .venv314`; 3.13 also works). Don't use Python 3.15: it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
 - **Never put real users' health data** in the repo or in prompts.
 - **Flag, don't guess,** anything about exercise safety (for the trainer) or law (for the legal review).
 
@@ -160,7 +160,7 @@ The spec is `Community (12 Nov 2026).md`.
 ## 4. Technology and structure
 
 - **The app:** **React Native with Expo (TypeScript)**, for phone and web, with local storage and an offline queue.
-- **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. Normal startup (`./start-workout-app.sh` on Linux, `Start-WorkoutApp.ps1` on Windows) is loopback-only (`127.0.0.1`); `--lan` (Windows: `-Lan`) adds development-only local-Wi-Fi access (never public internet) when phone and laptop are on the same Wi-Fi, with an additive `LocalSubnet` Windows Firewall rule for port `8000` and unchanged offline cache behavior.
+- **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. Normal startup (`./start-workout-app.sh`) is loopback-only (`127.0.0.1`); `--lan` adds development-only local-Wi-Fi access (never public internet) when phone and laptop are on the same Wi-Fi.
 - **The plan engine:** the Python engine (`Plan templates/`, `Decision Model/`) is the only engine; the API runs it. The app keeps two offline copies of its rules, used only when the API can't be reached: the check-in (`apps/web/utils/dailyAdjustments.ts`) and rating a move (`moveFeedback` in `weeklyProgression.ts`). Shared test cases (`Decision Model/parity/`) keep them giving the same answers as Python.
 - **Latest synthetic model test:** 400 synthetic people; 360 plans, 20 time-fit reviews, 18 doctor gates, and 2 clearance gates. It reported no crashes, disallowed exercises, time overruns, or unexplained coverage gaps. This is software-rule testing, not clinical or real-world validation.
 

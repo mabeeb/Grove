@@ -1,7 +1,6 @@
 # Use Python 3.14 for this venv, made in the project folder (not here):
 #   Linux:   python3.14 -m venv .venv314   (3.13 also works)
-#   Windows: py -3.14 -m venv .venv314
-# ./start-workout-app.sh (Linux) and Start-WorkoutApp.ps1 (Windows) make it for you.
+# ./start-workout-app.sh makes it for you.
 # (Python 3.15 is too new: some packages have no ready-made builds for it yet, and pip then
 #  tries to compile them, which fails without Rust and C++ build tools.)
 # For PostgreSQL later, use psycopg[binary] (psycopg 3), not psycopg2-binary.

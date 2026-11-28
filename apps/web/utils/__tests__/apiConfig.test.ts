@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 
 const mockStorage = new Map<string, string>();
 
@@ -140,56 +139,5 @@ describe('API base URL & LAN configuration', () => {
       expect(content, `${rel} must not hardcode 127.0.0.1:8000`).not.toContain('127.0.0.1:8000');
       expect(content, `${rel} must not hardcode localhost:8000`).not.toContain('localhost:8000');
     }
-  });
-
-  it('verifies Start-WorkoutApp.ps1 LAN IP detection helpers with mocked adapters', () => {
-    if (process.platform !== 'win32') return;
-    const launcherPath = path.resolve(__dirname, '../../../../Start-WorkoutApp.ps1');
-    const psScript = `
-      . "${launcherPath.split('\\').join('\\\\')}" -DotSourceHelpers
-
-      if (-not (Test-PrivateLanIPv4 "192.168.1.25")) { throw "Expected 192.168.1.25 valid" }
-      if (-not (Test-PrivateLanIPv4 "10.0.0.14")) { throw "Expected 10.0.0.14 valid" }
-      if (-not (Test-PrivateLanIPv4 "172.16.5.9")) { throw "Expected 172.16.5.9 valid" }
-      if (-not (Test-PrivateLanIPv4 "172.31.255.1")) { throw "Expected 172.31.255.1 valid" }
-      if (Test-PrivateLanIPv4 "172.15.0.1") { throw "172.15.0.1 is public" }
-      if (Test-PrivateLanIPv4 "172.32.0.1") { throw "172.32.0.1 is public" }
-      if (Test-PrivateLanIPv4 "127.0.0.1") { throw "Loopback must fail" }
-      if (Test-PrivateLanIPv4 "169.254.10.2") { throw "APIPA must fail" }
-      if (Test-PrivateLanIPv4 "8.8.8.8") { throw "Public IP must fail" }
-
-      if (-not (Test-VirtualAdapter "vEthernet (WSL)" "Hyper-V Virtual Ethernet Adapter")) { throw "WSL must be virtual" }
-      if (-not (Test-VirtualAdapter "VMware Network Adapter VMnet8" "VMware Virtual Ethernet")) { throw "VMware must be virtual" }
-      if (Test-VirtualAdapter "Wi-Fi" "Intel(R) Wi-Fi 6 AX201") { throw "Physical Wi-Fi must not be virtual" }
-
-      $singleWifi = Resolve-LanIPv4Address -Candidates @(
-        [pscustomobject]@{ IPAddress = "127.0.0.1"; InterfaceAlias = "Loopback Pseudo-Interface 1"; InterfaceDescription = "Loopback"; Status = "Up"; HasGateway = $false; IsWireless = $false },
-        [pscustomobject]@{ IPAddress = "172.24.112.1"; InterfaceAlias = "vEthernet (WSL)"; InterfaceDescription = "Hyper-V Virtual Ethernet Adapter"; Status = "Up"; HasGateway = $false; IsWireless = $false },
-        [pscustomobject]@{ IPAddress = "192.168.1.88"; InterfaceAlias = "Wi-Fi"; InterfaceDescription = "Intel(R) Wi-Fi 6 AX201"; Status = "Up"; HasGateway = $true; IsWireless = $true },
-        [pscustomobject]@{ IPAddress = "192.168.1.99"; InterfaceAlias = "Ethernet"; InterfaceDescription = "Realtek PCIe GbE"; Status = "Disconnected"; HasGateway = $false; IsWireless = $false }
-      )
-      if (-not $singleWifi.Ok -or $singleWifi.IPAddress -ne "192.168.1.88") {
-        throw "Expected 192.168.1.88, got $($singleWifi | ConvertTo-Json -Compress)"
-      }
-
-      $noneAvailable = Resolve-LanIPv4Address -Candidates @(
-        [pscustomobject]@{ IPAddress = "127.0.0.1"; InterfaceAlias = "Loopback"; InterfaceDescription = "Loopback"; Status = "Up"; HasGateway = $false; IsWireless = $false },
-        [pscustomobject]@{ IPAddress = "192.168.1.88"; InterfaceAlias = "Wi-Fi"; InterfaceDescription = "Intel Wi-Fi"; Status = "Disconnected"; HasGateway = $false; IsWireless = $true }
-      )
-      if ($noneAvailable.Ok) { throw "Expected failure when no connected private IP exists" }
-
-      $ambiguous = Resolve-LanIPv4Address -Candidates @(
-        [pscustomobject]@{ IPAddress = "192.168.1.88"; InterfaceAlias = "Wi-Fi"; InterfaceDescription = "Intel Wi-Fi"; Status = "Up"; HasGateway = $true; IsWireless = $true },
-        [pscustomobject]@{ IPAddress = "10.0.0.45"; InterfaceAlias = "Ethernet"; InterfaceDescription = "Realtek PCIe GbE"; Status = "Up"; HasGateway = $true; IsWireless = $false }
-      )
-      if ($ambiguous.Ok) { throw "Expected ambiguity failure when two active gateways exist" }
-
-      Write-Output "PS_HELPERS_OK"
-    `;
-
-    const out = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', psScript], {
-      encoding: 'utf-8',
-    });
-    expect(out).toContain('PS_HELPERS_OK');
   });
 });
