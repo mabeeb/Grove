@@ -40,6 +40,28 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 27 Nov 2026 | Add an option for an extra workout when a workout is finished early. | stated by user |
 | 27 Nov 2026 | Merge everything once it's ready. | stated by user |
 | 27 Nov 2026 | When I don't know where work stopped, check the code and tests yourself instead of asking me. | stated by user |
+| 28 Nov 2026 | New features (camera coach, run tracking, streak points, food scanner, progress photos, daily tips) wait until build guide Tasks 5 and 6 are done. | stated by user |
+| 28 Nov 2026 | The AI coach is for V2. It's a virtual coach (form guidance, pointers, corrections, motivation), cheaper than a real one, not a "gym equipment" feature. | stated by user |
+| 28 Nov 2026 | Streaks add points. No fixed weekly points cap; points harder to get, and other tasks give fewer points, so farming doesn't pay and points stay fair. Replaces "Points don't change" (23 Nov). Numbers not approved yet. | stated by user |
+| 28 Nov 2026 | Add the food scanner, to teach users about diet for discipline. Replaces "food scanner: not in V1" (23 Nov). | stated by user |
+| 28 Nov 2026 | Add a daily encouragement pop-up and a daily pop-up urging users to check in and work out for their streak. | stated by user |
+| 28 Nov 2026 | Add the progress photo every 3 weeks, in the safe version (adults only, off by default, on the phone only). Replaces "no body photos anywhere" (23 Nov) for this feature. | stated by user |
+| 28 Nov 2026 | Daily tips should be automated, different every day and really helpful. | stated by user |
+| 28 Nov 2026 | Keep heart rate from the camera in the plan as a draft, to be decided. | stated by user |
+| 28 Nov 2026 | Uses an iPhone with Expo Go. | stated by user |
+| 28 Nov 2026 | Approved the new points table (streak bonuses, no fixed weekly cap, lower values for other actions, no sign-in point). | stated by user |
+| 28 Nov 2026 | All six new features are in V1: streak points, daily tips, daily pop-ups, progress photos, food scanner, run tracking. The AI coach stays V2. | stated by user |
+| 28 Nov 2026 | There's no UI for the new features: write a detailed UI description so Gemini can design the screens, then use it to work on the app. | stated by user |
+| 28 Nov 2026 | Daily tips: an extensive, large enough tip library, approved by AI. | stated by user |
+| 28 Nov 2026 | Daily pop-ups: both phone notifications and in-app pop-ups, always in the morning by 8:00 am, in every time zone (local time). | stated by user |
+| 28 Nov 2026 | A chef will review the food scanner content. | stated by user |
+| 28 Nov 2026 | Didn't know what barcode scanning or an Apple Developer account is; both explained, neither decided yet. | stated by user |
+| 28 Nov 2026 | Food scanner: barcodes first; meal photos later (decision card). | stated by user |
+| 28 Nov 2026 | Will generate the daily tip text with an AI and verify it; wants a detailed prompt for it. The trainer spot-checks the pregnancy, after-birth, 65+, injury and food tips. | stated by user |
+| 28 Nov 2026 | A dietitian also checks the food content (with the chef). | stated by user |
+| 28 Nov 2026 | Morning reminders are fixed at 8:00 local time. | stated by user |
+| 28 Nov 2026 | Show a streak flame next to each nickname on the leaderboard. | stated by user |
+| 28 Nov 2026 | Run tracking must work while the app is minimised or the screen is off, and notice when the user stops so the timer stops too. | stated by user |
 
 ## Still to ask
 
