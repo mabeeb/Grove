@@ -1,6 +1,6 @@
 # New features plan
 
-Workout App · 28 Nov 2026 · a plan, not code · nothing in this file is built · written by Claude from the owner's messages of 28 Nov 2026 · **updated the same day with the owner's answers (sections 0.1 and 0.2)**
+Workout App · 28 Nov 2026 · a plan, not code · nothing in this file is built · written by Claude from the owner's messages of 28 Nov 2026 · **updated the same day with the owner's answers (sections 0.1, 0.2 and 0.3)**
 
 **Read `docs/AI_RULES.md` first.** Tags: VERIFIED means checked in the code or docs (the place is named). NEEDS CONFIRMATION means it wasn't checked, comes from general knowledge of the tools, or only the owner can answer. **Sizes are rough guesses**, not estimates anyone has tested.
 
@@ -43,6 +43,16 @@ These answers **change three decisions of 23 Nov 2026** (`Upgrades from Simple a
 | 4 | Pop-ups: notifications, in-app, or both? Time? | **Both. Always in the morning, by 8:00 am, in every time zone** (8:00 in the person's own local time) |
 | 5 | Who reviews the food advice? Barcodes first? | **A chef will look at it.** The owner didn't know what barcode scanning means, so it was explained; then chose **barcodes first** on a decision card |
 | 6 | Apple Developer account? | **Not decided.** The owner didn't know what it is. It's only needed for the V2 coach and screen-off run tracking, so it can wait (section 10) |
+
+## 0.3 The owner's third answers (28 Nov 2026, stated by user)
+
+| # | Question | Owner's answer (28 Nov 2026, stated by user) |
+| --- | --- | --- |
+| 1 | Tips approved by AI; trainer spot-check? | **The owner will generate the tip text and verify it**, and asked for a detailed prompt: `Written content/Tip library prompt (28 Nov 2026).md`. **Yes** to the trainer spot-checking the pregnancy, after-birth, 65+, injury and food tips |
+| 2 | A dietitian as well as the chef? | **Yes** |
+| 3 | Morning reminder time | **Fixed at 8:00** local time; people can't change it |
+| 4 | Streak flame on the leaderboard | **Yes** |
+| 5 | Run tracking only while the app is open? | **No:** it should work while the app is minimised or the phone screen is off, and it should **notice when the person stops**, so the timer stops too (section 4) |
 
 ## 1. Summary
 
@@ -138,6 +148,12 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 
 ## 4. Run tracking with audio guidance (idea 2)
 
+**Decided (28 Nov 2026, stated by user):** in V1, and it must keep working while the app is minimised or the screen is off, and notice when the person stops so the timer stops too.
+
+- **What that needs (honest view):** tracking with the screen off needs **background location** on the phone. On an iPhone that means the app must be built with its own settings for it. From general knowledge (NEEDS CONFIRMATION for Expo SDK 58): **Expo Go can't do background location on iPhone**, so run tracking needs a **development build** (EAS Build, which works from Linux), and installing that on the owner's iPhone needs the **paid Apple Developer Program** (about US$99 a year, NEEDS CONFIRMATION). So the Apple account is needed **before V1's run tracking**, not only for the V2 coach (question 1 in section 12).
+- **Noticing a stop (auto-pause):** when the GPS speed stays below walking pace for about 10 seconds, the timer pauses and a voice says "Paused". It restarts when they move again ("Back on"). The phone's motion sensor can help tell standing still from slow walking. The exact numbers (speed and seconds) need testing on real runs: NEEDS CONFIRMATION. Interval timing (jog 1 minute, walk 2 minutes) also pauses, so the plan's intervals stay right.
+- **Battery:** GPS with the screen off uses battery. Tracking stops when the run ends, and the phone shows that location is in use while it runs.
+
 - **What it needs:** GPS location with permission, including while the screen is off (for example `expo-location` with background location and `expo-task-manager`), spoken cues (`expo-speech`), and optionally step counting (`expo-sensors` Pedometer). NEEDS CONFIRMATION: all three for Expo SDK 58. Background location needs a development build; the web can't track a run with the screen off.
 - **What it can do:** distance, time, pace and the route, and spoken cues that follow the plan, for example "Jog for 1 minute" then "Walk for 2 minutes" for the existing `walk-jog-intervals` sessions, and "Halfway" or "Slow down so you can still talk".
 - **Where it fits:** the plans already have brisk walks and jog-walk intervals (VERIFIED, `templates.json`), so it can start with those. Longer runs would need new plans from the trainer.
@@ -180,6 +196,7 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 - **Farming doesn't pay:** every action still has its own limit, and nothing repeatable (opening the app, extra workouts) earns points.
 - **No fixed cap, but fair:** the only part that keeps growing is the streak bonus, and it grows slowly. After a year of perfect weeks, someone earns 13 more a week (111) than someone a few weeks in (98). Workouts stay most of the points (60 of 98), at every level.
 - **Honest note:** "no cap" here means no fixed weekly number. A truly unlimited total would have to come from something people can repeat without limit, like extra workouts, and that would reward overtraining, which the safety rules forbid. So each action keeps its own limit.
+- **Leaderboard streak flame (owner, 28 Nov 2026):** a small flame with the streak length shows next to each nickname.
 - **Sick days:** a protected day never breaks a streak (VERIFIED, `Decision Model/streaks.py` rules in `Upgrades` section 4), so it never costs a streak bonus.
 - **Teens:** can earn points and streaks, but there's still no leaderboard for under-18s until the legal review (VERIFIED, `Backend and database.md`).
 
@@ -193,7 +210,7 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 
 **Decided (28 Nov 2026, stated by user):** add it, so the app can teach people about their diet and help their discipline. This replaces "Weight log, food scanner: not in V1, not planned" (23 Nov 2026).
 
-- **The gap:** to say "too much for your plan", the app needs a **calorie and food guide for each person**. VERIFIED: the app has no nutrition data, body weight or calorie target today (nothing in `Plan engine.md` or `Questionnaire.md` asks for them). **Owner, 28 Nov 2026 (stated by user): a chef will review it.** A chef knows food and local dishes well. Calorie targets and advice for health conditions, pregnancy and teens are usually a dietitian's or nutritionist's job, so a dietitian check of those parts is still recommended (question 2 in section 12).
+- **The gap:** to say "too much for your plan", the app needs a **calorie and food guide for each person**. VERIFIED: the app has no nutrition data, body weight or calorie target today (nothing in `Plan engine.md` or `Questionnaire.md` asks for them). **Owner, 28 Nov 2026 (stated by user): a chef will review it.** A chef knows food and local dishes well. Calorie targets and advice for health conditions, pregnancy and teens are usually a dietitian's or nutritionist's job, so a dietitian check of those parts was recommended. **Owner, 28 Nov 2026: yes, a dietitian checks them too.**
 - **Decided (28 Nov 2026, stated by user, decision card): barcodes first.** Meal photos can come later.
 - **Suggested first version (L): barcodes plus teaching.**
   - Scan a packet's barcode and look it up in a food database. Open Food Facts is a free, open one (general knowledge; NEEDS CONFIRMATION: how many Nigerian products it has).
@@ -224,7 +241,7 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 
 **Decided (28 Nov 2026, stated by user):** an extensive, large enough tip library, **approved by AI**. So option A below, with an AI doing the approving.
 
-**Clash to confirm (question 1 in section 12):** the build guide says AI helpers never write user text themselves (Task 9: "Never write lesson text yourself"), and the project has had every exercise rule and dose reviewed by the trainer. Tips about pregnancy, 65+, injuries and food are safety advice. The owner's answer changes that rule for tips. Recommended: an AI writes and checks the whole library, and the trainer only spot-checks the tips tagged pregnancy, after birth, 65+, injury and food.
+**Settled (28 Nov 2026, stated by user):** the owner generates the tip text with an AI and verifies it, using `Written content/Tip library prompt (28 Nov 2026).md`, and the trainer spot-checks the pregnancy, after-birth, 65+, injury and food tips (the dietitian checks food tips). The earlier clash, kept for the record: the build guide says AI helpers never write user text themselves (Task 9: "Never write lesson text yourself"), and the project has had every exercise rule and dose reviewed by the trainer. Tips about pregnancy, 65+, injuries and food are safety advice. The owner's answer changes that rule for tips. Recommended: an AI writes and checks the whole library, and the trainer only spot-checks the tips tagged pregnancy, after birth, 65+, injury and food.
 
 The two ways that were offered:
 
@@ -240,7 +257,7 @@ The two ways that were offered:
 
 **Asked for (28 Nov 2026, stated by user):** a daily encouragement pop-up, and a daily pop-up urging people to check in and do their workout for their streak.
 
-**Decided (28 Nov 2026, stated by user):** both kinds, every morning at **8:00 in the person's own time zone**. Whether people can change the time is open (question 4 in section 12).
+**Decided (28 Nov 2026, stated by user):** both kinds, every morning at **8:00 in the person's own time zone**. **The time is fixed at 8:00** (owner, 28 Nov 2026); people can't change it.
 
 - **Two kinds of pop-up:**
   - **In the app:** a card that shows once a day when the person opens the app. No permission needed. Works on the web and in Expo Go today.
@@ -266,12 +283,12 @@ Expo Go only runs the native code that's built into it. Anything else needs a **
 | Phone notifications scheduled on the phone | Probably yes |
 | Food barcode scanner, progress photos (camera) | Probably yes (`expo-camera` is in Expo Go) |
 | Run tracking with the app open | Probably yes (`expo-location`) |
-| Run tracking with the screen off | No: development build |
+| Run tracking with the screen off, and auto-pause | No: development build (owner wants this in V1) |
 | AI coach (pose tracking on camera frames) | No: development build |
 | Heart rate from Apple Watch (Apple Health) | No: development build |
 
 - A development build can be made in the cloud with EAS Build, which works from Linux. Installing it on a real iPhone needs a **paid Apple Developer Program** membership (about US$99 a year; NEEDS CONFIRMATION of the current price). **Not decided (28 Nov 2026):** the owner didn't know what it is. It's Apple's paid membership that lets a developer install their own app builds on an iPhone and later publish to the App Store. Nothing in V1 needs it while testing in Expo Go; it's needed for the V2 coach and for screen-off run tracking, and for publishing the iPhone app (question 7 in section 12).
-- Since the AI coach is V2, the development build can wait until V2, or until run tracking with the screen off.
+- **Changed 28 Nov 2026:** the owner wants screen-off run tracking in V1, so the development build and the Apple account are needed for V1, before run tracking is built.
 
 ## 11. Suggested order
 
@@ -284,24 +301,18 @@ The owner said yes to keeping build guide Tasks 5 and 6 first (28 Nov 2026). All
 | Phase B | **Progress photos** (adults, on the phone) | Medium, works in Expo Go |
 | Phase C | **Food scanner with barcodes** (owner, 28 Nov 2026) **and food lessons** | Needs the chef's review and the food guide first |
 | Phase D | **Backend foundation and accounts**, then the **leaderboard** with the new points | The leaderboard can't exist without them |
-| Phase E | **Run tracking** for the existing walk and jog sessions: with the app open in V1 (works in Expo Go), screen-off when there's a full phone build | V1 (owner, 28 Nov 2026) |
+| Phase E | **Run tracking** for the existing walk and jog sessions, working with the screen off and pausing when the person stops | V1 (owner, 28 Nov 2026). Needs the development build and the Apple account first |
 | V2 | **AI coach**: web test of rep counting, development build, coach v1 with the tiredness hint, then "follow me" once the animations exist. **Heart rate from Apple Watch**, if wanted. **Meal photo scanning** (barcodes come first, owner 28 Nov 2026) | Decided V2 by the owner (coach), 28 Nov 2026 |
 | DRAFT, to be decided | **Heart rate from the camera** (V2 at the earliest, tested against a watch or strap first) | Owner asked to keep it as a draft, 28 Nov 2026. Unreliable today (section 3.3) |
 | Not planned | "Very small movement" tracking | Unreliable (section 3.2) |
 
 The engine brief's Task 5 (variety) and Task 6 (reviewer notes and tips) are still the owner's call to schedule (VERIFIED, `BUILD_STATE.md`).
 
-## 12. Questions for the owner (third batch, 28 Nov 2026)
+## 12. Questions for the owner (fourth batch, 28 Nov 2026)
 
-The first two batches were answered (sections 0.1 and 0.2). Still open:
+The first three batches were answered (sections 0.1 to 0.3). Still open:
 
-1. **Tips approved by AI:** this changes the build guide rule that AI helpers never write user text (Task 9). OK to change it for tips? And should the trainer still spot-check the pregnancy, after-birth, 65+, injury and food tips (recommended)?
-2. **Food reviewer:** a chef is noted. Should a dietitian or nutritionist also check the calorie guide and the advice for teens, pregnancy and health conditions (recommended)?
-3. ~~**Food scanner:** barcodes, meal photos, or both?~~ **Answered 28 Nov 2026: barcodes first.**
-4. **Morning reminders:** always 8:00 local time, or can people change the time in Me › Reminders?
-5. **Leaderboard:** show a small streak flame next to each nickname?
-6. **Run tracking in V1:** OK that it only tracks while the app is open, until there's a full phone build?
-7. **Apple Developer account:** not needed now. Decide before the V2 coach or before publishing the iPhone app.
+1. **Apple Developer account:** screen-off run tracking in V1 needs a development build, and installing it on your iPhone needs Apple's paid membership (about US$99 a year, NEEDS CONFIRMATION). OK to get it before run tracking is built?
 
 ## 13. Sources in this project
 

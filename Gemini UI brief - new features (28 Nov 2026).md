@@ -161,7 +161,7 @@ There is **no fixed weekly maximum**. A perfect first week with 3 planned days i
    - States: no streak yet; streak running; a protected rest day this week ("Rest day for your health. Your streak and bonus are safe."); a streak that just ended ("A new streak starts today. Your best is 12 sessions." and the bonus back to 5).
 2. **"Workout complete" (add to the existing forest screen)** · a points line: "+20 workout · +1 streak bonus", under the streak. No points line after an extra workout; show the existing note instead.
 3. **"Full week" moment (new, forest)** · shown once, on the first open after a full streak week: Ayo cheering, "Full week done", "Week streak: 4", "+6 streak bonus", and the next step ("Keep it going: +7 from week 8"). One mint button: "See my points".
-4. **Leaderboard rows (adjust the canvas design)** · nickname, initials badge, country, points. **Pending (question 5):** whether a small flame with the streak length shows next to the nickname.
+4. **Leaderboard rows (adjust the canvas design)** · nickname, initials badge, country, points, and a small streak flame with the streak length next to the nickname (decided 28 Nov 2026).
 5. **Teens** · they see Points and the bonus, but no leaderboard rows or "Join the leaderboard" link.
 
 ### Q. Daily tips (+ laptop) · Decided
@@ -174,11 +174,11 @@ The app picks a new tip each day from a large tip library, matched to the person
 4. **States:** a rest-day tip, a pregnancy tip (with a soft "Checked for pregnancy" tag; wording draft), the first day, and offline (still shows).
 5. **Rules:** no emoji; never shaming; a teen never sees weight-loss or calorie tips.
 
-### R. Morning pop-up and notifications · Decided (time setting pending)
+### R. Morning pop-up and notifications · Decided
 
 **Owner, 28 Nov 2026:** both a phone notification and a pop-up in the app, every morning at **8:00 in the person's own time zone**. Two kinds: **encouragement**, and a **nudge to check in and do today's workout** for the streak.
 
-1. **Reminders opt-in (sign-up, and Me › Reminders)** · Ayo explains in one line, then two switches: "Morning encouragement" and "Check-in and workout reminder", each with a preview of the real notification. A line "Every day at 8:00 am, your time". A main button "Turn on reminders" that leads to the phone's own permission prompt, and "Not now". **Pending (question 4):** whether people can change the time; design a time row that can be shown or hidden.
+1. **Reminders opt-in (sign-up, and Me › Reminders)** · Ayo explains in one line, then two switches: "Morning encouragement" and "Check-in and workout reminder", each with a preview of the real notification. A line "Every day at 8:00 am, your time". A main button "Turn on reminders" that leads to the phone's own permission prompt, and "Not now". The time is fixed at 8:00 (decided 28 Nov 2026): no time picker.
 2. **Notification previews (iPhone lock screen and Android)** · the app icon, "Workout App", and one line. Examples, marked "example":
    - Workout day: "Your 20 min session is ready. Check in first so it fits how you feel."
    - Rest day: "Rest day. A 1-minute check-in keeps your streak on track."
@@ -228,17 +228,20 @@ The app picks a new tip each day from a large tip library, matched to the person
 
 ### U. Run tracking with spoken guidance · Decided
 
+**Decided (28 Nov 2026):** it keeps tracking when the app is minimised or the screen is off, and pauses by itself when the person stops moving.
+
 Opens from the walk and jog sessions already in the plans (`brisk-walk`, and `walk-jog-intervals`: "1 min jog, 2 min walk" or "2 min jog, 1 min walk"). Tracks time, distance and pace, and speaks the intervals.
 
 1. **Before the run** · the session from the plan ("Walk and jog · 20 min · 1 min jog, 2 min walk"), a "Spoken guidance" switch, a short safety check (water, traffic, daylight; wording draft), "Start". A location permission screen before the first run: why, and "Your route stays on this phone".
-2. **During the run (forest)** · the current interval as a big word ("Jog") with a countdown ring, "Next: walk 2 min", total time, distance and pace, a small map (optional), pause, and "Something hurts" (danger style, as in the workout player). Big enough to read while moving.
+2. **During the run (forest)** · the current interval as a big word ("Jog") with a countdown ring, "Next: walk 2 min", total time, distance and pace, a small map (optional), pause, and "Something hurts" (danger style, as in the workout player). Big enough to read while moving. The run keeps going with the screen off.
 3. **Spoken lines (write as a list on the board):** "Jog for 1 minute", "Walk for 2 minutes", "Halfway", "Slow down so you can still talk", "Last interval", "Done. Walk slowly to cool down". Examples, marked "example".
 4. **Pause and end early** · reuse the workout player's pause sheet: resume, end early, something hurts.
 5. **Summary** · time, distance, intervals done, route map ("Only on this phone"), the existing "How did it feel?" rating, and the streak and points line.
 6. **States:**
    - weak GPS: "Distance may be off. Time still counts.";
    - location off: it still works as a timer with spoken cues;
-   - keep the app open (until a full phone build is made, tracking stops when the screen locks): show "Keep the app open during your run";
+   - **auto-paused:** the big word changes to "Paused" with "You stopped moving. We'll carry on when you do.", and a voice says "Paused"; then "Back on" when they move again;
+   - **screen off:** a lock-screen notification shows the run is being tracked (time, distance, current interval) with a pause button;
    - pregnancy: only talk-test cues, never "faster";
    - 65+ and Gentle: walking cues.
 7. **Rules:** never share routes; no "beat your record" pressure.
@@ -271,7 +274,7 @@ Paste the design rules once, then one area prompt at a time.
 
 **P: Points and streak points**
 
-> Design (1) Progress › Points: this week's points as a big number, "Week streak bonus: +6", rows for how you earn points (planned session 60 a week split over the planned days; +1 per session once the session streak is 3 or more; week streak bonus 5, plus 1 for every 4 weeks, no limit; check-in 1, up to 6 a week; rest-day walk 2, up to 3 a week; weekly review 3; lesson 2, up to 3 a week; quiz 3, up to 3 a week), a small step graph showing the bonus growing 5 → 6 → 7 with "you are here", and "What never earns points" (extra workouts, pushing through pain, opening the app, food scans, photos). (2) The forest "Workout complete" screen with "+20 workout · +1 streak bonus". (3) A forest "Full week done" moment with Ayo cheering, "Week streak: 4", "+6 streak bonus", "Keep it going: +7 from week 8", and a mint "See my points" button. Also states: a protected rest day ("Your streak and bonus are safe") and a streak that just ended ("A new streak starts today. Your best is 12 sessions.").
+> Design (1) Progress › Points: this week's points as a big number, "Week streak bonus: +6", rows for how you earn points (planned session 60 a week split over the planned days; +1 per session once the session streak is 3 or more; week streak bonus 5, plus 1 for every 4 weeks, no limit; check-in 1, up to 6 a week; rest-day walk 2, up to 3 a week; weekly review 3; lesson 2, up to 3 a week; quiz 3, up to 3 a week), a small step graph showing the bonus growing 5 → 6 → 7 with "you are here", and "What never earns points" (extra workouts, pushing through pain, opening the app, food scans, photos). (2) The forest "Workout complete" screen with "+20 workout · +1 streak bonus". (3) A forest "Full week done" moment with Ayo cheering, "Week streak: 4", "+6 streak bonus", "Keep it going: +7 from week 8", and a mint "See my points" button. (4) Leaderboard rows with nickname, initials, country, points and a small streak flame with the number. Also states: a protected rest day ("Your streak and bonus are safe") and a streak that just ended ("A new streak starts today. Your best is 12 sessions.").
 
 **Q: Daily tips**
 
@@ -291,12 +294,12 @@ Paste the design rules once, then one area prompt at a time.
 
 **U: Run tracking**
 
-> Design run tracking for a planned "Walk and jog · 20 min · 1 min jog, 2 min walk" session: (1) before the run: the session, a "Spoken guidance" switch, a short safety check, Start, and a location permission screen saying "Your route stays on this phone"; (2) during the run on forest: the current interval as a big word ("Jog") with a countdown ring, "Next: walk 2 min", total time, distance, pace, a small map, pause, and a red-outline "Something hurts" button; (3) a board listing the spoken lines ("Jog for 1 minute", "Walk for 2 minutes", "Halfway", "Slow down so you can still talk", "Last interval", "Done. Walk slowly to cool down"); (4) the summary: time, distance, intervals, route map "Only on this phone", "How did it feel?" and the streak and points line; (5) states: weak GPS ("Distance may be off. Time still counts."), location off (timer only), "Keep the app open during your run".
+> Design run tracking for a planned "Walk and jog · 20 min · 1 min jog, 2 min walk" session: (1) before the run: the session, a "Spoken guidance" switch, a short safety check, Start, and a location permission screen saying "Your route stays on this phone"; (2) during the run on forest: the current interval as a big word ("Jog") with a countdown ring, "Next: walk 2 min", total time, distance, pace, a small map, pause, and a red-outline "Something hurts" button; (3) a board listing the spoken lines ("Jog for 1 minute", "Walk for 2 minutes", "Halfway", "Slow down so you can still talk", "Last interval", "Done. Walk slowly to cool down"); (4) the summary: time, distance, intervals, route map "Only on this phone", "How did it feel?" and the streak and points line; (5) states: auto-paused ("Paused. You stopped moving. We'll carry on when you do."), the lock-screen notification while the screen is off (time, distance, interval, pause button), weak GPS ("Distance may be off. Time still counts."), location off (timer only).
 
 ## 8. Questions for the owner (from this brief)
 
 These are also in `New features plan (28 Nov 2026).md`, section 12:
 
 3. ~~Food scanner: barcodes, meal photos, or both?~~ Answered: barcodes first.
-4. Morning reminders: always 8:00 local time, or can people change the time?
-5. Leaderboard: show a streak flame next to each nickname?
+4. ~~Morning reminders: always 8:00 local time, or can people change the time?~~ Answered: fixed at 8:00.
+5. ~~Leaderboard: show a streak flame next to each nickname?~~ Answered: yes.
