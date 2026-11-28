@@ -335,6 +335,14 @@ It makes `.venv314` and installs packages if they're missing, starts the API on 
 
 VERIFIED on 27 Nov 2026: from a fresh copy, it made the environment, installed the packages, answered on both ports, sent the right CORS header, and Ctrl+C stopped both servers. `--lan` wasn't tried (no Wi-Fi on the test machine): NEEDS CONFIRMATION.
 
+**Running the app on a phone with Expo Go** (development only):
+1. **Phone and laptop on the same Wi-Fi network.** Turn mobile data (LTE/4G/5G) off on the phone, or at least make sure Wi-Fi is on and connected to the same network as the laptop. On mobile data the phone can't reach the laptop's `exp://192.168.…` address.
+2. **Sign in to the Expo CLI with the same Expo account as Expo Go.** If Expo Go on the phone is signed in, it refuses to open the project until the laptop is signed in to the same account. The message is: *"You're signed in to Expo Go as "<name>", but not signed in to Expo CLI. Run "npx expo login" on your computer…"* (owner's phone screenshot, 28 Nov 2026). Fix, once, on the laptop: `cd ~/Documents/workout-app/apps/web && npx expo login`, then sign in with the same account. `npx expo whoami` shows who is signed in.
+3. From the project folder: `./start-workout-app.sh --lan`. When the banner says the app is ready, in Expo Go tap **Enter URL manually** and type the `exp://…:8081` address it shows.
+4. If the phone still can't connect and the laptop uses `ufw`, run the two `sudo ufw allow …` lines from the banner (ports 8000 and 8081), then tap **Try again**.
+
+Steps 1 and 2 come from the owner's phone screen on 28 Nov 2026 (VERIFIED). A full run on a real phone hasn't been seen working yet: NEEDS CONFIRMATION.
+
 **Or start them separately,** each in its own terminal:
 - **API,** from the project folder (not from `apps/api`: `main.py` is loaded as `apps.api.main`):
   `.venv314/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000`
@@ -414,6 +422,8 @@ To set one for one command: `WORKOUT_APP_DRAFTS=1 .venv314/bin/python -m uvicorn
 | `npm` prints `EBADENGINE` for `expo` or `react-native` | Node.js is too old: install 22 LTS (22.13 or newer) or 24 LTS |
 | Sign-up ends with "Failed to fetch" | The API isn't running, or `EXPO_PUBLIC_API_URL` points somewhere else |
 | A phone can't reach the API | Use `./start-workout-app.sh --lan` on the same Wi-Fi, and check the firewall (6.1) |
+| Expo Go: "You're signed in to Expo Go as … but not signed in to Expo CLI" | On the laptop, in `apps/web`: `npx expo login` with the same Expo account as the phone, then restart the launcher (6.1, "Running the app on a phone") |
+| Expo Go can't load `exp://192.168.…` | The phone is on mobile data or another network: connect it to the same Wi-Fi as the laptop |
 | The app shows old code after a package change | Stop it, then `npx expo start -c` |
 | `ENOSPC: System limit for number of file watchers reached` | Linux limit for Metro's file watching: `echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf && sudo sysctl -p` |
 | The computer freezes during a build | Close browsers and other apps; the launcher already limits the build to 2 workers |
