@@ -12,6 +12,8 @@ config.resolver.unstable_enablePackageExports = true;
 //   (blank page, no error).
 // - `config.resolver.platforms = ['web', 'native']`: this dropped 'ios' and 'android', which would
 //   break phone builds. Expo's defaults already include 'web'.
-// The ReactDevToolsSettingsManager error on web is handled by patches/react-native+0.88.1.patch.
+// 27 Nov 2026: patches/react-native+0.88.1.patch and patch-package were removed. The patch was
+// hand-written and could not be applied, and react-native's setUpReactDevTools.js isn't in the web
+// bundle (react-native-web replaces it), so the app loaded in dev mode with no error without it.
 
 module.exports = config;
