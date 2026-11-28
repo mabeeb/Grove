@@ -81,8 +81,8 @@ Chats get long and you can lose track. These rules stop that.
 
 - **Project folder:** on Linux, in `~/Downloads` (stated by the owner, 27 Nov 2026). The exact folder inside it is NEEDS CONFIRMATION: `find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path. Until 27 Nov 2026 it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
 - **Git:** branch `dev`, pushed to a private GitHub repo. Commit after each working step. Bigger changes go on their own branch, then a pull request.
-- **The terminal:** bash on Linux. (On Windows PowerShell 5.1, `&&` is an error: use separate lines.)
-- **Python:** always the 3.14 environment `.venv314` in the project folder (`.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder; on Windows `.\.venv314\Scripts\python.exe`). Don't use Python 3.15: it's too new. Section 6.0 says how to make it.
+- **The terminal:** bash on Linux.
+- **Python:** always the 3.14 environment `.venv314` in the project folder (`.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder). Don't use Python 3.15: it's too new. Section 6.0 says how to make it.
 - **The app:** Expo SDK 58, React Native 0.88, React 19.3, TypeScript, running mainly on the **web** (`apps/web`). Navigation is **React Navigation** with a native stack (in `App.tsx`). Keep React Navigation: don't switch to Expo Router, even though `apps/web/AGENTS.md` mentions it.
 - **The laptop had 8 GB of memory** and froze before (on Windows; whether that's the same computer on Linux is NEEDS CONFIRMATION). Don't suggest heavy tools. Never run `uvicorn --reload` over the whole project folder.
 - **New packages:** only after the owner agrees, and always with `npx expo install <package>` from `apps/web`, never `npm install`. Already installed: `@react-navigation/bottom-tabs` (Task 1, 25 Nov) and `@react-native-community/netinfo`. Packages you'll probably need later, so ask first:
@@ -151,7 +151,7 @@ for rel, old, new in EDITS:
 A step passes only when all of these are true:
 
 1. **Type check:** `npx tsc --noEmit -p .` from `apps/web` shows no errors (0 on 27 Nov 2026).
-2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (175 tests on 28 Nov 2026).
+2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (174 tests on 28 Nov 2026).
 3. **Python tests,** if you touched the engine or the API: section 6.2.
 4. **The screen works in the browser:** the owner starts the app (section 6.1), opens the screen at phone size, and does what you list:
    - the steps to tap;
@@ -253,13 +253,13 @@ If a task needs one of these, ask the owner:
 - **The specs,** for reference; the owner pastes them if a task needs them:
   - `APP OVERVIEW (for new agents).md`, `Questionnaire.md`, `Plan engine.md`, `Backend and database.md`;
   - `Community (12 Nov 2026).md`, `Upgrades from Simple and Liftoff (23 Nov 2026).md`, `Workout styles (23 Nov 2026).md`;
-  - `Look and feel.md`, `Gemini UI brief (24 Nov 2026).md`.
+  - `Look and feel.md`.
 
 ---
 
 ## 6. Where things are, and how to run them
 
-**The owner moved to Linux on 27 Nov 2026** (stated by the owner), so the commands below are for Linux first, with the Windows ones in 6.6. Every Linux command was run on 27 Nov 2026 on a clean clone (Linux, Python 3.13, Node 22), and the results shown are the ones it gave: **VERIFIED** there. The owner's own Linux computer hasn't run them yet: NEEDS CONFIRMATION until they do. If a result stops matching, fix this section in the same commit as the change that broke it, and update `docs/BUILD_STATE.md`.
+**The owner moved to Linux on 27 Nov 2026** (stated by the owner), so the commands below are for Linux. Every Linux command was run on 27 Nov 2026 on a clean clone (Linux, Python 3.13, Node 22), and the results shown are the ones it gave: **VERIFIED** there. The owner's own Linux computer hasn't run them yet: NEEDS CONFIRMATION until they do. If a result stops matching, fix this section in the same commit as the change that broke it, and update `docs/BUILD_STATE.md`.
 
 Folder names have spaces, so keep the quotes. Commands start from the **project folder** (the folder the repository was cloned into) unless they say otherwise.
 
@@ -320,7 +320,7 @@ npm ci
 | `Design source/` | The old 194 design screens (`screens/*.dc.html`) and their scripts (`tools/`), and the UI 2.0 prototype (`ui-2.0-prototype/`: 14 HTML files and `HANDOFF.md`) |
 | `Coding tasks/` | The helper briefs, this guide, and `PROGRESS LOG.md` |
 | `docs/` | `AI_RULES.md` (the owner's standing rules), `BUILD_STATE.md` (status), `USER_PROFILE.md` |
-| Project root | `start-workout-app.sh` (Linux launcher), `Start-WorkoutApp.ps1` (Windows launcher), `CLAUDE.md` and `AGENTS.md` (they point every AI to `docs/AI_RULES.md`), the specs |
+| Project root | `start-workout-app.sh` (the launcher), `CLAUDE.md` and `AGENTS.md` (they point every AI to `docs/AI_RULES.md`), the specs |
 
 **Starting everything** (from the project folder):
 
@@ -361,10 +361,10 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 | From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 167 tests ... OK` |
 | From `Decision Model`: the same command | `Ran 89 tests ... OK` |
 | From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin` | `Ran 6 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
-| From `apps/web`: `npx vitest run` | `Test Files 15 passed (15)`, `Tests 175 passed (175)` |
+| From `apps/web`: `npx vitest run` | `Test Files 15 passed (15)`, `Tests 174 passed (174)` |
 | From `apps/web`: `npx tsc --noEmit -p .` | No output, 0 errors |
 
-The tests write nothing to the repository. **After changing `Decision Model/daily_adjustments.py` or `weekly_progression.py`,** run `.venv314/bin/python "Decision Model/make_parity_cases.py"`: it rewrites the shared cases in `Decision Model/parity/`, and `test_parity_cases.py` fails until you do. Then the app's `parity.test.ts` shows whether the phone's offline copy needs the same change. One app test checks the Windows launcher's helpers; it only runs on Windows and passes without doing anything on Linux.
+The tests write nothing to the repository. **After changing `Decision Model/daily_adjustments.py` or `weekly_progression.py`,** run `.venv314/bin/python "Decision Model/make_parity_cases.py"`: it rewrites the shared cases in `Decision Model/parity/`, and `test_parity_cases.py` fails until you do. Then the app's `parity.test.ts` shows whether the phone's offline copy needs the same change.
 
 ### 6.3 Check scripts and reports
 
@@ -402,21 +402,7 @@ To set one for one command: `WORKOUT_APP_DRAFTS=1 .venv314/bin/python -m uvicorn
 
 `"Design source/tools/refresh_download.sh"` (Linux and macOS) makes the offline copy of the 194 screens: it runs `export.py`, screenshots every screen with headless Chrome or Chromium, prints a PDF, and writes `Workout App UI UX (<date>).zip` (open its `index.html`) and `Workout App UI UX (<date>).pdf` to the project folder. Git ignores both. VERIFIED on 27 Nov 2026: 194 of 194 screenshots, a 24 MB zip and a 12 MB PDF, in about a minute. It needs `python3`, `zip`, and `google-chrome`, `chromium` or `chromium-browser` (or `CHROME=/path/to/chrome`).
 
-### 6.6 On Windows
-
-The Windows versions still work the same way (they're how the project ran until 27 Nov 2026), but nobody has re-run them since the move to Linux:
-
-| Linux | Windows (PowerShell) |
-| --- | --- |
-| `./start-workout-app.sh` (`--reload`, `--lan`) | `.\Start-WorkoutApp.ps1` (`-Reload`, `-Lan`, `-Lan -EnsureFirewall`) |
-| `python3.14 -m venv .venv314` | `py -3.14 -m venv .venv314` |
-| `.venv314/bin/python` | `.\.venv314\Scripts\python.exe` |
-| `../.venv314/bin/python` (from a subfolder) | `..\.venv314\Scripts\python.exe` |
-| `"Design source/tools/refresh_download.sh"` | No Windows version (the old `refresh_download.ps1` used temporary folders that no longer exist and was removed on 28 Nov 2026) |
-
-On Windows PowerShell 5.1, `&&` is an error: run commands one line at a time.
-
-### 6.7 When something goes wrong
+### 6.6 When something goes wrong
 
 | What you see | What to do |
 | --- | --- |
@@ -484,7 +470,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 - `todaySession.ts` (`/v1/today`, `/v1/today/swap-options`), `workoutPlayer.ts` (the guided player, `/v1/progression/move-feedback`);
 - `offlineQueue.ts` (check-in and workout sync);
 - `focusWorkouts.ts`, `storage.ts`, `UserContext.tsx`, `fonts.ts`.
-- Tests: 15 files in `utils/__tests__/` (175 tests), including `parity.test.ts` (the offline copies against `Decision Model/parity/`) and `apiFirst.test.ts`.
+- Tests: 15 files in `utils/__tests__/` (174 tests), including `parity.test.ts` (the offline copies against `Decision Model/parity/`) and `apiFirst.test.ts`.
 
 ### 7.4 The API (`apps/api/main.py`)
 

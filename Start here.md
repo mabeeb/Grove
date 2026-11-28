@@ -19,11 +19,9 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
 | # | File | What it is |
 | --- | --- | --- |
 | 0 | `Decisions and pre-build (11 Nov 2026)/` | **Read first.** The 11 Nov product decisions and open flows, the Gentle dose rules for your trainer, the backend pre-build review, and the v12 follow-up with its screen-to-backend table |
-| 1 | `Full chat - workout app.md` | The original planning chat, start to finish |
 | 2 | `Spec doc - Daily Check-in and Adjustment Spec.pdf` | Your spec doc's check-in tab, updated 8 Nov 2026 (a `.txt` copy sits next to it) |
 | 3 | `Design decisions (7 Nov 2026).md` | Every decision made here, numbered. The 8 Nov clarifications at the top override older wording |
 | 4 | `Age and ability rules (spec addition).md` | Age, ability, and 65+ rules |
-| 5 | `Audit (7 Nov 2026).md` | What testing found, and the 12 rules you accepted |
 | 6 | `Questionnaire.md` | Every onboarding question, with its saved key and effect |
 | 7 | `Plan engine.md` | How plans are built and change: the main file to code from |
 | 8 | `Flowcharts.md` | How people move through the app (12 charts, including accounts, privacy, points and admin) |

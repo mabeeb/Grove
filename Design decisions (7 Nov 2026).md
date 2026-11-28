@@ -210,7 +210,7 @@ Legal review remains required for the product's age, date-of-birth, health-data,
 
 ## 11. Rules accepted from the audit (7 Nov 2026)
 
-All 12 recommendations in `Audit (7 Nov 2026).md` were accepted.
+All 12 recommendations from the 7 Nov audit were accepted. They're the table below (the audit itself is in the Git history).
 
 | # | Situation | Rule | Where it goes |
 | --- | --- | --- | --- |

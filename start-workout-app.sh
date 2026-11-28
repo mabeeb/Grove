@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the Workout App API (port 8000) and the Expo web app (port 8081) on Linux or macOS,
-# then opens the browser. The Linux twin of Start-WorkoutApp.ps1 (Windows), added 27 Nov 2026.
+# then opens the browser.
 #
 #   ./start-workout-app.sh            loopback only (127.0.0.1:8000 and localhost:8081)
 #   ./start-workout-app.sh --reload   restart the API when a .py file in apps/api, Plan templates

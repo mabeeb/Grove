@@ -6,7 +6,7 @@ A home-first workout app for Nigeria, for phone and laptop. It builds a safe wee
 
 **Status (28 Nov 2026, branch `dev`; every part, with evidence: `docs/BUILD_STATE.md`):**
 - The Expo app has four tabs (Today, Progress, Library, Me), guided sign-up, the check-in, a guided workout player and the Progress screen. The FastAPI server runs the Python plan engine (the only plan engine) and serves the 74-exercise library; the check-in and move ratings use the server first and the phone's copy of the rules only offline. It's still a development prototype, not a production service.
-- **Checks re-run on 28 Nov 2026** (Linux): 167 plan-template tests, 89 decision-model tests, 6 API tests and 175 app tests pass, and the TypeScript check has 0 errors. The 400-person synthetic model test built 360 plans, with 0 crashes, unsafe exercises, time overruns or coverage gaps.
+- **Checks re-run on 28 Nov 2026** (Linux): 167 plan-template tests, 89 decision-model tests, 6 API tests and 174 app tests pass, and the TypeScript check has 0 errors. The 400-person synthetic model test built 360 plans, with 0 crashes, unsafe exercises, time overruns or coverage gaps.
 - The owner reports trainer review of exercises and training rules (21 Nov) and qualified-doctor review of the listed clinical rules (17 Nov). Signed records weren't supplied; these reports aren't independent verification or proof of real-world safety or effectiveness. Legal review and production readiness remain open. See `Plan engine.md`.
 
 **The full build guide** (first-time setup, running, tests, check scripts, settings, troubleshooting): `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
@@ -27,8 +27,6 @@ The launcher makes the Python environment (`.venv314`, with `python3.14`) and in
 - The web app builds with 2 workers to keep memory down, and the launcher warns if less than 1.5 GB of memory is free.
 
 The launcher starts the API with the release approval gate on, so approved focus workouts are available without a "Draft" label. To test unreviewed content locally, start the API yourself with `WORKOUT_APP_DRAFTS=1 .venv314/bin/python -m uvicorn apps.api.main:app --port 8000` from the project folder. See `Plan engine.md`, section 6.
-
-**On Windows,** `.\Start-WorkoutApp.ps1` does the same in PowerShell (`-Reload`, `-Lan`, and `-Lan -EnsureFirewall` for the firewall rule). The project ran on Windows until 27 Nov 2026.
 
 ## If you're an AI helping with this project
 
