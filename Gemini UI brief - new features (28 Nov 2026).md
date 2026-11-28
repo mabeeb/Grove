@@ -207,9 +207,9 @@ The app picks a new tip each day from a large tip library, matched to the person
 8. **States:** no photos yet; one photo (compare not yet possible); locked behind Face ID or the phone's passcode (proposal, pending a technical check); camera permission off.
 9. **Rules:** no comments on the body from Ayo or the app ("You look slimmer" is never allowed); no "before and after" labels; no share button anywhere on these screens; grey placeholder figures in mock-ups.
 
-### T. Food scanner (+ laptop) · Decided (scan type pending)
+### T. Food scanner (+ laptop) · Decided: barcodes first
 
-**Owner, 28 Nov 2026:** add a food scanner so the app teaches people about their diet and helps their discipline. A chef will review the food content. **Pending (question 3):** barcode scanning, photos of meals, or both. Design both flows; mark the meal photo flow "pending".
+**Owner, 28 Nov 2026:** add a food scanner so the app teaches people about their diet and helps their discipline. A chef will review the food content. **Decided (28 Nov 2026): barcodes first.** Design the barcode flow fully. The meal photo flow is for later: design it only if there's time, and mark it "later".
 
 - **Barcode:** scan the barcode on a packet (noodles, a drink, biscuits) and the app looks up what's in it from a food database.
 - **Meal photo:** take a photo of a plate (for example jollof rice and chicken) and the app guesses the food and the portion. Less exact, so it shows ranges.
@@ -219,7 +219,7 @@ The app picks a new tip each day from a large tip library, matched to the person
 3. **Barcode scanner** · a camera view with a wide frame, "Point at the barcode", a torch button and "Type the number instead".
 4. **Result (barcode)** · product name and picture placeholder; per serving: calories, protein, sugar, fat, salt, as simple bars or numbers; a serving size you can change; one plain-words guide chip, for example "A good fit for your goal", "Fine now and then" or "High in sugar", with one line on why; "Learn more" to a food lesson; the data source in small text. Example values only.
 5. **Not found** · "We couldn't find this one" with "Try again" and "Type the number".
-6. **Meal photo flow (pending)** · take a photo; result with the dish name it guessed ("Jollof rice with chicken", example), "Is this right?" to change it, a portion picker (small, medium, large), and ranges ("about 450 to 600 calories"), with a note that photo results are a rough guide.
+6. **Meal photo flow (later)** · take a photo; result with the dish name it guessed ("Jollof rice with chicken", example), "Is this right?" to change it, a portion picker (small, medium, large), and ranges ("about 450 to 600 calories"), with a note that photo results are a rough guide.
 7. **States and groups:**
    - **teens:** the same facts, no guide chip and no "too much" words;
    - **pregnancy and breastfeeding:** no limits; a note "Ask your doctor or midwife about food in pregnancy";
@@ -287,7 +287,7 @@ Paste the design rules once, then one area prompt at a time.
 
 **T: Food scanner**
 
-> Design a food scanner in Library › Food: (1) Food home with a big "Scan food" button, recent scans, food lessons and "Your food guide"; (2) a barcode camera view with a frame, torch and "Type the number instead"; (3) the result for a packaged food: name, per serving calories, protein, sugar, fat and salt, a serving size control, one plain-words chip ("A good fit for your goal", "Fine now and then" or "High in sugar") with one line on why, "Learn more"; (4) not found; (5) a meal photo flow, marked pending: photo, guessed dish ("Jollof rice with chicken"), "Is this right?", small / medium / large portion, and ranges ("about 450 to 600 calories") with a rough-guide note. Also a teen version with no chip and a pregnancy note "Ask your doctor or midwife about food in pregnancy". No "bad food", no red warnings, no points. Values are example.
+> Design a food scanner in Library › Food: (1) Food home with a big "Scan food" button, recent scans, food lessons and "Your food guide"; (2) a barcode camera view with a frame, torch and "Type the number instead"; (3) the result for a packaged food: name, per serving calories, protein, sugar, fat and salt, a serving size control, one plain-words chip ("A good fit for your goal", "Fine now and then" or "High in sugar") with one line on why, "Learn more"; (4) not found; (5) optionally, a meal photo flow marked "later": photo, guessed dish ("Jollof rice with chicken"), "Is this right?", small / medium / large portion, and ranges ("about 450 to 600 calories") with a rough-guide note. Also a teen version with no chip and a pregnancy note "Ask your doctor or midwife about food in pregnancy". No "bad food", no red warnings, no points. Values are example.
 
 **U: Run tracking**
 
@@ -297,6 +297,6 @@ Paste the design rules once, then one area prompt at a time.
 
 These are also in `New features plan (28 Nov 2026).md`, section 12:
 
-3. Food scanner: barcodes, meal photos, or both?
+3. ~~Food scanner: barcodes, meal photos, or both?~~ Answered: barcodes first.
 4. Morning reminders: always 8:00 local time, or can people change the time?
 5. Leaderboard: show a streak flame next to each nickname?
