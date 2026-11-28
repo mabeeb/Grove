@@ -330,7 +330,7 @@ npm ci
 
 It makes `.venv314` and installs packages if they're missing, starts the API on `127.0.0.1:8000` and the app on `localhost:8081` (with 2 build workers, and a warning if less than 1.5 GB of memory is free), and opens the browser. Both run in that terminal; their output goes to `logs/api.log` and `logs/web.log` (ignored by Git). **Ctrl+C stops both.** If one is already running, it's reused. Options:
 - `--reload`: restart the API when a `.py` file in `apps/api`, `Plan templates` or `Exercise library` is saved;
-- `--lan`: development-only access from a phone on the same Wi-Fi. It prints the addresses to use, and sets `EXPO_PUBLIC_API_URL` and `ALLOWED_ORIGINS` for them. If you use the `ufw` firewall, it prints the command to allow port 8000 from your home network;
+- `--lan`: development-only access from a phone on the same Wi-Fi. It prints the addresses to use, and sets `EXPO_PUBLIC_API_URL` and `ALLOWED_ORIGINS` for them. If you use the `ufw` firewall, it prints the commands to allow ports 8000 (API) and 8081 (Metro, which Expo Go loads the app from) from your home network. Without `--lan`, a phone can't reach either server;
 - `WORKOUT_APP_PYTHON=python3.13 ./start-workout-app.sh`: make `.venv314` with another Python if 3.14 isn't installed.
 
 VERIFIED on 27 Nov 2026: from a fresh copy, it made the environment, installed the packages, answered on both ports, sent the right CORS header, and Ctrl+C stopped both servers. `--lan` wasn't tried (no Wi-Fi on the test machine): NEEDS CONFIRMATION.
