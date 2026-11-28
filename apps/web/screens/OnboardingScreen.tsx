@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
 import { Button, Chip, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
 import { Avatar, AvatarLook, DEFAULT_LOOK, HAIR_STYLES, SKIN_TONES } from '../components/Avatar';
@@ -151,14 +151,18 @@ export default function OnboardingScreen({ navigation }: any) {
               backgroundColor: t.surface, color: t.text, fontFamily: 'inherit', boxSizing: 'border-box' }}
           />
         ) : (
-          <View style={styles.dateRow}>
-            <TextInput style={[styles.input, { flex: 1, borderColor: t.lineStrong, color: t.text }]} value={day} onChangeText={setDay}
-              keyboardType="numeric" maxLength={2} placeholder="DD" accessibilityLabel="Day" />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 2 }}>
+          // On a phone the day, month and year don't fit in one row, so: day and year side by side,
+          // and all 12 months as chips that wrap underneath.
+          <View style={{ gap: 12 }}>
+            <View style={styles.dateRow}>
+              <TextInput style={[styles.input, { flex: 1, borderColor: t.lineStrong, color: t.text }]} value={day} onChangeText={setDay}
+                keyboardType="numeric" maxLength={2} placeholder="DD" accessibilityLabel="Day" />
+              <TextInput style={[styles.input, { flex: 1.4, borderColor: t.lineStrong, color: t.text }]} value={year} onChangeText={setYear}
+                keyboardType="numeric" maxLength={4} placeholder="YYYY" accessibilityLabel="Year" />
+            </View>
+            <View style={styles.monthWrap} accessibilityLabel="Month">
               {MONTHS.map((m) => <Chip key={m.val} label={m.label} selected={month === m.val} onPress={() => setMonth(m.val)} />)}
-            </ScrollView>
-            <TextInput style={[styles.input, { flex: 1.4, borderColor: t.lineStrong, color: t.text }]} value={year} onChangeText={setYear}
-              keyboardType="numeric" maxLength={4} placeholder="YYYY" accessibilityLabel="Year" />
+            </View>
           </View>
         )}
         {error ? <Text style={[type.bodySmall, { color: t.danger, fontWeight: '600' }]}>{error}</Text> : null}
@@ -186,4 +190,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 3 },
   dateRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  monthWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
