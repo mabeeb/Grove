@@ -152,7 +152,7 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 
 - **What that needs (honest view):** tracking with the screen off needs **background location** on the phone. On an iPhone that means the app must be built with its own settings for it. From general knowledge (NEEDS CONFIRMATION for Expo SDK 58): **Expo Go can't do background location on iPhone**, so run tracking needs a **development build** (EAS Build, which works from Linux), and installing that on the owner's iPhone needs the **paid Apple Developer Program** (about US$99 a year, NEEDS CONFIRMATION). So the Apple account is needed **before V1's run tracking**, not only for the V2 coach (question 1 in section 12).
 - **Noticing a stop (auto-pause):** when the GPS speed stays below walking pace for about 10 seconds, the timer pauses and a voice says "Paused". It restarts when they move again ("Back on"). The phone's motion sensor can help tell standing still from slow walking. The exact numbers (speed and seconds) need testing on real runs: NEEDS CONFIRMATION. Interval timing (jog 1 minute, walk 2 minutes) also pauses, so the plan's intervals stay right.
-- **No Apple Developer account for now (28 Nov 2026, stated by user):** the owner can't pay for it yet. There is no way around it on an iPhone: background location only works in an app built and signed with that permission, and Expo Go is Expo's own app without it. **Proposed V1 plan, waiting for the owner's OK (question 1 in section 12):**
+- **No Apple Developer account for now (28 Nov 2026, stated by user):** the owner can't pay for it yet. There is no way around it on an iPhone: background location only works in an app built and signed with that permission, and Expo Go is Expo's own app without it. **Decided V1 plan (28 Nov 2026, stated by user, decision card: "iPhone, screen kept awake"):**
   - **V1 on iPhone (Expo Go):** run tracking with the app open and the screen kept awake during the run (for example with `expo-keep-awake`; NEEDS CONFIRMATION it works in Expo Go on SDK 58), with spoken cues and **auto-pause** (both work with the app open).
   - **Screen-off tracking:** added when the Apple account is bought.
   - **Another route:** custom builds for **Android** can be made and installed without paying (EAS Build; publishing on Google Play has its own one-time fee, NEEDS CONFIRMATION), so screen-off tracking could be tested on an Android phone first.
@@ -305,16 +305,16 @@ The owner said yes to keeping build guide Tasks 5 and 6 first (28 Nov 2026). All
 | Phase B | **Progress photos** (adults, on the phone) | Medium, works in Expo Go |
 | Phase C | **Food scanner with barcodes** (owner, 28 Nov 2026) **and food lessons** | Needs the chef's review and the food guide first |
 | Phase D | **Backend foundation and accounts**, then the **leaderboard** with the new points | The leaderboard can't exist without them |
-| Phase E | **Run tracking** for the existing walk and jog sessions, pausing when the person stops. Proposed: with the app open and the screen awake in V1; screen-off once the Apple account exists (or on Android first) | V1 (owner, 28 Nov 2026). No Apple account yet (owner, 28 Nov 2026) |
+| Phase E | **Run tracking** for the existing walk and jog sessions, pausing when the person stops. With the app open and the screen awake in V1 (owner, 28 Nov 2026); screen-off once the Apple account exists | V1 (owner, 28 Nov 2026). No Apple account yet (owner, 28 Nov 2026) |
 | V2 | **AI coach**: web test of rep counting, development build, coach v1 with the tiredness hint, then "follow me" once the animations exist. **Heart rate from Apple Watch**, if wanted. **Meal photo scanning** (barcodes come first, owner 28 Nov 2026) | Decided V2 by the owner (coach), 28 Nov 2026 |
 | DRAFT, to be decided | **Heart rate from the camera** (V2 at the earliest, tested against a watch or strap first) | Owner asked to keep it as a draft, 28 Nov 2026. Unreliable today (section 3.3) |
 | Not planned | "Very small movement" tracking | Unreliable (section 3.2) |
 
 The engine brief's Task 5 (variety) and Task 6 (reviewer notes and tips) are still the owner's call to schedule (VERIFIED, `BUILD_STATE.md`).
 
-## 12. Questions for the owner (fifth batch, 28 Nov 2026)
+## 12. Questions for the owner
 
-1. **Run tracking in V1 without the Apple account:** OK to build it with the app open and the screen kept awake (auto-pause included), and add screen-off tracking when you get the account? Or should it be built for Android first, where custom builds are free?
+None open on 28 Nov 2026. The last one (run tracking without the Apple account) was answered: iPhone with the screen kept awake.
 
 ## 13. Sources in this project
 
