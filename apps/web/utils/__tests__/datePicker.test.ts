@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysInMonth, fromIso, keepDay, toIso, yearOptions } from '../datePicker';
+import { daysInMonth, fromIso, toIso, yearOptions } from '../datePicker';
 
 describe('datePicker helpers', () => {
   it('counts days per month, with leap years', () => {
@@ -32,12 +32,45 @@ describe('datePicker helpers', () => {
     expect(yearOptions(2026, 2027, false)).toEqual([2026, 2027]);
     expect(yearOptions(1920, 2026)).toHaveLength(107);
   });
+});
 
-  it('clears a day that no longer exists after a month or year change', () => {
-    expect(keepDay(31, 2, 2001)).toBeNull();
-    expect(keepDay(29, 2, 2001)).toBeNull();
-    expect(keepDay(29, 2, 2000)).toBe(29);
-    expect(keepDay(15, 2, 2001)).toBe(15);
-    expect(keepDay(null, 2, 2001)).toBeNull();
+import { filterOptions, parseDay, parseMonth, parseYear } from '../datePicker';
+
+describe('typing into the date boxes', () => {
+  it('reads a day', () => {
+    expect(parseDay('7')).toBe(7);
+    expect(parseDay('07')).toBe(7);
+    expect(parseDay(' 31 ')).toBe(31);
+    expect(parseDay('0')).toBeNull();
+    expect(parseDay('32')).toBeNull();
+    expect(parseDay('x')).toBeNull();
+  });
+
+  it('reads a month as a number or a name', () => {
+    expect(parseMonth('2')).toBe(2);
+    expect(parseMonth('02')).toBe(2);
+    expect(parseMonth('feb')).toBe(2);
+    expect(parseMonth('February')).toBe(2);
+    expect(parseMonth('Ju')).toBeNull(); // June or July
+    expect(parseMonth('Jul')).toBe(7);
+    expect(parseMonth('13')).toBeNull();
+    expect(parseMonth('')).toBeNull();
+  });
+
+  it('reads a year only inside the range', () => {
+    expect(parseYear('1995', 1920, 2026)).toBe(1995);
+    expect(parseYear('199', 1920, 2026)).toBeNull();
+    expect(parseYear('1900', 1920, 2026)).toBeNull();
+    expect(parseYear('2030', 1920, 2026)).toBeNull();
+  });
+
+  it('filters the dropdown by what was typed', () => {
+    const years = [{ label: '1995' }, { label: '1996' }, { label: '2001' }];
+    expect(filterOptions(years, '199').map((o) => o.label)).toEqual(['1995', '1996']);
+    expect(filterOptions(years, '').length).toBe(3);
+    expect(filterOptions(years, '18').length).toBe(3); // no match: show everything
+    const months = [{ label: 'Jan', search: ['January', '1', '01'] }, { label: 'Feb', search: ['February', '2', '02'] }];
+    expect(filterOptions(months, 'febr').map((o) => o.label)).toEqual(['Feb']);
+    expect(filterOptions(months, '02').map((o) => o.label)).toEqual(['Feb']);
   });
 });
