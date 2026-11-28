@@ -2,7 +2,7 @@
 
 **The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
 
-- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/project-folder` (PR into `dev`), after PR #7 was merged into `dev`.
+- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/new-features-plan` (PR into `dev`): added the new features plan as planned work.
 - **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
 - **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
 
@@ -41,6 +41,7 @@
 | Accounts, database, leaderboard, community, admin site | NOT STARTED | `Backend and database.md`, `Community (12 Nov 2026).md` | Build guide 10, "Later tasks (blocked)". **When accounts are built:** plans already work with or without sign-in (`get_optional_user`, `apps/api/main.py`), but a token that is sent must be valid, so an expired token makes `/v1/plan/pick` fail. The app must refresh the token or retry without it (VERIFIED by reading the code, 28 Nov 2026) |
 | Engine tasks from the 17 Nov brief | NOT STARTED | `Coding tasks/02 Handoff brief for an AI helper (17 Nov 2026).md`, Part E | VERIFIED 28 Nov 2026: Task 5, variety without randomness (no `Plan templates/equivalents.json`, no `variant_seed` in `plan_picker.py`); Task 6, split reviewer notes from user tips (`exercises.json` cautions still include a reviewer note, "Fills the ... slot"); Task 7, the backend foundation. Tasks 1 to 4 of that brief are done (report tools, goal effect report, focus options, goal variants). Not in the build guide's task list: when to do them is the owner's call |
 | 1-day plans | NOT STARTED (waiting) | `Plan templates/1-day plans (proposal, 12 Nov 2026).md` | Waiting for trainer approval |
+| New features (owner's ideas, 28 Nov 2026): camera coach, run tracking, streak points, food scanner, progress photos, daily tips | NOT STARTED (planned only) | `New features plan (28 Nov 2026).md` | VERIFIED: nothing built; the plan only. Suggested after build guide Tasks 5 and 6. Three clash with earlier decisions (streak points, food scanner, body photos) and wait for the owner's answers in section 10 of the plan |
 
 ## Stopped at
 
@@ -76,4 +77,5 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 
 1. **Owner:** on the Linux computer, run `./start-workout-app.sh` and the tests in build guide section 6.2, and try Tasks 3 and 4 in the browser. Say if anything differs from this file.
 2. **Owner:** confirm the "end early" rule in `utils/workoutPlayer.ts` (Option A, kept as it is), and that the extra workout option should also show after a full session, not only after ending early.
-3. **Start Task 5, the weekly loop** (build guide section 10), after asking the owner its open question: when the weekly review opens (build guide 4.4, question 2).
+3. **Owner:** answer the questions in `New features plan (28 Nov 2026).md`, section 10 (priorities, and the three clashes with earlier decisions).
+4. **Start Task 5, the weekly loop** (build guide section 10), after asking the owner its open question: when the weekly review opens (build guide 4.4, question 2).
