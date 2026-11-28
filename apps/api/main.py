@@ -264,6 +264,14 @@ class CheckInRequest(BaseModel):
     checkin: Dict[str, Any]
 
 
+class CheckInEvaluateRequest(BaseModel):
+    checkin: Dict[str, Any]
+    # Today's session as the app shows it (after "Make today work" changes): [{"id", "dose"}].
+    plan_items: list[Dict[str, Any]]
+    returning_areas: list[str] | None = None
+    goal_areas: list[str] | None = None
+
+
 class TeenConsent(BaseModel):
     given: bool
     guardian_name: str | None = None
@@ -544,48 +552,26 @@ async def register_user(payload: RegisterRequest, request: Request):
 
 @app.post("/v1/checkin/evaluate")
 @limiter.limit("30/minute")
-def evaluate_checkin(payload: CheckInRequest, request: Request, user: dict = Depends(get_optional_user)):
-    """Evaluates a daily check-in using the tested daily_adjustments module.
-    
-    Returns the adjustment result with actions for each planned exercise item.
-    The client should queue this locally and sync when online.
-    """
-    # Verify the plan exists
-    if payload.plan_id not in PLANS_BY_ID:
-        raise HTTPException(status_code=404, detail="Plan not found")
-    
-    plan = PLANS_BY_ID[payload.plan_id]
-    
-    # Build plan items from the plan
-    plan_items = []
-    for day in plan["days"]:
-        for item in day["items"]:
-            plan_items.append({"id": item["id"], "dose": item["dose"]})
-    
-    # Evaluate using the daily_adjustments module
-    try:
-        result = da.evaluate(
-            checkin=payload.checkin,
-            plan_items=plan_items,
-            library=LIB_BY_ID,
-            returning_areas=payload.checkin.get("returning_areas", []),
-            goal_areas=payload.checkin.get("goal_areas", []),
-            require_approved=True,
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Check-in evaluation failed: {str(e)}")
-    
+def evaluate_checkin(payload: CheckInEvaluateRequest, request: Request, user: dict = Depends(get_optional_user)):
+    """Today's check-in, with the tested daily_adjustments module, on today's session items.
+
+    The app calls this first and uses its offline copy (apps/web/utils/dailyAdjustments.ts)
+    only when the server can't be reached (owner decision, 28 Nov 2026)."""
+    result = da.evaluate(
+        payload.checkin,
+        payload.plan_items,
+        LIB_BY_ID,
+        returning_areas=payload.returning_areas or [],
+        goal_areas=payload.goal_areas or [],
+        require_approved=True,
+    )
     _audit_log(
         "checkin_evaluated",
         user.get("sub", "unknown"),
-        {
-            "plan_id": payload.plan_id,
-            "status": result.get("status"),
-            "actions_count": len(result.get("actions", [])),
-        },
+        # No health answers (body, energy, pain areas) in logs (21 Nov 2026).
+        {"status": result.get("status"), "actions_count": len(result.get("actions", []))},
         request,
     )
-    
     return _to_json_safe(result)
 
 

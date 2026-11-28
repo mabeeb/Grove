@@ -2,7 +2,7 @@
 
 > **Every AI: read `docs/AI_RULES.md` first** (the owner's standing rules; they win over this file), then `docs/BUILD_STATE.md` (the single source of truth for status) and `docs/USER_PROFILE.md`.
 
-Updated 21 Nov 2026; current code/status is `dev` at `ac5188f`. Read this first, then `AI_HANDOFF.txt` (a one-page summary) and `Start here.md` (the file map and open questions). Where this file and an older document disagree, the newest dated decision wins. The decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`.
+Updated 28 Nov 2026. The status of every part, with evidence, is in `docs/BUILD_STATE.md`; this file describes the product and the code layout. Read this, then `Start here.md` (the file map and open questions). Where this file and an older document disagree, the newest dated decision wins. The decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`.
 
 **Links:**
 - **Repository** (private): https://github.com/mabeeb/workout-app
@@ -22,25 +22,25 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
   - **It treats a skipped or declined safety answer as unknown, never as "No".**
   - Sessions may run up to 5 minutes over the chosen time to preserve exercises; the app tells the person the estimated duration.
 - **Version 1 is free,** with no payments. AI-made plans wait for version 2; V1 is rule-based.
-- **Status:** as of 27 Nov 2026, branch `dev` is at commit `147db3b` (25 Nov, pushed to GitHub). For the current status of each part, with evidence, see `docs/BUILD_STATE.md`; this file's history below stops at 21 Nov. The Python plan engine and FastAPI API run locally; the Expo app has a working UI and local storage, and the test suites pass. This remains a development prototype, not a production service. The owner reports trainer review on 21 Nov and qualified-doctor review on 17 Nov for the scoped exercise/training and clinical rules; reviewer names and signed records were not supplied. Legal approval, full app integration, and real-world validation remain open.
+- **Status:** the current status of each part, with evidence, is in `docs/BUILD_STATE.md`. The Python plan engine and FastAPI API run locally; the Expo app has a working UI and local storage, and the test suites pass. This remains a development prototype, not a production service. The owner reports trainer review on 21 Nov and qualified-doctor review on 17 Nov for the scoped exercise/training and clinical rules; reviewer names and signed records were not supplied. Legal approval, full app integration, and real-world validation remain open.
 
 ### Current implementation snapshot
 
-- **Working locally:** API-backed weekly plan generation; release-mode serving of the approved exercise bundle and reviewed focus workouts; Python plan and decision-model tests; the Expo app UI; and local storage/offline queue infrastructure.
+- **Working locally:** plans from the API (the Python plan picker); today's changes ("Make today work"); the check-in and move ratings, which ask the API first and use the phone's copy of the rules only offline; the guided workout player; the Progress screen; release-mode serving of the approved exercise bundle and reviewed focus workouts.
 - **Reviewed content reported by the owner:** 74 approved exercise records, 24 weekly templates for 2–5 days, and focus workouts for Core, Glutes, Legs, Arms, and Upper body. Approval metadata records the reported reviews; it is not independent verification or proof of clinical effectiveness.
-- **Not yet end-to-end:** the app's offline check-in evaluation and safe replacement flow; TypeScript/Python rule parity; a network setup that lets a phone reach the API; production accounts/database and server-backed sync; and several specified product areas such as points, leaderboard, community moderation, and trainer tools.
-- **Do not treat every feature below as shipped.** Sections 3 and 4 describe the V1 product rules and architecture; section 5 separates implemented work from open integration and release gates.
+- **Not built yet:** the weekly review and coming back after a break (API routes exist, no screens), production accounts and a database, points, leaderboard, community, lessons and the admin site. See `docs/BUILD_STATE.md`.
+- **Do not treat every feature below as shipped.** Section 3 describes the V1 product rules.
 
 ## 2. How the owner works, and the rules for any AI helper
 
 - **The owner builds by step-by-step "vibe coding":** an AI gives the code one small step at a time (the file path, the complete file or block, and how to test it), and the owner pastes it into **VS Code**, runs it and commits. Claude reviews the work against the specs and tests.
 - Work in the **one folder** above. Commit after each working step. Bigger changes go on a branch and pull request.
 - **Never change files the step doesn't need.** Never invent exercises or doses, and never loosen a safety rule.
-- **Run the tests before every commit** (using `.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder; on Windows `.venv314\Scripts\python.exe`). Results re-run on 27 Nov 2026:
+- **Run the tests before every commit** (using `.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder; on Windows `.venv314\Scripts\python.exe`). Results re-run on 28 Nov 2026:
   - `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` (167 tests);
-  - the same in `Decision Model` (88 tests);
-  - `.venv314/bin/python -m unittest apps.api.test_cors` from the project folder (3 tests);
-  - in `apps/web`: `npx vitest run` (231 tests) and `npx tsc --noEmit -p .` (0 errors).
+  - the same in `Decision Model` (89 tests);
+  - `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin` from the project folder (6 tests);
+  - in `apps/web`: `npx vitest run` (175 tests) and `npx tsc --noEmit -p .` (0 errors).
   - All the commands, with setup and troubleshooting: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
 - **Python:** use **3.14** for the virtual environment, `.venv314` in the project folder (`python3.14 -m venv .venv314` on Linux, `py -3.14 -m venv .venv314` on Windows; 3.13 also works). Don't use Python 3.15: it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
 - **Never put real users' health data** in the repo or in prompts.
@@ -159,9 +159,9 @@ The spec is `Community (12 Nov 2026).md`.
 
 ## 4. Technology and structure
 
-- **The app:** **React Native with Expo (TypeScript)**, for phone and web. It has local storage and an offline queue, but the mobile/offline engine is not at parity with Python yet.
+- **The app:** **React Native with Expo (TypeScript)**, for phone and web, with local storage and an offline queue.
 - **The backend:** **Python and FastAPI**; PostgreSQL and the admin site are future work. The server calls the real Python plan engine and serves the exercise library. Normal startup (`./start-workout-app.sh` on Linux, `Start-WorkoutApp.ps1` on Windows) is loopback-only (`127.0.0.1`); `--lan` (Windows: `-Lan`) adds development-only local-Wi-Fi access (never public internet) when phone and laptop are on the same Wi-Fi, with an additive `LocalSubnet` Windows Firewall rule for port `8000` and unchanged offline cache behavior.
-- **The plan engine:** the Python engine is the reference and the API uses it for plan generation. The TypeScript copy is behind the Python rules. The local check-in path is not integrated: its evaluator is unused, the handlers queue empty plan items and an empty library, and the screen attempts to read `plan.q` instead of the API's formatted schedule. The offline queue and cached content loader exist, but they are not yet wired into a safe, evaluated workout start.
+- **The plan engine:** the Python engine (`Plan templates/`, `Decision Model/`) is the only engine; the API runs it. The app keeps two offline copies of its rules, used only when the API can't be reached: the check-in (`apps/web/utils/dailyAdjustments.ts`) and rating a move (`moveFeedback` in `weeklyProgression.ts`). Shared test cases (`Decision Model/parity/`) keep them giving the same answers as Python.
 - **Latest synthetic model test:** 400 synthetic people; 360 plans, 20 time-fit reviews, 18 doctor gates, and 2 clearance gates. It reported no crashes, disallowed exercises, time overruns, or unexplained coverage gaps. This is software-rule testing, not clinical or real-world validation.
 
 | Folder | What it is |
@@ -171,59 +171,19 @@ The spec is `Community (12 Nov 2026).md`.
 | `Exercise library/` | `exercises.json` (74 approved exercises), `library_tools.py` (filters: `mode_for`) |
 | `Design source/screens/` | All 194 screens as HTML, plus `canvas.json`; generator scripts in `Design source/tools/` |
 | `apps/api/` | FastAPI backend using the Python plan engine and exercise library |
-| `apps/web/` | Expo React Native app UI and local storage/check-in code |
-| `Coding tasks/` | Briefs for coding steps (Task 01 done) |
+| `apps/web/` | The Expo React Native app |
+| `Coding tasks/` | The build guide (`03`), the 17 Nov engine brief (`02`, its Tasks 5 to 7 aren't built) and the progress log |
 | The specs | `Questionnaire.md`, `Plan engine.md`, `Backend and database.md` (tables, API, roles, points), `Flowcharts.md`, `Look and feel.md`, `Community (12 Nov 2026).md` |
 
-## 5. What's done (history up to 25 Nov 2026; the current status is in `docs/BUILD_STATE.md`)
+## 5. What's done
 
-- **Design:**
-  - every spec;
-  - 194 boards on the canvas (169 screens, 21 dark versions, 4 look boards), including the Community screens;
-  - the Fresh green look, light and dark.
-- **The reference engine, fixed and tested on 12 Nov:**
-  - every answer checked;
-  - injuries filtered in warm-ups and cool-downs too;
-  - short muscle groups filled or explained;
-  - Gentle caps enforced;
-  - wall and doorway used only when ticked;
-  - one name, `date_of_birth`;
-  - the old wrong messages removed.
-- **17 Nov updates (on branch `dev`):**
-  - **Approved templates restored:** `Plan templates/templates.json` restored to the trainer-approved version (fixing the 8 Gentle 10-minute coverage test failures).
-  - **Focus workouts built (review approval reported by owner):** one-off single-area sessions (`Core`, `Glutes`, `Legs`, `Arms`, `Upper body` for 10, 20, or 30 minutes) in `Plan templates/focus_workouts.json` and `focus_workouts.py`, with 17 tests in `test_focus_workouts.py` and the generated sheet `Focus workouts.md`. Their review does not resolve short/unavailable Gentle workouts.
-  - **API wired to the real engine and library:** `apps/api/main.py` runs `plan_picker.pick()`, serves the approved exercise library on `GET /v1/content/bundle`, and serves focus workouts on `GET /v1/focus-workouts` and `POST /v1/focus-workouts/{id}` (unreviewed content requires `WORKOUT_APP_DRAFTS=1`).
-  - **Stability fixes:** the launcher starts uvicorn without whole-project `--reload` (avoiding laptop freezes) and warns when memory is low.
-- **21 Nov updates (commit `90631bd` on `dev`):**
-  - Added flexible sessions and progression-built weeks, updated the app UI and ran system checks.
-  - Approved-only template checking has 0 template validation problems; 4 Gentle knee-injury swap-test gaps remain (thigh coverage).
-  - Removed the unused `passlib` dependency (it fails with bcrypt 5; password sign-in is not implemented).
-  - Removed check-in body status and energy from the sync audit log; added a development-secret warning.
-  - Latest checks: 164 plan-template tests, 74 decision-model tests, 189 app tests and a clean TypeScript check.
-- **Latest 21 Nov update (commit `ac5188f` on `dev`):**
-  - Recorded the owner's report that the trainer reviewed the exercise and training content on 21 Nov and a qualified doctor reviewed the specified clinical rules on 17 Nov. Reviewer names and signed records were not supplied; these reports are not independent verification.
-  - Marked the 74 exercise records, including 16 harder additions, as approved and updated related review metadata. Release-mode content remains gated by approval status.
-  - Regenerated the library, template, plan-picker, and synthetic model reports. The library check found 0 tag problems; the template report found 0 template problems, while its swap tests still find 4 Gentle knee-injury thigh-coverage gaps. The 400-person model report recorded 360 plans and no reported crash, exercise-safety, time, or unexplained-coverage failures.
-  - Updated progression/reporting details and API/startup documentation. The server audit log no longer records check-in body status or energy.
-- **Current app limitations:** local check-in rules are not called from the screen, and check-in queue entries receive empty plan/library data. The check-in modal code is behind an earlier return. The API binds only to loopback, so a phone on Wi-Fi cannot reach it. The TypeScript engine is behind the Python reference.
-- **25 Nov updates (commits `c7412c7` to `147db3b` on `dev`):** Task 0 baseline; the four-tab shell (Today, Progress, Library, Me); "Done for today" and system states; the full Progress screen; the guided workout player; the "Make today work" sheet; sync-queue and text-encoding fixes. See `Coding tasks/PROGRESS LOG.md` and `docs/BUILD_STATE.md`.
-- **Git and GitHub:** the work is on `dev`; latest commit `147db3b` (25 Nov) is pushed to `origin/dev`.
-- **Start the API locally** (from the project folder): `.venv314/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (put `WORKOUT_APP_DRAFTS=1 ` in front for local draft testing). This loopback address is for local development only.
+`docs/BUILD_STATE.md` has the status of every part, with the evidence; `Coding tasks/PROGRESS LOG.md` has the history.
 
-## 6. Next steps, in order
+- **Start the app** (Linux, from the project folder): `./start-workout-app.sh`. Only the API: `.venv314/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` (put `WORKOUT_APP_DRAFTS=1 ` in front for local draft testing). This loopback address is for local development only.
 
-**Since 27 Nov 2026 the next steps are in `docs/BUILD_STATE.md` ("Next 3 actions"), and the task list is in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 10.** The list below is from 21 Nov and is kept for the record.
+## 6. Next steps
 
-Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026).md`** (Part E), after reconciling its date-specific status with the current code:
-
-1. **Resolve the check-in limitation:** supply the approved exercise library and today's actual scheduled session to local evaluation; apply only safe, approved adjustments; block safely when inputs or cache are missing; test online and offline behavior.
-2. **Make the API reachable to a phone:** choose a safe local-network/deployment setup; do not expose the development server directly to the internet.
-3. **Review and verify pregnancy-question routing and the 65+ opt-in** across questionnaire, API, and plan generation; missing or declined safety answers must remain fail-closed.
-4. **Keep the TypeScript engine in parity** with the Python engine and test both against the same cases.
-5. **Implement remaining product flows:** trainer profiles, flexible-option screens, 1-day plans, and the specified points, leaderboard, lessons, community, and admin services where not yet integrated.
-6. **Complete legal/privacy and release gates:** teen consent, health-data processing, jurisdiction-specific requirements, and security/privacy review. Owner-reported trainer/doctor reviews do not replace these gates.
-7. **Before production:** configure `WORKOUT_APP_SECRET_KEY` and review/update the pinned `python-jose` and `python-multipart` versions.
-8. **Later backend work:** PostgreSQL migrations, production accounts, reliable offline sync, and weekly points (max 117) per `Backend and database.md`.
+The next steps are in `docs/BUILD_STATE.md` ("Next 3 actions"); the task list is in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 10.
 
 ## 7. Gates and open questions
 
@@ -232,5 +192,5 @@ Follow the active task list in **`02 Handoff brief for an AI helper (17 Nov 2026
 - **Pregnancy routing remains an implementation/review gate:** the questionnaire currently routes those questions by gender. Verify this cannot miss someone who may be pregnant; do not treat a skipped or declined answer as "No." See `Questionnaire.md` and `Plan engine.md`.
 - **The legal review** (Nigeria Data Protection Act): teen accounts and the consent checkbox, date of birth and health data, the community rules, self-declared age, and where the servers are.
 - **The owner** must confirm: the trimming order, and the easier-week rhythm (every 4th week on a step).
-- **Housekeeping:** the screens download (zip and PDF) isn't kept in the project. For an offline copy of the screens, run `"Design source/tools/refresh_download.sh"` on Linux: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both. (The Windows `refresh_download.ps1` still points at old temporary folders.)
+- **Housekeeping:** the screens download (zip and PDF) isn't kept in the project. For an offline copy of the screens, run `"Design source/tools/refresh_download.sh"` on Linux: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
 - **API security:** `apps/api/requirements.txt` still pins `python-jose` 3.3.0 and `python-multipart` 0.0.6. Upgrade and validate them before launch; set a real `WORKOUT_APP_SECRET_KEY` on any deployed server.

@@ -1,0 +1,6077 @@
+{
+ "cases": [
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "more_reps_or_seconds",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": 0
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "more_reps_or_seconds",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": 0
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "more_reps_or_seconds",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": 0
+      }
+     },
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "more_reps_or_seconds",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": 0
+      }
+     },
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "sets": 3,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "sets": 3,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "fewer_reps_or_seconds",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": -1,
+       "sets": 0
+      }
+     },
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 2,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 2,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "fewer_reps_or_seconds",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": -1,
+       "sets": 0
+      }
+     },
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "sets": 4,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "sets": 4,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "fewer_reps_or_seconds",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": -1,
+       "sets": 0
+      }
+     },
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "fewer_reps_or_seconds",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": -1,
+       "sets": 0
+      }
+     },
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 3,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 3,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": 1
+      }
+     },
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "fewer_reps_or_seconds",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": -1,
+       "sets": 0
+      }
+     },
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "fewer_reps_or_seconds",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": -1,
+       "sets": 0
+      }
+     },
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "c",
+     "sets": 5,
+     "step": 3,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "c",
+    "sets": 5,
+    "step": 3,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": 0
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": 0
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": 0
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -2
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "fewer_reps_or_seconds",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 0,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_set_fewer",
+    "reason": "too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -2
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "m",
+     "moves": {
+      "push-up": {
+       "effort": 1,
+       "sets": -1
+      }
+     },
+     "sets": 3,
+     "step": 2,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "m",
+    "moves": {
+     "push-up": {
+      "effort": 1,
+      "sets": -1
+     }
+    },
+    "sets": 3,
+    "step": 2,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "more_reps_or_seconds",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -1,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "one_more_set",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -4
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "more_reps_or_seconds",
+    "reason": "too_easy",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -1,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_easy",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "just_right",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "just_right",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "try_swapping_this_move",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "try_swapping_this_move",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "try_swapping_this_move",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "change": "none",
+    "reason": "cardio_minutes_follow_the_plan",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "ok"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "unrecognised dose: 'nonsense'",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "too_hard",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "3x10",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "2x30s",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "4x12",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "10min",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  },
+  {
+   "dose": "nonsense",
+   "exercise_id": "push-up",
+   "expected": {
+    "error": "rating must be too_easy, just_right or too_hard",
+    "state": {
+     "counts": {
+      "just_right": 0,
+      "too_easy": 0,
+      "too_hard": 0
+     },
+     "harder": 0,
+     "level": "g",
+     "moves": {
+      "push-up": {
+       "effort": -2,
+       "sets": -5
+      }
+     },
+     "sets": 1,
+     "step": 1,
+     "weeks_on_step": 0
+    },
+    "status": "invalid_input"
+   },
+   "rating": "bad",
+   "state": {
+    "counts": {
+     "just_right": 0,
+     "too_easy": 0,
+     "too_hard": 0
+    },
+    "harder": 0,
+    "level": "g",
+    "moves": {
+     "push-up": {
+      "effort": -2,
+      "sets": -5
+     }
+    },
+    "sets": 1,
+    "step": 1,
+    "weeks_on_step": 0
+   }
+  }
+ ],
+ "note": "Generated by Decision Model/make_parity_cases.py. Don't edit by hand."
+}

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
-import { fetchPlan, PlanResult, UserAnswers, PlanMetadata, CachedPlan } from './planEngine';
+import { fetchPlan, PlanResult, UserAnswers, PlanMetadata } from './planEngine';
 
 // ============================================================
 // Types
@@ -188,10 +188,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const hydrate = async () => {
       try {
-        const [savedAnswers, savedPlan, savedMetadata, savedAuth] = await Promise.all([
+        const [savedAnswers, savedAuth] = await Promise.all([
           getData<UserAnswersWithConsent>(STORAGE_KEYS.USER_ANSWERS),
-          getData<PlanResult>(STORAGE_KEYS.CURRENT_PLAN),
-          getData<PlanMetadata>(STORAGE_KEYS.PLAN_METADATA),
           getData<StoredAuth>(STORAGE_KEYS.AUTH),
         ]);
 

@@ -6,10 +6,12 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Current task and step
 
-**Task 4 is the last task built; next is Task 5, the weekly loop** (checked against the code on 27 Nov 2026; see `docs/BUILD_STATE.md`). This line used to say "Task 2 · step 3 of 3 (complete) · Next: Task 3", but the code already had Tasks 3 and 4 and the Progress screen.
+**Task 4 is the last task built; next is Task 5, the weekly loop** (checked against the code on 28 Nov 2026; see `docs/BUILD_STATE.md`).
 
 ## Done
 
+- **28 Nov 2026 (owner request: "remove the old and work with the new"):** removed the app's old on-device plan maker and weekly review (only tests used them; plans come from the API) with their 63 tests; the check-in and move ratings now ask the API first and use the phone's copy only offline (owner's choice); 880 shared parity cases keep the copy matching the Python rules. Removed `AI_HANDOFF.txt`, `Coding tasks/01` (done), and the broken Windows `refresh_download.ps1` and `shots.ps1`; removed notes about fixed issues from the docs.
+- **28 Nov 2026:** removed the 6 old v4 review reports in `Decision Model/Reports/` and `apps/web/LICENSE` (owner approved; PR #4).
 - **27 Nov 2026 (owner request):** "Do an extra workout" on the workout-complete screen, after a completed session or one ended early without pain; opens the focus workouts. Never after pain, a safety stop, "Go lighter today" or before Part 2 of a split (`canOfferExtraWorkout()` in `utils/workoutPlayer.ts`, 6 tests; 231 app tests pass).
 - **25 Nov 2026 (build guide Task 4, found in the code on 27 Nov):** guided workout player, E1 to E9 (`ff504aa`).
 - **25 Nov 2026 (build guide Task 3, found in the code on 27 Nov):** "Make today work" sheet with all six options, plus sync-queue and encoding fixes (`147db3b`).
@@ -23,14 +25,14 @@ The shared memory for every AI helper. Read it before every answer. After each s
 - **24 Nov 2026:** UI 2.0 prototype round 3 (116 screens) made and checked.
 - **24 Nov 2026:** build guide and this log written.
 
-## Latest checks (27 Nov 2026, commit `147db3b`, clean clone; VERIFIED)
+## Latest checks (28 Nov 2026; VERIFIED)
 
 - Plan templates: `Ran 167 tests ... OK`
-- Decision Model: `Ran 88 tests ... OK`
-- API: `Ran 3 tests ... OK` (`apps.api.test_cors`, from the project folder)
-- App: `Tests 231 passed (231)` (after the extra workout option)
+- Decision Model: `Ran 89 tests ... OK`
+- API: `Ran 6 tests ... OK` (`apps.api.test_cors apps.api.test_checkin`, from the project folder)
+- App: `Test Files 15 passed (15)`, `Tests 175 passed (175)`
 - Type check: `0 errors`
-- `npm ci`: clean, after the broken react-native patch was removed on 27 Nov 2026
+- Web build: `npx expo export --platform web` with no errors
 
 ## Baseline checks (25 Nov 2026)
 
@@ -42,7 +44,8 @@ The shared memory for every AI helper. Read it before every answer. After each s
 ## Decisions the owner made
 
 - **25 Nov 2026:** Install `@react-navigation/bottom-tabs` for the tab bar; show the `248px` Forest Adire side menu on wide screens (`>= 768px`) and bottom tabs on phones (`< 768px`); reuse the avatar picker in a dedicated `ChangeAvatarScreen` opened from the Me tab.
-- **25 Nov 2026:** Keep `apps/web/utils/weeklyProgression.ts` and `apps/web/utils/__tests__/weeklyProgression.test.ts` (21 Nov 2026 rules) and fix the 3 TypeScript errors.
+- ~~**25 Nov 2026:** Keep `apps/web/utils/weeklyProgression.ts` and `apps/web/utils/__tests__/weeklyProgression.test.ts` (21 Nov 2026 rules) and fix the 3 TypeScript errors.~~ Changed 28 Nov 2026: only the levels and the offline copy of rating a move are kept; the weekly review runs on the API.
+- **28 Nov 2026:** the check-in uses the API first, with the phone's copy only as the offline backup.
 - **Look:** UI 2.0 "Fresh green, evolved" (23 Nov 2026).
 - **Workflow:** step-by-step vibe coding (the AI gives code, the owner pastes, tests and commits), and Claude reviews.
 - **Product decisions:** the facts in section 9 of the build guide.
@@ -54,7 +57,6 @@ See the build guide, section 4.4 (11 questions). Move each one here, with its an
 ## Problems found
 
 - Check-in sync returns 401 "Not authenticated" (no real accounts yet).
-- The TypeScript engine copy (`apps/web/utils/planEngine.ts`) is behind the Python engine (`Plan templates/`).
 - Icons show only on the web until `react-native-svg` is added.
 - Owner noted a few Task 1 UI items to fix and will share a compiled list later.
 

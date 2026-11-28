@@ -9,7 +9,6 @@ import {
   UserAnswers,
   UserProfile,
   buildVerifiedUserProfile,
-  evaluate,
   localIsoDate,
   localWeekdayName,
   selectTodaySession,
@@ -32,6 +31,7 @@ import {
   normalizeCheckInInput,
   applyEvaluationToSession,
   buildAdjustmentModalSummary,
+  evaluateCheckIn,
 } from '../utils/checkinHelpers';
 import { Exercise as LibraryExercise } from '../utils/libraryTools';
 
@@ -263,8 +263,10 @@ export default function CheckinScreen({ navigation }: any) {
       const effectiveAnswers =
         answers || (await getData<UserAnswers>(STORAGE_KEYS.USER_ANSWERS));
 
-      const evalResult = evaluate(norm.checkin, sessionItems, evaluatorLibrary, {
-        require_approved: true,
+      const { result: evalResult } = await evaluateCheckIn({
+        checkin: norm.checkin,
+        planItems: sessionItems,
+        library: evaluatorLibrary,
       });
 
       if (evalResult.status === 'rest_recommended') {

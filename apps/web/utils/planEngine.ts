@@ -1,65 +1,28 @@
-/** Offline-first plan engine for Workout App 1.0 (TypeScript).
- *  Complete port of the Python reference engine (plan_picker.py, template_tools.py, library_tools.py,
- *  daily_adjustments.py, weekly_progression.py) for on-device plan generation and adjustments.
+/** The app's link to the plan engine.
+ *  Plans come from the API (`POST /v1/plan/pick`, which runs `Plan templates/plan_picker.py`).
+ *  This file holds the plan types, `fetchPlan`, today's-session helpers, and the answer checks the
+ *  check-in screen uses (`buildVerifiedUserProfile`).
  */
 
 import { STORAGE_KEYS } from './storage';
-import { Exercise, UserProfile, modeFor, getAllowedExercises, getCoverageByArea, label, COVERAGE_AREAS } from './libraryTools';
-import {
-  TemplateData, Plan, PlanDay, PlanItem, Timing, EffectiveProfile,
-  expandTemplates, applyProfile, trimPlan, sessionMinutes,
-  coverageReport, goalCandidateScore, resolveFocusTags, isFocusMatch,
-  doseText, LEVELS, LEVEL_NAMES, DAY_ORDER,
-} from './templateTools';
-import { 
-  evaluate, 
-  CheckIn, 
-  PlanItem as DailyPlanItem, 
-  DailyAdjustmentResult,
-  ReplacementCandidate,
-  ReplacementResult,
-} from './dailyAdjustments';
-import { 
-  closeWeek, 
-  ProgressionState, 
-  WeeklyReviewResult, 
-  progressedDose, 
-  ProgressedDoseOptions,
-  Level,
-  Step,
-  Rating,
-} from './weeklyProgression';
+import { Exercise, UserProfile } from './libraryTools';
+import { Plan, LEVELS, LEVEL_NAMES } from './templateTools';
+import { evaluate, CheckIn, PlanItem as DailyPlanItem, DailyAdjustmentResult } from './dailyAdjustments';
+import { ProgressionState } from './weeklyProgression';
 
 // Re-export types for consumers
-export type { 
-  CheckIn, 
+export type {
+  CheckIn,
   DailyAdjustmentResult,
   DailyPlanItem,
-  ReplacementCandidate,
-  ReplacementResult,
   ProgressionState,
-  WeeklyReviewResult,
-  ProgressedDoseOptions,
-  Level,
-  Step,
-  Rating,
-  PlanItem,
-  PlanDay,
-  Plan,
-  TemplateData,
-  Timing,
   Exercise,
   UserProfile,
   PlanMetadata,
-  CachedPlan,
 };
 
 // Re-export functions
-export { 
-  evaluate, 
-  closeWeek, 
-  progressedDose 
-};
+export { evaluate };
 
 // ============================================================
 // Types
@@ -112,11 +75,6 @@ interface PlanMetadata {
   version: string;
   answersHash: string;
   timestamp: number;
-}
-
-interface CachedPlan {
-  plan: PlanResult;
-  metadata: PlanMetadata;
 }
 
 export interface PlanResult {
@@ -176,11 +134,6 @@ export interface FormattedScheduleDay {
   }>;
 }
 
-export interface PlanBundle {
-  version: string;
-  exercises: Exercise[];
-}
-
 // ============================================================
 // Constants
 // ============================================================
@@ -206,39 +159,6 @@ const BODY_AREAS = new Set([
 
 const VALID_FOCUS_AREAS = new Set(['arms', 'chest', 'core', 'glutes', 'legs', 'upper_body', 'no_preference']);
 const VALID_FOCUS_MODES = new Set(['general', 'balanced', 'focused']);
-
-const FOCUS_MODE_LABELS: Record<string, string> = {
-  general: 'General full-body',
-  balanced: 'Balanced full-body with focus priority',
-  focused: 'Focused (with whole-body base)',
-};
-
-const FOCUS_ALTERNATIVES: Record<string, Array<{ label: string; focus_mode: string; focus_area?: string[] }>> = {
-  arms: [{ label: 'Switch to Balanced full-body with focus priority', focus_mode: 'balanced' },
-         { label: 'Switch to General full-body plan', focus_mode: 'general' },
-         { label: 'Expand focus area to Upper body', focus_mode: 'focused', focus_area: ['upper_body'] }],
-  chest: [{ label: 'Switch to Balanced full-body with focus priority', focus_mode: 'balanced' },
-          { label: 'Switch to General full-body plan', focus_mode: 'general' },
-          { label: 'Expand focus area to Upper body', focus_mode: 'focused', focus_area: ['upper_body'] }],
-  core: [{ label: 'Switch to Balanced full-body with focus priority', focus_mode: 'balanced' },
-         { label: 'Switch to General full-body plan', focus_mode: 'general' }],
-  glutes: [{ label: 'Switch to Balanced full-body with focus priority', focus_mode: 'balanced' },
-           { label: 'Switch to General full-body plan', focus_mode: 'general' },
-           { label: 'Expand focus area to Legs', focus_mode: 'focused', focus_area: ['legs'] }],
-  legs: [{ label: 'Switch to Balanced full-body with focus priority', focus_mode: 'balanced' },
-         { label: 'Switch to General full-body plan', focus_mode: 'general' }],
-  upper_body: [{ label: 'Switch to Balanced full-body with focus priority', focus_mode: 'balanced' },
-               { label: 'Switch to General full-body plan', focus_mode: 'general' }],
-};
-
-let TEMPLATES_DATA: TemplateData | null = null;
-
-async function ensureTemplatesLoaded(): Promise<TemplateData> {
-  if (!TEMPLATES_DATA) {
-    TEMPLATES_DATA = await loadTemplates();
-  }
-  return TEMPLATES_DATA;
-}
 
 // ============================================================
 // Helpers
@@ -344,55 +264,6 @@ function startingLevel(answers: UserAnswers, age: number): { level: 'g' | 'm' | 
     why.push('age 65+ cap: Moderate at most after all adjustments');
   }
   return { level, why };
-}
-
-function teenRule(days: PlanDay[], lib: Record<string, Exercise>, level: 'g' | 'm' | 'c', timing: Timing): PlanDay[] {
-  const amrapReps = timing.amrap_reps[level];
-  return days.map(day => ({
-    ...day,
-    items: day.items.map(item => {
-      if (REPS_REGEX.test(item.dose) && item.dose.includes('AMRAP')) {
-        return { ...item, dose: item.dose.replace('AMRAP', String(amrapReps)) };
-      }
-      return item;
-    }),
-  }));
-}
-
-const REPS_REGEX = /^(\d+)x(\d+|AMRAP)$/;
-
-function formatSchedule(
-  plan: Plan,
-  lib: Record<string, Exercise>,
-  timing: Timing
-): FormattedScheduleDay[] {
-  const sched = plan.design.schedule;
-  return plan.days
-    .map((day, idx) => ({ day, weekday: sched[idx] }))
-    .sort((a, b) => DAY_ORDER.indexOf(a.weekday) - DAY_ORDER.indexOf(b.weekday))
-    .map(({ day, weekday }) => ({
-      weekday,
-      name: day.name,
-      circuit: day.circuit || false,
-      minutes: sessionMinutes(plan, day, lib, timing),
-      items: day.items.map(item => {
-        const ex = lib[item.id];
-        return {
-          id: item.id,
-          name: ex.name,
-          dose: item.dose,
-          dose_text: doseText(ex, item.dose),
-          cautions: ex.cautions || [],
-        };
-      }),
-    }));
-}
-
-async function loadTemplates(): Promise<TemplateData> {
-  // In production, this would be bundled or loaded from a static file
-  // For now, we'll use a dynamic import or fetch
-  const response = await fetch('/templates.json'); // Adjust path as needed
-  return response.json();
 }
 
 // ============================================================
@@ -571,299 +442,7 @@ function validateAnswers(answers: UserAnswers, age: number): { missing: string[]
   return { missing: missing.sort(), invalid: invalid.sort() };
 }
 
-// ============================================================
-// Main Entry Point
-// ============================================================
-
-export async function generatePlan(
-  answers: UserAnswers,
-  today: Date = new Date()
-): Promise<PlanResult> {
-  // Load templates if not already loaded
-  const data = await ensureTemplatesLoaded();
-  const plans = expandTemplates(data);
-  const plansById: Record<string, Plan> = {};
-  for (const p of plans) plansById[p.id] = p;
-  const lib: Record<string, Exercise> = {};
-  for (const ex of data.exercises || []) lib[ex.id] = ex; // Will be populated from bundle
-  const timing = data.timing;
-
-  // 1. Age
-  let age: number;
-  try {
-    age = ageOn(answers.date_of_birth, today);
-  } catch (e) {
-    return { status: 'safety_answers_required', message: (e as Error).message, age: 0 };
-  }
-
-  // 2. Safety gate
-  const gate = safetyGate(answers, age, today);
-  if (gate) return { ...gate, age };
-
-  // 3. Validate answers
-  const { missing, invalid } = validateAnswers(answers, age);
-  if (missing.length > 0 || invalid.length > 0) {
-    const status = missing.length > 0 ? 'incomplete_answers' : 'invalid_answers';
-    const parts: string[] = [];
-    if (missing.length) parts.push(`Missing answers: ${missing.join(', ')}.`);
-    if (invalid.length) parts.push(`Invalid answers: ${invalid.join(', ')}.`);
-    return { status, message: parts.join(' '), missing, invalid, age };
-  }
-
-  // 4. Build profile and pick template
-  const { level, why } = startingLevel(answers, age);
-  const family = age >= 65 ? 'older' : 'std';
-  const designId = `${family}-${answers.days}`;
-  const plan = plansById[`${designId}-${LEVEL_NAMES[level].toLowerCase()}`];
-  if (!plan) {
-    return { status: 'safety_review_required', message: 'Template not found', age };
-  }
-
-  const profile = buildProfile(answers, age, today);
-  const goals = answers.goals || [];
-  const hasShape = goals.includes('shape_area');
-  const focusAreas = hasShape ? (answers.focus_area || []) : [];
-  const focusMode = hasShape ? (answers.focus_mode || 'balanced') : 'general';
-  const targetTags = hasShape ? resolveFocusTags(focusAreas) : new Set<string>();
-
-  // 5. Apply profile (filters, swaps, coverage, fallback)
-  const { plan: q, swaps, dropped, added } = applyProfile(
-    plan, profile, lib, goals, targetTags, focusMode
-  );
-
-  // 6. Check for unapproved exercises
-  const blocked = q.days.flatMap(d => d.items.map(i => i.id))
-    .concat(Object.values(q.blocks).flatMap(b => b.items.map(([eid]) => eid)))
-    .filter(id => lib[id]?.review !== 'approved');
-  if (blocked.length > 0) {
-    return {
-      status: 'content_not_approved',
-      age,
-      plan_id: plan.id,
-      level,
-      profile,
-      blocked_exercise_ids: [...new Set(blocked)].sort(),
-      message: 'Personalized workout content is unavailable until every exercise is professionally reviewed and approved.',
-    };
-  }
-  const developmentOnly = blocked.length > 0;
-
-  // 7. Teen rule
-  let teenNote = '';
-  if (age < 18) {
-    for (const day of q.days) {
-      for (const item of day.items) {
-        if (REPS_REGEX.test(item.dose) && item.dose.includes('AMRAP')) {
-          item.dose = item.dose.replace('AMRAP', String(timing.amrap_reps[level]));
-        }
-      }
-    }
-    teenNote = 'Under 18: "max" sets are fixed reps, every set stops 2 reps short, and a parent or guardian should know about the plan.';
-  }
-
-  // 8. Time fitting
-  let minutes: 10 | 20 | 30 | 45 = answers.minutes;
-  if ((answers.quit_reasons || []).includes('no_time')) {
-    minutes = Math.min(minutes, 10) as 10 | 20 | 30 | 45;
-    why.push('quit before for lack of time: 10-minute sessions');
-  }
-
-  const { plan: trimmedPlan, log, fits, longest } = trimPlan(
-    q, minutes, data, lib, timing, profile, targetTags, focusMode
-  );
-  if (!fits) {
-    return { status: 'time_fit_review_required', age, plan_id: plan.id, level, minutes, longest, trim: log, message: 'No workout was released because the requested session length could not be met.' };
-  }
-
-  // 9. Post-trim verification for focused mode
-  if (focusMode === 'focused' && targetTags.size > 0) {
-    const minDays = 2;
-    for (const day of trimmedPlan.days) {
-      const mainItems = day.items.filter(i => lib[i.id].roles.includes('main'));
-      const uniqueMain = new Set(mainItems.map(i => i.id));
-      if (uniqueMain.size < minDays) {
-        const alternatives: Array<{ label: string; focus_mode: string; focus_area?: string[] }> = [
-          { label: 'Switch to Balanced full-body with focus priority', focus_mode: 'balanced' },
-          { label: 'Switch to General full-body plan', focus_mode: 'general' },
-        ];
-        if (focusAreas.some(a => ['arms', 'chest'].includes(a)) && !focusAreas.includes('upper_body')) {
-          alternatives.push({ label: 'Expand focus area to Upper body', focus_mode: 'focused', focus_area: ['upper_body'] });
-        }
-        if (focusAreas.some(a => ['glutes'].includes(a)) && !focusAreas.includes('legs')) {
-          alternatives.push({ label: 'Expand focus area to Legs', focus_mode: 'focused', focus_area: ['legs'] });
-        }
-        return {
-          status: 'focus_unavailable',
-          age,
-          plan_id: plan.id,
-          level,
-          profile,
-          focus_area: focusAreas,
-          focus_mode: focusMode,
-          reasons: [`Session '${day.name}' has only ${uniqueMain.size} unique safe main exercise(s) for ${focusAreas.map(a => a.replace('_', ' ')).join(', ')} within your session time and ${LEVEL_NAMES[level]} safety limits (minimum ${minDays} required).`],
-          alternatives,
-          message: `Focused plan unavailable: ${focusAreas.join(', ')} has too few safe exercises.`,
-        };
-      }
-      const strengthItems = day.items.filter(i => lib[i.id].category === 'strength');
-      if (strengthItems.length === 0) {
-        return { status: 'focus_unavailable', age, plan_id: plan.id, level, profile, focus_area: focusAreas, focus_mode: focusMode, reasons: [`Session '${day.name}' has no eligible strength exercises after safety and time checks.`], alternatives: [], message: 'Focused plan unavailable.' };
-      }
-      const matches = strengthItems.filter(i => isFocusMatch(lib[i.id], targetTags)).length;
-      if (matches / strengthItems.length < 0.8) {
-        const alternatives = [
-          { label: 'Switch to Balanced full-body with focus priority', focus_mode: 'balanced' },
-          { label: 'Switch to General full-body plan', focus_mode: 'general' },
-        ];
-        return { status: 'focus_unavailable', age, plan_id: plan.id, level, profile, focus_area: focusAreas, focus_mode: focusMode, reasons: [`Session '${day.name}' achieved ${matches}/${strengthItems.length} (${Math.round(matches/strengthItems.length*100)}%) focus-matching strength moves, below the required 80% threshold.`], alternatives, message: 'Focused plan unavailable.' };
-      }
-    }
-  }
-
-  // 10. Safety backstop
-  const disallowed: string[] = [];
-  for (const day of trimmedPlan.days) {
-    for (const item of day.items) {
-      if (!modeFor(lib[item.id], profile)) disallowed.push(lib[item.id].name);
-    }
-  }
-  for (const block of Object.values(trimmedPlan.blocks)) {
-    for (const [eid] of block.items) {
-      if (!modeFor(lib[eid], profile)) disallowed.push(lib[eid].name);
-    }
-  }
-  if (disallowed.length > 0) {
-    return { status: 'safety_review_required', age, plan_id: plan.id, level, disallowed: [...new Set(disallowed)].sort(), message: 'No workout was released: a move that isn\'t safe for these answers was still in the plan.' };
-  }
-
-  // 11. Coverage report
-  const coverage = coverageReport(trimmedPlan.days, profile, lib, level);
-  const paused = [...coverage.paused].sort();
-  const limited = coverage.limited;
-  const short = focusMode === 'focused' ? [] : [...coverage.unresolved].sort();
-
-  if (short.length > 0) {
-    const labels = short.map(a => label(a)).join(', ');
-    return { status: 'coverage_review_required', age, plan_id: plan.id, level, profile, coverage, message: `The ${labels} fell below 2 days a week although a safe exercise exists. No plan was released until this is reviewed.` };
-  }
-
-  // 12. Build notes
-  const notes: string[] = [];
-  const daysList = plan.design.schedule.join(', ');
-  const when = answers.preferred_time ? `${answers.preferred_time} ` : '';
-  notes.push(`Reminders: ${when}on ${daysList}.`);
-
-  const hurt = answers.injury_areas.map(a => label(a)).join(' and ');
-  if (focusMode !== 'focused') {
-    if (paused.length > 0) {
-      notes.push(`Work for the ${paused.map(a => label(a)).join(', ')} is paused to protect your ${hurt}. Everything else keeps going.`);
-    } else if (coverage.gaps.size > 0) {
-      notes.push(`No allowed exercise yet for ${[...coverage.gaps].map(a => label(a)).join(', ')}: library gap.`);
-    }
-    for (const [area, info] of Object.entries(limited)) {
-      const how = coverage.coverage[area] === 0 ? 'is paused' : 'is on 1 day a week instead of 2';
-      let whyLim = '';
-      if (info.cause === 'injury') {
-        whyLim = `at your level, every other exercise for it also loads your ${info.injuries.map(a => label(a)).join(' and ')}`;
-      } else if (info.cause === 'equipment') {
-        const options = info.needs?.map(s => s.map(i => i.replace('_', ' ')).join(' and ')).join(' or ') || '';
-        whyLim = `the exercises for it at your level need ${options}. If you have one, tick it in Where and when`;
-      } else {
-        whyLim = 'the other exercises for it are above Gentle; they\'re added when you move up a level';
-      }
-      notes.push(`Work for the ${label(area)} ${how}: ${whyLim}.`);
-    }
-  }
-
-  if (profile.quiet || profile.no_outdoor) {
-    const where = profile.quiet ? 'indoors and quiet' : 'indoors';
-    notes.push(`Your plan stays ${where}: no jumping, and cardio you can do in your room.`);
-  }
-  if (answers.mostly_sitting) notes.push('Mostly sitting: short movement breaks every day, rest days included.');
-  if (answers.pregnancy) {
-    const wk = weeksPregnant(answers.pregnancy.due_date, today);
-    notes.push(`Pregnant, about ${Math.round(wk)} weeks: no exercises lying on the back or the belly${wk >= 14 ? '' : ' after 14 weeks'}, no fall-risk or head-down moves, a heat and water cue every session, pregnancy warning signs in the check-in, and a suggestion to check the plan with a doctor or midwife.`);
-  }
-  if (age >= 65) {
-    notes.push(`65+: seated and supported versions${answers.fall_last_year ? ', balance work every session, and extra caution after a fall.' : ', and balance work every session.'}`);
-  }
-  if (answers.other_condition) notes.push('Ongoing condition or medication: a caution note, and advice to mention the plan to a doctor.');
-  if (answers.sick_today) notes.push('Feeling sick today: the plan is ready, and starts once you feel better.');
-  if ((answers.quit_reasons || []).includes('boring')) notes.push('Quit before because it was boring: exercise rotation (not built yet).');
-  if (teenNote) notes.push(teenNote);
-
-  // 13. Format schedule
-  const schedule = formatSchedule(trimmedPlan, lib, timing);
-  const coverageGroups = Object.values(coverage.coverage).filter(n => n >= 2).length;
-
-  return {
-    status: 'plan',
-    age,
-    plan_id: plan.id,
-    level,
-    level_name: LEVEL_NAMES[level],
-    family: family === 'older' ? 'Ages 65+' : 'Ages 13–64',
-    days: answers.days,
-    minutes,
-    focus_mode: hasShape ? focusMode : undefined,
-    focus_area: hasShape ? focusAreas : [],
-    goals,
-    why,
-    profile,
-    q: trimmedPlan,
-    schedule,
-    notes,
-    swaps,
-    dropped,
-    added,
-    trim: log,
-    disallowed,
-    short,
-    paused,
-    limited,
-    development_only: developmentOnly,
-    groups: coverageGroups,
-  };
-}
-
-// ============================================================
-// Daily Check-in
-// ============================================================
-
-export function evaluateCheckIn(
-  checkin: CheckIn,
-  planItems: DailyPlanItem[],
-  library: Record<string, Exercise>,
-  options?: { returning_areas?: string[]; goal_areas?: string[]; require_approved?: boolean }
-): DailyAdjustmentResult {
-  return evaluate(checkin, planItems, library, options);
-}
-
-// ============================================================
-// Weekly Progression
-// ============================================================
-
-export function progressWeek(
-  state: ProgressionState,
-  rating: 'too_easy' | 'just_right' | 'too_hard' | null
-): WeeklyReviewResult {
-  return closeWeek(state, rating);
-}
-
-export function applyDoseProgression(options: ProgressedDoseOptions): string {
-  return progressedDose({
-    ...options,
-    kind: options.kind || 'strength',
-    easier_week: options.easier_week || false,
-    cap: options.cap,
-  });
-}
-
-// ============================================================
-// Exported helpers for testing
-// ============================================================
-
-export { buildProfile, startingLevel, formatSchedule, parseISODate, ageOn, weeksPregnant, stepLevel };
+export { buildProfile, startingLevel, ageOn };
 
 // ============================================================
 // Cache keys
@@ -874,15 +453,6 @@ export { buildProfile, startingLevel, formatSchedule, parseISODate, ageOn, weeks
 export const PLAN_CACHE_KEY = STORAGE_KEYS.CURRENT_PLAN;
 // Use 127.0.0.1 to match FastAPI binding; allow override via EXPO_PUBLIC_API_URL
 export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
-
-// ============================================================
-// The plan the app shows: from the API's tested Python engine
-// ============================================================
-//
-// generatePlan() above is the on-device port. It isn't used for real plans yet: it loads
-// `/templates.json`, which the web server doesn't serve (it returns the app's HTML page), and it
-// expects the exercises inside that file, which they aren't. It also hasn't been checked against
-// the Python engine's test cases. Until both are done, plans come from the API (POST /v1/plan/pick).
 
 function localIsoDate(today: Date = new Date()): string {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -962,18 +532,6 @@ export async function fetchPlan(answers: UserAnswers, accessToken?: string | nul
         : data.message,
     raw: data,
   };
-}
-export function chooseSafeReplacement(
-  candidates: Array<{ id: string; review?: string; passes_all_filters?: boolean }>,
-  currentId: string
-): { status: 'replacement'; exercise_id: string } | { status: 'none' } {
-  for (const c of candidates) {
-    if (!c || !c.id || c.id === currentId) continue;
-    if (c.review !== 'approved') continue;
-    if (c.passes_all_filters === false) continue;
-    return { status: 'replacement', exercise_id: c.id };
-  }
-  return { status: 'none' };
 }
 export type VerifiedProfileResult =
   | { ok: true; profile: UserProfile; age: number; derivedLevel: 'g' | 'm' | 'c' }

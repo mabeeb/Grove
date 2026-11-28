@@ -23,7 +23,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 2. **Gemini or another AI:**
    - The repository is private, so the AI needs access first. Use its option to import code from GitHub and connect your GitHub account once.
    - Then give it the link, and the opening message below.
-   - If it can't connect, paste `AI_HANDOFF.txt` into the chat instead.
+   - If it can't connect, paste `docs/AI_RULES.md`, `docs/BUILD_STATE.md` and `README.md` into the chat instead.
 3. **Ending a session:** save everything to GitHub (`git add -A`, `git commit -m "what changed"`, `git push`), so the next chat sees it.
 4. **Checking code another AI helped with:** push it (best on a branch, with a pull request), then ask Claude to review the latest commits or the pull request against `Plan engine.md` and the tests.
 
@@ -45,14 +45,14 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 
 ### Opening message (copy and paste)
 
-> This is my workout app project (GitHub: https://github.com/mabeeb/workout-app). Read `APP OVERVIEW (for new agents).md` first, then `AI_HANDOFF.txt`, then `README.md`, then `Start here.md`. I build it by vibe coding: you give me the code one small step at a time (the file path, the complete file, and how to test it), and I paste it into VS Code. You also design, check, and keep the documents up to date. Don't change project files or the design canvas without telling me what you'll change first. The newest decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`; the open questions are in `Start here.md`. When you've read them, tell me where we stopped and what you'd do next.
+> This is my workout app project (GitHub: https://github.com/mabeeb/workout-app). Read `docs/AI_RULES.md` first and follow it, then `docs/BUILD_STATE.md`, `docs/USER_PROFILE.md`, `APP OVERVIEW (for new agents).md`, `README.md` and `Start here.md`. I build it by vibe coding: you give me the code one small step at a time (the file path, the complete file, and how to test it), and I paste it into VS Code. You also design, check, and keep the documents up to date. Don't change project files or the design canvas without telling me what you'll change first. The newest decisions are in `Decisions and pre-build (11 Nov 2026)/` and at the top of `Design decisions (7 Nov 2026).md`; the open questions are in `Start here.md`. When you've read them, tell me where we stopped and what you'd do next.
 
 For a zip handover instead of GitHub, change the first sentence to: "Read `README_HANDOFF.md` first, then the work log in `Docs/`, then `Workout App Project/Start here.md`."
 
 ### What the new chat should check first
 
 - **The newest version:** `git pull`, then `git log --oneline -5`. This shows what changed last.
-- **The tests:** the 167 tests in `Plan templates`, the 88 in `Decision Model`, the 3 API tests and the 231 app tests pass (27 Nov 2026), and `Decision Model/model_test_report.py` gives the known results. The commands: build guide section 6.2. Known problems: `docs/BUILD_STATE.md`.
+- **The tests:** the 167 tests in `Plan templates`, the 89 in `Decision Model`, the 6 API tests and the 175 app tests pass (28 Nov 2026), and `Decision Model/model_test_report.py` gives the known results. The commands: build guide section 6.2. Known problems: `docs/BUILD_STATE.md`.
 - **Open questions:** `Start here.md` still lists what's open. Anything decided since should be marked decided, with the date.
 - **The design canvas:** the last version published on 12 Nov was 81 (Wall and Doorway pre-ticked). If the canvas is newer, someone changed it, so read it before publishing over it.
 

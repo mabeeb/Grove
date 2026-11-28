@@ -2,7 +2,7 @@
 
 **Stated by the owner on 27 Nov 2026. They apply to every AI (Claude, Gemini, ChatGPT, Copilot or any other), in every task and every session, until the owner says otherwise.**
 
-Read this file before you do anything else. Then read `docs/BUILD_STATE.md` and `docs/USER_PROFILE.md`. Every entry file in the repository (`CLAUDE.md`, `AGENTS.md`, `README.md`, `APP OVERVIEW (for new agents).md`, `AI_HANDOFF.txt`, the build guide and the progress log) points here, so you can't miss it.
+Read this file before you do anything else. Then read `docs/BUILD_STATE.md` and `docs/USER_PROFILE.md`. Every entry file in the repository (`CLAUDE.md`, `AGENTS.md`, `README.md`, `APP OVERVIEW (for new agents).md`, the build guide and the progress log) points here, so you can't miss it.
 
 If an AI tool can't read files, the owner pastes this file into the chat first.
 

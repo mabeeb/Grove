@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Makes the offline copy of the design screens on Linux or macOS (added 27 Nov 2026; the Linux twin
-# of refresh_download.ps1 and shots.ps1, which are Windows-only).
+# Makes the offline copy of the design screens on Linux or macOS.
 #
 #   "Design source/tools/refresh_download.sh"
 #

@@ -1,5 +1,6 @@
-/** Daily check-in evaluator for Workout App 1.0 (TypeScript port of daily_adjustments.py).
- *  Identifies which planned items need a reviewed replacement or fallback.
+/** The phone's offline copy of `Decision Model/daily_adjustments.py`, used only when the API
+ *  (`POST /v1/checkin/evaluate`) can't be reached (`evaluateCheckIn` in checkinHelpers.ts).
+ *  `utils/__tests__/parity.test.ts` keeps it giving the same answers as the Python rules.
  */
 
 import { Exercise } from './libraryTools';
@@ -383,21 +384,4 @@ export interface ReplacementResult {
   exercise_id?: string;
   fallback?: string;
   error?: string;
-}
-
-export function chooseSafeReplacement(
-  candidates: ReplacementCandidate[],
-  excludedId?: string
-): ReplacementResult {
-  if (!Array.isArray(candidates)) {
-    return { status: 'invalid_input', error: 'candidates must be a list' };
-  }
-  for (const candidate of candidates) {
-    if (typeof candidate !== 'object' || candidate === null) continue;
-    const cid = candidate.id;
-    if (typeof cid === 'string' && cid !== excludedId && candidate.review === 'approved' && candidate.passes_all_filters === true) {
-      return { status: 'replacement', exercise_id: cid };
-    }
-  }
-  return { status: 'no_safe_replacement', fallback: 'shorten_session_or_recommend_rest' };
 }

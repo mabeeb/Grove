@@ -1,9 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { 
   evaluate, 
-  chooseSafeReplacement,
 } from '../dailyAdjustments';
-import type { Exercise, CheckIn, PlanItem, DailyAdjustmentResult } from '../dailyAdjustments';
+import type { Exercise, CheckIn, PlanItem } from '../dailyAdjustments';
 
 // ============================================================
 // Test fixtures
@@ -571,57 +570,4 @@ describe('dailyAdjustments', () => {
     });
   });
 
-  describe('chooseSafeReplacement', () => {
-    it('returns first approved passing all filters', () => {
-      const candidates = [
-        { id: 'ex1', review: 'approved' as const, passes_all_filters: true },
-        { id: 'ex2', review: 'approved' as const, passes_all_filters: true },
-      ];
-      const result = chooseSafeReplacement(candidates, 'original');
-      expect(result.status).toBe('replacement');
-      expect(result.exercise_id).toBe('ex1');
-    });
-
-    it('skips excluded id', () => {
-      const candidates = [
-        { id: 'ex1', review: 'approved' as const, passes_all_filters: true },
-        { id: 'ex2', review: 'approved' as const, passes_all_filters: true },
-      ];
-      const result = chooseSafeReplacement(candidates, 'ex1');
-      expect(result.exercise_id).toBe('ex2');
-    });
-
-    it('skips unapproved', () => {
-      const candidates = [
-        { id: 'ex1', review: 'draft' as const, passes_all_filters: true },
-        { id: 'ex2', review: 'approved' as const, passes_all_filters: true },
-      ];
-      const result = chooseSafeReplacement(candidates);
-      expect(result.exercise_id).toBe('ex2');
-    });
-
-    it('skips failing filters', () => {
-      const candidates = [
-        { id: 'ex1', review: 'approved' as const, passes_all_filters: false },
-        { id: 'ex2', review: 'approved' as const, passes_all_filters: true },
-      ];
-      const result = chooseSafeReplacement(candidates);
-      expect(result.exercise_id).toBe('ex2');
-    });
-
-    it('returns no_safe_replacement when none qualify', () => {
-      const candidates = [
-        { id: 'ex1', review: 'draft' as const, passes_all_filters: true },
-        { id: 'ex2', review: 'approved' as const, passes_all_filters: false },
-      ];
-      const result = chooseSafeReplacement(candidates);
-      expect(result.status).toBe('no_safe_replacement');
-      expect(result.fallback).toBe('shorten_session_or_recommend_rest');
-    });
-
-    it('rejects invalid input', () => {
-      const result = chooseSafeReplacement(null as any);
-      expect(result.status).toBe('invalid_input');
-    });
-  });
 });

@@ -1,5 +1,5 @@
 /** Exercise library filters for Workout App 1.0 (TypeScript port of library_tools.py).
- *  Used by templateTools, dailyAdjustments, and planEngine for safety filtering.
+ *  Used by the check-in's safe swaps (checkinHelpers.ts) and the offline check-in copy (dailyAdjustments.ts).
  */
 
 export interface Exercise {
@@ -279,44 +279,4 @@ export function getAllowedExercises(exercises: Exercise[], profile: UserProfile)
     }
   }
   return allowed;
-}
-
-/** Coverage by muscle group for a profile. */
-export function getCoverageByArea(exercises: Exercise[], profile: UserProfile): Record<string, string[]> {
-  const allowed = getAllowedExercises(exercises, profile);
-  const strength = exercises.filter(e => allowed.has(e.id) && e.category === 'strength');
-  const perArea: Record<string, string[]> = {};
-  for (const area of COVERAGE_AREAS) {
-    perArea[area] = strength.filter(e => e.primary.includes(area)).map(e => e.id);
-  }
-  return perArea;
-}
-
-/** Get counts of exercise types for a profile. */
-export function getExerciseTypeCounts(exercises: Exercise[], profile: UserProfile): {
-  warmupOptions: number;
-  cardioOptions: number;
-  balanceOptions: number;
-  cooldownOptions: number;
-  samplePlanKept: number;
-  supported: number;
-  totalAllowed: number;
-} {
-  const allowed = getAllowedExercises(exercises, profile);
-  
-  const samplePlan = [
-    'push-up', 'incline-push-up', 'chair-dip', 'plank', 'squat', 'reverse-lunge',
-    'step-up', 'calf-raise', 'backpack-row', 'superman-hold', 'leg-raise',
-    'walk-jog-intervals',
-  ];
-
-  return {
-    warmupOptions: exercises.filter(e => allowed.has(e.id) && e.roles.includes('warmup')).length,
-    cardioOptions: exercises.filter(e => allowed.has(e.id) && e.category === 'cardio' && e.roles.includes('main')).length,
-    balanceOptions: exercises.filter(e => allowed.has(e.id) && e.category === 'balance').length,
-    cooldownOptions: exercises.filter(e => allowed.has(e.id) && e.roles.includes('cooldown')).length,
-    samplePlanKept: samplePlan.filter(id => allowed.has(id)).length,
-    supported: Array.from(allowed.values()).filter(m => m === 'supported').length,
-    totalAllowed: allowed.size,
-  };
 }
