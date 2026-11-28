@@ -1,0 +1,70 @@
+# Build state
+
+**The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
+
+- **Last updated:** 27 Nov 2026, by Claude, on branch `docs/update-build-docs` (PR #1 into `dev`), based on `dev` at commit `147db3b` (25 Nov 2026).
+- **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
+- **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
+
+## Status per component
+
+| Component | Status | Files | Evidence (27 Nov 2026) |
+| --- | --- | --- | --- |
+| Plan engine (Python reference) | DONE | `Plan templates/plan_picker.py`, `template_tools.py`, `today_session.py`, `focus_workouts.py`, `templates.json`, `goal_variants.json`, `focus_workouts.json` | VERIFIED: `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` gives `Ran 167 tests ... OK`. `plan_picker.py` gives `0 problems` |
+| Template checks | DONE, with 4 known gaps | `Plan templates/template_tools.py`, `Template check report.md` | VERIFIED: `24 plans. 0 plan issues, 4 swap-test gaps, 0 trimming problems`. The gaps: `std-2/3/4/5-gentle` with a knee injury are short on thighs. Same as the committed report |
+| Decision model (check-in, progression, streaks) | DONE | `Decision Model/daily_adjustments.py`, `weekly_progression.py`, `streaks.py` | VERIFIED: `Ran 88 tests ... OK` |
+| 400-person model test | DONE | `Decision Model/model_test_report.py`, `goal_effect_report.py`, `Reports/` | VERIFIED: `360 plans, 353 different weeks, 0 crashes, safety 0, time 0, coverage 0, Gentle max sets 0`; goal effect `400 people -> 360 plans, 351 different plans` |
+| Exercise library | DONE | `Exercise library/exercises.json` (74), `library_tools.py` | VERIFIED: `74 exercises, 0 tag problems`. Trainer approval is reported by the owner, not independently checked (see `Plan engine.md`) |
+| API (FastAPI) | PARTIAL | `apps/api/main.py`, `requirements.txt`, `test_cors.py` | VERIFIED: starts with `.venv314/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` from the project folder; `/`, `/health`, `/v1/content/bundle`, `/v1/focus-workouts` answer 200; `POST /v1/plan/pick` with empty answers returns `safety_answers_required`; `-m unittest apps.api.test_cors` gives 3 tests OK. Not built: database, real accounts |
+| Linux launcher | DONE | `start-workout-app.sh` (added 27 Nov 2026) | VERIFIED: from a fresh copy it made `.venv314`, installed the packages, answered on 8000 and 8081, sent the right CORS header, and Ctrl+C stopped both. `--lan` not tried (no Wi-Fi on the test machine): NEEDS CONFIRMATION |
+| Windows launcher | DONE on Windows | `Start-WorkoutApp.ps1` | Kept unchanged. Not re-run since the move to Linux |
+| App: clean install | DONE (fixed 27 Nov 2026) | `apps/web/package.json`, `package-lock.json`, `metro.config.js` | VERIFIED: the broken hand-written `patches/react-native+0.88.1.patch`, `patch-package` and the `postinstall` step were removed. `npm ci` now gives `added 574 packages`, no errors. The app loads in dev mode in headless Chrome with no console errors (the patched file isn't in the web bundle) |
+| App: type check | DONE | `apps/web/tsconfig.json` | VERIFIED: `npx tsc --noEmit -p .` gives 0 errors |
+| App: unit tests | DONE | `apps/web/utils/__tests__/` (13 files) | VERIFIED: `npx vitest run` gives `Tests 225 passed (225)` |
+| App: web build | DONE | `apps/web/` | VERIFIED: `npx expo export --platform web` writes `dist/` with no errors |
+| Task 0: clean starting point | DONE | — | VERIFIED: commit `c7412c7` (25 Nov) |
+| Task 1: 4-tab shell | DONE | `App.tsx`, `components/AppTabBar.tsx`, `screens/MeScreen.tsx`, `screens/ChangeAvatarScreen.tsx` | VERIFIED: commit `c6b5b50`. The owner noted UI items to fix and will share a list (`PROGRESS LOG.md`) |
+| Task 2: "Done for today" and system states | DONE | `App.tsx`, `utils/streaks.ts` | VERIFIED: commit `a450b9c`; `streaks.test.ts` |
+| Task 3: "Make today work" | DONE in code | `components/MakeTodayWorkSheet.tsx`, `utils/todaySession.ts` | VERIFIED by reading the code: all six options (D2 short on time, D3 swap, D4 move a session, D5 somewhere different, D6 split, D7 feeling strong) through `/v1/today` and `/v1/today/swap-options`; `todaySession.test.ts` passes. Commit `147db3b`. Owner's browser test: NEEDS CONFIRMATION |
+| Task 4: guided workout player | DONE in code | `screens/WorkoutScreen.tsx`, `utils/workoutPlayer.ts` | VERIFIED by reading the code: E1 warm-up to E9 complete, including rest timer, pause, "Something hurts", find your load, cool-down, rating each move (`/v1/progression/move-feedback`) and ending early; `workoutPlayer.test.ts` passes. Commit `ff504aa`. Owner's browser test: NEEDS CONFIRMATION |
+| Task 5: weekly loop | NOT STARTED | — | VERIFIED: no screen calls `/v1/progression/start` or `/close-week` (`closeWeek` is only imported in `utils/planEngine.ts`) |
+| Task 6: back after a break | NOT STARTED | — | VERIFIED: nothing calls `/v1/progression/return` |
+| Task 7: Progress tab | DONE except badges and leaderboard | `screens/ProgressScreen.tsx`, `utils/progressHelpers.ts` | VERIFIED: commit `6b83c50` (logged as "Task 3"). Badges and the leaderboard wait for decisions |
+| Task 8: Me tab, full | PARTIAL (first version) | `screens/MeScreen.tsx` | VERIFIED: avatar, nickname, Your plan, Change my avatar, Retake. No reminders, privacy, appearance, language or help |
+| Task 9: Library additions | NOT STARTED | — | VERIFIED: no lesson or quiz screens |
+| Task 10: Sign-up additions | NOT STARTED | — | VERIFIED: no "Before the health questions" or reminders opt-in screen |
+| App: check-in sync | PARTIAL | `utils/offlineQueue.ts` | No real accounts, so the server answers 401 "Not authenticated" (`PROGRESS LOG.md`) |
+| App: TypeScript engine copy | PARTIAL | `utils/planEngine.ts`, `templateTools.ts`, `weeklyProgression.ts`, `dailyAdjustments.ts`, `libraryTools.ts` | Behind the Python engine (`PROGRESS LOG.md`). Plans come from the API |
+| App: phone icons | PARTIAL | `components/ui.tsx` | Icons draw on the web only until `react-native-svg` is added |
+| Screens download | DONE on Linux (fixed 27 Nov 2026) | `Design source/tools/refresh_download.sh`, `export.py`, `lib.py` | VERIFIED: 194 of 194 screenshots, a 24 MB zip and a 12 MB PDF. `export.py` and `lib.py` now use repository-relative paths. The Windows `refresh_download.ps1` and `shots.ps1` still point at old temporary folders |
+| Accounts, database, leaderboard, community, admin site | NOT STARTED | `Backend and database.md`, `Community (12 Nov 2026).md` | Build guide 10, "Later tasks (blocked)" |
+| 1-day plans | NOT STARTED (waiting) | `Plan templates/1-day plans (proposal, 12 Nov 2026).md` | Waiting for trainer approval |
+
+## Stopped at
+
+**Task 4 (the guided workout player) is the last task built.** VERIFIED from the code and commits: Tasks 0 to 4 and the Progress screen from Task 7 are in the code, and nothing for Task 5 is. The last commit on `dev` is `147db3b` (25 Nov 2026), in `apps/web/utils/offlineQueue.ts` and `components/MakeTodayWorkSheet.tsx`.
+
+**Next in the build guide's order: Task 5, the weekly loop** (build guide section 10).
+
+Still NEEDS CONFIRMATION from the owner:
+- that Tasks 3 and 4 work in the browser (their "done when" lists need the owner's test);
+- the "Option A" decision written in `utils/workoutPlayer.ts` ("ending early without pain leaves today open"): it isn't in the progress log.
+
+## Decisions made
+
+The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md` ("Decisions the owner made") and in build guide section 9. They're not copied here, so there's only one copy.
+
+- **27 Nov 2026, stated by user:** these standing rules apply to every AI working on the project (`docs/AI_RULES.md`).
+- **27 Nov 2026, stated by user:** work on `dev`, and send doc changes as a pull request into `dev`.
+- **27 Nov 2026, stated by user:** keep `docs/BUILD_STATE.md` and `docs/USER_PROFILE.md`.
+- **27 Nov 2026, stated by user:** keep the docs up to date with correct file paths.
+- **27 Nov 2026, stated by user:** the owner moved to Linux: fix the react-native patch, and make the paths and commands in the docs and code work on Linux.
+- **27 Nov 2026, stated by user:** delete `Plan templates/qa-results.json` and the one-off design scripts `update_9nov.py`, `update_9nov_b.py`, `update_11nov.py`, `pages_9nov.py` and `pages_community.py`. Done.
+- **27 Nov 2026, stated by user:** don't add a rules note to every file. The entry files and the main docs point to `docs/AI_RULES.md`.
+- **27 Nov 2026, stated by user:** work out where work stopped by checking the code (done above).
+
+## Next 3 actions
+
+1. **Owner:** on the Linux computer, run `./start-workout-app.sh` and the tests in build guide section 6.2, and try Tasks 3 and 4 in the browser. Say if anything differs from this file.
+2. **Owner:** confirm the "end early" rule in `utils/workoutPlayer.ts` (Option A), so it can go in the progress log.
+3. **Start Task 5, the weekly loop** (build guide section 10), after asking the owner its open question: when the weekly review opens (build guide 4.4, question 2).

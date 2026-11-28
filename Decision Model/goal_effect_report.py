@@ -9,7 +9,7 @@ Read-only measurement script. Runs the current plan picker on:
      focus-area matches and marking identical plans.
 
 Usage (from Decision Model folder):
-    ..\.venv314\Scripts\python.exe goal_effect_report.py
+    ../.venv314/bin/python goal_effect_report.py   (on Windows: the same with ..\\.venv314\\Scripts\\python.exe)
 
 Writes: Decision Model/Reports/Goal effect report.md
 Does not modify any engine file or template data.

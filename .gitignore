@@ -12,9 +12,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+.venv314/
 venv/
 
-# JavaScript and React Native (for the app code later)
+# JavaScript and React Native
 node_modules/
 .expo/
 dist/
@@ -33,3 +34,6 @@ Desktop.ini
 .vscode/
 .idea/
 ~$*
+
+# Logs from start-workout-app.sh
+logs/

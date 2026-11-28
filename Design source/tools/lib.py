@@ -2,7 +2,12 @@
 matching the existing wireframes (Inter, greys, 44px+ touch targets)."""
 import os
 
-D = r"C:\Users\HP\AppData\Local\Temp\claude\d038e322a8e5032e\aff1ebb6-3b9a-476e-a7ef-72982d119e68\scratchpad\wireframes\project"
+# Where write_all() saves generated pages. It used to point at one session's temporary folder
+# (changed 27 Nov 2026). The default is build/design-out in the project folder (ignored by Git), so
+# a generator never overwrites the real screens by accident: compare its output with
+# "Design source/screens" before copying anything across. Override with WORKOUT_APP_DESIGN_OUT.
+D = os.environ.get("WORKOUT_APP_DESIGN_OUT") or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "design-out")
 PAGES = {}   # file name -> (html, board title)
 DC = 'defaultChecked="{{yes}}"'
 
@@ -23,6 +28,7 @@ def save(name, title, board, body, w, h):
 
 
 def write_all():
+    os.makedirs(D, exist_ok=True)
     for fn, (html, _) in PAGES.items():
         with open(os.path.join(D, fn), "w", encoding="utf-8", newline="\n") as f:
             f.write(html)

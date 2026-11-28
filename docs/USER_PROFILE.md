@@ -1,0 +1,35 @@
+# User profile
+
+How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
+
+**What goes in here:** only what the owner has said directly, with the date and "stated by user". Nothing guessed from how they behave. No passwords, API keys, tokens or personal IDs.
+
+**Changing an entry:** if the owner says something different later, don't delete the old entry. Strike it through, add the new one with its date, and tell the owner what changed.
+
+**Decisions from before 27 Nov 2026** (vibe coding in VS Code on Windows, the app's look, packages, and so on) are recorded in `Coding tasks/PROGRESS LOG.md` and build guide section 9 by earlier AI helpers. They weren't told to this file's author directly, so they aren't copied here. Ask the owner before you move any of them in.
+
+## How to work with me
+
+| Date | Entry | Source |
+| --- | --- | --- |
+| 27 Nov 2026 | Follow the standing rules in `docs/AI_RULES.md` in every task and every session. If a later instruction conflicts with them, tell me about the conflict instead of quietly picking one. | stated by user |
+| 27 Nov 2026 | The rules apply to every AI that works on the project, not only one tool. They must be hard to miss, so AIs don't drift off them later. | stated by user |
+| 27 Nov 2026 | Tag important statements VERIFIED (with how) or NEEDS CONFIRMATION. End every reply with the Done / Verified by / Needs your confirmation / Next action / Questions block. | stated by user |
+| 27 Nov 2026 | Ask everything only I know in one short, numbered batch, and keep working on the parts that aren't blocked. | stated by user |
+| 27 Nov 2026 | Be honest, not flattering: name the problem or the better option before doing it, then follow my decision. | stated by user |
+
+## Project and repository
+
+| Date | Entry | Source |
+| --- | --- | --- |
+| 27 Nov 2026 | Work on branch `dev`, and open pull requests into `dev`. | stated by user |
+| 27 Nov 2026 | Keep the GitHub docs up to date, especially the build doc (`Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`): thoroughly detailed, with correct file paths. | stated by user |
+| 27 Nov 2026 | Remove files that aren't needed. | stated by user |
+| 27 Nov 2026 | Moved from Windows to Linux. Fix the paths and commands in the docs and code for Linux. | stated by user |
+| 27 Nov 2026 | Approved deleting `Plan templates/qa-results.json` and the one-off design scripts (`update_9nov.py`, `update_9nov_b.py`, `update_11nov.py`, `pages_9nov.py`, `pages_community.py`). | stated by user |
+| 27 Nov 2026 | No rules note in every file; the entry files and main docs are enough. | stated by user |
+| 27 Nov 2026 | When I don't know where work stopped, check the code and tests yourself instead of asking me. | stated by user |
+
+## Still to ask
+
+- Preferred explanation depth and tone (rule 2 says to ask once and save the answer). Not asked yet.

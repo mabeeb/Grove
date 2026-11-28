@@ -1,14 +1,18 @@
 # Progress log
 
+> **Every AI: read `docs/AI_RULES.md` first** (the owner's standing rules; they win over this file), then `docs/BUILD_STATE.md`, the single source of truth for status since 27 Nov 2026. This log keeps the step-by-step history and the owner's earlier decisions.
+
 The shared memory for every AI helper. Read it before every answer. After each step that passes, the helper gives the complete updated file; the owner pastes it over this one and commits it with the step. Rules: `03 Build guide for an AI helper (24 Nov 2026).md`, section 2.
 
 ## Current task and step
 
-**Task 2 ? step 3 of 3 (complete) ? Next: Task 3 ? step 1 of 3:** Progress: full screen (history, streaks, and streak goal).
+**Task 4 is the last task built; next is Task 5, the weekly loop** (checked against the code on 27 Nov 2026; see `docs/BUILD_STATE.md`). This line used to say "Task 2 · step 3 of 3 (complete) · Next: Task 3", but the code already had Tasks 3 and 4 and the Progress screen.
 
 ## Done
 
-- **25 Nov 2026 (Task 3):** built the full Progress screen (`apps/web/screens/ProgressScreen.tsx`) covering Area G (`G1`?`G4`, `G6`): summary stats strip (completed workouts, session streak, full weeks), 4-tab switcher (**Streak**, **Path**, **History**, **Points**), streak goal selector (`Off`, `2`, `4`, `8` weeks), Monday-first month streak calendar with done ticks, protected shields, today/planned rings, and zero red failure marks, level roadmap with the user's avatar on their current stage, week-grouped history (no health answers shown), and the `60 base ? 117 max` weekly points guide. Extracted pure calendar/history helpers to `apps/web/utils/progressHelpers.ts` with 4 unit tests in `progressHelpers.test.ts` (208 app tests passing).
+- **25 Nov 2026 (build guide Task 4, found in the code on 27 Nov):** guided workout player, E1 to E9 (`ff504aa`).
+- **25 Nov 2026 (build guide Task 3, found in the code on 27 Nov):** "Make today work" sheet with all six options, plus sync-queue and encoding fixes (`147db3b`).
+- **25 Nov 2026 (Task 3):** built the full Progress screen (`apps/web/screens/ProgressScreen.tsx`) covering Area G (`G1` to `G4`, `G6`): summary stats strip (completed workouts, session streak, full weeks), 4-tab switcher (**Streak**, **Path**, **History**, **Points**), streak goal selector (`Off`, `2`, `4`, `8` weeks), Monday-first month streak calendar with done ticks, protected shields, today/planned rings, and zero red failure marks, level roadmap with the user's avatar on their current stage, week-grouped history (no health answers shown), and the `60 base, 117 max` weekly points guide. Extracted pure calendar/history helpers to `apps/web/utils/progressHelpers.ts` with 4 unit tests in `progressHelpers.test.ts` (208 app tests passing).
 - **25 Nov 2026 (Task 2):** added `isWorkoutDoneToday` and `countDoneThisWeek` in `apps/web/utils/streaks.ts` (with 5 new unit tests in `streaks.test.ts`, bringing app tests to 199 passing). Updated `HomeScreen` in `apps/web/App.tsx` so finished sessions show the **"Done for today"** forest card (with Ayo cheering, weekly count, streak, and next workout card, without the start button) and added **offline**, **sync waiting**, **loading skeleton**, and **error (with Try again)** states.
 - **25 Nov 2026 (Task 1):** built the 4-tab app shell (`Today`, `Progress`, `Library`, `Me`) with `@react-navigation/bottom-tabs`, a bottom bar on phones (`< 768px`), and a `248px` Forest Adire side menu on wide screens (`>= 768px`). Added `ProgressScreen` (first version with `StreakCard` and this week's list), `MeScreen` (first version with avatar, nickname, "Your plan", "Change my avatar", and "Retake the questionnaire"), and `ChangeAvatarScreen`.
 - **25 Nov 2026 (Task 0):** kept and fixed `weeklyProgression.ts` and `weeklyProgression.test.ts` (`57c1f82`), extracted the 15 UI 2.0 round 3 prototype files into `Design source/ui-2.0-prototype/` (`3d8e8bd`), verified all 4 baseline checks (449 tests passing, 0 TypeScript errors), and committed the build guide (`c7412c7`).
@@ -17,6 +21,15 @@ The shared memory for every AI helper. Read it before every answer. After each s
 - **24 Nov 2026:** Gemini UI brief and paste files (`c106a74`, `f044350`).
 - **24 Nov 2026:** UI 2.0 prototype round 3 (116 screens) made and checked.
 - **24 Nov 2026:** build guide and this log written.
+
+## Latest checks (27 Nov 2026, commit `147db3b`, clean clone; VERIFIED)
+
+- Plan templates: `Ran 167 tests ... OK`
+- Decision Model: `Ran 88 tests ... OK`
+- API: `Ran 3 tests ... OK` (`apps.api.test_cors`, from the project folder)
+- App: `Tests 225 passed (225)`
+- Type check: `0 errors`
+- `npm ci`: clean, after the broken react-native patch was removed on 27 Nov 2026
 
 ## Baseline checks (25 Nov 2026)
 
