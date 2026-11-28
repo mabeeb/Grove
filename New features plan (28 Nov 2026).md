@@ -41,7 +41,7 @@ These answers **change three decisions of 23 Nov 2026** (`Upgrades from Simple a
 | 2 | Which features are in V1? | **All of them:** streak points, daily tips, daily pop-ups, progress photos, food scanner and run tracking. (The AI coach stays V2.) There is no UI for them yet, so **write a detailed UI description for Gemini to design the screens**: `Gemini UI brief - new features (28 Nov 2026).md` |
 | 3 | How are tips made? | **An extensive, large enough tip library, approved by AI.** See section 8 for the clash with an earlier rule |
 | 4 | Pop-ups: notifications, in-app, or both? Time? | **Both. Always in the morning, by 8:00 am, in every time zone** (8:00 in the person's own local time) |
-| 5 | Who reviews the food advice? Barcodes first? | **A chef will look at it.** The owner didn't know what barcode scanning means, so it was explained; barcode or meal photo is still to choose (question 3 in section 12) |
+| 5 | Who reviews the food advice? Barcodes first? | **A chef will look at it.** The owner didn't know what barcode scanning means, so it was explained; then chose **barcodes first** on a decision card |
 | 6 | Apple Developer account? | **Not decided.** The owner didn't know what it is. It's only needed for the V2 coach and screen-off run tracking, so it can wait (section 10) |
 
 ## 1. Summary
@@ -194,7 +194,7 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 **Decided (28 Nov 2026, stated by user):** add it, so the app can teach people about their diet and help their discipline. This replaces "Weight log, food scanner: not in V1, not planned" (23 Nov 2026).
 
 - **The gap:** to say "too much for your plan", the app needs a **calorie and food guide for each person**. VERIFIED: the app has no nutrition data, body weight or calorie target today (nothing in `Plan engine.md` or `Questionnaire.md` asks for them). **Owner, 28 Nov 2026 (stated by user): a chef will review it.** A chef knows food and local dishes well. Calorie targets and advice for health conditions, pregnancy and teens are usually a dietitian's or nutritionist's job, so a dietitian check of those parts is still recommended (question 2 in section 12).
-- **Which kind of scan is still to choose** (question 3 in section 12). The UI brief designs both.
+- **Decided (28 Nov 2026, stated by user, decision card): barcodes first.** Meal photos can come later.
 - **Suggested first version (L): barcodes plus teaching.**
   - Scan a packet's barcode and look it up in a food database. Open Food Facts is a free, open one (general knowledge; NEEDS CONFIRMATION: how many Nigerian products it has).
   - Show what's in it per serving (calories, protein, sugar, fat, salt) in plain words, and a simple, reviewed guide: "a good fit for your goal", "fine now and then", or "high in sugar".
@@ -282,10 +282,10 @@ The owner said yes to keeping build guide Tasks 5 and 6 first (28 Nov 2026). All
 | Now | **Build guide Task 5 (weekly loop) and Task 6 (back after a break)** | Decided by the owner, 28 Nov 2026 |
 | Phase A | **New points rules with streak points** (engine and tests, numbers approved), **daily tips**, **daily pop-ups** (with Task 8 reminders and the Task 10 opt-in) | Small or medium, no server, work in Expo Go |
 | Phase B | **Progress photos** (adults, on the phone) | Medium, works in Expo Go |
-| Phase C | **Food scanner** (the scan type the owner picks) **and food lessons** | Needs the chef's review and the food guide first |
+| Phase C | **Food scanner with barcodes** (owner, 28 Nov 2026) **and food lessons** | Needs the chef's review and the food guide first |
 | Phase D | **Backend foundation and accounts**, then the **leaderboard** with the new points | The leaderboard can't exist without them |
 | Phase E | **Run tracking** for the existing walk and jog sessions: with the app open in V1 (works in Expo Go), screen-off when there's a full phone build | V1 (owner, 28 Nov 2026) |
-| V2 | **AI coach**: web test of rep counting, development build, coach v1 with the tiredness hint, then "follow me" once the animations exist. **Heart rate from Apple Watch**, if wanted. **Meal photo scanning**, if the owner doesn't pick it for V1 | Decided V2 by the owner (coach), 28 Nov 2026 |
+| V2 | **AI coach**: web test of rep counting, development build, coach v1 with the tiredness hint, then "follow me" once the animations exist. **Heart rate from Apple Watch**, if wanted. **Meal photo scanning** (barcodes come first, owner 28 Nov 2026) | Decided V2 by the owner (coach), 28 Nov 2026 |
 | DRAFT, to be decided | **Heart rate from the camera** (V2 at the earliest, tested against a watch or strap first) | Owner asked to keep it as a draft, 28 Nov 2026. Unreliable today (section 3.3) |
 | Not planned | "Very small movement" tracking | Unreliable (section 3.2) |
 
@@ -297,7 +297,7 @@ The first two batches were answered (sections 0.1 and 0.2). Still open:
 
 1. **Tips approved by AI:** this changes the build guide rule that AI helpers never write user text (Task 9). OK to change it for tips? And should the trainer still spot-check the pregnancy, after-birth, 65+, injury and food tips (recommended)?
 2. **Food reviewer:** a chef is noted. Should a dietitian or nutritionist also check the calorie guide and the advice for teens, pregnancy and health conditions (recommended)?
-3. **Food scanner:** barcodes (packets, exact numbers from a database), meal photos (plates of food, rough ranges, costs money per scan), or both?
+3. ~~**Food scanner:** barcodes, meal photos, or both?~~ **Answered 28 Nov 2026: barcodes first.**
 4. **Morning reminders:** always 8:00 local time, or can people change the time in Me › Reminders?
 5. **Leaderboard:** show a small streak flame next to each nickname?
 6. **Run tracking in V1:** OK that it only tracks while the app is open, until there's a full phone build?

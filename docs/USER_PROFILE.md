@@ -56,6 +56,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 28 Nov 2026 | Daily pop-ups: both phone notifications and in-app pop-ups, always in the morning by 8:00 am, in every time zone (local time). | stated by user |
 | 28 Nov 2026 | A chef will review the food scanner content. | stated by user |
 | 28 Nov 2026 | Didn't know what barcode scanning or an Apple Developer account is; both explained, neither decided yet. | stated by user |
+| 28 Nov 2026 | Food scanner: barcodes first; meal photos later (decision card). | stated by user |
 
 ## Still to ask
 
