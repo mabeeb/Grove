@@ -21,10 +21,10 @@ You're building your own backend. This file says what it must do and how the par
 
 **Decided 11 Nov 2026:** a **React Native** app, a **Python/FastAPI** backend and **PostgreSQL**. V1 is free, with no payments, and AI waits for V2. The rows below are updated to match.
 
-**What this means for the plan engine:**
-- The rules must still run in the app, because the first plan is built before any account exists and check-ins work offline.
-- So the engine exists twice: the Python reference (`Plan templates/`, `Decision Model/`) on the server, and a TypeScript port in the app.
-- Keep them identical by running the same test cases against both. `Decision Model/model_test_report.py` makes 400 test people you can reuse.
+**What this means for the plan engine (changed 28 Nov 2026, owner decision):**
+- The Python engine (`Plan templates/`, `Decision Model/`) runs on the server and is the only plan engine. Making a plan, including the first one, needs the server, but not an account.
+- Check-ins must still work offline, so the app keeps an offline copy of the check-in rules and of rating a move, used only when the server can't be reached.
+- The shared cases in `Decision Model/parity/` (made by `make_parity_cases.py`) are run against both, so the copy gives the same answers.
 
 `Decisions and pre-build (11 Nov 2026)/Backend pre-build review.md` lists what else still needs reconciling.
 

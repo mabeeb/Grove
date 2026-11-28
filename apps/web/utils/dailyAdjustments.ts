@@ -1,5 +1,6 @@
-/** Daily check-in evaluator for Workout App 1.0 (TypeScript port of daily_adjustments.py).
- *  Identifies which planned items need a reviewed replacement or fallback.
+/** The phone's offline copy of `Decision Model/daily_adjustments.py`, used only when the API
+ *  (`POST /v1/checkin/evaluate`) can't be reached (`evaluateCheckIn` in checkinHelpers.ts).
+ *  `utils/__tests__/parity.test.ts` keeps it giving the same answers as the Python rules.
  */
 
 import { Exercise } from './libraryTools';

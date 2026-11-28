@@ -1,5 +1,5 @@
 /** Exercise library filters for Workout App 1.0 (TypeScript port of library_tools.py).
- *  Used by templateTools, dailyAdjustments, and planEngine for safety filtering.
+ *  Used by the check-in's safe swaps (checkinHelpers.ts) and the offline check-in copy (dailyAdjustments.ts).
  */
 
 export interface Exercise {

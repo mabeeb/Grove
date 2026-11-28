@@ -85,7 +85,7 @@ class InjuryCoverage(unittest.TestCase):
 
 
 class OptionalAnswersMayBeLeftOut(unittest.TestCase):
-    """Issue 1 follow-up: Task 01 made these optional, so leaving one out must still give a plan."""
+    """Issue 1 follow-up: validate_answers made these optional, so leaving one out must still give a plan."""
 
     @classmethod
     def setUpClass(cls):

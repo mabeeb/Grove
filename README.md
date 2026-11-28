@@ -4,10 +4,9 @@ A home-first workout app for Nigeria, for phone and laptop. It builds a safe wee
 
 > **Every AI working on this project: read `docs/AI_RULES.md` first.** Those are the owner's standing rules, and they win over every other file. Then read `docs/BUILD_STATE.md` (what's done, broken and next) and `docs/USER_PROFILE.md`.
 
-**Status (27 Nov 2026, branch `dev`, commit `147db3b`):**
-- The Expo app has four tabs (Today, Progress, Library, Me), guided sign-up, the check-in, a guided workout player and the Progress screen. The FastAPI server runs the Python plan engine and serves the 74-exercise library. It's still a development prototype, not a production service.
-- **Checks re-run on 27 Nov 2026** (clean clone): 167 plan-template tests, 88 decision-model tests, 3 API tests and 231 app tests pass, and the TypeScript check has 0 errors. The owner moved to Linux on 27 Nov 2026; these were run on Linux. The 400-person synthetic model test built 360 plans, with 0 crashes, unsafe exercises, time overruns or coverage gaps.
-- **Fixed 27 Nov 2026:** the broken react-native patch is gone, so a fresh `npm ci` finishes cleanly. The full status of every part: `docs/BUILD_STATE.md`.
+**Status (28 Nov 2026, branch `dev`; every part, with evidence: `docs/BUILD_STATE.md`):**
+- The Expo app has four tabs (Today, Progress, Library, Me), guided sign-up, the check-in, a guided workout player and the Progress screen. The FastAPI server runs the Python plan engine (the only plan engine) and serves the 74-exercise library; the check-in and move ratings use the server first and the phone's copy of the rules only offline. It's still a development prototype, not a production service.
+- **Checks re-run on 28 Nov 2026** (Linux): 167 plan-template tests, 89 decision-model tests, 6 API tests and 175 app tests pass, and the TypeScript check has 0 errors. The 400-person synthetic model test built 360 plans, with 0 crashes, unsafe exercises, time overruns or coverage gaps.
 - The owner reports trainer review of exercises and training rules (21 Nov) and qualified-doctor review of the listed clinical rules (17 Nov). Signed records weren't supplied; these reports aren't independent verification or proof of real-world safety or effectiveness. Legal review and production readiness remain open. See `Plan engine.md`.
 
 **The full build guide** (first-time setup, running, tests, check scripts, settings, troubleshooting): `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
@@ -35,7 +34,7 @@ The launcher starts the API with the release approval gate on, so approved focus
 
 1. **Read `docs/AI_RULES.md` and follow it.** Then `docs/BUILD_STATE.md` and `docs/USER_PROFILE.md`. Check `git log`, `git status` and the tests, and reply "Resuming at: <task>" before doing anything else.
 2. Read `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md` (how to work with the owner, how to build and test, what's built, the task list) and `Coding tasks/PROGRESS LOG.md` (the history).
-3. For the whole picture: `APP OVERVIEW (for new agents).md`, `AI_HANDOFF.txt` (one page) and `Start here.md` (the read order and open questions).
+3. For the whole picture: `APP OVERVIEW (for new agents).md` and `Start here.md` (the read order and open questions).
 4. The newest product decisions are in `Decisions and pre-build (11 Nov 2026)/`, plus the dated sections at the top of `Design decisions (7 Nov 2026).md`. Newer decisions win over older wording.
 5. **How we build: step-by-step vibe coding.** You (the AI) write the code, and the owner pastes it into VS Code. Give one small step at a time:
    - the exact file path;
@@ -47,7 +46,7 @@ The launcher starts the API with the release approval gate on, so approved focus
    ```bash
    cd "Plan templates" && ../.venv314/bin/python -m unittest discover -p "test_*.py"; cd ..
    cd "Decision Model" && ../.venv314/bin/python -m unittest discover -p "test_*.py"; cd ..
-   .venv314/bin/python -m unittest apps.api.test_cors
+   .venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin
    cd apps/web && npx vitest run && npx tsc --noEmit -p .; cd ../..
    ```
 

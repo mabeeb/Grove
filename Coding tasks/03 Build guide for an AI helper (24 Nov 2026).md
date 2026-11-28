@@ -2,7 +2,7 @@
 
 > **Every AI: read `docs/AI_RULES.md` first.** Those are the owner's standing rules. They win over this guide. Then read `docs/BUILD_STATE.md`, the single source of truth for what's done, broken and next, and `docs/USER_PROFILE.md`.
 
-Written 24 Nov 2026 from the code on branch `dev` at commit `f044350`, the tests run that day, and the UI 2.0 prototype (round 3). **Updated 27 Nov 2026** from commit `147db3b`: every path, command and result in sections 3, 6 and 7 was checked against the code and re-run on a clean clone (Linux, Python 3.13, Node 22). The owner moved from Windows to Linux on 27 Nov 2026, so section 6 is now Linux-first; the owner's own computer hasn't run the commands yet (NEEDS CONFIRMATION). It replaces nothing: `02 Handoff brief for an AI helper (17 Nov 2026).md` still holds the engine rules and the patch-script template, and this guide repeats the parts you need.
+Written 24 Nov 2026 from the code on branch `dev` at commit `f044350`, the tests run that day, and the UI 2.0 prototype (round 3). **Updated 28 Nov 2026**: every path, command and result in sections 3, 6 and 7 was checked against the code and re-run (Linux, Python 3.13, Node 22). The owner moved from Windows to Linux on 27 Nov 2026, so section 6 is now Linux-first; the owner's own computer hasn't run the commands yet (NEEDS CONFIRMATION). It replaces nothing: `02 Handoff brief for an AI helper (17 Nov 2026).md` still holds the engine rules and the patch-script template, and this guide repeats the parts you need.
 
 **Read all of it before you write any code.** Then send the first reply described in section 0.3, and nothing else.
 
@@ -48,18 +48,9 @@ Don't write code in the first reply.
 
 **`docs/BUILD_STATE.md` says which task is current** ("Stopped at" and "Next 3 actions"). Section 10 has the whole list in order. If `BUILD_STATE.md`, the progress log and this guide disagree, show the owner the difference and ask.
 
-**Done since 24 Nov 2026** (VERIFIED from the commits on `dev`): Task 0 (`c7412c7`), Task 1, the four tabs (`c6b5b50`), Task 2, "Done for today" (`a450b9c`), and the Progress screen from Task 7 (`6b83c50`, logged as "Task 3"). Also built, but not in the progress log: Task 3, "Make today work" (`147db3b`: all six options, D2 to D7), and Task 4, the guided workout player (`ff504aa`: E1 to E9, with ending early). Checked against the code on 27 Nov 2026 (VERIFIED); the owner's browser test of them is NEEDS CONFIRMATION. **The next task is Task 5, the weekly loop:** no screen calls `/v1/progression/close-week` yet.
+**Done since 24 Nov 2026** (VERIFIED from the commits on `dev`): Task 0 (`c7412c7`), Task 1, the four tabs (`c6b5b50`), Task 2, "Done for today" (`a450b9c`), the Progress screen from Task 7 (`6b83c50`, logged as "Task 3"), Task 3, "Make today work" (`147db3b`: all six options, D2 to D7), and Task 4, the guided workout player (`ff504aa`: E1 to E9, with ending early). The owner's browser test of them is NEEDS CONFIRMATION. **The next task is Task 5, the weekly loop:** no screen calls `/v1/progression/close-week` yet.
 
 **Note on numbers:** the progress log numbered the Progress screen "Task 3", but in section 10 it's Task 7, and Task 3 is "Make today work". Use the numbers in section 10 unless the owner says otherwise.
-
-The original Task 0 and Task 1 steps are kept below for the record.
-
-- **Task 0. Get a clean, agreed starting point (no app code).**
-  1. Ask the owner about two uncommitted files that another AI left: `apps/web/utils/weeklyProgression.ts` and `apps/web/utils/__tests__/weeklyProgression.test.ts`. They change 964 lines and cause 3 TypeScript errors. **Don't touch them until the owner decides:** finish, commit, or throw away.
-  2. Ask the owner to copy the UI 2.0 prototype into the repo, so it's kept with the project: unzip `workout-app-ui-2.0-round3.zip` (in the Downloads folder) into `Design source/ui-2.0-prototype/` and commit it.
-  3. Ask the owner to run all the tests (section 6.2) and send you the results. That's the baseline.
-  4. Update the progress log.
-- **Task 1. The app shell: bottom tabs Today, Progress, Library and Me** (section 10, Task 1).
 
 **Never drift.** Don't start Task 2 while Task 1 has an unchecked item. Don't "improve" a screen that isn't in the current task. If the owner asks for something outside the task, say which task it belongs to, then ask: "Do you want to pause Task N and do this now, or add it to the list?" Do what they answer, and record it in the log.
 
@@ -160,7 +151,7 @@ for rel, old, new in EDITS:
 A step passes only when all of these are true:
 
 1. **Type check:** `npx tsc --noEmit -p .` from `apps/web` shows no errors (0 on 27 Nov 2026).
-2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (231 tests on 27 Nov 2026).
+2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (175 tests on 28 Nov 2026).
 3. **Python tests,** if you touched the engine or the API: section 6.2.
 4. **The screen works in the browser:** the owner starts the app (section 6.1), opens the screen at phone size, and does what you list:
    - the steps to tap;
@@ -322,7 +313,7 @@ npm ci
 | Folder | What's there |
 | --- | --- |
 | `apps/web/` | The app (Expo SDK 58, React Native 0.88, TypeScript): `App.tsx` (the navigator and Home), `screens/`, `components/`, `utils/` (with tests in `utils/__tests__/`), `data/`, `theme.ts`, `metro.config.js` |
-| `apps/api/` | `main.py`, the FastAPI server, which loads the Python engine and the exercise library from the project folder; `test_cors.py`; `requirements.txt` |
+| `apps/api/` | `main.py`, the FastAPI server, which loads the Python engine and the exercise library from the project folder; `test_cors.py`, `test_checkin.py`; `requirements.txt` |
 | `Plan templates/` | The plan engine (`plan_picker.py`, `template_tools.py`, `today_session.py`, `focus_workouts.py`), `templates.json`, `goal_variants.json`, `focus_workouts.json`, `test_users.json`, tests |
 | `Decision Model/` | `daily_adjustments.py` (check-in), `weekly_progression.py` (steps, reviews, breaks), `streaks.py`, `model_test_report.py`, `goal_effect_report.py`, tests, `Reports/` |
 | `Exercise library/` | `exercises.json` (74 exercises), `library_tools.py` |
@@ -363,17 +354,17 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 
 **A web build** (a folder of files, not needed for daily work): `npx expo export --platform web` from `apps/web` writes `apps/web/dist/` (ignored by Git). Builds for the app stores aren't set up: there's no `eas.json`, and `app.json` still has `"name": "web"` and `"slug": "web"`.
 
-### 6.2 Tests (results on 27 Nov 2026)
+### 6.2 Tests (results on 28 Nov 2026)
 
-| Command | Pass on 27 Nov 2026 (VERIFIED) |
+| Command | Pass on 28 Nov 2026 (VERIFIED) |
 | --- | --- |
 | From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 167 tests ... OK` |
-| From `Decision Model`: the same command | `Ran 88 tests ... OK` |
-| From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors` | `Ran 3 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error |
-| From `apps/web`: `npx vitest run` | `Test Files 13 passed (13)`, `Tests 231 passed (231)` |
+| From `Decision Model`: the same command | `Ran 89 tests ... OK` |
+| From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin` | `Ran 6 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
+| From `apps/web`: `npx vitest run` | `Test Files 15 passed (15)`, `Tests 175 passed (175)` |
 | From `apps/web`: `npx tsc --noEmit -p .` | No output, 0 errors |
 
-The tests write nothing to the repository. One app test checks the Windows launcher's helpers; it only runs on Windows and passes without doing anything on Linux.
+The tests write nothing to the repository. **After changing `Decision Model/daily_adjustments.py` or `weekly_progression.py`,** run `.venv314/bin/python "Decision Model/make_parity_cases.py"`: it rewrites the shared cases in `Decision Model/parity/`, and `test_parity_cases.py` fails until you do. Then the app's `parity.test.ts` shows whether the phone's offline copy needs the same change. One app test checks the Windows launcher's helpers; it only runs on Windows and passes without doing anything on Linux.
 
 ### 6.3 Check scripts and reports
 
@@ -421,7 +412,7 @@ The Windows versions still work the same way (they're how the project ran until 
 | `python3.14 -m venv .venv314` | `py -3.14 -m venv .venv314` |
 | `.venv314/bin/python` | `.\.venv314\Scripts\python.exe` |
 | `../.venv314/bin/python` (from a subfolder) | `..\.venv314\Scripts\python.exe` |
-| `"Design source/tools/refresh_download.sh"` | `refresh_download.ps1` and `shots.ps1` still use old temporary folders and won't run as they are |
+| `"Design source/tools/refresh_download.sh"` | No Windows version (the old `refresh_download.ps1` used temporary folders that no longer exist and was removed on 28 Nov 2026) |
 
 On Windows PowerShell 5.1, `&&` is an error: run commands one line at a time.
 
@@ -487,13 +478,13 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 
 ### 7.3 Logic in the app (`apps/web/utils`)
 
-- `planEngine.ts` (talks to `/v1/plan/pick`; holds `API_BASE_URL`), `templateTools.ts`, `weeklyProgression.ts` (TypeScript copies of engine rules, behind the Python engine);
-- `checkinHelpers.ts`, `dailyAdjustments.ts`, `libraryTools.ts` (local check-in rules);
+- `planEngine.ts` (plan types, `fetchPlan` for `/v1/plan/pick`, `API_BASE_URL`, today's-session helpers and the answer checks); `templateTools.ts` (plan shapes, `doseText`); `weeklyProgression.ts` (levels, ratings, and `moveFeedback`, the offline copy of rating a move);
+- `checkinHelpers.ts` (`evaluateCheckIn`: the API first, then the offline copy in `dailyAdjustments.ts`; safe swaps), `libraryTools.ts` (the exercise filters);
 - `streaks.ts` (activity log, `/v1/streaks`), `progressHelpers.ts` (Progress screen);
 - `todaySession.ts` (`/v1/today`, `/v1/today/swap-options`), `workoutPlayer.ts` (the guided player, `/v1/progression/move-feedback`);
 - `offlineQueue.ts` (check-in and workout sync);
 - `focusWorkouts.ts`, `storage.ts`, `UserContext.tsx`, `fonts.ts`.
-- Tests: 13 files in `utils/__tests__/` (231 tests).
+- Tests: 15 files in `utils/__tests__/` (175 tests), including `parity.test.ts` (the offline copies against `Decision Model/parity/`) and `apiFirst.test.ts`.
 
 ### 7.4 The API (`apps/api/main.py`)
 
@@ -506,7 +497,7 @@ Every route in `main.py` on 27 Nov 2026 (VERIFIED), and whether the app calls it
 | `GET /v1/focus-workouts`, `POST /v1/focus-workouts/{workout_id}` | Focus workouts | Yes |
 | `POST /v1/plan/pick` | Makes a plan from the answers | Yes |
 | `POST /v1/auth/register` | Makes a guest token | No (accounts aren't built) |
-| `POST /v1/checkin/evaluate` | Check-in rules on the server | No |
+| `POST /v1/checkin/evaluate` | The check-in rules on today's session items (`checkin`, `plan_items`) | Yes (`utils/checkinHelpers.ts`, `evaluateCheckIn`) |
 | `POST /v1/checkin/sync`, `POST /v1/workouts/complete`, `POST /v1/streaks` | Sync and the activity log | Yes |
 | `POST /v1/today` | Today's session changed for today only: `minutes`, `conditions`, `swaps`, `feeling_strong`, `split`, `moved_sessions`, `checkin` | Yes (`utils/todaySession.ts`) |
 | `POST /v1/today/swap-options` | Safe alternatives for one move | Yes (`utils/todaySession.ts`) |
@@ -518,12 +509,9 @@ Every route in `main.py` on 27 Nov 2026 (VERIFIED), and whether the app calls it
 ### 7.5 Known problems (not in the current task unless the owner says)
 
 - Check-in sync returns 401 "Not authenticated": there are no real accounts yet.
-- The TypeScript engine copy is behind the Python engine.
-- The API only listens on the computer itself; a phone can't reach it except with `./start-workout-app.sh --lan` (Windows: `Start-WorkoutApp.ps1 -Lan`) on the same Wi-Fi.
+- A phone can reach the API only with `./start-workout-app.sh --lan` on the same Wi-Fi (not tried yet: NEEDS CONFIRMATION).
 - Before launch: set `WORKOUT_APP_SECRET_KEY`, and upgrade `python-jose` and `python-multipart`.
-- **Fixed 27 Nov 2026: the broken react-native patch.** `apps/web/patches/react-native+0.88.1.patch` was hand-written and `npm ci` couldn't apply it (`could not be parsed`). It was meant to stop a `ReactDevToolsSettingsManager` error on the web, but `setUpReactDevTools.js` isn't in the web bundle any more, and the app loaded in dev mode in Chrome with no errors without it. So the patch, `patch-package` and the `postinstall` step were removed (VERIFIED: clean `npm ci`, 225 tests, 0 type errors, the app loads). React Native itself is still used; Android and iOS never needed the patch (react-native ships `.android.js` and `.ios.js` versions of that module, and `npx expo export --platform android --dev` and `--platform ios` build without it).
-- **Fixed 27 Nov 2026: the screens download.** `export.py` and `lib.py` now use paths relative to the repository, and `Design source/tools/refresh_download.sh` makes the download on Linux (6.5). The Windows `refresh_download.ps1` and `shots.ps1` still point at old temporary folders.
-- Fixed since 24 Nov: the `weeklyProgression` files were kept and their 3 TypeScript errors fixed (Task 0, `57c1f82`).
+- Completed workouts aren't sent to the server: `queueWorkout()` in `utils/offlineQueue.ts` exists but nothing calls it (it needs accounts).
 
 ---
 

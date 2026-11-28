@@ -8,7 +8,7 @@
 
 ## Status per component
 
-| Component | Status | Files | Evidence (27 Nov 2026) |
+| Component | Status | Files | Evidence (27 and 28 Nov 2026) |
 | --- | --- | --- | --- |
 | Plan engine (Python reference) | DONE | `Plan templates/plan_picker.py`, `template_tools.py`, `today_session.py`, `focus_workouts.py`, `templates.json`, `goal_variants.json`, `focus_workouts.json` | VERIFIED: `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` gives `Ran 167 tests ... OK`. `plan_picker.py` gives `0 problems` |
 | Template checks | DONE, with 4 known gaps | `Plan templates/template_tools.py`, `Template check report.md` | VERIFIED: `24 plans. 0 plan issues, 4 swap-test gaps, 0 trimming problems`. The gaps: `std-2/3/4/5-gentle` with a knee injury are short on thighs. Same as the committed report |
@@ -18,9 +18,9 @@
 | API (FastAPI) | PARTIAL | `apps/api/main.py`, `requirements.txt`, `test_cors.py`, `test_checkin.py` | VERIFIED: starts with `.venv314/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` from the project folder; `/`, `/health`, `/v1/content/bundle`, `/v1/focus-workouts` answer 200; `POST /v1/plan/pick` with empty answers returns `safety_answers_required`; `-m unittest apps.api.test_cors apps.api.test_checkin` gives 6 tests OK. Not built: database, real accounts |
 | Linux launcher | DONE | `start-workout-app.sh` (added 27 Nov 2026) | VERIFIED: from a fresh copy it made `.venv314`, installed the packages, answered on 8000 and 8081, sent the right CORS header, and Ctrl+C stopped both. `--lan` not tried (no Wi-Fi on the test machine): NEEDS CONFIRMATION |
 | Windows launcher | DONE on Windows | `Start-WorkoutApp.ps1` | Kept unchanged. Not re-run since the move to Linux |
-| App: clean install | DONE (fixed 27 Nov 2026) | `apps/web/package.json`, `package-lock.json`, `metro.config.js` | VERIFIED: the broken hand-written `patches/react-native+0.88.1.patch`, `patch-package` and the `postinstall` step were removed. `npm ci` now gives `added 574 packages`, no errors. The app loads in dev mode in headless Chrome with no console errors (the patched file isn't in the web bundle). **React Native itself is still installed and used**: only the small patch file went. The patch (added in `90631bd`, 21 Nov) changed one dev-only file, `react-native/Libraries/Core/setUpReactDevTools.js`, to stop a web error. Android and iOS never needed it: react-native 0.88.1 ships `ReactDevToolsSettingsManager.android.js` and `.ios.js`, and `npx expo export --platform android --dev` and `--platform ios` both build without it. It also never applied on a clean install, because the patch file couldn't be parsed. A real phone build (Expo Go or EAS) hasn't been tried: NEEDS CONFIRMATION |
+| App: clean install | DONE | `apps/web/package.json`, `package-lock.json`, `metro.config.js` | VERIFIED: `npm ci` gives `added 574 packages`, no errors, with no patches or `postinstall` step. React Native is used as installed: `npx expo export --platform android --dev` and `--platform ios` build, and the web app loads in dev mode in headless Chrome with no console errors. A real phone build (Expo Go or EAS) hasn't been tried: NEEDS CONFIRMATION |
 | App: type check | DONE | `apps/web/tsconfig.json` | VERIFIED: `npx tsc --noEmit -p .` gives 0 errors |
-| App: unit tests | DONE | `apps/web/utils/__tests__/` (13 files) | VERIFIED: `npx vitest run` gives `Test Files 15 passed (15)`, `Tests 175 passed (175)` (28 Nov 2026: the old on-device plan code and its 63 tests were removed; parity and API-first tests added) |
+| App: unit tests | DONE | `apps/web/utils/__tests__/` (15 files) | VERIFIED: `npx vitest run` gives `Test Files 15 passed (15)`, `Tests 175 passed (175)` (28 Nov 2026: the old on-device plan code and its 63 tests were removed; parity and API-first tests added) |
 | App: web build | DONE | `apps/web/` | VERIFIED: `npx expo export --platform web` writes `dist/` with no errors |
 | Task 0: clean starting point | DONE | — | VERIFIED: commit `c7412c7` (25 Nov) |
 | Task 1: 4-tab shell | DONE | `App.tsx`, `components/AppTabBar.tsx`, `screens/MeScreen.tsx`, `screens/ChangeAvatarScreen.tsx` | VERIFIED: commit `c6b5b50`. The owner noted UI items to fix and will share a list (`PROGRESS LOG.md`) |
@@ -38,13 +38,14 @@
 | App: check-in and move ratings | DONE in code: API first, phone copy offline (28 Nov 2026) | `utils/checkinHelpers.ts` `evaluateCheckIn`, `screens/CheckinScreen.tsx`, `utils/workoutPlayer.ts` `submitMoveRatings`, `apps/api/main.py` `/v1/checkin/evaluate` | VERIFIED by tests: the check-in asks `POST /v1/checkin/evaluate` (now on today's session items) and the ratings ask `POST /v1/progression/move-feedback`; offline, a timeout or a server error uses the phone copy (`utils/__tests__/apiFirst.test.ts`, 5 tests; `apps/api/test_checkin.py`, 3 tests). Owner's choice, 28 Nov 2026. Tapping through it in a browser: NEEDS CONFIRMATION |
 | App: offline copies of the rules | DONE, kept matching | `utils/dailyAdjustments.ts`, `utils/weeklyProgression.ts` `moveFeedback`; cases in `Decision Model/parity/`, made by `Decision Model/make_parity_cases.py` | VERIFIED: `utils/__tests__/parity.test.ts` gives the same decisions as the Python rules in 720 check-in cases and 160 rate-a-move cases; `Decision Model/test_parity_cases.py` fails if the cases are out of date. Still on the phone only: the safe-swap pick after a check-in (`checkinHelpers.ts` `selectSafeReplacement`) and the answer checks (`planEngine.ts` `buildVerifiedUserProfile`) |
 | App: phone icons | PARTIAL | `components/ui.tsx` | Icons draw on the web only until `react-native-svg` is added |
-| Screens download | DONE on Linux (fixed 27 Nov 2026) | `Design source/tools/refresh_download.sh`, `export.py`, `lib.py` | VERIFIED: 194 of 194 screenshots, a 24 MB zip and a 12 MB PDF. `export.py` and `lib.py` now use repository-relative paths. The Windows `refresh_download.ps1` and `shots.ps1` still point at old temporary folders |
+| Screens download | DONE on Linux | `Design source/tools/refresh_download.sh`, `export.py`, `lib.py` | VERIFIED 27 Nov 2026: 194 of 194 screenshots, a 24 MB zip and a 12 MB PDF |
 | Accounts, database, leaderboard, community, admin site | NOT STARTED | `Backend and database.md`, `Community (12 Nov 2026).md` | Build guide 10, "Later tasks (blocked)" |
+| Engine tasks from the 17 Nov brief | NOT STARTED | `Coding tasks/02 Handoff brief for an AI helper (17 Nov 2026).md`, Part E | VERIFIED 28 Nov 2026: Task 5, variety without randomness (no `Plan templates/equivalents.json`, no `variant_seed` in `plan_picker.py`); Task 6, split reviewer notes from user tips (`exercises.json` cautions still include a reviewer note, "Fills the ... slot"); Task 7, the backend foundation. Tasks 1 to 4 of that brief are done (report tools, goal effect report, focus options, goal variants). Not in the build guide's task list: when to do them is the owner's call |
 | 1-day plans | NOT STARTED (waiting) | `Plan templates/1-day plans (proposal, 12 Nov 2026).md` | Waiting for trainer approval |
 
 ## Stopped at
 
-**Task 4 (the guided workout player) is the last task built.** VERIFIED from the code and commits: Tasks 0 to 4 and the Progress screen from Task 7 are in the code, and nothing for Task 5 is. The last commit on `dev` is `147db3b` (25 Nov 2026), in `apps/web/utils/offlineQueue.ts` and `components/MakeTodayWorkSheet.tsx`.
+**Task 4 (the guided workout player) is the last task built.** VERIFIED from the code and commits: Tasks 0 to 4 and the Progress screen from Task 7 are in the code, and nothing for Task 5 is. Since then (27 and 28 Nov 2026) the work has been docs, clean-up, the extra workout option and the API-first check-in (`Coding tasks/PROGRESS LOG.md`).
 
 **Next in the build guide's order: Task 5, the weekly loop** (build guide section 10).
 
@@ -68,6 +69,8 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **27 Nov 2026, stated by user:** the project is in `~/Downloads` on Linux. The exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"`).
 - **27 Nov 2026, stated by user:** add an option for an extra workout when a workout is finished early. Done: shown after a completed session and after ending early without pain. The "ending early leaves today open" rule is unchanged.
 - **27 Nov 2026, stated by user:** merge everything once it's ready. PR #1 (`e71b339`) and PR #2 (`5abd84d`) merged.
+- **28 Nov 2026, stated by user:** remove old and duplicate code and outdated files, and remove notes about issues that are already fixed: "remove the old and let work with the new; apply that to all aspects". Done: the old on-device plan maker and weekly review, `AI_HANDOFF.txt`, `Coding tasks/01`, the broken `refresh_download.ps1` and `shots.ps1`, and the fixed-issue notes in the docs.
+- **28 Nov 2026, stated by user (decision card):** the check-in uses the API first, with the phone's copy only as the offline backup ("API first, offline backup"). Done, with shared parity tests. Consequence: making a plan, including the first one, needs the server (not an account).
 
 ## Next 3 actions
 
