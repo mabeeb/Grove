@@ -1,18 +1,22 @@
-WORKOUT APP - HANDOFF SUMMARY (21 Nov 2026)
+WORKOUT APP - HANDOFF SUMMARY (updated 27 Nov 2026)
+
+EVERY AI: READ docs/AI_RULES.md FIRST (the owner's standing rules; they win over
+this file), then docs/BUILD_STATE.md (status) and docs/USER_PROFILE.md.
 
 1. GOAL
 A safe, home-first workout app for Nigeria, for phone and laptop. V1 is rule-based;
 trainer and legal review are still required before real users rely on it.
 
 2. CURRENT STATE
-- Branch: dev. Latest project commit: 90631bd (21 Nov 2026).
-- The Expo app has a working local UI. FastAPI calls the Python plan engine and serves
-  the exercise library. This remains a development prototype, not a production service.
+- Branch: dev. Latest project commit: 147db3b (25 Nov 2026).
+- The Expo app has four tabs (Today, Progress, Library, Me), guided sign-up, check-in,
+  a guided workout player and the Progress screen. FastAPI calls the Python plan engine
+  and serves the exercise library (74 exercises). This remains a development prototype, not a production service.
 - Normal startup uses loopback addresses (`127.0.0.1:8000`, `localhost:8081`). Passing
   `.\Start-WorkoutApp.ps1 -Lan` enables development-only local-Wi-Fi access (never exposed
   to the public internet) when phone and laptop share the same Wi-Fi.
-- Latest checks: 167 plan-template tests, 74 decision-model tests, 207 app tests pass;
-  TypeScript check is clean. The 400-person synthetic model test built 360 plans, with
+- Latest checks (re-run 27 Nov 2026): 167 plan-template tests, 88 decision-model tests,
+  3 API tests and 225 app tests pass; TypeScript check has 0 errors. The 400-person synthetic model test built 360 plans, with
   no crashes, unsafe exercises, time overruns, or unexplained coverage gaps.
 - Goal-shaped template variants (`Plan templates/goal_variants.json`, review sheet
   `Plan templates/Goal variants.md`) are wired into `template_tools.py` and
@@ -20,6 +24,8 @@ trainer and legal review are still required before real users rely on it.
   so release plans fall back cleanly until signed off.
 
 3. KNOWN LIMITS
+- On a fresh npm ci, apps/web/patches/react-native+0.88.1.patch fails to apply
+  ("could not be parsed"). Tests and the web build still pass. See docs/BUILD_STATE.md.
 - CheckinScreen passes an empty exercise library to the local check-in rules. Offline
   check-in substitutions therefore need work.
 - The app's TypeScript plan/progression copy is behind the Python engine; plan
@@ -49,19 +55,25 @@ trainer and legal review are still required before real users rely on it.
   offline cache behavior remains unchanged).
 - Use Python 3.14 (.venv314), not the system Python 3.15.
 - Plan tests: from Plan templates, ..\.venv314\Scripts\python.exe -m unittest
-  discover -p "test_*.py" (164).
-- Decision-model tests: from Decision Model, the same command (74).
-- The app has 189 unit tests; its TypeScript type check also passed.
-- All 194 HTML screens are in Design source/screens/. For an offline UI download,
-  run .\Design source\tools\refresh_download.ps1 from the project folder. It creates
-  a dated ZIP (open index.html) and PDF in the project folder; they are git-ignored.
+  discover -p "test_*.py" (167).
+- Decision-model tests: from Decision Model, the same command (88).
+- API tests: from the project folder, .\.venv314\Scripts\python.exe -m unittest
+  apps.api.test_cors (3).
+- App: from apps\web, npx vitest run (225) and npx tsc --noEmit -p . (0 errors).
+- Full setup, run and test steps: Coding tasks/03 Build guide for an AI helper
+  (24 Nov 2026).md, section 6.
+- All 194 HTML screens are in Design source/screens/, and the UI 2.0 prototype is in
+  Design source/ui-2.0-prototype/. The offline download script
+  (Design source/tools/refresh_download.ps1) won't run as it is: its paths point at
+  old temporary folders.
 
 6. IMPORTANT PROJECT FILES
 APP OVERVIEW (for new agents).md - current architecture, status and next steps.
 Plan engine.md - safety rules, engine behavior, test results and open decisions.
 Questionnaire.md - answer keys and values.
 apps/api/main.py - API; Plan templates/ and Decision Model/ - Python engine.
-apps/web/ - Expo app. Coding tasks/ - detailed task briefs.
+apps/web/ - Expo app. Coding tasks/ - task briefs, the build guide (03) and PROGRESS LOG.md.
+docs/ - AI_RULES.md, BUILD_STATE.md, USER_PROFILE.md.
 
 7. DECISIONS TO KEEP
 - Rule-based plans; no AI-generated plans in V1.

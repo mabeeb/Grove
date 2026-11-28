@@ -1,3 +1,5 @@
+> **Every AI: read `docs/AI_RULES.md` at the project root first** (the owner's standing rules; they win over this file), then `docs/BUILD_STATE.md` and `docs/USER_PROFILE.md`. How to build and test this app: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
@@ -21,13 +23,13 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run the tests (`npx vitest run`) and the type check (`npx tsc --noEmit -p .`) before declaring any task done. There's no linter set up (`npx expo lint` would add one: ask the owner first).
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- **This app uses React Navigation, not Expo Router** (owner decision, build guide section 3.1). The navigators are in `App.tsx`: a native stack (`@react-navigation/native-stack`) with bottom tabs (`@react-navigation/bottom-tabs`) for Today, Progress, Library and Me. Screens are in `screens/`, shared pieces in `components/`, logic in `utils/`. There is no `src/app/` folder.
+- Don't switch to Expo Router or move files into `src/app/`.
+- Docs: https://reactnavigation.org/docs/getting-started
 
 ## Building with EAS
 

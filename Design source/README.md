@@ -24,4 +24,6 @@ The files behind the design canvas, kept so nothing depends on the online copy.
 
 The older scripts point at the folders this session used. To run them again, change the paths at the top of `lib.py`, `export.py` and the `.ps1` files.
 
-For an offline copy of the screens, run `Design source/tools/refresh_download.ps1`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
+- `ui-2.0-prototype/`: the UI 2.0 prototype, round 3 (14 HTML files, 116 screens, and `HANDOFF.md`), added 25 Nov 2026. Open a file in a browser.
+
+**The offline copy of the screens** (`Workout App UI UX (date).zip` and a PDF, both ignored by Git) was made by `tools/refresh_download.ps1`. **It won't run as it is** (checked 27 Nov 2026): its second line sets `$base` to an old temporary folder (`C:\Users\HP\AppData\Local\Temp\claude\...`) and it runs `export.py` and `shots.ps1` from there, not from `tools/`; `export.py` and `lib.py` also have old paths at the top; and the date (12 Nov 2026) is fixed in the file names. To use it, set `$base` to a scratch folder, copy `export.py` and `shots.ps1` into `$base\tools-export\`, fix `SRC`, `OUT` and the date in `export.py` and the script, then run `powershell -ExecutionPolicy Bypass -File "Design source\tools\refresh_download.ps1"`. It needs Windows and Microsoft Edge.

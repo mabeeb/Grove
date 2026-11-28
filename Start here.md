@@ -1,5 +1,7 @@
 # Start Here
 
+> **Every AI: read `docs/AI_RULES.md` first** (the owner's standing rules; they win over this file), then `docs/BUILD_STATE.md` (the single source of truth for status) and `docs/USER_PROFILE.md`.
+
 Workout App 1.0 · updated 12 Nov 2026 · what's in this folder, the order to read it in, and what's waiting on you
 
 The rules, flowcharts, wireframes, look and feel, and backend plan are done. You'll build it by vibe coding (decided 12 Nov 2026): an AI gives the code step by step, you paste it into VS Code, and Claude reviews it. These files are the rules, data, and tests to build from.
@@ -181,5 +183,5 @@ These sources still need legal review. In particular, confirm the applicable req
 The project now lives in a normal folder (`Downloads\Workout App\Workout App Project`), so the commands run from there.
 
 - **Source checks:** `Exercise library/library_tools.py check`, `Plan templates/template_tools.py`, and `Plan templates/plan_picker.py`. Each writes a Markdown report next to it. The picker command writes synthetic previews in development-only mode; its `pick()` function defaults to a release gate that blocks unapproved exercise content.
-- **Tests:** `Plan templates/test_decision_model.py` (23 tests), and in `Decision Model/`: `python -m unittest discover -p "test_*.py" -v` (37 tests).
+- **Tests** (re-run 27 Nov 2026): in `Plan templates/` and in `Decision Model/`, `..\.venv314\Scripts\python.exe -m unittest discover -p "test_*.py"` (167 and 88 tests). The app and API tests, and every other command: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6. (`test_decision_model.py`, named here before, no longer exists.)
 - The daily and weekly modules are reference code, not yet joined to the picker or an app. See `Decision Model/Implementation_Contract.md` for the full commands and release blockers.

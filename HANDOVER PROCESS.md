@@ -1,5 +1,7 @@
 # Handover Process
 
+> **Every AI: read `docs/AI_RULES.md` first** (the owner's standing rules; they win over this file), then `docs/BUILD_STATE.md` (the single source of truth for status) and `docs/USER_PROFILE.md`.
+
 Workout App · how to continue in a new chat, and how to make the next handover · updated 9 Nov 2026 (v6), 11 Nov 2026 (your review requirement, and the 11 Nov merge), and 12 Nov 2026 (GitHub)
 
 A handover packs the project so a new chat, or a new person, can pick up exactly where the last one stopped. v5 (8 Nov) came from your other chat; v6 (9 Nov) came from the Claude desktop app. Keep the same steps and names each time so nothing gets lost.
@@ -50,7 +52,7 @@ For a zip handover instead of GitHub, change the first sentence to: "Read `READM
 ### What the new chat should check first
 
 - **The newest version:** `git pull`, then `git log --oneline -5`. This shows what changed last.
-- **The tests:** the 35 tests in `Plan templates` and the 38 in `Decision Model` pass (12 Nov 2026), and `Decision Model/model_test_report.py` gives the known results. Its known problems are listed in `AI_HANDOFF.txt` under "Broken".
+- **The tests:** the 167 tests in `Plan templates`, the 88 in `Decision Model`, the 3 API tests and the 225 app tests pass (27 Nov 2026), and `Decision Model/model_test_report.py` gives the known results. The commands: build guide section 6.2. Known problems: `docs/BUILD_STATE.md`.
 - **Open questions:** `Start here.md` still lists what's open. Anything decided since should be marked decided, with the date.
 - **The design canvas:** the last version published on 12 Nov was 81 (Wall and Doorway pre-ticked). If the canvas is newer, someone changed it, so read it before publishing over it.
 
