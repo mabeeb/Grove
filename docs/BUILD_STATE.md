@@ -2,7 +2,7 @@
 
 **The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
 
-- **Last updated:** 27 Nov 2026, by Claude, on branch `feat/extra-workout` (PR #2 into `dev`), after PR #1 was merged into `dev` (`e71b339`).
+- **Last updated:** 27 Nov 2026, by Claude, on branch `docs/final-audit` (PR #3 into `dev`), after PRs #1 and #2 were merged into `dev` (`5abd84d`).
 - **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
 - **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
 
@@ -18,7 +18,7 @@
 | API (FastAPI) | PARTIAL | `apps/api/main.py`, `requirements.txt`, `test_cors.py` | VERIFIED: starts with `.venv314/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000` from the project folder; `/`, `/health`, `/v1/content/bundle`, `/v1/focus-workouts` answer 200; `POST /v1/plan/pick` with empty answers returns `safety_answers_required`; `-m unittest apps.api.test_cors` gives 3 tests OK. Not built: database, real accounts |
 | Linux launcher | DONE | `start-workout-app.sh` (added 27 Nov 2026) | VERIFIED: from a fresh copy it made `.venv314`, installed the packages, answered on 8000 and 8081, sent the right CORS header, and Ctrl+C stopped both. `--lan` not tried (no Wi-Fi on the test machine): NEEDS CONFIRMATION |
 | Windows launcher | DONE on Windows | `Start-WorkoutApp.ps1` | Kept unchanged. Not re-run since the move to Linux |
-| App: clean install | DONE (fixed 27 Nov 2026) | `apps/web/package.json`, `package-lock.json`, `metro.config.js` | VERIFIED: the broken hand-written `patches/react-native+0.88.1.patch`, `patch-package` and the `postinstall` step were removed. `npm ci` now gives `added 574 packages`, no errors. The app loads in dev mode in headless Chrome with no console errors (the patched file isn't in the web bundle) |
+| App: clean install | DONE (fixed 27 Nov 2026) | `apps/web/package.json`, `package-lock.json`, `metro.config.js` | VERIFIED: the broken hand-written `patches/react-native+0.88.1.patch`, `patch-package` and the `postinstall` step were removed. `npm ci` now gives `added 574 packages`, no errors. The app loads in dev mode in headless Chrome with no console errors (the patched file isn't in the web bundle). **React Native itself is still installed and used**: only the small patch file went. The patch (added in `90631bd`, 21 Nov) changed one dev-only file, `react-native/Libraries/Core/setUpReactDevTools.js`, to stop a web error. Android and iOS never needed it: react-native 0.88.1 ships `ReactDevToolsSettingsManager.android.js` and `.ios.js`, and `npx expo export --platform android --dev` and `--platform ios` both build without it. It also never applied on a clean install, because the patch file couldn't be parsed. A real phone build (Expo Go or EAS) hasn't been tried: NEEDS CONFIRMATION |
 | App: type check | DONE | `apps/web/tsconfig.json` | VERIFIED: `npx tsc --noEmit -p .` gives 0 errors |
 | App: unit tests | DONE | `apps/web/utils/__tests__/` (13 files) | VERIFIED: `npx vitest run` gives `Tests 231 passed (231)` |
 | App: web build | DONE | `apps/web/` | VERIFIED: `npx expo export --platform web` writes `dist/` with no errors |
@@ -64,7 +64,7 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **27 Nov 2026, stated by user:** work out where work stopped by checking the code (done above).
 - **27 Nov 2026, stated by user:** the project is in `~/Downloads` on Linux. The exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"`).
 - **27 Nov 2026, stated by user:** add an option for an extra workout when a workout is finished early. Done: shown after a completed session and after ending early without pain. The "ending early leaves today open" rule is unchanged.
-- **27 Nov 2026, stated by user:** merge everything once it's ready. PR #1 merged (`e71b339`).
+- **27 Nov 2026, stated by user:** merge everything once it's ready. PR #1 (`e71b339`) and PR #2 (`5abd84d`) merged.
 
 ## Next 3 actions
 

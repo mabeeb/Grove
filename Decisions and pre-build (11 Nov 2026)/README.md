@@ -24,4 +24,4 @@ These are recorded in `Design decisions`, `Backend and database.md` section 8, a
 
 **Checked 12 Nov 2026:** every Gentle dose against the Gentle dose rules, in `Plan templates/Gentle dose check (12 Nov 2026).md`. The one dose over the cap (Seated heel raise 1×15) is now 1×12.
 
-The full review of the package is in `C:\Users\HP\Downloads\Workout App\Reviews\Review of Workout-App-Handover-2026-11-11-v2.md`.
+The full review of the package was saved outside the repository, on the old Windows computer: `C:\Users\HP\Downloads\Workout App\Reviews\Review of Workout-App-Handover-2026-11-11-v2.md`. It isn't in Git.

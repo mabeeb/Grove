@@ -1,5 +1,9 @@
 # Workout App: Handoff Brief for an AI Helper
 
+> **Every AI: read `docs/AI_RULES.md` first** (the owner's standing rules; they win over this file), then `docs/BUILD_STATE.md` (status) and `docs/USER_PROFILE.md`.
+>
+> **Historical brief (17 Nov 2026, written for Windows).** Its commands use Windows paths (`C:\Users\HP\...`, `..\.venv314\Scripts\python.exe`, PowerShell). The owner moved to Linux on 27 Nov 2026: use the Linux commands in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6 (for example `../.venv314/bin/python` instead of `..\.venv314\Scripts\python.exe`, and `.venv314/bin/python patch_NN.py` for a patch script). Its task list is replaced by build guide section 10 and `docs/BUILD_STATE.md`.
+
 Written 17 Nov 2026 for an AI helper that **cannot see the owner's computer**. The owner will give you this brief and upload the files each task needs. Read all of it before you write any code.
 
 **Historical status note (21 Nov 2026):** the pending trainer-review statuses below were superseded by the project owner's report that the trainer reviewed the exercise and training content on 21 Nov. Current status and scope are recorded in `Plan engine.md` and the review metadata in the exercise, template, and focus-workout data. This does not imply legal approval, clinical validation, or production readiness.

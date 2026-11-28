@@ -519,9 +519,9 @@ Every route in `main.py` on 27 Nov 2026 (VERIFIED), and whether the app calls it
 
 - Check-in sync returns 401 "Not authenticated": there are no real accounts yet.
 - The TypeScript engine copy is behind the Python engine.
-- The API only listens on the laptop; a phone can't reach it except with `Start-WorkoutApp.ps1 -Lan` on the same Wi-Fi.
+- The API only listens on the computer itself; a phone can't reach it except with `./start-workout-app.sh --lan` (Windows: `Start-WorkoutApp.ps1 -Lan`) on the same Wi-Fi.
 - Before launch: set `WORKOUT_APP_SECRET_KEY`, and upgrade `python-jose` and `python-multipart`.
-- **Fixed 27 Nov 2026: the broken react-native patch.** `apps/web/patches/react-native+0.88.1.patch` was hand-written and `npm ci` couldn't apply it (`could not be parsed`). It was meant to stop a `ReactDevToolsSettingsManager` error on the web, but `setUpReactDevTools.js` isn't in the web bundle any more, and the app loaded in dev mode in Chrome with no errors without it. So the patch, `patch-package` and the `postinstall` step were removed (VERIFIED: clean `npm ci`, 225 tests, 0 type errors, the app loads).
+- **Fixed 27 Nov 2026: the broken react-native patch.** `apps/web/patches/react-native+0.88.1.patch` was hand-written and `npm ci` couldn't apply it (`could not be parsed`). It was meant to stop a `ReactDevToolsSettingsManager` error on the web, but `setUpReactDevTools.js` isn't in the web bundle any more, and the app loaded in dev mode in Chrome with no errors without it. So the patch, `patch-package` and the `postinstall` step were removed (VERIFIED: clean `npm ci`, 225 tests, 0 type errors, the app loads). React Native itself is still used; Android and iOS never needed the patch (react-native ships `.android.js` and `.ios.js` versions of that module, and `npx expo export --platform android --dev` and `--platform ios` build without it).
 - **Fixed 27 Nov 2026: the screens download.** `export.py` and `lib.py` now use paths relative to the repository, and `Design source/tools/refresh_download.sh` makes the download on Linux (6.5). The Windows `refresh_download.ps1` and `shots.ps1` still point at old temporary folders.
 - Fixed since 24 Nov: the `weeklyProgression` files were kept and their 3 TypeScript errors fixed (Task 0, `57c1f82`).
 
