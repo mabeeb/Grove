@@ -35,8 +35,42 @@ export function yearOptions(minYear: number, maxYear: number, newestFirst = true
   return newestFirst ? out.reverse() : out;
 }
 
-/** After a month or year change, a day that no longer exists (31 Feb) is cleared rather than moved. */
-export function keepDay(day: number | null, month: number | null, year: number | null): number | null {
-  if (!day) return null;
-  return day <= daysInMonth(month, year) ? day : null;
+// Typing rules for the day / month / year boxes (components/DatePicker.tsx).
+
+/** A typed day (1 to 31), or null. Leading zeros are fine ("07"). */
+export function parseDay(text: string): number | null {
+  const t = text.trim();
+  if (!/^\d{1,2}$/.test(t)) return null;
+  const n = Number(t);
+  return n >= 1 && n <= 31 ? n : null;
+}
+
+/** A typed month: a number ("2", "02") or a name ("feb", "February"). Null if it doesn't match exactly one month. */
+export function parseMonth(text: string): number | null {
+  const t = text.trim().toLowerCase();
+  if (!t) return null;
+  if (/^\d{1,2}$/.test(t)) {
+    const n = Number(t);
+    return n >= 1 && n <= 12 ? n : null;
+  }
+  const hits = MONTH_NAMES.map((name, i) => (name.toLowerCase().startsWith(t) ? i + 1 : 0)).filter(Boolean);
+  return hits.length === 1 ? hits[0] : null;
+}
+
+/** A typed four-digit year inside the allowed range, or null. */
+export function parseYear(text: string, minYear: number, maxYear: number): number | null {
+  const t = text.trim();
+  if (!/^\d{4}$/.test(t)) return null;
+  const n = Number(t);
+  return n >= minYear && n <= maxYear ? n : null;
+}
+
+export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** What the dropdown shows while typing: the options whose label starts with the text (all of them when it's empty). */
+export function filterOptions<T extends { label: string; search?: string[] }>(options: T[], text: string): T[] {
+  const t = text.trim().toLowerCase();
+  if (!t) return options;
+  const hits = options.filter((o) => [o.label, ...(o.search ?? [])].some((s) => s.toLowerCase().startsWith(t)));
+  return hits.length ? hits : options;
 }
