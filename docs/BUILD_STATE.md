@@ -2,7 +2,7 @@
 
 **The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
 
-- **Last updated:** 27 Nov 2026, by Claude, on branch `docs/final-audit` (PR #3 into `dev`), after PRs #1 and #2 were merged into `dev` (`5abd84d`).
+- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/remove-old-reports` (PR into `dev`), after PR #3 was merged into `dev` (`a073c63`).
 - **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
 - **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
 
@@ -34,7 +34,8 @@
 | Task 9: Library additions | NOT STARTED | — | VERIFIED: no lesson or quiz screens |
 | Task 10: Sign-up additions | NOT STARTED | — | VERIFIED: no "Before the health questions" or reminders opt-in screen |
 | App: check-in sync | PARTIAL | `utils/offlineQueue.ts` | No real accounts, so the server answers 401 "Not authenticated" (`PROGRESS LOG.md`) |
-| App: TypeScript engine copy | PARTIAL | `utils/planEngine.ts`, `templateTools.ts`, `weeklyProgression.ts`, `dailyAdjustments.ts`, `libraryTools.ts` | Behind the Python engine (`PROGRESS LOG.md`). Plans come from the API |
+| App: plan picker | DONE (uses the API's current picker) | `utils/UserContext.tsx` `regeneratePlan`, `utils/planEngine.ts` `fetchPlan`, `apps/api/main.py` `/v1/plan/pick` and `_pick` | VERIFIED 28 Nov 2026 by reading the code: `regeneratePlan` calls `fetchPlan`, which posts to `/v1/plan/pick`; the API runs `Plan templates/plan_picker.py` `pick()` (the current Python picker). The old on-device `generatePlan()` in `planEngine.ts` is called only by `utils/__tests__/planEngine.test.ts`, never by a screen |
+| App: TypeScript engine copy | PARTIAL | `utils/planEngine.ts`, `templateTools.ts`, `weeklyProgression.ts`, `dailyAdjustments.ts`, `libraryTools.ts` | Behind the Python engine (`PROGRESS LOG.md`). Not used to pick plans. The check-in screen does run the TypeScript `evaluate()` from `dailyAdjustments.ts` on the device (`screens/CheckinScreen.tsx` line 266); whether it matches `Decision Model/daily_adjustments.py` is NEEDS CONFIRMATION (no shared test cases yet) |
 | App: phone icons | PARTIAL | `components/ui.tsx` | Icons draw on the web only until `react-native-svg` is added |
 | Screens download | DONE on Linux (fixed 27 Nov 2026) | `Design source/tools/refresh_download.sh`, `export.py`, `lib.py` | VERIFIED: 194 of 194 screenshots, a 24 MB zip and a 12 MB PDF. `export.py` and `lib.py` now use repository-relative paths. The Windows `refresh_download.ps1` and `shots.ps1` still point at old temporary folders |
 | Accounts, database, leaderboard, community, admin site | NOT STARTED | `Backend and database.md`, `Community (12 Nov 2026).md` | Build guide 10, "Later tasks (blocked)" |
@@ -60,6 +61,7 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **27 Nov 2026, stated by user:** keep the docs up to date with correct file paths.
 - **27 Nov 2026, stated by user:** the owner moved to Linux: fix the react-native patch, and make the paths and commands in the docs and code work on Linux.
 - **27 Nov 2026, stated by user:** delete `Plan templates/qa-results.json` and the one-off design scripts `update_9nov.py`, `update_9nov_b.py`, `update_11nov.py`, `pages_9nov.py` and `pages_community.py`. Done.
+- **28 Nov 2026, stated by user:** delete the 6 old v4 review reports in `Decision Model/Reports/` (`validation_report.md`, `validation_report.json`, `Decision_Model_Testing_and_Analysis.md`, `reconciliation_notes.md`, `Literature_and_Decision_Model_Review.md`, `decision_model_evidence.json`) and `apps/web/LICENSE`. Done; references in `Start here.md` and `Sources/Sources.md` removed.
 - **27 Nov 2026, stated by user:** don't add a rules note to every file. The entry files and the main docs point to `docs/AI_RULES.md`.
 - **27 Nov 2026, stated by user:** work out where work stopped by checking the code (done above).
 - **27 Nov 2026, stated by user:** the project is in `~/Downloads` on Linux. The exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"`).

@@ -27,6 +27,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 27 Nov 2026 | Remove files that aren't needed. | stated by user |
 | 27 Nov 2026 | Moved from Windows to Linux. Fix the paths and commands in the docs and code for Linux. | stated by user |
 | 27 Nov 2026 | Approved deleting `Plan templates/qa-results.json` and the one-off design scripts (`update_9nov.py`, `update_9nov_b.py`, `update_11nov.py`, `pages_9nov.py`, `pages_community.py`). | stated by user |
+| 28 Nov 2026 | Approved deleting the 6 old v4 review reports in `Decision Model/Reports/` and `apps/web/LICENSE`. | stated by user |
 | 27 Nov 2026 | No rules note in every file; the entry files and main docs are enough. | stated by user |
 | 27 Nov 2026 | The project is in my Downloads folder on Linux. | stated by user |
 | 27 Nov 2026 | Add an option for an extra workout when a workout is finished early. | stated by user |

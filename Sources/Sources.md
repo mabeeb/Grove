@@ -18,7 +18,7 @@ The app tags and plan definitions in this package are copied from your uploaded 
 
 The corrected `Start here.md` identifies three specific sources not included in this package: ACOG Committee Opinion 804 (pregnancy/postpartum warning signs), the UNC Otago Exercise Program manual (65+ balance/strength review), and the official Nigeria Data Protection Act 2023 (teen accounts, DOB, and health-data legal review). Obtain and review them before final approval. The current ACOG FAQ is a draft reference, not a substitute for the requested Committee Opinion.
 
-All 58 exercise records remain draft. The bundled Free Exercise DB cross-check has 17 name/reference matches (11 exact, 6 similar) and 41 unmatched items; this is not technique or clinical validation. Exercise-specific sourcing and qualified trainer/physiotherapist review are still needed. See `Literature_and_Decision_Model_Review.md`.
+All 58 exercise records remain draft. The bundled Free Exercise DB cross-check has 17 name/reference matches (11 exact, 6 similar) and 41 unmatched items; this is not technique or clinical validation. Exercise-specific sourcing and qualified trainer/physiotherapist review are still needed.
 
 ## Important scope note
 
