@@ -32,7 +32,8 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 28 Nov 2026 | The check-in uses the API first, with the phone's copy only as an offline backup (chosen on a decision card). | stated by user |
 | 28 Nov 2026 | Approved deleting the 6 old v4 review reports in `Decision Model/Reports/` and `apps/web/LICENSE`. | stated by user |
 | 27 Nov 2026 | No rules note in every file; the entry files and main docs are enough. | stated by user |
-| 27 Nov 2026 | The project is in my Downloads folder on Linux. | stated by user |
+| ~~27 Nov 2026~~ | ~~The project is in my Downloads folder on Linux.~~ Replaced by the 28 Nov entry. | stated by user |
+| 28 Nov 2026 | The project is at `~/Documents/workout-app` (screenshot of the Files app). | stated by user |
 | 27 Nov 2026 | Add an option for an extra workout when a workout is finished early. | stated by user |
 | 27 Nov 2026 | Merge everything once it's ready. | stated by user |
 | 27 Nov 2026 | When I don't know where work stopped, check the code and tests yourself instead of asking me. | stated by user |

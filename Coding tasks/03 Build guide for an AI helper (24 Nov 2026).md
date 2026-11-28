@@ -79,7 +79,7 @@ Chats get long and you can lose track. These rules stop that.
 
 ### 3.1 The project and its tools
 
-- **Project folder:** on Linux, in `~/Downloads` (stated by the owner, 27 Nov 2026). The exact folder inside it is NEEDS CONFIRMATION: `find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path. Until 27 Nov 2026 it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
+- **Project folder:** `~/Documents/workout-app` on Linux (stated by the owner, 28 Nov 2026, with a screenshot).
 - **Git:** branch `dev`, pushed to a private GitHub repo. Commit after each working step. Bigger changes go on their own branch, then a pull request.
 - **The terminal:** bash on Linux.
 - **Python:** always the 3.14 environment `.venv314` in the project folder (`.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder). Don't use Python 3.15: it's too new. Section 6.0 says how to make it.
@@ -288,7 +288,7 @@ cd workout-app
 git checkout dev
 ```
 
-Start each session in the project folder with `git pull`, then `git log --oneline -5`. (On the owner's Linux computer the project is in `~/Downloads` (stated by the owner, 27 Nov 2026); the exact folder inside is NEEDS CONFIRMATION, and `find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path. The old Windows folder was `C:\Users\HP\Downloads\Workout App\Workout App Project`.)
+Start each session in the project folder with `git pull`, then `git log --oneline -5`. (On the owner's Linux computer the project is `~/Documents/workout-app`: `cd ~/Documents/workout-app`.)
 
 **The Python environment** (`.venv314`, in the project folder, used by the engine, the API and the launcher):
 
