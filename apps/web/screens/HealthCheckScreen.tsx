@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
 import { Button, Chip, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
 import { type, useTokens } from '../theme';
@@ -241,10 +241,17 @@ export default function HealthCheckScreen({ navigation }: any) {
     case 'due':
       return (
         <GuidedScreen {...common} say="What's your due date?" mood="care"
-          footer={<><Button label="Next" disabled={!dueDate.trim()} onPress={next} />{skip}</>}>
-          <input type="date" value={dueDate} aria-label="Due date" onChange={(e) => setDueDate(e.target.value)}
-            style={{ width: '100%', padding: '13px 14px', fontSize: '17px', borderRadius: '12px', border: `1.5px solid ${t.lineStrong}`,
-              backgroundColor: t.surface, color: t.text, fontFamily: 'inherit', boxSizing: 'border-box' }} />
+          footer={<><Button label="Next" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(dueDate.trim())} onPress={next} />{skip}</>}>
+          {/* A browser <input> only exists on the web: on a phone it crashes the app, so phones get a text box. */}
+          {Platform.OS === 'web' ? (
+            <input type="date" value={dueDate} aria-label="Due date" onChange={(e) => setDueDate(e.target.value)}
+              style={{ width: '100%', padding: '13px 14px', fontSize: '17px', borderRadius: '12px', border: `1.5px solid ${t.lineStrong}`,
+                backgroundColor: t.surface, color: t.text, fontFamily: 'inherit', boxSizing: 'border-box' }} />
+          ) : (
+            <TextInput value={dueDate} onChangeText={setDueDate} placeholder="YYYY-MM-DD" accessibilityLabel="Due date"
+              keyboardType="numbers-and-punctuation" maxLength={10} autoCorrect={false}
+              style={[styles.input, { borderColor: t.lineStrong, color: t.text, backgroundColor: t.surface }]} />
+          )}
         </GuidedScreen>
       );
     case 'complication':
@@ -302,4 +309,5 @@ const styles = StyleSheet.create({
   two: { flexDirection: 'row', gap: 10 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   openBox: { borderRadius: 14, padding: 14, gap: 4 },
+  input: { borderWidth: 1.5, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 12, fontSize: 17 },
 });
