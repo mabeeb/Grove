@@ -151,7 +151,7 @@ for rel, old, new in EDITS:
 A step passes only when all of these are true:
 
 1. **Type check:** `npx tsc --noEmit -p .` from `apps/web` shows no errors (0 on 27 Nov 2026).
-2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (174 tests on 28 Nov 2026).
+2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (180 tests on 28 Nov 2026).
 3. **Python tests,** if you touched the engine or the API: section 6.2.
 4. **The screen works in the browser:** the owner starts the app (section 6.1), opens the screen at phone size, and does what you list:
    - the steps to tap;
@@ -361,7 +361,7 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 | From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 167 tests ... OK` |
 | From `Decision Model`: the same command | `Ran 89 tests ... OK` |
 | From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin` | `Ran 6 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
-| From `apps/web`: `npx vitest run` | `Test Files 15 passed (15)`, `Tests 174 passed (174)` |
+| From `apps/web`: `npx vitest run` | `Test Files 15 passed (15)`, `Tests 180 passed (180)` |
 | From `apps/web`: `npx tsc --noEmit -p .` | No output, 0 errors |
 
 The tests write nothing to the repository. **After changing `Decision Model/daily_adjustments.py` or `weekly_progression.py`,** run `.venv314/bin/python "Decision Model/make_parity_cases.py"`: it rewrites the shared cases in `Decision Model/parity/`, and `test_parity_cases.py` fails until you do. Then the app's `parity.test.ts` shows whether the phone's offline copy needs the same change.
@@ -470,7 +470,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 - `todaySession.ts` (`/v1/today`, `/v1/today/swap-options`), `workoutPlayer.ts` (the guided player, `/v1/progression/move-feedback`);
 - `offlineQueue.ts` (check-in and workout sync);
 - `focusWorkouts.ts`, `storage.ts`, `UserContext.tsx`, `fonts.ts`.
-- Tests: 15 files in `utils/__tests__/` (174 tests), including `parity.test.ts` (the offline copies against `Decision Model/parity/`) and `apiFirst.test.ts`.
+- Tests: 15 files in `utils/__tests__/` (180 tests), including `parity.test.ts` (the offline copies against `Decision Model/parity/`) and `apiFirst.test.ts`.
 
 ### 7.4 The API (`apps/api/main.py`)
 

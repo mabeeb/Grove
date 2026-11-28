@@ -40,7 +40,7 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
   - `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` (167 tests);
   - the same in `Decision Model` (89 tests);
   - `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin` from the project folder (6 tests);
-  - in `apps/web`: `npx vitest run` (174 tests) and `npx tsc --noEmit -p .` (0 errors).
+  - in `apps/web`: `npx vitest run` (180 tests) and `npx tsc --noEmit -p .` (0 errors).
   - All the commands, with setup and troubleshooting: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
 - **Python:** use **3.14** for the virtual environment, `.venv314` in the project folder (`python3.14 -m venv .venv314`; 3.13 also works). Don't use Python 3.15: it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
 - **Never put real users' health data** in the repo or in prompts.

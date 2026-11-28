@@ -15,6 +15,8 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 27 Nov 2026 | Follow the standing rules in `docs/AI_RULES.md` in every task and every session. If a later instruction conflicts with them, tell me about the conflict instead of quietly picking one. | stated by user |
 | 27 Nov 2026 | The rules apply to every AI that works on the project, not only one tool. They must be hard to miss, so AIs don't drift off them later. | stated by user |
 | 27 Nov 2026 | Tag important statements VERIFIED (with how) or NEEDS CONFIRMATION. End every reply with the Done / Verified by / Needs your confirmation / Next action / Questions block. | stated by user |
+| 28 Nov 2026 | Prefers detailed explanations. (Recorded by another AI session on the laptop, commit `bae5e38`, copied here on 28 Nov.) | stated by user |
+| 28 Nov 2026 | Uses a touchscreen without a mouse, so save long command output to a text file instead of asking me to select text. (Same source.) | stated by user |
 | 27 Nov 2026 | Ask everything only I know in one short, numbered batch, and keep working on the parts that aren't blocked. | stated by user |
 | 27 Nov 2026 | Be honest, not flattering: name the problem or the better option before doing it, then follow my decision. | stated by user |
 
@@ -34,10 +36,11 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 27 Nov 2026 | No rules note in every file; the entry files and main docs are enough. | stated by user |
 | ~~27 Nov 2026~~ | ~~The project is in my Downloads folder on Linux.~~ Replaced by the 28 Nov entry. | stated by user |
 | 28 Nov 2026 | The project is at `~/Documents/workout-app` (screenshot of the Files app). | stated by user |
+| 28 Nov 2026 | Ubuntu desktop on an HP EliteBook 830 G6. (Recorded by another AI session, commit `bae5e38`.) | stated by user |
 | 27 Nov 2026 | Add an option for an extra workout when a workout is finished early. | stated by user |
 | 27 Nov 2026 | Merge everything once it's ready. | stated by user |
 | 27 Nov 2026 | When I don't know where work stopped, check the code and tests yourself instead of asking me. | stated by user |
 
 ## Still to ask
 
-- Preferred explanation depth and tone (rule 2 says to ask once and save the answer). Not asked yet.
+- Preferred tone (explanation depth is answered above). Not asked yet.
