@@ -3,9 +3,19 @@ an index page with thumbnails, a print sheet for the PDF, and a list of screensh
 import os, re, json, sys, shutil, html
 sys.stdout.reconfigure(encoding="utf-8")
 
-SRC = r"C:\Users\HP\Downloads\Workout App\Workout App Project\Design source\screens"
-OUT = r"C:\Users\HP\AppData\Local\Temp\claude\033cd65aefce309b\aff1ebb6-3b9a-476e-a7ef-72982d119e68\scratchpad\export\Workout App UI UX"
-DATE = "12 Nov 2026"
+# Paths are relative to this file, so it runs on Linux, macOS and Windows (changed 27 Nov 2026;
+# they used to point at one session's temporary folders). Override with environment variables:
+#   WORKOUT_APP_EXPORT_DIR  where the export goes (default: build/ui-export in the project folder,
+#                           which Git ignores); the pages go in its "Workout App UI UX" subfolder
+#   WORKOUT_APP_EXPORT_DATE the date shown on the index and print pages (default: today)
+import datetime
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_PROJECT = os.path.dirname(os.path.dirname(_HERE))
+SRC = os.path.join(os.path.dirname(_HERE), "screens")
+_EXPORT = os.environ.get("WORKOUT_APP_EXPORT_DIR") or os.path.join(_PROJECT, "build", "ui-export")
+OUT = os.path.join(_EXPORT, "Workout App UI UX")
+_today = datetime.date.today()
+DATE = os.environ.get("WORKOUT_APP_EXPORT_DATE") or f"{_today.day} {_today:%b %Y}"
 
 canvas = json.load(open(os.path.join(SRC, "canvas.json"), encoding="utf-8"))
 boards = canvas["boards"]
