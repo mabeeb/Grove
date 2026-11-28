@@ -43,7 +43,7 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
 Every screen is on the [design canvas](https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE) (194 boards: 169 screens, 21 dark versions and 4 look boards) and in `Design source/screens`; the newer UI 2.0 prototype is in `Design source/ui-2.0-prototype/`.
 
 - **The specs:** `Flowcharts.md` (every flowchart step has a screen), `Look and feel.md` (Direction A, Fresh green, light and dark; the colour tokens, type and CSS to code from), `Design references.md`, `Community (12 Nov 2026).md`.
-- **Points:** `Backend and database.md`, section 8: 60 workout points for a completed planned week, no completion bonus, and a 117-point weekly cap (with the daily sign-in point).
+- **Points:** `Backend and database.md`, section 8: 60 workout points for a completed planned week, no completion bonus, and a 117-point weekly cap (with the daily sign-in point). Changing: see `New features plan (28 Nov 2026).md`, section 5 (owner, 28 Nov 2026).
 - **Still to design:** the app name and icon, an illustration style, and the trainer profiles.
 - **Offline copy of the screens:** run `"Design source/tools/refresh_download.sh"`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.
 
