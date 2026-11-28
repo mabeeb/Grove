@@ -5,6 +5,7 @@ import { UserAnswers } from '../planEngine';
 import {
   applyPainChoice,
   buildPlayerMoves,
+  canOfferExtraWorkout,
   completeCurrentSet,
   createInitialPlayerState,
   endWorkoutEarly,
@@ -263,5 +264,38 @@ describe('workoutPlayer', () => {
     expect(formatClock(120)).toBe('02:00');
     expect(formatClock(24)).toBe('00:24');
     expect(formatClock(0)).toBe('00:00');
+  });
+});
+describe('canOfferExtraWorkout (extra workout after finishing, 27 Nov 2026)', () => {
+  const base = { outcome: 'completed' as const, strongPainTriggered: false, skippedCount: 0, swappedCount: 0 };
+  const ok = { wentLighter: false, splitPartPending: false };
+
+  it('offers it after a completed session', () => {
+    expect(canOfferExtraWorkout({ state: base, ...ok })).toBe(true);
+  });
+
+  it('offers it after ending early without pain', () => {
+    expect(canOfferExtraWorkout({ state: { ...base, outcome: 'ended_early' }, ...ok })).toBe(true);
+  });
+
+  it('never offers it after a protected (safety) stop or before the session ends', () => {
+    expect(canOfferExtraWorkout({ state: { ...base, outcome: 'protected_stop' }, ...ok })).toBe(false);
+    expect(canOfferExtraWorkout({ state: { ...base, outcome: null }, ...ok })).toBe(false);
+  });
+
+  it('never offers it when pain was reported during the session', () => {
+    expect(canOfferExtraWorkout({ state: { ...base, strongPainTriggered: true }, ...ok })).toBe(false);
+    expect(canOfferExtraWorkout({ state: { ...base, skippedCount: 1 }, ...ok })).toBe(false);
+    expect(canOfferExtraWorkout({ state: { ...base, swappedCount: 1 }, ...ok })).toBe(false);
+  });
+
+  it('never offers it on a "Go lighter today" day or before Part 2 of a split session', () => {
+    expect(canOfferExtraWorkout({ state: base, wentLighter: true, splitPartPending: false })).toBe(false);
+    expect(canOfferExtraWorkout({ state: base, wentLighter: false, splitPartPending: true })).toBe(false);
+  });
+
+  it('is false after a real ended-early run where pain was skipped', () => {
+    const s = endWorkoutEarly({ ...createInitialPlayerState([]), skippedCount: 1 }).state;
+    expect(canOfferExtraWorkout({ state: s, ...ok })).toBe(false);
   });
 });
