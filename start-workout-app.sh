@@ -7,6 +7,11 @@
 #                                     or Exercise library is saved
 #   ./start-workout-app.sh --lan      development-only access from a phone on the same Wi-Fi
 #                                     (never expose this to the public internet)
+#   ./start-workout-app.sh --tunnel   development-only access from a phone on ANY network (mobile data,
+#                                     shared Wi-Fi that blocks devices from seeing each other).
+#                                     The app goes through Expo's tunnel (needs `npx expo login` once)
+#                                     and the API through a Cloudflare quick tunnel (needs cloudflared).
+#                                     Both get temporary PUBLIC https addresses while it runs.
 #
 # Both servers run in this terminal, and their output goes to logs/api.log and logs/web.log.
 # Press Ctrl+C to stop both.
@@ -17,14 +22,20 @@ set -euo pipefail
 
 RELOAD=0
 LAN=0
+TUNNEL=0
 for arg in "$@"; do
   case "$arg" in
     --reload) RELOAD=1 ;;
     --lan) LAN=1 ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
-    *) echo "Unknown option: $arg (use --reload, --lan or --help)" >&2; exit 2 ;;
+    --tunnel) TUNNEL=1 ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    *) echo "Unknown option: $arg (use --reload, --lan, --tunnel or --help)" >&2; exit 2 ;;
   esac
 done
+
+if [ "$LAN" = 1 ] && [ "$TUNNEL" = 1 ]; then
+  echo "Use --lan or --tunnel, not both." >&2; exit 2
+fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV="$ROOT/.venv314"
@@ -87,6 +98,41 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+# 3b. Tunnels (--tunnel): a public https address for the API, and Expo's tunnel for the app.
+if [ "$TUNNEL" = 1 ]; then
+  if ! command -v cloudflared >/dev/null 2>&1; then
+    echo "Missing: cloudflared (it gives the API a temporary public address for the phone)." >&2
+    echo "Install it once on Ubuntu:" >&2
+    echo "  curl -L -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb" >&2
+    echo "  sudo dpkg -i /tmp/cloudflared.deb" >&2
+    exit 1
+  fi
+  # Expo's tunnel (the default in SDK 58) needs this computer signed in to an Expo account.
+  if ! (cd "$WEB_DIR" && npx --no-install expo whoami) >/dev/null 2>&1; then
+    echo "Expo's tunnel needs this computer signed in to Expo. Run this once, then start again:" >&2
+    echo "  cd \"$WEB_DIR\" && npx expo login" >&2
+    echo "(Use the same account as Expo Go on your phone.)" >&2
+    exit 1
+  fi
+  echo "Opening a tunnel for the API (log: logs/tunnel.log)..."
+  cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$API_PORT" >"$LOG_DIR/tunnel.log" 2>&1 &
+  PIDS+=("$!")
+  TUNNEL_API=""
+  for _ in $(seq 1 45); do
+    TUNNEL_API="$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOG_DIR/tunnel.log" 2>/dev/null | head -n1 || true)"
+    [ -n "$TUNNEL_API" ] && break
+    sleep 1
+  done
+  if [ -z "$TUNNEL_API" ]; then
+    echo "The API tunnel didn't start. See logs/tunnel.log:" >&2
+    tail -n 20 "$LOG_DIR/tunnel.log" >&2
+    exit 1
+  fi
+  API_URL="$TUNNEL_API"
+  EXPO_HOST_FLAG="--tunnel"
+  echo "  Public API URL : $API_URL  (temporary; it stops when you press Ctrl+C)"
+fi
+
 # 4. The API (run from the project folder: main.py is loaded as apps.api.main)
 if api_ok "http://127.0.0.1:$API_PORT"; then
   echo "The API is already running on port $API_PORT: reusing it."
@@ -118,12 +164,42 @@ else
   echo "Starting the web app on port $WEB_PORT (EXPO_PUBLIC_API_URL=$API_URL, log: logs/web.log)..."
   (cd "$WEB_DIR" && CI=1 EXPO_PUBLIC_API_URL="$API_URL" exec npm run web -- "$EXPO_HOST_FLAG" \
       --port "$WEB_PORT" --max-workers 2) >"$LOG_DIR/web.log" 2>&1 &
-  PIDS+=("$!")
-  for _ in $(seq 1 120); do port_busy "$WEB_PORT" && break; sleep 1; done
+  WEB_PID="$!"
+  PIDS+=("$WEB_PID")
+  for _ in $(seq 1 120); do
+    port_busy "$WEB_PORT" && break
+    if ! kill -0 "$WEB_PID" 2>/dev/null; then
+      echo "The web app stopped while starting. The end of logs/web.log:" >&2
+      tail -n 15 "$LOG_DIR/web.log" >&2
+      exit 1
+    fi
+    sleep 1
+  done
 fi
 
 URL="http://localhost:$WEB_PORT/"
 [ "$LAN" = 1 ] && URL="http://$LAN_IP:$WEB_PORT/"
+
+# The address Expo Go needs. With --tunnel, Expo's own tunnel address comes from the app's manifest.
+PHONE_URL=""
+[ "$LAN" = 1 ] && PHONE_URL="exp://$LAN_IP:$WEB_PORT"
+if [ "$TUNNEL" = 1 ]; then
+  echo "Waiting for Expo's tunnel (log: logs/web.log)..."
+  for _ in $(seq 1 90); do
+    if [ -n "${WEB_PID:-}" ] && ! kill -0 "$WEB_PID" 2>/dev/null; then
+      echo "The web app stopped. The end of logs/web.log:" >&2
+      tail -n 15 "$LOG_DIR/web.log" >&2
+      exit 1
+    fi
+    host="$(curl -fsS --max-time 5 -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' \
+      "http://127.0.0.1:$WEB_PORT/" 2>/dev/null | grep -o '"hostUri":"[^"]*"' | head -n1 | sed 's/^"hostUri":"//; s/"$//' || true)"
+    case "$host" in
+      ""|localhost*|127.*|192.168.*|10.*|172.*) ;;
+      *) PHONE_URL="exp://$host"; break ;;
+    esac
+    sleep 2
+  done
+fi
 
 # 6. Wait until the app is really ready: the page answers, and its JavaScript bundle is built.
 #    Metro opens the port long before the bundle exists, so opening the browser right away
@@ -165,16 +241,28 @@ if [ "$opened" = 1 ]; then
 else
   echo "  Open that address in your browser (it couldn't be opened for you)."
 fi
-if [ "$LAN" = 1 ]; then
+if [ "$TUNNEL" = 1 ]; then
+  echo
+  if [ -n "$PHONE_URL" ]; then
+    echo "  On your phone (any network), in Expo Go: Enter URL manually ->"
+    echo "      $PHONE_URL"
+  else
+    echo "  Expo's tunnel didn't report an address. See the end of logs/web.log."
+  fi
+  echo "  The app uses the API at $API_URL"
+  echo "  Both addresses are public while this runs. Press Ctrl+C when you're done."
+elif [ "$LAN" = 1 ]; then
   echo
   echo "  On your phone (same Wi-Fi), in Expo Go: Enter URL manually ->"
-  echo "      exp://$LAN_IP:$WEB_PORT"
+  echo "      $PHONE_URL"
   echo "  If the phone can't connect and you use ufw:"
-  echo "      sudo ufw allow from 192.168.0.0/16 to any port $API_PORT proto tcp"
-  echo "      sudo ufw allow from 192.168.0.0/16 to any port $WEB_PORT proto tcp"
+  LAN_NET="${LAN_IP%.*}.0/24"
+  echo "      sudo ufw allow from $LAN_NET to any port $API_PORT proto tcp"
+  echo "      sudo ufw allow from $LAN_NET to any port $WEB_PORT proto tcp"
 else
   echo
   echo "  For your phone, stop this (Ctrl+C) and run:  ./start-workout-app.sh --lan"
+  echo "  (or --tunnel if the phone and this computer can't be on the same network)"
 fi
 echo "================================================================"
 echo
