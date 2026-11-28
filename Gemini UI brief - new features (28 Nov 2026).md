@@ -228,7 +228,7 @@ The app picks a new tip each day from a large tip library, matched to the person
 
 ### U. Run tracking with spoken guidance · Decided
 
-**Decided (28 Nov 2026):** it keeps tracking when the app is minimised or the screen is off, and pauses by itself when the person stops moving.
+**Decided (28 Nov 2026):** it pauses by itself when the person stops moving. The owner wants screen-off tracking, but there's no Apple Developer account yet, so V1 on iPhone keeps the app open with the screen awake (decided 28 Nov 2026). Design both: the screen-awake version, and the screen-off notification for later.
 
 Opens from the walk and jog sessions already in the plans (`brisk-walk`, and `walk-jog-intervals`: "1 min jog, 2 min walk" or "2 min jog, 1 min walk"). Tracks time, distance and pace, and speaks the intervals.
 
@@ -241,7 +241,8 @@ Opens from the walk and jog sessions already in the plans (`brisk-walk`, and `wa
    - weak GPS: "Distance may be off. Time still counts.";
    - location off: it still works as a timer with spoken cues;
    - **auto-paused:** the big word changes to "Paused" with "You stopped moving. We'll carry on when you do.", and a voice says "Paused"; then "Back on" when they move again;
-   - **screen off:** a lock-screen notification shows the run is being tracked (time, distance, current interval) with a pause button;
+   - **keep the screen on (V1 on iPhone, decided):** a small "Screen stays on during your run" note and a dimmed look to save battery;
+   - **screen off (later, once there's an Apple account):** a lock-screen notification shows the run is being tracked (time, distance, current interval) with a pause button;
    - pregnancy: only talk-test cues, never "faster";
    - 65+ and Gentle: walking cues.
 7. **Rules:** never share routes; no "beat your record" pressure.
