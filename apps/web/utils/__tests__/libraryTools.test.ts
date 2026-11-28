@@ -1,11 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { 
-  modeFor, 
-  validateExercise, 
-  getAllowedExercises, 
-  getCoverageByArea, 
-  getExerciseTypeCounts,
-  label 
+import {
+  modeFor,
+  validateExercise,
+  getAllowedExercises,
+  label,
 } from '../libraryTools';
 import type { Exercise, UserProfile } from '../libraryTools';
 
@@ -509,32 +507,6 @@ describe('libraryTools', () => {
       const allowed = getAllowedExercises(Object.values(library), profile);
       expect(allowed.has('push-up')).toBe(false);
       expect(allowed.has('wall-push-up')).toBe(true);
-    });
-  });
-
-  describe('getCoverageByArea', () => {
-    it('returns coverage for each area', () => {
-      const coverage = getCoverageByArea(Object.values(library), {});
-      expect(coverage['chest']).toContain('push-up');
-      expect(coverage['chest']).toContain('wall-push-up');
-      expect(coverage['upper_back']).toContain('backpack-row');
-    });
-
-    it('only includes strength exercises', () => {
-      const coverage = getCoverageByArea(Object.values(library), {});
-      expect(coverage['thighs']).not.toContain('brisk-walk');
-    });
-  });
-
-  describe('getExerciseTypeCounts', () => {
-    it('returns correct counts', () => {
-      const counts = getExerciseTypeCounts(Object.values(library), {});
-      expect(counts.warmupOptions).toBe(0);
-      expect(counts.cardioOptions).toBe(2); // brisk-walk, march-in-place
-      expect(counts.balanceOptions).toBe(2); // one-leg-stand, tandem-stance
-      expect(counts.cooldownOptions).toBe(0);
-      expect(counts.totalAllowed).toBe(9); // 8 approved + 1 draft
-      expect(counts.supported).toBe(0); // empty profile doesn't need support
     });
   });
 

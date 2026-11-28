@@ -384,20 +384,3 @@ export interface ReplacementResult {
   fallback?: string;
   error?: string;
 }
-
-export function chooseSafeReplacement(
-  candidates: ReplacementCandidate[],
-  excludedId?: string
-): ReplacementResult {
-  if (!Array.isArray(candidates)) {
-    return { status: 'invalid_input', error: 'candidates must be a list' };
-  }
-  for (const candidate of candidates) {
-    if (typeof candidate !== 'object' || candidate === null) continue;
-    const cid = candidate.id;
-    if (typeof cid === 'string' && cid !== excludedId && candidate.review === 'approved' && candidate.passes_all_filters === true) {
-      return { status: 'replacement', exercise_id: cid };
-    }
-  }
-  return { status: 'no_safe_replacement', fallback: 'shorten_session_or_recommend_rest' };
-}

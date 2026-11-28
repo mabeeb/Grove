@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ayo, Speech } from './Guide';
 import { Button, Chip, OptionCard } from './Guided';
-import { Icon, IconName, Note, Pill } from './ui';
+import { Icon, IconName, Note } from './ui';
 import { radius, type, useTokens } from '../theme';
 import { FormattedScheduleDay, localIsoDate, UserAnswers } from '../utils/planEngine';
 import {
