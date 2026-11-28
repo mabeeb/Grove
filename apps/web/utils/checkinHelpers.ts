@@ -1,6 +1,9 @@
 import {
+  API_BASE_URL,
   CheckIn,
   DailyAdjustmentResult,
+  DailyPlanItem,
+  evaluate,
   FormattedScheduleDay,
   PlanResult,
   UserAnswers,
@@ -12,6 +15,41 @@ import { Exercise } from '../data/exercisesData';
 import { Exercise as LibraryExercise, modeFor, validateExercise } from './libraryTools';
 import { LEVELS, THEME_GROUPS, doseText } from './templateTools';
 import { applyOverrideToSchedule, TodayOverride } from './todaySession';
+
+/** Today's check-in: asks the API first (POST /v1/checkin/evaluate, the Python rules) and uses the
+ *  phone's copy (`evaluate` in dailyAdjustments.ts) only when the API can't answer, so the check-in
+ *  and its safety stops still work offline (owner decision, 28 Nov 2026). The copy is kept matching
+ *  the Python rules by `utils/__tests__/parity.test.ts`. */
+export async function evaluateCheckIn(params: {
+  checkin: CheckIn;
+  planItems: DailyPlanItem[];
+  library: Record<string, LibraryExercise>;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}): Promise<{ result: DailyAdjustmentResult; source: 'api' | 'phone' }> {
+  const { checkin, planItems, library, fetchImpl = fetch, timeoutMs = 5000 } = params;
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const response = await fetchImpl(`${API_BASE_URL}/v1/checkin/evaluate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ checkin, plan_items: planItems }),
+      signal: controller?.signal,
+    });
+    if (response.ok) {
+      const data = await response.json();
+      if (data && typeof data.status === 'string') {
+        return { result: data as DailyAdjustmentResult, source: 'api' };
+      }
+    }
+  } catch {
+    // Offline, timed out or the server failed: use the phone's copy below.
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  return { result: evaluate(checkin, planItems, library, { require_approved: true }), source: 'phone' };
+}
 
 export type BodyChoice = 'fine' | 'sore' | 'pain' | 'unwell';
 export type EnergyChoice = 1 | 2 | 3 | 4 | 5;

@@ -407,15 +407,17 @@ export function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-/** Applies per-move ratings to local ProgressionState and syncs to POST /v1/progression/move-feedback when online. */
+/** Rates each move: asks the API first (POST /v1/progression/move-feedback) and uses the phone's
+ *  copy of the rule (`moveFeedback`) only when the API can't answer (owner decision, 28 Nov 2026). */
 export async function submitMoveRatings(params: {
   moves: ReadonlyArray<WorkoutPlayerMove>;
   ratings: Record<string, Rating>;
   answers?: UserAnswers | null;
   level?: Level;
   localDate?: string;
+  fetchImpl?: typeof fetch;
 }): Promise<ProgressionState> {
-  const { moves, ratings, answers, level = 'g', localDate } = params;
+  const { moves, ratings, answers, level = 'g', localDate, fetchImpl = fetch } = params;
   const saved = await getData<ProgressionState>(PROGRESSION_STATE_KEY).catch(() => null);
   let current: ProgressionState = saved && saved.level ? saved : initialState(level, 1);
 
@@ -425,28 +427,36 @@ export async function submitMoveRatings(params: {
     const doseForFeedback = move.rawDose || normalizeToCanonicalDose(move);
     if (!doseForFeedback) continue;
 
+    const fromApi = answers
+      ? await postMoveFeedback(fetchImpl, { answers, state: current, exercise_id: move.id, rating, local_date: localDate })
+      : null;
+    if (fromApi) {
+      current = fromApi;
+      continue;
+    }
     const updated = moveFeedback(current, move.id, rating, doseForFeedback);
     if (updated.status === 'ok') {
       current = updated.state;
-    }
-
-    if (answers) {
-      fetch(`${API_BASE_URL}/v1/progression/move-feedback`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          answers,
-          state: current,
-          exercise_id: move.id,
-          rating,
-          local_date: localDate,
-        }),
-      }).catch(() => {});
     }
   }
 
   await saveData(PROGRESSION_STATE_KEY, current).catch(() => {});
   return current;
+}
+
+async function postMoveFeedback(fetchImpl: typeof fetch, body: Record<string, unknown>): Promise<ProgressionState | null> {
+  try {
+    const response = await fetchImpl(`${API_BASE_URL}/v1/progression/move-feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data && data.status === 'ok' && data.state && data.state.level ? (data.state as ProgressionState) : null;
+  } catch {
+    return null;
+  }
 }
 
 function normalizeToCanonicalDose(move: WorkoutPlayerMove): string | null {
