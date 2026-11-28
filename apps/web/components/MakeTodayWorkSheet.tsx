@@ -8,15 +8,18 @@ import { FormattedScheduleDay, localIsoDate, UserAnswers } from '../utils/planEn
 import {
   availableMoveTargetDays,
   clearTodayOverride,
+  feelingStrongBlockedReason,
   fetchTodaySession,
   fetchTodaySwapOptions,
   MovedSession,
   saveTodayOverride,
   SwapOption,
+  TodayCheckin,
   TodayConditions,
   TodayOverride,
   TodayPlanResponse,
   TodaySwap,
+  todayCheckinForApi,
 } from '../utils/todaySession';
 import { getData } from '../utils/storage';
 
@@ -111,6 +114,31 @@ export function MakeTodayWorkSheet({
     activeOverride?.result?.parts ? activeOverride.result : null
   );
   const [selectedPart, setSelectedPart] = useState<1 | 2>(activeOverride?.selectedPart || 1);
+
+  // D7: Feeling strong is offered only after today's check-in says fine with good energy.
+  // Until the check-in has loaded it stays hidden.
+  const [todayCheckin, setTodayCheckin] = useState<TodayCheckin | null>(null);
+  const [checkinLoaded, setCheckinLoaded] = useState(false);
+  const feelingStrongBlocked = checkinLoaded
+    ? feelingStrongBlockedReason(answers, todayCheckin, Boolean(activeOverride?.minutes))
+    : 'checking today’s check-in';
+
+  useEffect(() => {
+    if (!visible) return;
+    let cancelled = false;
+    setCheckinLoaded(false);
+    setTodayCheckin(null);
+    getData('@workout_app_last_checkin')
+      .catch(() => null)
+      .then((stored) => {
+        if (cancelled) return;
+        setTodayCheckin(todayCheckinForApi(stored, localIsoDate()));
+        setCheckinLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [visible]);
 
   // Reset state whenever the sheet opens
   useEffect(() => {
@@ -423,11 +451,13 @@ export function MakeTodayWorkSheet({
     setBusy(true);
     setErrorMsg(null);
     try {
-      const lastCheckin = await getData<any>('@workout_app_last_checkin').catch(() => null);
-      const checkinForStrong =
-        lastCheckin && lastCheckin.date === todayIso
-          ? { body: lastCheckin.body === 'fine' ? 'fine' : lastCheckin.body, energy: lastCheckin.energy ?? 4 }
-          : { body: 'fine', energy: 5 };
+      // Send only today's real check-in. Without one, don't ask the server at all.
+      const lastCheckin = await getData('@workout_app_last_checkin').catch(() => null);
+      const checkinForStrong = todayCheckinForApi(lastCheckin, todayIso);
+      if (feelingStrongBlockedReason(answers, checkinForStrong, Boolean(activeOverride?.minutes))) {
+        setErrorMsg('Today’s session stays as planned for your safety.');
+        return;
+      }
 
       const res = await fetchTodaySession(
         {
@@ -471,7 +501,7 @@ export function MakeTodayWorkSheet({
     }
   };
 
-  const optionsD1: Array<{ target: StepView; title: string; sub: string; icon: IconName }> = [
+  const allOptionsD1: Array<{ target: StepView; title: string; sub: string; icon: IconName }> = [
     { target: 'D2', title: 'Short on time', sub: 'Fit today into the time you have', icon: 'clock' },
     { target: 'D3', title: 'Swap a move', sub: 'Pick an easier or different move for today', icon: 'swap' },
     { target: 'D4', title: 'Move a session', sub: 'Shift today to another day this week', icon: 'calendar' },
@@ -479,6 +509,8 @@ export function MakeTodayWorkSheet({
     { target: 'D6', title: 'Split it in two', sub: 'Do half now and half before midnight', icon: 'redo' },
     { target: 'D7', title: 'Feeling strong', sub: 'Add +1 set on main moves within your level', icon: 'star' },
   ];
+  // "Feeling strong" is hidden whenever today's check-in or a safety rule says no.
+  const optionsD1 = allOptionsD1.filter((opt) => opt.target !== 'D7' || !feelingStrongBlocked);
 
   const shortPresets = [10, 15, 20, 25, 30].filter((m) => m <= maxShortMinutes);
 

@@ -117,6 +117,62 @@ export interface TodayOverride {
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+/** Same as FEELING_STRONG_MIN_ENERGY in Plan templates/today_session.py. */
+export const FEELING_STRONG_MIN_ENERGY = 4;
+
+/** What CheckinScreen saves under '@workout_app_last_checkin' (only the fields used here). */
+export interface StoredCheckin {
+  date?: string;
+  body?: string;
+  energy?: number | null;
+}
+
+export interface TodayCheckin {
+  body: string;
+  energy: number;
+}
+
+/**
+ * Today's real check-in, as POST /v1/today expects it, or null when there is no complete
+ * check-in for today. Never fills in a missing check-in or a missing energy.
+ */
+export function todayCheckinForApi(
+  lastCheckin: StoredCheckin | null | undefined,
+  todayIso: string
+): TodayCheckin | null {
+  if (!lastCheckin || lastCheckin.date !== todayIso) return null;
+  if (typeof lastCheckin.body !== 'string' || !Number.isInteger(lastCheckin.energy)) return null;
+  return { body: lastCheckin.body, energy: lastCheckin.energy as number };
+}
+
+/**
+ * Why "Feeling strong" isn't offered today, or null when it is. Mirrors _feeling_strong_blocked()
+ * in Plan templates/today_session.py, which still makes the final call. The app doesn't track
+ * easier weeks yet, so that check stays on the server.
+ */
+export function feelingStrongBlockedReason(
+  answers: Partial<UserAnswers>,
+  checkin: TodayCheckin | null,
+  shorterToday = false
+): string | null {
+  if (shorterToday) return "today's session is shorter than planned";
+  if (
+    answers.pregnancy ||
+    answers.after_birth ||
+    (Array.isArray(answers.red_flags) && answers.red_flags.length > 0) ||
+    answers.other_condition ||
+    answers.sick_today ||
+    (answers.stairs_ok !== undefined && !answers.stairs_ok)
+  ) {
+    return "your health answers keep today's session as planned";
+  }
+  if (!checkin) return "do today's check-in first";
+  if (checkin.body !== 'fine' || checkin.energy < FEELING_STRONG_MIN_ENERGY) {
+    return "today's check-in doesn't say you feel fine with good energy";
+  }
+  return null;
+}
+
 function sanitizeAnswers(answers: UserAnswers): Record<string, any> {
   const body: Record<string, any> = { ...answers };
   if (typeof body.focus_area === 'string') {
