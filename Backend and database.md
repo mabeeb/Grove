@@ -247,6 +247,8 @@ Every admin endpoint checks a permission key from section 5, never just "is staf
 
 ## 8. Points and the leaderboard (agreed)
 
+**Changing (28 Nov 2026, stated by user):** no fixed weekly cap; streaks add points; other tasks give fewer points. The new numbers are a proposal waiting for the owner's approval: `New features plan (28 Nov 2026).md`, section 5. Until then, the values below are the current ones.
+
 Points reward consistency, not intensity. A fully completed planned week is worth 60 workout points at every level, distributed across the user's planned days. There is no separate completion bonus.
 
 | Action | Points | Limit |

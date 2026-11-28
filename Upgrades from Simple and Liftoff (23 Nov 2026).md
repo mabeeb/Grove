@@ -49,7 +49,7 @@ The smaller question ideas (P1 to P12) are in `Questionnaire.md`, and the workou
   - reacts when a workout is done (a stretch, a high-five);
   - shows the recovery body picture (P12);
   - wears earned badges.
-- **It's never a photo.** No body photos anywhere in the app.
+- **It's never a photo.** ~~No body photos anywhere in the app.~~ **Changed 28 Nov 2026, stated by user:** an optional progress photo every 3 weeks, for adults only, off by default and kept on the phone only (`New features plan (28 Nov 2026).md`, section 7). The avatar itself is still never a photo.
 
 ### 2.3 A question screen
 
@@ -128,7 +128,7 @@ Found under Profile › Health, and through the **Feeling better?** button. The 
 - **Kind messages:**
   - when a streak ends: "A new streak starts today. Your best is 12 sessions.";
   - on a protected day: "Rest day for your health. Your streak is safe."
-- **Points don't change.** There are no streak leaderboards for anyone under 18 (the existing leaderboard and community rules).
+- ~~**Points don't change.**~~ **Changed 28 Nov 2026, stated by user:** streaks add points, with no fixed weekly cap (`New features plan (28 Nov 2026).md`, section 5). There are no streak leaderboards for anyone under 18 (the existing leaderboard and community rules).
 
 ## 5. Everything worth taking, and how ours is better
 
@@ -154,7 +154,7 @@ Found under Profile › Health, and through the **Feeling better?** button. The 
 | Share cards | both | A streak or badge picture, with no health data | Proposed |
 | Notes and last time's results per move | Liftoff | Private notes, and "last time: 3 × 10" next to each move | Proposed |
 | Trial timeline (if the app is ever paid) | Liftoff | A clear timeline, a reminder before any charge, prices in Naira, and no paywall before the first workout | Later |
-| Weight log, food scanner | both | Not in V1 | Not planned |
+| Weight log, food scanner | both | ~~Not in V1~~ **Food scanner added, 28 Nov 2026, stated by user** (`New features plan (28 Nov 2026).md`, section 6). Weight log: not planned | Planned |
 
 **What we never copy:**
 - dated promises of results;
@@ -162,7 +162,7 @@ Found under Profile › Health, and through the **Feeling better?** button. The 
 - loose science;
 - ranking people against strangers on day one;
 - fake "calculating" screens;
-- body photos;
+- body photos (except the optional, phone-only progress photo the owner added on 28 Nov 2026);
 - diet and supplement upsells;
 - men-only design;
 - "OK"-only cookie banners;

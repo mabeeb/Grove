@@ -1,6 +1,6 @@
 # New features plan
 
-Workout App · 28 Nov 2026 · a plan, not code · nothing in this file is built · written by Claude from the owner's message of 28 Nov 2026
+Workout App · 28 Nov 2026 · a plan, not code · nothing in this file is built · written by Claude from the owner's messages of 28 Nov 2026 · **updated the same day with the owner's answers (section 0.1)**
 
 **Read `docs/AI_RULES.md` first.** Tags: VERIFIED means checked in the code or docs (the place is named). NEEDS CONFIRMATION means it wasn't checked, comes from general knowledge of the tools, or only the owner can answer. **Sizes are rough guesses**, not estimates anyone has tested.
 
@@ -15,20 +15,38 @@ Workout App · 28 Nov 2026 · a plan, not code · nothing in this file is built 
 
 The owner's bug reports in the same message (the pregnancy question loop, the web and Expo start-up) are handled in a separate thread, not here.
 
+## 0.1 The owner's answers (28 Nov 2026, stated by user)
+
+The owner answered the 9 questions of the first version of this plan. Their words are summed up here; the sections below now follow them.
+
+| # | Question | Owner's answer (28 Nov 2026, stated by user) |
+| --- | --- | --- |
+| 1 | Wait until build guide Tasks 5 and 6 are done? | **Yes.** |
+| 2 | Top priority, and what's in version 1? | **The AI coach is for V2.** The other ideas: not said yet (question 2 in section 12) |
+| 3 | Streak points? | **Streaks add points too.** Rethink the points: **no fixed weekly cap**, but points are **harder to get**, and points from other tasks go down, so point farming isn't a problem and points stay fair. Numbers proposed in section 5 |
+| 4 | What "gym coach" means | **A virtual coach**: guiding people's form, giving pointers, corrections and motivation, like a gym coach but cheaper. Not "gym equipment" |
+| 5 | Food scanner? | **Add it.** "It's a workout app; it should be able to educate users on their diet for discipline." Also new: **a daily encouragement pop-up**, and **a daily pop-up urging people to check in and work out** for their streak (section 9) |
+| 6 | Progress photos (safe version: adults only, off by default, on the phone only)? | **Yes** |
+| 7 | Who writes the daily tips? | **Automated tips** that are different every day and really helpful (section 8) |
+| 8 | Drop heart rate from the camera? | The owner asked **why** (answered in section 3.3), then said: **keep it in the plan as a draft, to be decided**. So camera heart rate is now **DRAFT, to be decided**, with the watch and chest strap options next to it |
+| 9 | Which phone? | **An iPhone, with Expo Go** (section 10) |
+
+These answers **change three decisions of 23 Nov 2026** (`Upgrades from Simple and Liftoff (23 Nov 2026).md`): "Points don't change" for streaks, "food scanner: not in V1, not planned" and "no body photos anywhere in the app". That file now says so where those decisions are.
+
 ## 1. Summary
 
 | # | Feature | Size | Can it work in the current stack? | Needs accounts or a server? | Clashes with an earlier decision? | Suggested phase |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6 | Daily tips | S | Yes, today | No | No | A |
-| 3 | Streaks feed points and the leaderboard | S (points rule) + L (leaderboard) | Yes, but the leaderboard needs the backend | **Yes**, for the leaderboard | **Yes**: "Points don't change" (23 Nov) and the 117 weekly maximum | A (rule) and C (leaderboard) |
-| 1a | Camera coach: rep counting and a few big form checks | L | Only with a phone **development build**, not Expo Go; the web can do a test version | No (on the phone) | Partly: V1 is home training, gym plans are 1.1 | B, as a test first |
-| 1b | Camera coach: "show the move, follow me" | M to L | Yes, once the move animations exist | No | No, but the animations aren't made yet | B |
+| 6 | Daily tips, automated (and daily pop-ups) | S + content (tips), M (pop-ups) | Yes, today | No | No | A |
+| 3 | Streaks feed points; no fixed weekly cap | S to M (points rules) + L (leaderboard) | Yes, but the leaderboard needs the backend | **Yes**, for the leaderboard | Changed by the owner, 28 Nov 2026 (was "Points don't change" and 117 a week) | A (rules) and D (leaderboard) |
+| 1a | Camera coach: rep counting and a few big form checks | L | Only with a phone **development build**, not Expo Go; the web can do a test version | No (on the phone) | No: owner decided V2, a virtual coach for the app's plans | V2, test first |
+| 1b | Camera coach: "show the move, follow me" | M to L | Yes, once the move animations exist | No | No, but the animations aren't made yet | V2 |
 | 1c | Camera coach: very small movements | XL, unreliable | Not reliably with a phone camera | No | No | Not recommended |
-| 1d | Heart rate from the camera | XL, unreliable | Not reliably | No | No | **Not recommended**; use a watch or chest strap instead (L) |
-| 1e | Tiredness ("are they tired?") | M | Yes, from rep speed and the questions the app already asks | No | No | B |
-| 2 | Run tracking with audio guidance | L | Only with a phone development build; the web can't track in the background | No (on the phone) | No. "No GPS" in the docs is about the leaderboard, not runs | D |
-| 5 | Progress photo every 3 weeks | M | Yes | No, if photos stay on the phone | **Yes**: "No body photos anywhere in the app" (23 Nov) | E, only if the owner changes that decision |
-| 4 | Food scanner | L (barcodes) to XL (photos of meals) | Barcodes yes; meal photos need an AI service | A server for meal photos | **Yes**: "Weight log, food scanner: not in V1" and "no diet upsells" (23 Nov) | F, after V1 |
+| 1d | Heart rate from the camera | XL, unreliable | Not reliably | No | No | **DRAFT, to be decided** (owner, 28 Nov 2026). Watch or chest strap listed next to it (L) |
+| 1e | Tiredness ("are they tired?") | M | Yes, from rep speed and the questions the app already asks | No | No | V2 |
+| 2 | Run tracking with audio guidance | L | App open: probably in Expo Go. Screen off: development build only | No (on the phone) | No. "No GPS" in the docs is about the leaderboard, not runs | E |
+| 5 | Progress photo every 3 weeks | M | Yes | No, photos stay on the phone | Changed by the owner, 28 Nov 2026 (was "No body photos anywhere") | B |
+| 4 | Food scanner | L (barcodes) to XL (photos of meals) | Barcodes yes; meal photos need an AI service | A server for meal photos | Changed by the owner, 28 Nov 2026 (was "not in V1, not planned") | C (barcodes), V2 (meal photos) |
 
 Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks, **XL** more than that or a research project. NEEDS CONFIRMATION: these are guesses for one AI helper working in small steps with the owner testing.
 
@@ -43,9 +61,11 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 - **VERIFIED (`Decision Model/streaks.py`, `Upgrades from Simple and Liftoff (23 Nov 2026).md` section 4):** streaks are built and protect sick days. Points were deliberately left unchanged by streaks.
 - **VERIFIED (`Backend and database.md` section 8):** the leaderboard, its points (weekly maximum 117) and its groups are designed; teens have no leaderboard until the legal review.
 
-**The rule that sets the order:** "Do not skip or reorder phases I gave you" (`docs/AI_RULES.md`, rule 3). So this plan puts every new feature **after** build guide Tasks 5 and 6, unless the owner says otherwise (question 1 in section 10).
+**The rule that sets the order:** "Do not skip or reorder phases I gave you" (`docs/AI_RULES.md`, rule 3). The owner confirmed on 28 Nov 2026 that every new feature comes **after** build guide Tasks 5 and 6.
 
 ## 3. The AI gym coach (idea 1)
+
+**Decided (28 Nov 2026, stated by user):** this is for **V2**. "Gym coach" means a virtual coach that guides form and gives pointers, corrections and motivation, cheaper than a real coach. It's for the app's plans, not gym equipment.
 
 ### 3.1 What it needs
 
@@ -71,10 +91,21 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 
 ### 3.3 Heart rate and tiredness (honest view)
 
-- **Heart rate from a face camera** (called remote photoplethysmography) is a research method. From general knowledge (NEEDS CONFIRMATION with sources before any decision): it's thrown off by movement, which is exactly what exercise is; by light; by distance; and **it is known to be less accurate on darker skin**, which matters for an app built for Nigeria. It isn't a medical reading and **shouldn't be used to make safety decisions**.
-- **Heart rate from a fingertip on the camera** works somewhat at rest, but not during a workout.
-- **A better way, if heart rate is wanted:** read it from a watch or a chest strap. That means Bluetooth heart rate straps, or Apple Health on iPhone and Health Connect on Android. Each needs a development build, permissions and, for Apple, an extra review. Size L. NEEDS CONFIRMATION: package choices.
-- **Tiredness without heart rate (recommended):** the camera can see reps slowing down and the range getting shorter, which is a known sign of tiredness. Add that to what the app already asks: the daily check-in (`screens/CheckinScreen.tsx`) and the rating after each move (`/v1/progression/move-feedback`). The coach can then suggest a longer rest or "Go lighter today", using rules that already exist. **The person's own answers stay in charge**; the camera only adds a suggestion.
+**Why not heart rate from the camera (the owner asked "why", 28 Nov 2026).** The facts below come from general knowledge of how this works. The skin tone and movement points are well known in research, but no source has been checked for this project yet: NEEDS CONFIRMATION before it goes into any user-facing text.
+
+1. **How it works.** Each heartbeat pushes a little more blood into the face. The skin's colour changes by a tiny amount, far too small to see with your eyes. Software measures that change in the video and counts the beats. The signal is very weak to begin with.
+2. **Exercise ruins the signal.** When someone squats, jumps or turns their head, the light on their face and the face's place in the picture change far more than the heartbeat does. Sweat, breathing hard and a shaking phone add more noise. So it is least accurate exactly when the app would need it, in the middle of a set. It works best on someone sitting still, close to the camera, in good light.
+3. **The phone is far away.** To see the whole body for form checks, the phone sits about 2 metres away. Then the face is a small part of the picture, with few pixels to measure.
+4. **It is less accurate on darker skin.** Darker skin has more melanin, which absorbs more of the light that carries the signal, so the signal is weaker still. Studies of camera and even some watch heart rate methods have found bigger errors on darker skin. For an app built for Nigeria, that means it would work worst for most of its users.
+5. **A wrong number is a safety problem.** If it says "your heart rate is fine" when it isn't, someone may keep going when they should stop. If it shows a number that's too high, it may scare someone for nothing. Pregnant users and people 65+ are the most at risk. The app's rule is that a wrong answer must never be worse than no answer.
+6. **It could count as a medical device.** Showing heart rate and deciding "you are tired, stop" from it can count as a health measurement in law. That brings extra legal review (the NDPA review is already needed for health data, `Backend and database.md` section 9). NEEDS CONFIRMATION by the legal review.
+
+**Status: DRAFT, to be decided (owner, 28 Nov 2026).** Camera heart rate stays in the plan. Before it's decided, a test should measure it against a watch or chest strap during real workouts, on people with darker skin as well as lighter, and the legal review should look at the wording. It should never make a safety decision on its own.
+
+**The other options, next to it:**
+- **Apple Watch or another watch, through Apple Health.** The owner uses an iPhone, so this is the natural first choice. The watch measures heart rate from the wrist, much more reliably during exercise, and the app reads it with permission. It needs a development build, not Expo Go (section 10). Size L.
+- **A Bluetooth chest strap.** The most accurate for exercise, and cheap. Also needs a development build.
+- **Tiredness without heart rate (recommended for V2's first coach):** the camera can see reps slowing down and getting shorter, which is a known sign of tiredness and is far easier to measure than heart rate. Add that to what the app already asks: the daily check-in (`screens/CheckinScreen.tsx`) and the rating after each move (`/v1/progression/move-feedback`). The coach can then suggest a longer rest or "Go lighter today", using rules that already exist. **The person's own answers stay in charge**; the camera only adds a suggestion.
 
 ### 3.4 Privacy and safety
 
@@ -92,7 +123,7 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 2. **A phone development build (M):** needed for any camera, location or health feature (ideas 1, 2 and 4). It's also the first real phone build, which `BUILD_STATE.md` lists as never tried.
 3. **Coach v1 (L):** rep counting, 3 to 5 trainer-approved form checks, fixed spoken lines, and the "slowing down" tiredness hint, inside the existing workout player.
 4. **"Follow me" (M to L):** once the move animations are made and approved.
-5. **Later, only if wanted:** heart rate from a watch or strap (L). Not from the camera.
+5. **Later, only if wanted:** heart rate from a watch or strap (L). Heart rate from the camera is DRAFT, to be decided (section 3.3).
 
 ## 4. Run tracking with audio guidance (idea 2)
 
@@ -104,85 +135,163 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 - **App store review:** "always on" location gets extra checks from Apple and Google. NEEDS CONFIRMATION when the phone apps are submitted.
 - **Size:** L.
 
-## 5. Streaks that add points, and the leaderboard (idea 3)
+## 5. Streaks that add points, and the new points rules (idea 3)
 
-- **What exists:** streaks are built (`Decision Model/streaks.py`, `POST /v1/streaks`, `utils/streaks.ts`, the streak card on Home). The points table and the leaderboard are designed (`Backend and database.md`, section 8).
-- **The clash:** on 23 Nov 2026 the decision was **"Points don't change"** for streaks, and the weekly maximum is **117 points**, which rewards consistency and is checked on the server. A streak bonus would change that maximum or take points from somewhere else. The owner needs to choose (question 3 in section 10). Options:
-  - **A.** Keep points as they are. Streaks already reward the same thing through the workout points, and show as a badge or flame on the leaderboard (no new points).
-  - **B.** A small streak bonus, for example a few points for each full streak week, with a new weekly maximum.
-  - **C.** A bonus that stays within 117 by lowering another value.
-- **What it depends on:** the leaderboard needs **real accounts, a database and moderation** (build guide section 10, "Later tasks (blocked)"; engine brief Task 7, the backend foundation). The points must be worked out on the server so they can't be faked. Teens: no leaderboard until the legal review (VERIFIED, `Backend and database.md`).
-- **Fairness:** protected sick days must never cost points or rank. That's already the streak rule.
-- **Size:** the points rule is S once decided (engine plus tests). The leaderboard is L, after the backend foundation.
+**Decided (28 Nov 2026, stated by user):** streaks add points. No fixed weekly cap, but points are harder to get, and other tasks give fewer points, so farming doesn't pay and points stay fair. **The numbers below are a proposal (Claude, 28 Nov 2026), not decided:** question 1 in section 12.
+
+### 5.1 Proposed points table
+
+| Action | Now (`Backend and database.md` section 8) | Proposed | Limit (unchanged unless said) |
+| --- | --- | --- | --- |
+| Finish a planned session | 60 a week, split over the planned days (3 days = 20 each) | **Same** | Each planned session once; one a day; open for at least half its planned time |
+| **New: session streak bonus** | none | **+1** for each planned session finished while the session streak is 3 or more | At most one per planned session (so at most 5 a week) |
+| **New: week streak bonus** | none | **5 + 1 for every 4 weeks** of the current week streak: weeks 1 to 3 give 5, weeks 4 to 7 give 6, weeks 8 to 11 give 7, week 52 gives 18. **No top limit** | Once per full streak week (every planned, unprotected session done) |
+| Daily check-in | 2 | **1** | Up to 6 a week (6) |
+| Rest-day walk or movement break | 3 | **2** | Up to 3 a week (6) |
+| Weekly review | 5 | **3** | Once a week |
+| Read a lesson | 3 | **2** | First read only; up to 3 a week (6) |
+| Pass a quiz | 5 | **3** | First pass only; up to 3 a week (9) |
+| Daily sign-in (opening the app) | 1 | **0 (removed)** | It's the easiest to farm and rewards nothing healthy; the streak now rewards showing up |
+| Extra workouts, "Make it harder", pushing through pain, community posts | 0 | **0** | Unchanged: never reward overtraining |
+| Food scanner, progress photos, pop-ups, tips | (new features) | **0** | Rewarding food logging or photos could push unhealthy habits |
+
+### 5.2 What a full week is worth
+
+| Example (3 planned days, everything done) | Now | Proposed |
+| --- | --- | --- |
+| First week (the session streak reaches 3 on the third session) | 117 | 60 + 1 + 5 + 30 = **96** |
+| Session streak of 3 or more, week streak 1 | 117 | 60 + 3 + 5 + 30 = **98** |
+| After a year (week streak 52) | 117 | 60 + 3 + 18 + 30 = **111** |
+| After two years (week streak 104) | 117 | 60 + 3 + 31 + 30 = **124** |
+
+**Why this shape:**
+- **Harder to get:** a perfect first week is 96 instead of 117, and the non-workout share drops from 57 to 30 points.
+- **Farming doesn't pay:** every action still has its own limit, and nothing repeatable (opening the app, extra workouts) earns points.
+- **No fixed cap, but fair:** the only part that keeps growing is the streak bonus, and it grows slowly. After a year of perfect weeks, someone earns 13 more a week (111) than someone a few weeks in (98). Workouts stay most of the points (60 of 98), at every level.
+- **Honest note:** "no cap" here means no fixed weekly number. A truly unlimited total would have to come from something people can repeat without limit, like extra workouts, and that would reward overtraining, which the safety rules forbid. So each action keeps its own limit.
+- **Sick days:** a protected day never breaks a streak (VERIFIED, `Decision Model/streaks.py` rules in `Upgrades` section 4), so it never costs a streak bonus.
+- **Teens:** can earn points and streaks, but there's still no leaderboard for under-18s until the legal review (VERIFIED, `Backend and database.md`).
+
+### 5.3 What changes when it's approved
+
+- `Backend and database.md` section 8 (the table and the 117 line), `APP OVERVIEW (for new agents).md`, `Start here.md`, `Community (12 Nov 2026).md` and the build guide (sections 4.4 and 9). Each now has a note pointing here.
+- Code: `apps/web/screens/ProgressScreen.tsx` shows "60 base · 117 max" and "117 pts" (VERIFIED by reading the file). It must change when the numbers are approved. The streak bonus is worked out on the server, from `Decision Model/streaks.py`, with tests.
+- The leaderboard itself still needs real accounts, a database and moderation (build guide section 10, "Later tasks (blocked)"; engine brief Task 7). Size: the points rules are S to M once approved; the leaderboard is L, after the backend foundation.
 
 ## 6. Food scanner (idea 4)
 
-- **The clash:** `Upgrades from Simple and Liftoff (23 Nov 2026).md` section 5 says "Weight log, food scanner: not in V1, not planned", and "diet and supplement upsells" are on the "never copy" list. The owner needs to decide whether this changes (question 5).
-- **The bigger gap:** to say "too many calories for your plan", the app needs a **calorie target**. VERIFIED: the app has no nutrition data, no body weight and no calorie target (nothing in `Plan engine.md` or the questionnaire asks for them). Calorie targets need weight, height, activity and goals, and **should be written or reviewed by a dietitian**, like the trainer reviews the exercises.
-- **Two ways to scan:**
-  - **Barcodes (L):** scan a packet and look it up in a food database. Open Food Facts is a free, open database (general knowledge). NEEDS CONFIRMATION: how many Nigerian products it has. The phone camera reads barcodes (`expo-camera` can, NEEDS CONFIRMATION for this SDK).
-  - **Photos of a meal (XL):** an AI model guesses the food and the portion from a photo. Portion size from a photo is rough, and local dishes (jollof, swallow and soups, suya) need a model that knows them. This needs an AI service on a server, which costs money for each scan and sends food photos off the phone (consent needed).
-- **Safety (important):**
-  - **Teens:** calorie counting and "too much" messages can feed eating disorders. Recommended: **off for under-18s**. This fits the open question on teen weight-loss goals (build guide 4.4, question 5).
-  - **Pregnancy and breastfeeding:** never tell them to eat less. Any advice for them needs the doctor reviewer. Recommended: off, or only "this has protein" style information, never limits.
-  - **Everyone:** no "bad food" or shaming words, no supplement selling. Present it as information ("about 450 calories; your plan's guide for a meal is about X"), not judgement.
-- **Size:** L to XL, plus the dietitian's work. Suggested after V1.
+**Decided (28 Nov 2026, stated by user):** add it, so the app can teach people about their diet and help their discipline. This replaces "Weight log, food scanner: not in V1, not planned" (23 Nov 2026).
+
+- **The gap:** to say "too much for your plan", the app needs a **calorie and food guide for each person**. VERIFIED: the app has no nutrition data, body weight or calorie target today (nothing in `Plan engine.md` or `Questionnaire.md` asks for them). That guide should be written or reviewed by a **dietitian or nutritionist**, like the trainer reviews the exercises (question 5).
+- **Suggested first version (L): barcodes plus teaching.**
+  - Scan a packet's barcode and look it up in a food database. Open Food Facts is a free, open one (general knowledge; NEEDS CONFIRMATION: how many Nigerian products it has).
+  - Show what's in it per serving (calories, protein, sugar, fat, salt) in plain words, and a simple, reviewed guide: "a good fit for your goal", "fine now and then", or "high in sugar".
+  - Short diet lessons in the Library, for example local meals, protein, water and portion sizes, written or approved by the reviewer.
+- **Later (XL, suggested V2): photos of a meal.** An AI model guesses the food and the portion from a photo. Portion size from a photo is rough, and local dishes (jollof, swallow and soups, suya) need a model that knows them. It needs an AI service on a server, which costs money for each scan and sends food photos off the phone (needs consent).
+- **Safety (recommended rules):**
+  - **Teens:** no calorie limits or "too much" messages; information only. This links to the open question on teen weight-loss goals (build guide 4.4, question 5).
+  - **Pregnancy and breastfeeding:** never "eat less". Any advice needs the doctor reviewer.
+  - **Everyone:** no "bad food" or shaming words, no supplement selling (still on the "never copy" list). Information, not judgement. No points for scanning.
+- **On the owner's iPhone with Expo Go:** barcode scanning with `expo-camera` should work in Expo Go (NEEDS CONFIRMATION for SDK 58).
 
 ## 7. Progress photo every 3 weeks (idea 5)
 
-- **The clash:** `Upgrades from Simple and Liftoff (23 Nov 2026).md`, section 2.2, says **"It's never a photo. No body photos anywhere in the app."**, and "body photos" is on the "never copy" list. The avatar was designed never to change body shape, "which is better for body image and safe for teens". The owner needs to decide whether this changes (question 6).
-- **If the owner wants it, the safe version:**
-  - **Adults only.** Never for teens: storing body photos of under-18s is a serious legal and safety risk.
-  - **Optional and off by default,** with a gentle 3-week reminder that can be turned off.
-  - **On the phone only.** Not uploaded, not on the server, not on the leaderboard or in the community. Hidden from the phone's main photo gallery if possible, and behind the phone's lock (NEEDS CONFIRMATION: how to do this with Expo).
-  - **Delete anytime,** and say clearly that deleting the app deletes them.
-  - **Pregnancy and after birth:** off by default; body changes there aren't "progress" in this sense.
-  - **Something else to try first:** progress the app already measures, such as the level path, sessions done, the streak and "last time 3 × 10", plus an optional tape measure or "how do you feel" note. These motivate without a body photo.
+**Decided (28 Nov 2026, stated by user):** yes, the safe version. This replaces "No body photos anywhere in the app" (23 Nov 2026) for this one feature. The avatar still never changes body shape.
+
+- **Adults only.** Never for teens: storing body photos of under-18s is a serious legal and safety risk.
+- **Optional and off by default,** with a gentle reminder every 3 weeks that can be turned off.
+- **On the phone only.** Not uploaded, not on the server, not on the leaderboard or in the community, kept in the app's own storage rather than the phone's photo gallery. NEEDS CONFIRMATION: the exact way to do this with Expo, and whether a Face ID lock works in Expo Go.
+- **Delete anytime,** and say clearly that deleting the app deletes the photos.
+- **Pregnancy and after birth:** off by default, and the reminder isn't sent.
+- **Shown next to** what the app already measures: the level path, sessions done, the streak, and "last time 3 × 10". No points.
 - **Size:** M (camera, private storage, side-by-side view, reminder).
 
-## 8. Daily tips (idea 6)
+## 8. Daily tips, automated (idea 6)
 
-- **What it needs:** a list of short tips, a rule for which tip shows each day (the same for everyone on a day, or matched to the person's plan, level, pregnancy, 65+ and so on), and a small card on Home. Works offline; no server needed.
-- **Content:** VERIFIED: the app has written lessons (`Written content/Lessons.md`, `lessons.json`) and per-exercise tips for beginners and advanced users (`Exercise library/Library fields.md`). Tips could come from those. **An AI helper must not write tip text** (build guide Task 9: "Never write lesson text yourself"), so the owner or the trainer supplies or approves them (question 7).
-- **Safety:** tips for pregnancy, 65+ and teens must match their rules (no calorie or weight-loss tips for teens).
-- **Size:** S, once the tip text exists.
+**Decided (28 Nov 2026, stated by user):** tips should be automated, different every day, and really helpful.
 
-## 9. Suggested order
+Two ways to do "automated" (question 3):
 
-The phases assume the owner keeps the build guide order (question 1).
+- **A. Recommended: an approved tip library that the app picks from automatically.**
+  - A large set of tips (for example 365 or more), each tagged with who it suits (level, pregnancy, 65+, teen, injury, goal) and when (rest day, workout day, after a poor-sleep check-in).
+  - Every day the app picks a new tip for that person by itself: never a repeat within a year, and matched to their plan and today.
+  - The tips can be drafted in batches by an AI and **approved by the owner or the trainer** before they go in. The build guide says AI helpers never write user text themselves (Task 9), so the owner needs to OK AI drafting (question 3).
+  - Works offline, costs nothing per tip, and every tip has been checked.
+- **B. An AI writes a new tip live every day for each person.** More variety, but nobody checks a tip before people read it. A wrong tip about pregnancy, an injury or food could hurt someone. It also costs money per tip and needs the internet and a server. Not recommended for V1.
+- **Size:** S for the picking code; the work is in writing and approving the tips. Engine brief Task 6 (split reviewer notes from user tips in the library) helps, because the exercise write-ups already hold real tips.
+
+## 9. Daily pop-ups (new, 28 Nov 2026)
+
+**Asked for (28 Nov 2026, stated by user):** a daily encouragement pop-up, and a daily pop-up urging people to check in and do their workout for their streak.
+
+- **Two kinds of pop-up** (question 4):
+  - **In the app:** a card that shows once a day when the person opens the app. No permission needed. Works on the web and in Expo Go today.
+  - **Phone notifications:** reach people when the app is closed. They need `expo-notifications` and the person's permission. Local, scheduled notifications should work in Expo Go on iPhone (NEEDS CONFIRMATION for SDK 58); notifications sent from a server need a development build.
+- **Daily encouragement:** one short line a day from an approved list (the same review as the tips). On a day the check-in turned into a rest day, a gentle rest message instead ("Rest day for your health. Your streak is safe.", already in `Upgrades` section 4).
+- **Daily check-in and workout reminder:**
+  - At a time the person picks. Only on planned days when the session isn't done yet; on rest days, a check-in reminder only.
+  - Uses the streak's "at risk" state, which is already designed for reminders (`Upgrades` section 4: "Today never breaks it... the streak shows 'at risk', for a reminder").
+  - **Never guilt or pressure:** no "You'll lose your streak!". Never after a safety stop, pain or a pregnancy warning sign.
+- **Limits:** at most one reminder and one encouragement a day, no messages at night, and one switch to turn each off in Me › Reminders.
+- **Fits existing tasks:** "Enable reminders only after explicit permission" (VERIFIED, `Plan engine.md`), the reminders settings in build guide Task 8, and the reminders opt-in screen (`C8`) in Task 10. So this can be built as part of those tasks.
+- **Size:** M.
+
+## 10. The owner's iPhone and Expo Go
+
+**Stated by user (28 Nov 2026):** the owner uses an iPhone with Expo Go. (Expo Go not starting is handled in a separate thread.)
+
+Expo Go only runs the native code that's built into it. Anything else needs a **development build**: the app built for the phone with its own native code. From general knowledge (NEEDS CONFIRMATION for SDK 58):
+
+| Feature | In Expo Go on iPhone? |
+| --- | --- |
+| Daily tips, in-app pop-ups, the new points rules | Yes (no new native code) |
+| Phone notifications scheduled on the phone | Probably yes |
+| Food barcode scanner, progress photos (camera) | Probably yes (`expo-camera` is in Expo Go) |
+| Run tracking with the app open | Probably yes (`expo-location`) |
+| Run tracking with the screen off | No: development build |
+| AI coach (pose tracking on camera frames) | No: development build |
+| Heart rate from Apple Watch (Apple Health) | No: development build |
+
+- A development build can be made in the cloud with EAS Build, which works from Linux. Installing it on a real iPhone needs a **paid Apple Developer Program** membership (about US$99 a year; NEEDS CONFIRMATION of the current price). Question 6.
+- Since the AI coach is V2, the development build can wait until V2, or until run tracking with the screen off.
+
+## 11. Suggested order
+
+The owner said yes to keeping build guide Tasks 5 and 6 first (28 Nov 2026). The order after that is a suggestion until the owner says which features are V1 (question 2).
 
 | Order | What | Why here |
 | --- | --- | --- |
-| Now | **Build guide Task 5 (weekly loop) and Task 6 (back after a break)** | Already the next tasks; the rules say don't reorder phases |
-| Phase A | **Daily tips**, and the **streak points decision** written into the engine and its tests | Small, no server, no new permissions |
-| Phase B | **Camera coach**: web test first, then the phone development build, then coach v1; the tiredness hint | Biggest wish, but a test is needed before committing. The development build also unlocks Phases D and F |
-| Phase C | **Backend foundation and accounts** (engine brief Task 7, build guide "Later tasks"), then the **leaderboard** with the streak points | The leaderboard can't exist without them |
-| Phase D | **Run tracking** for the existing walk and jog sessions | Needs the development build from Phase B |
-| Phase E | **Progress photos**, only if the owner changes the "no body photos" decision | Needs that decision first |
-| Phase F | **Food scanner**, barcodes first, only if the owner changes the "not in V1" decision and a dietitian is found | Needs calorie targets that don't exist yet, and the most safety review |
-| Not recommended | Heart rate from the camera, and "very small movement" tracking | Unreliable (section 3.2 and 3.3). Heart rate from a watch or strap can be added later instead |
+| Now | **Build guide Task 5 (weekly loop) and Task 6 (back after a break)** | Decided by the owner, 28 Nov 2026 |
+| Phase A | **New points rules with streak points** (engine and tests, once the numbers are approved), **daily tips**, **daily pop-ups** (with Task 8 reminders and the Task 10 opt-in) | Small or medium, no server, work in Expo Go |
+| Phase B | **Progress photos** (adults, on the phone) | Medium, works in Expo Go |
+| Phase C | **Food scanner: barcodes and diet lessons** | Needs the reviewer and the calorie guide first |
+| Phase D | **Backend foundation and accounts**, then the **leaderboard** with the new points | The leaderboard can't exist without them |
+| Phase E | **Run tracking** for the existing walk and jog sessions: with the app open first, screen-off later | V1 or V2 not decided yet |
+| V2 | **AI coach**: web test of rep counting, development build, coach v1 with the tiredness hint, then "follow me" once the animations exist. **Heart rate from Apple Watch**, if wanted. **Meal photo scanning** | Decided V2 by the owner (coach), 28 Nov 2026 |
+| DRAFT, to be decided | **Heart rate from the camera** (V2 at the earliest, tested against a watch or strap first) | Owner asked to keep it as a draft, 28 Nov 2026. Unreliable today (section 3.3) |
+| Not planned | "Very small movement" tracking | Unreliable (section 3.2) |
 
-The engine brief's Task 5 (variety) and Task 6 (reviewer notes and tips) are the owner's call to schedule (VERIFIED, `BUILD_STATE.md`). Engine Task 6 would help daily tips, because it separates real user tips from reviewer notes in the library.
+The engine brief's Task 5 (variety) and Task 6 (reviewer notes and tips) are still the owner's call to schedule (VERIFIED, `BUILD_STATE.md`).
 
-## 10. Questions for the owner
+## 12. Questions for the owner (second batch, 28 Nov 2026)
 
-1. **Order:** should these new features wait until build guide Tasks 5 and 6 are done (recommended), or should one of them jump ahead? If so, which?
-2. **Your top priority** among the six ideas, and which (if any) must be in version 1?
-3. **Streak points:** keep points as they are (A), a small streak bonus with a new weekly maximum (B), or a bonus inside 117 (C)? (Section 5.)
-4. **Camera coach:** is a web test of rep counting on one or two moves a good first step? Which moves? Is "gym" meant as gym equipment (planned for 1.1), or "a coach like in a gym" for the current home plans?
-5. **Food scanner:** this was "not in V1, not planned" on 23 Nov. Do you want to change that, and do you have a dietitian or nutrition reviewer?
-6. **Progress photos:** this was "no body photos anywhere" on 23 Nov. Do you want to change that? If so, is the safe version in section 7 (adults only, off by default, on the phone only) acceptable?
-7. **Daily tips:** who writes or approves the tip text: you, the trainer, or tips taken from the existing lessons and exercise write-ups?
-8. **Heart rate:** is dropping camera heart rate OK, with heart rate from a watch or chest strap as a later option?
-9. **Phones:** which phones do you and your testers use (iPhone, Android or both)? It decides which development build and health connection come first.
+The first batch was answered (section 0.1). Still open:
 
-## 11. Sources in this project
+1. **Points:** approve the table in section 5.1, or change any number? That includes removing the daily sign-in point.
+2. **Version 1:** the AI coach is V2. Which of these go in V1: streak points, daily tips, daily pop-ups, progress photos, food scanner, run tracking? Which matters most?
+3. **Tips:** option A (an approved library, picked automatically every day) or B (an AI writes them live)? If A, may an AI draft the tips for you or the trainer to approve?
+4. **Pop-ups:** phone notifications, in-app pop-ups, or both? What default time for the reminder?
+5. **Food scanner:** who reviews the diet advice (a dietitian or nutritionist)? OK to start with barcodes and leave meal photos for V2? OK with "information only" for teens and never "eat less" for pregnancy?
+6. **Apple:** do you have an Apple Developer account, or are you OK paying for one when the V2 coach is built?
+
+## 13. Sources in this project
 
 - `docs/BUILD_STATE.md`: what's built and what's next.
 - `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`: section 4.4 (open questions) and section 10 (tasks).
-- `Upgrades from Simple and Liftoff (23 Nov 2026).md`: streaks (section 4), "no body photos" (section 2.2), "food scanner not in V1" (section 5).
+- `Upgrades from Simple and Liftoff (23 Nov 2026).md`: streaks (section 4), the old "no body photos" (section 2.2) and "food scanner not in V1" (section 5).
 - `Backend and database.md`: points and the leaderboard (section 8), privacy and the NDPA (section 9).
 - `Home equipment and new features (9 Nov 2026).md`: pregnancy levels (section 4.1), later releases (section 10), animations (section 11).
-- `apps/web/package.json`: current packages.
+- `Plan engine.md`: reminders only after permission.
+- `apps/web/package.json`, `apps/web/screens/ProgressScreen.tsx`: current packages and the points screen.
 
-Outside facts in this file (pose models, camera heart rate accuracy, package names, Open Food Facts) come from general knowledge and are NEEDS CONFIRMATION until someone checks them for this project's versions.
+Outside facts in this file (pose models, camera heart rate accuracy, Expo Go support, package names, Apple's price, Open Food Facts) come from general knowledge and are NEEDS CONFIRMATION until someone checks them for this project's versions.

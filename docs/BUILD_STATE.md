@@ -2,7 +2,7 @@
 
 **The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
 
-- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/new-features-plan` (PR into `dev`): added the new features plan as planned work.
+- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/new-features-answers` (PR into `dev`): recorded the owner's answers on the new features plan.
 - **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
 - **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
 
@@ -41,7 +41,7 @@
 | Accounts, database, leaderboard, community, admin site | NOT STARTED | `Backend and database.md`, `Community (12 Nov 2026).md` | Build guide 10, "Later tasks (blocked)". **When accounts are built:** plans already work with or without sign-in (`get_optional_user`, `apps/api/main.py`), but a token that is sent must be valid, so an expired token makes `/v1/plan/pick` fail. The app must refresh the token or retry without it (VERIFIED by reading the code, 28 Nov 2026) |
 | Engine tasks from the 17 Nov brief | NOT STARTED | `Coding tasks/02 Handoff brief for an AI helper (17 Nov 2026).md`, Part E | VERIFIED 28 Nov 2026: Task 5, variety without randomness (no `Plan templates/equivalents.json`, no `variant_seed` in `plan_picker.py`); Task 6, split reviewer notes from user tips (`exercises.json` cautions still include a reviewer note, "Fills the ... slot"); Task 7, the backend foundation. Tasks 1 to 4 of that brief are done (report tools, goal effect report, focus options, goal variants). Not in the build guide's task list: when to do them is the owner's call |
 | 1-day plans | NOT STARTED (waiting) | `Plan templates/1-day plans (proposal, 12 Nov 2026).md` | Waiting for trainer approval |
-| New features (owner's ideas, 28 Nov 2026): camera coach, run tracking, streak points, food scanner, progress photos, daily tips | NOT STARTED (planned only) | `New features plan (28 Nov 2026).md` | VERIFIED: nothing built; the plan only. Suggested after build guide Tasks 5 and 6. Three clash with earlier decisions (streak points, food scanner, body photos) and wait for the owner's answers in section 10 of the plan |
+| New features (owner's ideas, 28 Nov 2026): camera coach (V2), run tracking, streak points with no fixed cap, food scanner, progress photos, automated daily tips, daily pop-ups | NOT STARTED (planned only) | `New features plan (28 Nov 2026).md` | VERIFIED: nothing built; the plan only. After build guide Tasks 5 and 6 (owner, 28 Nov 2026). The proposed points numbers (section 5) and 6 more questions (section 12) wait for the owner. `screens/ProgressScreen.tsx` still shows "117 max": change it once the numbers are approved |
 
 ## Stopped at
 
@@ -72,10 +72,12 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **28 Nov 2026, stated by user:** remove old and duplicate code and outdated files, and remove notes about issues that are already fixed: "remove the old and let work with the new; apply that to all aspects". Done: the old on-device plan maker and weekly review, `AI_HANDOFF.txt`, `Coding tasks/01`, the broken `refresh_download.ps1` and `shots.ps1`, and the fixed-issue notes in the docs.
 - **28 Nov 2026, stated by user (decision card):** the check-in uses the API first, with the phone's copy only as the offline backup ("API first, offline backup"). Done, with shared parity tests. Consequence: making a plan, including the first one, needs the server (not an account).
 - **28 Nov 2026, stated by user:** delete `Start-WorkoutApp.ps1` (the Windows launcher), `Full chat - workout app.md`, `Gemini UI brief (24 Nov 2026).md` with its 17 paste files, and `Audit (7 Nov 2026).md`. Done; the Windows launcher's test, the build guide's Windows section and the references were removed. The audit's 12 accepted rules stay in `Design decisions (7 Nov 2026).md`, section 11.
+- **28 Nov 2026, stated by user (decision card):** merge the new features plan (PR #10). Done.
+- **28 Nov 2026, stated by user:** answers on the new features plan: new features after build guide Tasks 5 and 6; the AI coach is V2 (a virtual coach); streaks add points with no fixed weekly cap, other tasks give fewer; add the food scanner, a daily encouragement pop-up and a daily check-in and workout pop-up; add the safe progress photo; automated daily tips; camera heart rate stays as a draft, to be decided; iPhone with Expo Go. This changes three 23 Nov decisions (streak points, food scanner, body photos); `Upgrades from Simple and Liftoff (23 Nov 2026).md` and the points docs now say so. Details: `New features plan (28 Nov 2026).md`, section 0.1.
 
 ## Next 3 actions
 
 1. **Owner:** on the Linux computer, run `./start-workout-app.sh` and the tests in build guide section 6.2, and try Tasks 3 and 4 in the browser. Say if anything differs from this file.
 2. **Owner:** confirm the "end early" rule in `utils/workoutPlayer.ts` (Option A, kept as it is), and that the extra workout option should also show after a full session, not only after ending early.
-3. **Owner:** answer the questions in `New features plan (28 Nov 2026).md`, section 10 (priorities, and the three clashes with earlier decisions).
+3. **Owner:** approve the points numbers and answer the 6 questions in `New features plan (28 Nov 2026).md`, section 12.
 4. **Start Task 5, the weekly loop** (build guide section 10), after asking the owner its open question: when the weekly review opens (build guide 4.4, question 2).
