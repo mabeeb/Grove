@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
 import { Button, Chip, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
+import { DatePicker } from '../components/DatePicker';
 import { Avatar, AvatarLook, DEFAULT_LOOK, HAIR_STYLES, SKIN_TONES } from '../components/Avatar';
 import { type, useTokens } from '../theme';
 
-const MONTHS = [
-  { val: '01', label: 'Jan' }, { val: '02', label: 'Feb' }, { val: '03', label: 'Mar' }, { val: '04', label: 'Apr' },
-  { val: '05', label: 'May' }, { val: '06', label: 'Jun' }, { val: '07', label: 'Jul' }, { val: '08', label: 'Aug' },
-  { val: '09', label: 'Sep' }, { val: '10', label: 'Oct' }, { val: '11', label: 'Nov' }, { val: '12', label: 'Dec' },
-];
 
 function calculateAge(dob: string): number {
   const [y, m, d] = dob.split('-').map(Number);
@@ -38,9 +34,6 @@ export default function OnboardingScreen({ navigation }: any) {
   // Date of birth starts empty: a pre-filled date would quietly set someone's age
   // (it decides the under-13, teen and 65+ rules), so the person must enter their own.
   const [dob, setDob] = useState('');
-  const [year, setYear] = useState('');
-  const [month, setMonth] = useState('');
-  const [day, setDay] = useState('');
   const [gender, setGender] = useState('');
   const [error, setError] = useState('');
 
@@ -49,7 +42,7 @@ export default function OnboardingScreen({ navigation }: any) {
   const back = () => (step > 0 ? go(step - 1) : navigation.canGoBack() ? navigation.goBack() : undefined);
   const name = nickname.trim();
 
-  const getSelectedIsoDate = () => (Platform.OS === 'web' ? dob : `${year}-${month}-${day.padStart(2, '0')}`);
+  const getSelectedIsoDate = () => dob;
 
   const checkDob = () => {
     const finalDob = getSelectedIsoDate();
@@ -76,7 +69,6 @@ export default function OnboardingScreen({ navigation }: any) {
   };
 
   const id = STEPS[step];
-  const todayIso = new Date().toISOString().slice(0, 10);
   const common = { section: SECTIONS[0], sectionIndex: 0, step, steps: STEPS.length, reaction, onBack: step > 0 ? back : undefined };
 
   if (id === 'welcome') {
@@ -139,32 +131,8 @@ export default function OnboardingScreen({ navigation }: any) {
     return (
       <GuidedScreen {...common} say="What's your date of birth?" sub="It sets the right rules for your age. It stays private."
         footer={<Button label="Next" onPress={checkDob} />}>
-        {Platform.OS === 'web' ? (
-          <input
-            type="date"
-            value={dob}
-            max={todayIso}
-            min="1920-01-01"
-            aria-label="Date of birth"
-            onChange={(e) => { setDob(e.target.value); setError(''); clear(); }}
-            style={{ width: '100%', padding: '13px 14px', fontSize: '17px', borderRadius: '12px', border: `1.5px solid ${t.lineStrong}`,
-              backgroundColor: t.surface, color: t.text, fontFamily: 'inherit', boxSizing: 'border-box' }}
-          />
-        ) : (
-          // On a phone the day, month and year don't fit in one row, so: day and year side by side,
-          // and all 12 months as chips that wrap underneath.
-          <View style={{ gap: 12 }}>
-            <View style={styles.dateRow}>
-              <TextInput style={[styles.input, { flex: 1, borderColor: t.lineStrong, color: t.text }]} value={day} onChangeText={setDay}
-                keyboardType="numeric" maxLength={2} placeholder="DD" accessibilityLabel="Day" />
-              <TextInput style={[styles.input, { flex: 1.4, borderColor: t.lineStrong, color: t.text }]} value={year} onChangeText={setYear}
-                keyboardType="numeric" maxLength={4} placeholder="YYYY" accessibilityLabel="Year" />
-            </View>
-            <View style={styles.monthWrap} accessibilityLabel="Month">
-              {MONTHS.map((m) => <Chip key={m.val} label={m.label} selected={month === m.val} onPress={() => setMonth(m.val)} />)}
-            </View>
-          </View>
-        )}
+        <DatePicker label="Date of birth" value={dob} onChange={(iso) => { setDob(iso); setError(''); clear(); }}
+          minYear={1920} maxYear={new Date().getFullYear()} />
         {error ? <Text style={[type.bodySmall, { color: t.danger, fontWeight: '600' }]}>{error}</Text> : null}
       </GuidedScreen>
     );
@@ -189,6 +157,4 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1.5, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 12, fontSize: 17 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 3 },
-  dateRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  monthWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
