@@ -102,7 +102,7 @@ These sources still need legal review. In particular, confirm the applicable req
 
 ## Running the checks
 
-Every command, with setup and troubleshooting, is in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6. Run them from the project folder (on Linux, somewhere in `~/Downloads`).
+Every command, with setup and troubleshooting, is in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6. Run them from the project folder (`~/Documents/workout-app` on the owner's Linux computer).
 
 - **Source checks:** `Exercise library/library_tools.py check`, `Plan templates/template_tools.py`, and `Plan templates/plan_picker.py`. Each writes a Markdown report next to it. The picker command writes synthetic previews in development-only mode; its `pick()` function defaults to a release gate that blocks unapproved exercise content.
 - **Tests** (re-run 28 Nov 2026): in `Plan templates/` and in `Decision Model/`, `../.venv314/bin/python -m unittest discover -p "test_*.py"` (167 and 89 tests); the API and app tests are in the build guide, 6.2.

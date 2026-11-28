@@ -299,7 +299,7 @@ Since the 11 Nov merge, the picker, template tools, library tools and weekly pro
 
 **Additional goal/ramp tests before launch:** test every goal alone and in pairs against safety filters and session-time limits; verify that goals never add unplanned days or time, that aerobic increments follow the 3-week/Week-4 recovery schedule, and that the WHO reference is not presented as a claim that the app plan alone meets the total-activity target.
 
-**Where to run them:** from the project folder (on Linux, somewhere in `~/Downloads`). Every command, with setup: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
+**Where to run them:** from the project folder (`~/Documents/workout-app` on the owner's Linux computer). Every command, with setup: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
 
 ## 12. Not built yet, or still open
 

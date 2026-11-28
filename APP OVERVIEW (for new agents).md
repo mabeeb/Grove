@@ -7,7 +7,7 @@ Updated 28 Nov 2026. The status of every part, with evidence, is in `docs/BUILD_
 **Links:**
 - **Repository** (private): https://github.com/mabeeb/workout-app
 - **Design canvas** (194 screens, version 81): https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE
-- **On the owner's computer:** the owner moved to Linux on 27 Nov 2026; the project is in `~/Downloads` (stated by the owner); the exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path).
+- **On the owner's computer:** the owner moved to Linux on 27 Nov 2026; the project is `~/Documents/workout-app` (stated by the owner, 28 Nov 2026).
 
 ---
 

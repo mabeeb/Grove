@@ -19,7 +19,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 
 ### Option 0: GitHub (recommended since 12 Nov 2026)
 
-1. **Claude desktop app:** open the Code tab with the project folder (on Linux, in `~/Downloads`). It's already a Git repository linked to GitHub. Ask the chat to run `git pull` first, so it starts from the newest version.
+1. **Claude desktop app:** open the Code tab with the project folder (`~/Documents/workout-app`). It's already a Git repository linked to GitHub. Ask the chat to run `git pull` first, so it starts from the newest version.
 2. **Gemini or another AI:**
    - The repository is private, so the AI needs access first. Use its option to import code from GitHub and connect your GitHub account once.
    - Then give it the link, and the opening message below.
@@ -29,7 +29,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 
 ### Option A: Claude desktop app, Code tab, without GitHub
 
-1. Open the Code tab and choose the project folder as the working folder (on Linux, in `~/Downloads`). The chat can then read and change the files directly, so nothing needs uploading.
+1. Open the Code tab and choose the project folder as the working folder (`~/Documents/workout-app`). The chat can then read and change the files directly, so nothing needs uploading.
 2. Paste the opening message below.
 3. Give it the design canvas link if the work touches screens: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE
 

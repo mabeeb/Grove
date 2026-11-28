@@ -2,7 +2,7 @@
 
 **The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
 
-- **Last updated:** 28 Nov 2026, by Claude, on branch `cleanup/remove-approved-files` (PR into `dev`), after PRs #5 and #6 were merged into `dev`.
+- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/project-folder` (PR into `dev`), after PR #7 was merged into `dev`.
 - **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
 - **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
 
@@ -65,7 +65,7 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **28 Nov 2026, stated by user:** delete the 6 old v4 review reports in `Decision Model/Reports/` (`validation_report.md`, `validation_report.json`, `Decision_Model_Testing_and_Analysis.md`, `reconciliation_notes.md`, `Literature_and_Decision_Model_Review.md`, `decision_model_evidence.json`) and `apps/web/LICENSE`. Done; references in `Start here.md` and `Sources/Sources.md` removed.
 - **27 Nov 2026, stated by user:** don't add a rules note to every file. The entry files and the main docs point to `docs/AI_RULES.md`.
 - **27 Nov 2026, stated by user:** work out where work stopped by checking the code (done above).
-- **27 Nov 2026, stated by user:** the project is in `~/Downloads` on Linux. The exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"`).
+- ~~**27 Nov 2026, stated by user:** the project is in `~/Downloads` on Linux.~~ Changed 28 Nov 2026, stated by user (with a screenshot): the project is `~/Documents/workout-app`.
 - **27 Nov 2026, stated by user:** add an option for an extra workout when a workout is finished early. Done: shown after a completed session and after ending early without pain. The "ending early leaves today open" rule is unchanged.
 - **27 Nov 2026, stated by user:** merge everything once it's ready. PR #1 (`e71b339`) and PR #2 (`5abd84d`) merged.
 - **28 Nov 2026, stated by user:** remove old and duplicate code and outdated files, and remove notes about issues that are already fixed: "remove the old and let work with the new; apply that to all aspects". Done: the old on-device plan maker and weekly review, `AI_HANDOFF.txt`, `Coding tasks/01`, the broken `refresh_download.ps1` and `shots.ps1`, and the fixed-issue notes in the docs.
