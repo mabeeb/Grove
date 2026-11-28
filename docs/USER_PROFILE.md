@@ -57,6 +57,11 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 28 Nov 2026 | A chef will review the food scanner content. | stated by user |
 | 28 Nov 2026 | Didn't know what barcode scanning or an Apple Developer account is; both explained, neither decided yet. | stated by user |
 | 28 Nov 2026 | Food scanner: barcodes first; meal photos later (decision card). | stated by user |
+| 28 Nov 2026 | Will generate the daily tip text with an AI and verify it; wants a detailed prompt for it. The trainer spot-checks the pregnancy, after-birth, 65+, injury and food tips. | stated by user |
+| 28 Nov 2026 | A dietitian also checks the food content (with the chef). | stated by user |
+| 28 Nov 2026 | Morning reminders are fixed at 8:00 local time. | stated by user |
+| 28 Nov 2026 | Show a streak flame next to each nickname on the leaderboard. | stated by user |
+| 28 Nov 2026 | Run tracking must work while the app is minimised or the screen is off, and notice when the user stops so the timer stops too. | stated by user |
 
 ## Still to ask
 
