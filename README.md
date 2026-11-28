@@ -6,7 +6,7 @@ A home-first workout app for Nigeria, for phone and laptop. It builds a safe wee
 
 **Status (27 Nov 2026, branch `dev`, commit `147db3b`):**
 - The Expo app has four tabs (Today, Progress, Library, Me), guided sign-up, the check-in, a guided workout player and the Progress screen. The FastAPI server runs the Python plan engine and serves the 74-exercise library. It's still a development prototype, not a production service.
-- **Checks re-run on 27 Nov 2026** (clean clone): 167 plan-template tests, 88 decision-model tests, 3 API tests and 225 app tests pass, and the TypeScript check has 0 errors. The owner moved to Linux on 27 Nov 2026; these were run on Linux. The 400-person synthetic model test built 360 plans, with 0 crashes, unsafe exercises, time overruns or coverage gaps.
+- **Checks re-run on 27 Nov 2026** (clean clone): 167 plan-template tests, 88 decision-model tests, 3 API tests and 231 app tests pass, and the TypeScript check has 0 errors. The owner moved to Linux on 27 Nov 2026; these were run on Linux. The 400-person synthetic model test built 360 plans, with 0 crashes, unsafe exercises, time overruns or coverage gaps.
 - **Fixed 27 Nov 2026:** the broken react-native patch is gone, so a fresh `npm ci` finishes cleanly. The full status of every part: `docs/BUILD_STATE.md`.
 - The owner reports trainer review of exercises and training rules (21 Nov) and qualified-doctor review of the listed clinical rules (17 Nov). Signed records weren't supplied; these reports aren't independent verification or proof of real-world safety or effectiveness. Legal review and production readiness remain open. See `Plan engine.md`.
 

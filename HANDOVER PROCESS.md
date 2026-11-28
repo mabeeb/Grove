@@ -52,7 +52,7 @@ For a zip handover instead of GitHub, change the first sentence to: "Read `READM
 ### What the new chat should check first
 
 - **The newest version:** `git pull`, then `git log --oneline -5`. This shows what changed last.
-- **The tests:** the 167 tests in `Plan templates`, the 88 in `Decision Model`, the 3 API tests and the 225 app tests pass (27 Nov 2026), and `Decision Model/model_test_report.py` gives the known results. The commands: build guide section 6.2. Known problems: `docs/BUILD_STATE.md`.
+- **The tests:** the 167 tests in `Plan templates`, the 88 in `Decision Model`, the 3 API tests and the 231 app tests pass (27 Nov 2026), and `Decision Model/model_test_report.py` gives the known results. The commands: build guide section 6.2. Known problems: `docs/BUILD_STATE.md`.
 - **Open questions:** `Start here.md` still lists what's open. Anything decided since should be marked decided, with the date.
 - **The design canvas:** the last version published on 12 Nov was 81 (Wall and Doorway pre-ticked). If the canvas is newer, someone changed it, so read it before publishing over it.
 

@@ -88,7 +88,7 @@ Chats get long and you can lose track. These rules stop that.
 
 ### 3.1 The project and its tools
 
-- **Project folder:** on Linux, wherever the owner cloned the repository (the exact folder is NEEDS CONFIRMATION). Until 27 Nov 2026 it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
+- **Project folder:** on Linux, in `~/Downloads` (stated by the owner, 27 Nov 2026). The exact folder inside it is NEEDS CONFIRMATION: `find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path. Until 27 Nov 2026 it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
 - **Git:** branch `dev`, pushed to a private GitHub repo. Commit after each working step. Bigger changes go on their own branch, then a pull request.
 - **The terminal:** bash on Linux. (On Windows PowerShell 5.1, `&&` is an error: use separate lines.)
 - **Python:** always the 3.14 environment `.venv314` in the project folder (`.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder; on Windows `.\.venv314\Scripts\python.exe`). Don't use Python 3.15: it's too new. Section 6.0 says how to make it.
@@ -160,7 +160,7 @@ for rel, old, new in EDITS:
 A step passes only when all of these are true:
 
 1. **Type check:** `npx tsc --noEmit -p .` from `apps/web` shows no errors (0 on 27 Nov 2026).
-2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (225 tests on 27 Nov 2026).
+2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (231 tests on 27 Nov 2026).
 3. **Python tests,** if you touched the engine or the API: section 6.2.
 4. **The screen works in the browser:** the owner starts the app (section 6.1), opens the screen at phone size, and does what you list:
    - the steps to tap;
@@ -297,7 +297,7 @@ cd workout-app
 git checkout dev
 ```
 
-Start each session in the project folder with `git pull`, then `git log --oneline -5`. (Where the owner keeps the project on the new Linux computer is NEEDS CONFIRMATION; the old Windows folder was `C:\Users\HP\Downloads\Workout App\Workout App Project`.)
+Start each session in the project folder with `git pull`, then `git log --oneline -5`. (On the owner's Linux computer the project is in `~/Downloads` (stated by the owner, 27 Nov 2026); the exact folder inside is NEEDS CONFIRMATION, and `find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path. The old Windows folder was `C:\Users\HP\Downloads\Workout App\Workout App Project`.)
 
 **The Python environment** (`.venv314`, in the project folder, used by the engine, the API and the launcher):
 
@@ -370,7 +370,7 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 | From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 167 tests ... OK` |
 | From `Decision Model`: the same command | `Ran 88 tests ... OK` |
 | From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors` | `Ran 3 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error |
-| From `apps/web`: `npx vitest run` | `Test Files 13 passed (13)`, `Tests 225 passed (225)` |
+| From `apps/web`: `npx vitest run` | `Test Files 13 passed (13)`, `Tests 231 passed (231)` |
 | From `apps/web`: `npx tsc --noEmit -p .` | No output, 0 errors |
 
 The tests write nothing to the repository. One app test checks the Windows launcher's helpers; it only runs on Windows and passes without doing anything on Linux.
@@ -471,7 +471,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
   - energy, sleep, body, soreness, pain areas, "Go lighter today";
   - the "Today, adjusted" sheet;
   - the rest and safety-stop screen, which protects the streak.
-- **Workout** (`WorkoutScreen`, with `utils/workoutPlayer.ts`): the guided player from prototype `E1` to `E9` (one move at a time, rest timer, "Something hurts" triage, rating each move), the rest-day page, and the "Workout complete" screen with the real streak (commit `ff504aa`, 25 Nov).
+- **Workout** (`WorkoutScreen`, with `utils/workoutPlayer.ts`): the guided player from prototype `E1` to `E9` (one move at a time, rest timer, "Something hurts" triage, rating each move), the rest-day page, and the "Workout complete" screen with the real streak (commit `ff504aa`, 25 Nov), plus the "Do an extra workout" option (27 Nov).
 - **Progress** (`ProgressScreen`, with `utils/progressHelpers.ts`): summary stats, and the Streak, Path, History and Points tabs (commit `6b83c50`, 25 Nov).
 - **Me** (`MeScreen`, `ChangeAvatarScreen`): avatar, nickname, "Your plan", "Change my avatar" and "Retake the questionnaire" (first version, 25 Nov).
 - **Library:** `LibraryScreen` (search, focus workouts), `ExerciseDetailScreen`, `FocusWorkoutScreen` (Core, Glutes, Legs, Arms, Upper body; 10, 20 or 30 minutes).
@@ -493,7 +493,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 - `todaySession.ts` (`/v1/today`, `/v1/today/swap-options`), `workoutPlayer.ts` (the guided player, `/v1/progression/move-feedback`);
 - `offlineQueue.ts` (check-in and workout sync);
 - `focusWorkouts.ts`, `storage.ts`, `UserContext.tsx`, `fonts.ts`.
-- Tests: 13 files in `utils/__tests__/` (225 tests).
+- Tests: 13 files in `utils/__tests__/` (231 tests).
 
 ### 7.4 The API (`apps/api/main.py`)
 
@@ -634,7 +634,7 @@ See section 1. **Done when:**
 
 ### Task 4. The guided workout player
 
-**Status: built 25 Nov 2026** (`ff504aa`, VERIFIED against the code on 27 Nov): `utils/workoutPlayer.ts` and `WorkoutScreen` have E1 warm-up, E2 move and set, E3 rest timer, E4 paused, E5 something hurts, E6 find your load (with the "Trainer's instructions go here" box), E7 cool-down, E8 rate each move (`/v1/progression/move-feedback`) and E9 complete, with tests in `workoutPlayer.test.ts`. Ending early: the code says "Option A (owner decision): ending early without pain leaves today open". That decision isn't in the progress log, so it's NEEDS CONFIRMATION. The owner's browser test is NEEDS CONFIRMATION.
+**Status: built 25 Nov 2026** (`ff504aa`, VERIFIED against the code on 27 Nov): `utils/workoutPlayer.ts` and `WorkoutScreen` have E1 warm-up, E2 move and set, E3 rest timer, E4 paused, E5 something hurts, E6 find your load (with the "Trainer's instructions go here" box), E7 cool-down, E8 rate each move (`/v1/progression/move-feedback`) and E9 complete, with tests in `workoutPlayer.test.ts`. **Added 27 Nov 2026 (owner request):** after a completed session, or one ended early without pain, E9 offers "Do an extra workout", which opens the focus workouts in the Library tab. It's never offered after pain, a safety stop, a "Go lighter today" check-in, or before Part 2 of a split session (`canOfferExtraWorkout()`, 6 tests). Ending early: the code says "Option A (owner decision): ending early without pain leaves today open". That decision isn't in the progress log, so it's NEEDS CONFIRMATION. The owner's browser test is NEEDS CONFIRMATION.
 
 - **Goal:** one move at a time instead of a list (prototype `E1` to `E9`):
   - warm-up;

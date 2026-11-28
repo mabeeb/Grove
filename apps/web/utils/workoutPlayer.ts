@@ -231,6 +231,31 @@ export function endWorkoutEarly(state: WorkoutPlayerState): {
   };
 }
 
+/**
+ * Whether the workout-complete screen offers an extra workout (owner request, 27 Nov 2026:
+ * "add an option for extra workout if they finished early").
+ *
+ * Offered after a completed session or one ended early without pain. Never offered when:
+ * - the session stopped for safety (protected stop), or any pain was reported (a "Something hurts"
+ *   skip or swap counts), so the app never pushes more training after pain;
+ * - the check-in chose "Go lighter today";
+ * - Part 2 of a split session is still to come today.
+ *
+ * An extra workout is a one-off focus workout: it never changes the plan, the level or progression,
+ * earns no points, and neither adds to nor breaks the streak (build guide section 9).
+ */
+export function canOfferExtraWorkout(params: {
+  state: Pick<WorkoutPlayerState, 'outcome' | 'strongPainTriggered' | 'skippedCount' | 'swappedCount'>;
+  wentLighter: boolean;
+  splitPartPending: boolean;
+}): boolean {
+  const { state, wentLighter, splitPartPending } = params;
+  if (state.outcome !== 'completed' && state.outcome !== 'ended_early') return false;
+  if (state.strongPainTriggered || state.skippedCount > 0 || state.swappedCount > 0) return false;
+  if (wentLighter || splitPartPending) return false;
+  return true;
+}
+
 export function applyPainChoice(params: {
   state: WorkoutPlayerState;
   areaId: string;

@@ -32,6 +32,7 @@ import {
   COOLDOWN_SECONDS,
   createInitialPlayerState,
   DEFAULT_REST_SECONDS,
+  canOfferExtraWorkout,
   endWorkoutEarly,
   finishSessionToComplete,
   formatClock,
@@ -376,6 +377,14 @@ export default function WorkoutScreen({ navigation }: any) {
   if (player.screen === 'E9') {
     const nickname = answers?.nickname?.trim() || '';
     const count = streak?.session_streak;
+    const offerExtra = canOfferExtraWorkout({
+      state: player,
+      wentLighter,
+      splitPartPending: splitPart === 1,
+    });
+    // Extra workouts are the focus workouts in the Library tab.
+    const openExtraWorkout = () => navigation.navigate('Home', { screen: 'Library' });
+    const extraNote = 'Extra workouts don’t change your plan, earn points or count toward your streak.';
 
     if (player.outcome === 'ended_early') {
       return (
@@ -390,6 +399,12 @@ export default function WorkoutScreen({ navigation }: any) {
               You stopped early without pain, so today stays open. No missed day is ever marked in red.
             </Text>
             <Button label="Back to Today" onPress={navigateBackToToday} />
+            {offerExtra ? (
+              <>
+                <Button variant="ghost" label="Do an extra workout" onPress={openExtraWorkout} />
+                <Text style={[type.note, { color: t.text3 }]}>{extraNote}</Text>
+              </>
+            ) : null}
           </Card>
         </Page>
       );
@@ -460,8 +475,14 @@ export default function WorkoutScreen({ navigation }: any) {
               </View>
             </View>
           ) : null}
-          <View style={{ alignSelf: 'stretch', marginTop: 6 }}>
+          <View style={{ alignSelf: 'stretch', marginTop: 6, gap: 10 }}>
             <Button variant="mint" label="Back to Today" onPress={navigateBackToToday} />
+            {offerExtra ? (
+              <>
+                <Button variant="glass" label="Want more? Do an extra workout" onPress={openExtraWorkout} />
+                <Text style={[type.note, { color: t.onForestMuted, textAlign: 'center' }]}>{extraNote}</Text>
+              </>
+            ) : null}
           </View>
         </Page>
       </Adire>
