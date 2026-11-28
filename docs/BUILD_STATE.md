@@ -2,7 +2,7 @@
 
 **The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
 
-- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/tips-prompt-and-runs` (PR into `dev`): recorded the owner's third answers and added the tip library prompt.
+- **Last updated:** 28 Nov 2026, by Claude, on branch `docs/run-tracking-no-apple-account` (PR into `dev`): recorded that there's no Apple Developer account yet, and the proposed V1 run tracking.
 - **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
 - **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
 
@@ -77,10 +77,11 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **28 Nov 2026, stated by user:** second answers on the new features plan: points table approved (no fixed weekly cap; streak bonuses; check-in 1, walk 2, review 3, lesson 2, quiz 3; no sign-in point); all six new features in V1, AI coach V2; a detailed UI brief for Gemini (written: `Gemini UI brief - new features (28 Nov 2026).md`); tips from a large library approved by AI; pop-ups as notifications and in the app at 8:00 local time; a chef reviews the food content; scan type and the Apple Developer account not decided. Details: `New features plan (28 Nov 2026).md`, section 0.2.
 - **28 Nov 2026, stated by user (decision cards):** merge PR #12; the food scanner starts with barcodes, meal photos later.
 - **28 Nov 2026, stated by user:** third answers: the owner generates and verifies the tip text (prompt written: `Written content/Tip library prompt (28 Nov 2026).md`), with the trainer's spot-check; a dietitian also checks food; reminders fixed at 8:00; streak flame on the leaderboard; run tracking works with the screen off and pauses when the user stops. That needs a development build and the Apple Developer account before run tracking (`New features plan (28 Nov 2026).md`, sections 0.3 and 4).
+- **28 Nov 2026, stated by user:** no Apple Developer account yet (can't pay for it). Proposed, waiting for the owner's OK: V1 run tracking on iPhone keeps the app open with the screen awake, with auto-pause; screen-off tracking when the account exists, or on Android first (`New features plan (28 Nov 2026).md`, section 4).
 
 ## Next 3 actions
 
 1. **Owner:** on the Linux computer, run `./start-workout-app.sh` and the tests in build guide section 6.2, and try Tasks 3 and 4 in the browser. Say if anything differs from this file.
 2. **Owner:** confirm the "end early" rule in `utils/workoutPlayer.ts` (Option A, kept as it is), and that the extra workout option should also show after a full session, not only after ending early.
-3. **Owner:** give `Gemini UI brief - new features (28 Nov 2026).md` to Gemini for the screen designs, and generate the tips with `Written content/Tip library prompt (28 Nov 2026).md`, and answer the open question in `New features plan (28 Nov 2026).md`, section 12 (the Apple Developer account).
+3. **Owner:** give `Gemini UI brief - new features (28 Nov 2026).md` to Gemini for the screen designs, and generate the tips with `Written content/Tip library prompt (28 Nov 2026).md`, and answer the open question in `New features plan (28 Nov 2026).md`, section 12 (run tracking without the Apple account).
 4. **Start Task 5, the weekly loop** (build guide section 10), after asking the owner its open question: when the weekly review opens (build guide 4.4, question 2).
