@@ -12,7 +12,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 - Zip handovers are still useful as archives, and for chats that can't reach GitHub.
 - **Not in GitHub:**
   - the screens zip and PDF: rebuild them with `"Design source/tools/refresh_download.sh"` (Linux) when needed;
-  - `venv` and `node_modules` in `apps/`: recreate them with `pip install -r requirements.txt` and `npm install`.
+  - `.venv314` and `node_modules`: recreate them with `./start-workout-app.sh`, or by hand (build guide section 6.0).
 - **Removed 14 Nov 2026:** the old "Older versions" folders and handover zips. Git's history (from 12 Nov) keeps every version from now on.
 
 ## Part 1: Continue in a new chat
@@ -29,7 +29,7 @@ A handover packs the project so a new chat, or a new person, can pick up exactly
 
 ### Option A: Claude desktop app, Code tab, without GitHub
 
-1. Open the Code tab and choose the folder `C:\Users\HP\Downloads\Workout App` as the working folder. The chat can then read and change the files directly, so nothing needs uploading.
+1. Open the Code tab and choose the project folder as the working folder (on Linux it's in `~/Downloads` since 27 Nov 2026; on the old Windows computer it was `C:\Users\HP\Downloads\Workout App`). The chat can then read and change the files directly, so nothing needs uploading.
 2. Paste the opening message below.
 3. Give it the design canvas link if the work touches screens: https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE
 

@@ -175,7 +175,7 @@ The spec is `Community (12 Nov 2026).md`.
 | `Coding tasks/` | Briefs for coding steps (Task 01 done) |
 | The specs | `Questionnaire.md`, `Plan engine.md`, `Backend and database.md` (tables, API, roles, points), `Flowcharts.md`, `Look and feel.md`, `Community (12 Nov 2026).md` |
 
-## 5. What's done (as of 21 Nov 2026)
+## 5. What's done (history up to 25 Nov 2026; the current status is in `docs/BUILD_STATE.md`)
 
 - **Design:**
   - every spec;

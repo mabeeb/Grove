@@ -1,5 +1,9 @@
 # Task 01: Check answers before picking a plan
 
+> **Every AI: read `docs/AI_RULES.md` first** (the owner's standing rules; they win over this file), then `docs/BUILD_STATE.md` (status) and `docs/USER_PROFILE.md`.
+>
+> **Historical (done 12 Nov 2026).** Kept as a record. The current status is in `docs/BUILD_STATE.md`.
+
 Workout App · written 12 Nov 2026 by Claude, for the AI giving the code and for the review · status: **done (12 Nov 2026)**
 
 ## Result (12 Nov 2026)
