@@ -28,6 +28,9 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 27 Nov 2026 | Moved from Windows to Linux. Fix the paths and commands in the docs and code for Linux. | stated by user |
 | 27 Nov 2026 | Approved deleting `Plan templates/qa-results.json` and the one-off design scripts (`update_9nov.py`, `update_9nov_b.py`, `update_11nov.py`, `pages_9nov.py`, `pages_community.py`). | stated by user |
 | 27 Nov 2026 | No rules note in every file; the entry files and main docs are enough. | stated by user |
+| 27 Nov 2026 | The project is in my Downloads folder on Linux. | stated by user |
+| 27 Nov 2026 | Add an option for an extra workout when a workout is finished early. | stated by user |
+| 27 Nov 2026 | Merge everything once it's ready. | stated by user |
 | 27 Nov 2026 | When I don't know where work stopped, check the code and tests yourself instead of asking me. | stated by user |
 
 ## Still to ask

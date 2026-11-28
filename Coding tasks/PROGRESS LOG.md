@@ -10,6 +10,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Done
 
+- **27 Nov 2026 (owner request):** "Do an extra workout" on the workout-complete screen, after a completed session or one ended early without pain; opens the focus workouts. Never after pain, a safety stop, "Go lighter today" or before Part 2 of a split (`canOfferExtraWorkout()` in `utils/workoutPlayer.ts`, 6 tests; 231 app tests pass).
 - **25 Nov 2026 (build guide Task 4, found in the code on 27 Nov):** guided workout player, E1 to E9 (`ff504aa`).
 - **25 Nov 2026 (build guide Task 3, found in the code on 27 Nov):** "Make today work" sheet with all six options, plus sync-queue and encoding fixes (`147db3b`).
 - **25 Nov 2026 (Task 3):** built the full Progress screen (`apps/web/screens/ProgressScreen.tsx`) covering Area G (`G1` to `G4`, `G6`): summary stats strip (completed workouts, session streak, full weeks), 4-tab switcher (**Streak**, **Path**, **History**, **Points**), streak goal selector (`Off`, `2`, `4`, `8` weeks), Monday-first month streak calendar with done ticks, protected shields, today/planned rings, and zero red failure marks, level roadmap with the user's avatar on their current stage, week-grouped history (no health answers shown), and the `60 base, 117 max` weekly points guide. Extracted pure calendar/history helpers to `apps/web/utils/progressHelpers.ts` with 4 unit tests in `progressHelpers.test.ts` (208 app tests passing).
@@ -27,7 +28,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 - Plan templates: `Ran 167 tests ... OK`
 - Decision Model: `Ran 88 tests ... OK`
 - API: `Ran 3 tests ... OK` (`apps.api.test_cors`, from the project folder)
-- App: `Tests 225 passed (225)`
+- App: `Tests 231 passed (231)` (after the extra workout option)
 - Type check: `0 errors`
 - `npm ci`: clean, after the broken react-native patch was removed on 27 Nov 2026
 

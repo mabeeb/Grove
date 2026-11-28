@@ -2,7 +2,7 @@
 
 **The single source of truth for what's done, broken and next** (`docs/AI_RULES.md`, rule 3). Update it after every step, in the same commit as the step.
 
-- **Last updated:** 27 Nov 2026, by Claude, on branch `docs/update-build-docs` (PR #1 into `dev`), based on `dev` at commit `147db3b` (25 Nov 2026).
+- **Last updated:** 27 Nov 2026, by Claude, on branch `feat/extra-workout` (PR #2 into `dev`), after PR #1 was merged into `dev` (`e71b339`).
 - **How it was checked:** every command in the Evidence column was run on a clean clone on 27 Nov 2026 (Linux, Python 3.13, Node 22, Chrome). The owner moved to Linux on 27 Nov 2026 (stated by user); their own computer hasn't run these yet, so matching results there are **NEEDS CONFIRMATION**.
 - **Tags:** VERIFIED means a command was run and its output seen, or the code was read. NEEDS CONFIRMATION means it wasn't, or only the owner knows.
 
@@ -20,13 +20,13 @@
 | Windows launcher | DONE on Windows | `Start-WorkoutApp.ps1` | Kept unchanged. Not re-run since the move to Linux |
 | App: clean install | DONE (fixed 27 Nov 2026) | `apps/web/package.json`, `package-lock.json`, `metro.config.js` | VERIFIED: the broken hand-written `patches/react-native+0.88.1.patch`, `patch-package` and the `postinstall` step were removed. `npm ci` now gives `added 574 packages`, no errors. The app loads in dev mode in headless Chrome with no console errors (the patched file isn't in the web bundle) |
 | App: type check | DONE | `apps/web/tsconfig.json` | VERIFIED: `npx tsc --noEmit -p .` gives 0 errors |
-| App: unit tests | DONE | `apps/web/utils/__tests__/` (13 files) | VERIFIED: `npx vitest run` gives `Tests 225 passed (225)` |
+| App: unit tests | DONE | `apps/web/utils/__tests__/` (13 files) | VERIFIED: `npx vitest run` gives `Tests 231 passed (231)` |
 | App: web build | DONE | `apps/web/` | VERIFIED: `npx expo export --platform web` writes `dist/` with no errors |
 | Task 0: clean starting point | DONE | — | VERIFIED: commit `c7412c7` (25 Nov) |
 | Task 1: 4-tab shell | DONE | `App.tsx`, `components/AppTabBar.tsx`, `screens/MeScreen.tsx`, `screens/ChangeAvatarScreen.tsx` | VERIFIED: commit `c6b5b50`. The owner noted UI items to fix and will share a list (`PROGRESS LOG.md`) |
 | Task 2: "Done for today" and system states | DONE | `App.tsx`, `utils/streaks.ts` | VERIFIED: commit `a450b9c`; `streaks.test.ts` |
 | Task 3: "Make today work" | DONE in code | `components/MakeTodayWorkSheet.tsx`, `utils/todaySession.ts` | VERIFIED by reading the code: all six options (D2 short on time, D3 swap, D4 move a session, D5 somewhere different, D6 split, D7 feeling strong) through `/v1/today` and `/v1/today/swap-options`; `todaySession.test.ts` passes. Commit `147db3b`. Owner's browser test: NEEDS CONFIRMATION |
-| Task 4: guided workout player | DONE in code | `screens/WorkoutScreen.tsx`, `utils/workoutPlayer.ts` | VERIFIED by reading the code: E1 warm-up to E9 complete, including rest timer, pause, "Something hurts", find your load, cool-down, rating each move (`/v1/progression/move-feedback`) and ending early; `workoutPlayer.test.ts` passes. Commit `ff504aa`. Owner's browser test: NEEDS CONFIRMATION |
+| Task 4: guided workout player | DONE in code | `screens/WorkoutScreen.tsx`, `utils/workoutPlayer.ts` | VERIFIED by reading the code: E1 warm-up to E9 complete, including rest timer, pause, "Something hurts", find your load, cool-down, rating each move (`/v1/progression/move-feedback`) and ending early; `workoutPlayer.test.ts` passes. Commit `ff504aa`. **27 Nov 2026:** E9 now offers "Do an extra workout" (opens the focus workouts in Library) after a completed session or one ended early without pain; never after pain, a safety stop, "Go lighter today" or before Part 2 of a split (`canOfferExtraWorkout()`, 6 tests; the web build includes it). Tapping through it in a browser: NEEDS CONFIRMATION. Owner's browser test: NEEDS CONFIRMATION |
 | Task 5: weekly loop | NOT STARTED | — | VERIFIED: no screen calls `/v1/progression/start` or `/close-week` (`closeWeek` is only imported in `utils/planEngine.ts`) |
 | Task 6: back after a break | NOT STARTED | — | VERIFIED: nothing calls `/v1/progression/return` |
 | Task 7: Progress tab | DONE except badges and leaderboard | `screens/ProgressScreen.tsx`, `utils/progressHelpers.ts` | VERIFIED: commit `6b83c50` (logged as "Task 3"). Badges and the leaderboard wait for decisions |
@@ -62,9 +62,12 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **27 Nov 2026, stated by user:** delete `Plan templates/qa-results.json` and the one-off design scripts `update_9nov.py`, `update_9nov_b.py`, `update_11nov.py`, `pages_9nov.py` and `pages_community.py`. Done.
 - **27 Nov 2026, stated by user:** don't add a rules note to every file. The entry files and the main docs point to `docs/AI_RULES.md`.
 - **27 Nov 2026, stated by user:** work out where work stopped by checking the code (done above).
+- **27 Nov 2026, stated by user:** the project is in `~/Downloads` on Linux. The exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"`).
+- **27 Nov 2026, stated by user:** add an option for an extra workout when a workout is finished early. Done: shown after a completed session and after ending early without pain. The "ending early leaves today open" rule is unchanged.
+- **27 Nov 2026, stated by user:** merge everything once it's ready. PR #1 merged (`e71b339`).
 
 ## Next 3 actions
 
 1. **Owner:** on the Linux computer, run `./start-workout-app.sh` and the tests in build guide section 6.2, and try Tasks 3 and 4 in the browser. Say if anything differs from this file.
-2. **Owner:** confirm the "end early" rule in `utils/workoutPlayer.ts` (Option A), so it can go in the progress log.
+2. **Owner:** confirm the "end early" rule in `utils/workoutPlayer.ts` (Option A, kept as it is), and that the extra workout option should also show after a full session, not only after ending early.
 3. **Start Task 5, the weekly loop** (build guide section 10), after asking the owner its open question: when the weekly review opens (build guide 4.4, question 2).

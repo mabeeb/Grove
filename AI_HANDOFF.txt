@@ -17,7 +17,7 @@ trainer and legal review are still required before real users rely on it.
   `./start-workout-app.sh --lan` (Windows: `.\Start-WorkoutApp.ps1 -Lan`) enables development-only local-Wi-Fi access (never exposed
   to the public internet) when phone and laptop share the same Wi-Fi.
 - Latest checks (re-run 27 Nov 2026): 167 plan-template tests, 88 decision-model tests,
-  3 API tests and 225 app tests pass; TypeScript check has 0 errors. The 400-person synthetic model test built 360 plans, with
+  3 API tests and 231 app tests pass; TypeScript check has 0 errors. The 400-person synthetic model test built 360 plans, with
   no crashes, unsafe exercises, time overruns, or unexplained coverage gaps.
 - Goal-shaped template variants (`Plan templates/goal_variants.json`, review sheet
   `Plan templates/Goal variants.md`) are wired into `template_tools.py` and
@@ -58,7 +58,7 @@ trainer and legal review are still required before real users rely on it.
 - Decision-model tests: from Decision Model, the same command (88).
 - API tests: from the project folder, .venv314/bin/python -m unittest
   apps.api.test_cors (3).
-- App: from apps/web, npx vitest run (225) and npx tsc --noEmit -p . (0 errors).
+- App: from apps/web, npx vitest run (231) and npx tsc --noEmit -p . (0 errors).
 - Full setup, run and test steps: Coding tasks/03 Build guide for an AI helper
   (24 Nov 2026).md, section 6.
 - All 194 HTML screens are in Design source/screens/, and the UI 2.0 prototype is in

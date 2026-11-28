@@ -7,7 +7,7 @@ Updated 21 Nov 2026; current code/status is `dev` at `ac5188f`. Read this first,
 **Links:**
 - **Repository** (private): https://github.com/mabeeb/workout-app
 - **Design canvas** (194 screens, version 81): https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE
-- **On the owner's computer:** the owner moved to Linux on 27 Nov 2026; the project folder there is NEEDS CONFIRMATION. Until then it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
+- **On the owner's computer:** the owner moved to Linux on 27 Nov 2026; the project is in `~/Downloads` (stated by the owner); the exact folder is NEEDS CONFIRMATION (`find ~/Downloads -maxdepth 4 -name "Plan engine.md"` prints its path). Until then it was `C:\Users\HP\Downloads\Workout App\Workout App Project` on Windows.
 
 ---
 
@@ -40,7 +40,7 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
   - `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` (167 tests);
   - the same in `Decision Model` (88 tests);
   - `.venv314/bin/python -m unittest apps.api.test_cors` from the project folder (3 tests);
-  - in `apps/web`: `npx vitest run` (225 tests) and `npx tsc --noEmit -p .` (0 errors).
+  - in `apps/web`: `npx vitest run` (231 tests) and `npx tsc --noEmit -p .` (0 errors).
   - All the commands, with setup and troubleshooting: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
 - **Python:** use **3.14** for the virtual environment, `.venv314` in the project folder (`python3.14 -m venv .venv314` on Linux, `py -3.14 -m venv .venv314` on Windows; 3.13 also works). Don't use Python 3.15: it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
 - **Never put real users' health data** in the repo or in prompts.
