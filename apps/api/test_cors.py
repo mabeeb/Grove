@@ -22,6 +22,11 @@ class TestCorsConfiguration(unittest.TestCase):
         self.assertFalse(cors_mw[0].kwargs.get("allow_credentials"))
         self.assertNotIn("*", cors_mw[0].kwargs.get("allow_origins", []))
 
+    def test_allows_the_client_id_header(self):
+        # The app sends X-Client-Id on every /v1/progression call; a browser preflight fails without it.
+        cors_mw = [m for m in api_main.app.user_middleware if m.cls.__name__ == "CORSMiddleware"]
+        self.assertIn("X-Client-Id", cors_mw[0].kwargs.get("allow_headers", []))
+
 
 if __name__ == "__main__":
     unittest.main()

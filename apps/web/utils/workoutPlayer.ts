@@ -2,7 +2,8 @@ import { Exercise } from '../data/exercisesData';
 import { selectSafeReplacement, SoreSeverity } from './checkinHelpers';
 import { Exercise as LibraryExercise } from './libraryTools';
 import { API_BASE_URL, UserAnswers } from './planEngine';
-import { getData, saveData } from './storage';
+import { getClientId } from './progressionSync';
+import { getData, saveData, STORAGE_KEYS } from './storage';
 import {
   initialState,
   Level,
@@ -25,7 +26,7 @@ export type PlayerStepScreen =
 export type SessionOutcome = 'completed' | 'ended_early' | 'protected_stop';
 export type StreakAction = 'done' | 'protect' | 'none';
 
-export const PROGRESSION_STATE_KEY = '@workout_app_progression_state';
+export const PROGRESSION_STATE_KEY = STORAGE_KEYS.PROGRESSION_STATE;
 export const WARMUP_SECONDS = 120;
 export const COOLDOWN_SECONDS = 120;
 export const DEFAULT_REST_SECONDS = 30;
@@ -419,6 +420,7 @@ export async function submitMoveRatings(params: {
 }): Promise<ProgressionState> {
   const { moves, ratings, answers, level = 'g', localDate, fetchImpl = fetch } = params;
   const saved = await getData<ProgressionState>(PROGRESSION_STATE_KEY).catch(() => null);
+  const clientId = await getClientId().catch(() => null);
   let current: ProgressionState = saved && saved.level ? saved : initialState(level, 1);
 
   for (const move of moves) {
@@ -428,7 +430,7 @@ export async function submitMoveRatings(params: {
     if (!doseForFeedback) continue;
 
     const fromApi = answers
-      ? await postMoveFeedback(fetchImpl, { answers, state: current, exercise_id: move.id, rating, local_date: localDate })
+      ? await postMoveFeedback(fetchImpl, { answers, state: current, exercise_id: move.id, rating, local_date: localDate, client_id: clientId })
       : null;
     if (fromApi) {
       current = fromApi;

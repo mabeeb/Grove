@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -21,6 +21,10 @@ import CommitScreen from './screens/CommitScreen';
 import ProgressScreen from './screens/ProgressScreen';
 import MeScreen from './screens/MeScreen';
 import ChangeAvatarScreen from './screens/ChangeAvatarScreen';
+import WeeklyReviewScreen from './screens/WeeklyReviewScreen';
+import LessonScreen from './screens/LessonScreen';
+import LessonQuizScreen from './screens/LessonQuizScreen';
+import WelcomeBackScreen from './screens/WelcomeBackScreen';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
@@ -48,6 +52,9 @@ import {
   TodayOverride,
 } from './utils/todaySession';
 import { useOfflineQueue } from './utils/offlineQueue';
+import { getLastReturnHandled, getLastReviewedWeek } from './utils/progressionSync';
+import { getWelcomeBackPrompt } from './utils/returnAfterBreak';
+import { getWeeklyReviewPrompt } from './utils/weeklyReview';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const FULL_DAY: Record<string, string> = {
@@ -137,6 +144,8 @@ function HomeScreen({ navigation }: any) {
 
   // Refresh the avatar, streak, today-only override, and completion state each time Home comes back into view.
   const [refreshKey, setRefreshKey] = useState(0);
+  const weeklyReviewOpenedRef = useRef(false);
+  const welcomeBackOpenedRef = useRef(false);
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => setRefreshKey((k) => k + 1));
     return unsubscribe;
@@ -157,7 +166,33 @@ function HomeScreen({ navigation }: any) {
       .then((saved) => { if (active) setLook(saved); })
       .catch(() => { if (active) setLook(null); });
     getActivity()
-      .then((log) => { if (active) setActivityLog(log); })
+      .then(async (log) => {
+        if (active) setActivityLog(log);
+        const [lastHandled, lastReviewedWeek] = await Promise.all([
+          getLastReturnHandled(),
+          getLastReviewedWeek(),
+        ]);
+        const welcomeBack = getWelcomeBackPrompt({
+          activityLog: log,
+          todayIso,
+          lastHandled,
+        });
+        if (active && welcomeBack && !welcomeBackOpenedRef.current) {
+          welcomeBackOpenedRef.current = true;
+          navigation.navigate('WelcomeBack', welcomeBack);
+          return;
+        }
+        const prompt = getWeeklyReviewPrompt({
+          schedule: baseSchedule,
+          activityLog: log,
+          todayIso,
+          lastReviewedWeek,
+        });
+        if (active && prompt && !weeklyReviewOpenedRef.current) {
+          weeklyReviewOpenedRef.current = true;
+          navigation.navigate('WeeklyReview', { weekKey: prompt.weekKey, reason: prompt.reason });
+        }
+      })
       .catch(() => { if (active) setActivityLog(null); });
     getTodayOverride(todayIso)
       .then((ov) => { if (active) setTodayOverride(ov); })
@@ -545,6 +580,10 @@ export default function App() {
         <Stack.Screen name="ExerciseDetail" component={ExerciseDetailScreen} options={{ title: 'Exercise' }} />
         <Stack.Screen name="FocusWorkout" component={FocusWorkoutScreen} options={{ title: 'Focus workout' }} />
         <Stack.Screen name="ChangeAvatar" component={ChangeAvatarScreen} options={{ title: 'Change my avatar' }} />
+        <Stack.Screen name="WeeklyReview" component={WeeklyReviewScreen} options={{ title: 'Weekly review' }} />
+        <Stack.Screen name="Lesson" component={LessonScreen} options={{ title: 'Lesson' }} />
+        <Stack.Screen name="LessonQuiz" component={LessonQuizScreen} options={{ title: 'Quiz' }} />
+        <Stack.Screen name="WelcomeBack" component={WelcomeBackScreen} options={{ title: 'Welcome back', headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
     </UserProvider>

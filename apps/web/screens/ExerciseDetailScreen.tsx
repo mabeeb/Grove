@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Button } from '../components/Guided';
 import { Card, IconWell, Note, Page, Pill, RowLink } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { loadExerciseLibrary, Exercise, formatAreaList } from '../data/exercisesData';
+import { getPendingHarder, hasHarderGate, PendingHarderRequest, requestHarder } from '../utils/lessonProgress';
+import { getProgressionState } from '../utils/progressionSync';
 
 export default function ExerciseDetailScreen({ route, navigation }: any) {
   const t = useTokens();
   const { exerciseId } = route.params;
   const [library, setLibrary] = useState<Exercise[]>([]);
   const [loading, setLoading] = useState(true);
+  const [weeksOnStep, setWeeksOnStep] = useState(0);
+  const [gateUnlocked, setGateUnlocked] = useState(false);
+  const [pending, setPending] = useState<PendingHarderRequest | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -21,6 +27,19 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getProgressionState(), hasHarderGate(), getPendingHarder()])
+      .then(([state, gate, request]) => {
+        if (!active) return;
+        setWeeksOnStep(state?.weeks_on_step ?? 0);
+        setGateUnlocked(gate);
+        setPending(request);
+      })
+      .catch(() => {});
+    return () => { active = false; };
   }, []);
 
   if (loading) {
@@ -50,6 +69,11 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
   const seatedAlt = exercise.seated_version
     ? library.find((ex) => ex.id === exercise.seated_version)
     : null;
+  const harderEligible = weeksOnStep >= 3 && gateUnlocked;
+  const handleRequestHarder = async () => {
+    const request = await requestHarder();
+    setPending(request);
+  };
 
   const facts: Array<[string, string]> = [
     ['Type', exercise.category],
@@ -94,6 +118,28 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
         <RowLink icon="person" title={`Seated version: ${seatedAlt.name}`} sub="The same idea, done sitting down"
           onPress={() => navigation.push('ExerciseDetail', { exerciseId: seatedAlt.id })} />
       )}
+
+      <Card>
+        <Text style={[type.label, { color: t.text3 }]}>Make it harder</Text>
+        {pending ? (
+          <Note tone="info">
+            Your request is saved. The weekly review will check whether the plan engine allows a harder step.
+          </Note>
+        ) : (
+          <>
+            <Button label="Request a harder step" disabled={!harderEligible} onPress={handleRequestHarder} />
+            <Text style={[type.note, { color: t.text3 }]}>
+              {gateUnlocked
+                ? 'Available from week 4. Your request is checked at the weekly review.'
+                : 'Read lessons 1 and 3 to unlock this from week 4.'}
+            </Text>
+            {!gateUnlocked ? (
+              <RowLink icon="book" title="Lesson 1: How your plan was built" sub="Required before a harder step"
+                onPress={() => navigation.navigate('Lesson', { lessonId: 'l01-how-your-plan-was-built' })} />
+            ) : null}
+          </>
+        )}
+      </Card>
     </Page>
   );
 }

@@ -35,5 +35,8 @@ Desktop.ini
 .idea/
 ~$*
 
+# Local anonymous progression store (no accounts yet)
+apps/api/data/
+
 # Logs from start-workout-app.sh
 logs/

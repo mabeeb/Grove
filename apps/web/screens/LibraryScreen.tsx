@@ -3,7 +3,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Adire, Card, Icon, IconWell, Note, Page } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
-import { loadExerciseLibrary, Exercise } from '../data/exercisesData';
+import { loadExerciseLibrary, loadLessons, Exercise, LessonsData } from '../data/exercisesData';
+import { getLessonProgress, LessonProgress } from '../utils/lessonProgress';
 import { loadFocusList, FocusList } from '../utils/focusWorkouts';
 
 export default function LibraryScreen({ navigation }: any) {
@@ -13,6 +14,8 @@ export default function LibraryScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [focus, setFocus] = useState<FocusList | null>(null);
+  const [lessons, setLessons] = useState<LessonsData | null>(null);
+  const [lessonProgress, setLessonProgress] = useState<LessonProgress>({ read: [], quiz_scores: {} });
 
   useEffect(() => {
     let active = true;
@@ -24,6 +27,12 @@ export default function LibraryScreen({ navigation }: any) {
     });
     loadFocusList().then((list) => {
       if (active) setFocus(list);
+    });
+    loadLessons().then((data) => {
+      if (active) setLessons(data);
+    });
+    getLessonProgress().then((progress) => {
+      if (active) setLessonProgress(progress);
     });
     return () => {
       active = false;
@@ -63,6 +72,38 @@ export default function LibraryScreen({ navigation }: any) {
       <Text style={[type.note, { color: t.text3 }]}>
         {loading ? 'Loading approved exercises…' : `${filteredExercises.length} of ${exercises.length} trainer-approved moves`}
       </Text>
+
+      {lessons && lessons.lessons.length > 0 ? (
+        <View style={{ gap: 10 }}>
+          <View style={styles.rowBetween}>
+            <Text style={[type.heading, { color: t.text }]}>Beginner lessons</Text>
+            <Text style={[type.note, { color: t.text3 }]}>{lessons.lesson_count} lessons · draft</Text>
+          </View>
+          <Card style={{ gap: 0, paddingVertical: 4 }}>
+            {lessons.lessons.slice(0, 5).map((lesson, idx) => {
+              const read = lessonProgress.read.includes(lesson.id);
+              return (
+                <Pressable
+                  key={lesson.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${lesson.title} lesson`}
+                  style={({ pressed }) => [styles.row, { borderTopColor: t.line }, idx === 0 && { borderTopWidth: 0 }, pressed && { opacity: 0.7 }]}
+                  onPress={() => navigation.navigate('Lesson', { lessonId: lesson.id })}
+                >
+                  <IconWell name="book" bg={t.primarySoft} color={t.primary} size={40} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={[type.bodySmall, { color: t.text, fontWeight: '600' }]}>{lesson.title}</Text>
+                    <Text style={[type.note, { color: t.text3 }]}>
+                      {read ? 'Read' : 'Not read'} · {lesson.quiz.length} questions
+                    </Text>
+                  </View>
+                  <Icon name="chevron" color={t.text3} size={18} />
+                </Pressable>
+              );
+            })}
+          </Card>
+        </View>
+      ) : null}
 
       {focus && focus.workouts.length > 0 && (
         <View style={{ gap: 10 }}>

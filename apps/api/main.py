@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import logging
 import os
 import time
@@ -16,6 +17,8 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
+
+from apps.api import anon_store
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -84,6 +87,9 @@ LIB_BY_ID = {e["id"]: e for e in LIBRARY_DATA["exercises"]}
 TEMPLATES_DATA = tt.load(TEMPLATES_DIR / "templates.json")
 TIMING_DATA = TEMPLATES_DATA["timing"]
 PLANS_BY_ID = {p["id"]: p for p in tt.expand(TEMPLATES_DATA)}
+LESSONS_PATH = ROOT_DIR / "Written content" / "lessons.json"
+LESSONS_DATA = (json.loads(LESSONS_PATH.read_text(encoding="utf-8")) if LESSONS_PATH.exists()
+                else {"lessons": [], "status": "missing", "lesson_count": 0})
 
 app = FastAPI(
     title="Workout App API",
@@ -121,7 +127,9 @@ app.add_middleware(
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    # X-Client-Id: the anonymous id the app sends on every /v1/progression call (utils/progressionSync.ts).
+    # Without it here, browsers block those calls at the preflight ("Disallowed CORS headers").
+    allow_headers=["Authorization", "Content-Type", "X-Client-Id"],
 )
 
 # ============================================================
@@ -199,28 +207,32 @@ class PlanRequest(BaseModel):
 class ProgressionStartRequest(BaseModel):
     answers: Dict[str, Any]
     local_date: str | None = None
+    client_id: str | None = None
 
 
 class CloseWeekRequest(BaseModel):
     answers: Dict[str, Any]
-    state: Dict[str, Any]
+    state: Dict[str, Any] | None = None
     rating: str | None = None  # too_easy, just_right, too_hard; None = no weekly review
     region_ratings: Dict[str, str] = {}  # {"upper": "too_hard", ...}
     local_date: str | None = None
+    client_id: str | None = None
 
 
 class MoveFeedbackRequest(BaseModel):
     answers: Dict[str, Any]
-    state: Dict[str, Any]
+    state: Dict[str, Any] | None = None
     exercise_id: str
     rating: str
     local_date: str | None = None
+    client_id: str | None = None
 
 
 class ReturnAfterBreakRequest(BaseModel):
-    state: Dict[str, Any]
+    state: Dict[str, Any] | None = None
     last_workout_date: str  # YYYY-MM-DD
     local_date: str | None = None
+    client_id: str | None = None
 
 
 class TodayRequest(BaseModel):
@@ -393,6 +405,7 @@ def get_content_bundle(request: Request, user: dict = Depends(get_optional_user)
         # Unreviewed moves are visible only on a local test server (WORKOUT_APP_DRAFTS=1).
         "exercises_count": len(_visible_exercises()),
         "exercises": _visible_exercises(),
+        "lessons": LESSONS_DATA,
     }
 
 
@@ -620,6 +633,36 @@ def _progression_or_400(state: Dict[str, Any]) -> Dict[str, Any]:
     return s
 
 
+def _client_id_from(raw: Any, request: Request) -> str | None:
+    if raw is None:
+        return None
+    try:
+        return anon_store.normalize_client_id(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"client_id: {exc}")
+
+
+def _client_id(payload: Any, request: Request) -> str | None:
+    return _client_id_from(getattr(payload, "client_id", None) or request.headers.get("x-client-id"), request)
+
+
+def _resolve_progression_state(payload: Any, client_id: str | None) -> Dict[str, Any]:
+    state = payload.state
+    if state is None and client_id:
+        state = anon_store.get_progression_state(client_id)
+    if state is None:
+        raise HTTPException(status_code=400, detail="state is required when client_id has no saved progression")
+    return _progression_or_400(state)
+
+
+@app.get("/v1/progression/state")
+@limiter.limit("30/minute")
+def progression_state_get(client_id: str, request: Request, user: dict = Depends(get_optional_user)):
+    key = _client_id_from(client_id, request)
+    state = anon_store.get_progression_state(key)
+    return {"status": "ok" if state is not None else "none", "state": state}
+
+
 @app.post("/v1/progression/start")
 @limiter.limit("10/minute")
 def progression_start(payload: ProgressionStartRequest, request: Request, user: dict = Depends(get_optional_user)):
@@ -627,8 +670,12 @@ def progression_start(payload: ProgressionStartRequest, request: Request, user: 
     result = _pick(_answers(payload.answers), _user_today(payload.local_date))
     if result.get("status") != "plan":
         return _to_json_safe({k: v for k, v in result.items() if k in ("status", "message", "missing", "invalid",
-                                                                         "fit_minutes", "fit_days")})
-    return {"status": "ok", "state": wp.initial_state(result["level"]), "level": result["level"]}
+                                                                          "fit_minutes", "fit_days")})
+    state = wp.initial_state(result["level"])
+    client_id = _client_id(payload, request)
+    if client_id:
+        anon_store.put_progression_state(client_id, state)
+    return {"status": "ok", "state": state, "level": result["level"]}
 
 
 @app.post("/v1/progression/close-week")
@@ -639,7 +686,8 @@ def progression_close_week(payload: CloseWeekRequest, request: Request, user: di
     upper, lower or core ratings adjust those regions on their own."""
     answers = _answers(payload.answers)
     today = _user_today(payload.local_date)
-    state = _progression_or_400(payload.state)
+    client_id = _client_id(payload, request)
+    state = _resolve_progression_state(payload, client_id)
     check = _pick(answers, today, progression=state)
     if check.get("status") != "plan":
         return _to_json_safe({k: v for k, v in check.items() if k in ("status", "message", "missing", "invalid")})
@@ -664,6 +712,8 @@ def progression_close_week(payload: CloseWeekRequest, request: Request, user: di
     out["region_changes"] = region_changes
     out["limits"] = {"max_sets": max_sets, "next_level_max_sets": next_max, "max_level": cap_level}
     out["next_week"] = {"progression": out["state"], "easier_week": out["next_week_type"] == "easier"}
+    if client_id:
+        anon_store.put_progression_state(client_id, out["state"])
     _audit_log("progression_week_closed", user.get("sub", "unknown"),
                {"change": out["change"], "change_kind": out["change_kind"], "level": out["state"]["level"]}, request)
     return _to_json_safe(out)
@@ -674,7 +724,8 @@ def progression_close_week(payload: CloseWeekRequest, request: Request, user: di
 def progression_move_feedback(payload: MoveFeedbackRequest, request: Request, user: dict = Depends(get_optional_user)):
     """One move rated after a workout: that move alone gets a set more or fewer (or reps) from next time."""
     answers = _answers(payload.answers)
-    state = _progression_or_400(payload.state)
+    client_id = _client_id(payload, request)
+    state = _resolve_progression_state(payload, client_id)
     week = _pick(answers, _user_today(payload.local_date), progression=state)
     if week.get("status") != "plan":
         return _to_json_safe({k: v for k, v in week.items() if k in ("status", "message", "missing", "invalid")})
@@ -684,6 +735,8 @@ def progression_move_feedback(payload: MoveFeedbackRequest, request: Request, us
     out = wp.move_feedback(state, payload.exercise_id, payload.rating, dose)
     if out["status"] != "ok":
         raise HTTPException(status_code=400, detail=out["error"])
+    if client_id:
+        anon_store.put_progression_state(client_id, out["state"])
     return _to_json_safe(out)
 
 
@@ -691,7 +744,8 @@ def progression_move_feedback(payload: MoveFeedbackRequest, request: Request, us
 @limiter.limit("10/minute")
 def progression_return(payload: ReturnAfterBreakRequest, request: Request, user: dict = Depends(get_optional_user)):
     """Coming back after a break: two or more weeks off steps the person back a little."""
-    state = _progression_or_400(payload.state)
+    client_id = _client_id(payload, request)
+    state = _resolve_progression_state(payload, client_id)
     today = _user_today(payload.local_date)
     try:
         last = date.fromisoformat(payload.last_workout_date)
@@ -702,6 +756,8 @@ def progression_return(payload: ReturnAfterBreakRequest, request: Request, user:
     out = wp.after_break(state, (today - last).days // 7)
     if out["status"] != "ok":
         raise HTTPException(status_code=400, detail=out["error"])
+    if client_id:
+        anon_store.put_progression_state(client_id, out["state"])
     return _to_json_safe(out)
 
 

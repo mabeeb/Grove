@@ -23,6 +23,43 @@ export interface Exercise {
   level: string;
 }
 
+export interface LessonSubtopic {
+  title: string;
+  text: string;
+}
+
+export interface LessonOption {
+  id: string;
+  text: string;
+}
+
+export interface LessonQuizQuestion {
+  question: string;
+  options: LessonOption[];
+  answer_id: string;
+  explanation: string;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  module: string;
+  exercise_ids: string[];
+  subtopics: LessonSubtopic[];
+  quiz: LessonQuizQuestion[];
+}
+
+export interface LessonsData {
+  schema_version: string;
+  title: string;
+  updated: string;
+  lesson_count: number;
+  quiz_question_count: number;
+  status: string;
+  quiz_format: Record<string, unknown>;
+  lessons: Lesson[];
+}
+
 const AREA_LABELS: Record<string, string> = {
   chest: 'Chest',
   shoulders: 'Shoulders',
@@ -77,6 +114,27 @@ export async function loadExerciseLibrary(): Promise<Exercise[]> {
 
   return [];
 }
+export async function loadLessons(): Promise<LessonsData | null> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/v1/content/bundle`);
+    if (response.ok) {
+      const bundle = await response.json();
+      if (bundle?.lessons && Array.isArray(bundle.lessons.lessons)) {
+        await saveData(BUNDLE_CACHE_KEY, bundle);
+        return bundle.lessons as LessonsData;
+      }
+    }
+  } catch (err) {
+    void err;
+  }
+
+  const cached = await getData(BUNDLE_CACHE_KEY);
+  if (cached?.lessons && Array.isArray(cached.lessons.lessons)) {
+    return cached.lessons as LessonsData;
+  }
+  return null;
+}
+
 export function buildApprovedLibraryMap(exercises: Exercise[]): Record<string, Exercise> {
   const map: Record<string, Exercise> = {};
   for (const ex of exercises) {

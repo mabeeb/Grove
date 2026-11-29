@@ -9,6 +9,12 @@ const STORAGE_KEYS = {
   STREAKS_CACHE: '@workout_app_streaks',    // the last streak result, for offline use
   TODAY_OVERRIDE: '@workout_app_today_override', // today-only changes (D1-D7); never mutates the weekly plan
   AUTH: '@workout_app_auth',                // user id and access token once the user signs in
+  PROGRESSION_STATE: '@workout_app_progression_state',
+  PROGRESSION_CLIENT_ID: '@workout_app_progression_client_id',
+  LAST_REVIEWED_WEEK: '@workout_app_last_reviewed_week',
+  LAST_RETURN_HANDLED: '@workout_app_last_return_handled',
+  LESSON_PROGRESS: '@workout_app_lesson_progress',
+  PENDING_HARDER: '@workout_app_pending_harder',
 };
 
 // Save a key-value pair
