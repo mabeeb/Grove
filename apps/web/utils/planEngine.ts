@@ -217,54 +217,32 @@ function buildProfile(answers: UserAnswers, age: number, today: Date): UserProfi
 }
 
 function startingLevel(answers: UserAnswers, age: number): { level: 'g' | 'm' | 'c'; why: string[] } {
-  // Activity level isn't a cap any more: the server stopped using it on 21 Nov 2026 (plan_picker.py
-  // starting_level), and it isn't asked since 29 Nov 2026.
-  const caps: [string, 'g' | 'm' | 'c'][] = [
-    ['experience', EXPERIENCE_MAP[answers.tried_before]],
-    ['chosen starting intensity', INTENSITY_MAP[answers.start_intensity]],
-  ];
-  if (!answers.stairs_ok) caps.push(['stairs check', 'g']);
-  if (age >= 65) caps.push(['age 65+ (Moderate at most)', 'm']);
+  const chosen = INTENSITY_MAP[answers.start_intensity];
+  let level: 'g' | 'm' | 'c' = chosen;
+  const why = [`starts at ${LEVEL_NAMES[level]}: the level you chose`];
 
-  let level: 'g' | 'm' | 'c' = 'c';
-  for (const [, v] of caps) {
-    if (LEVELS.indexOf(v) < LEVELS.indexOf(level)) level = v;
-  }
-  const why = [`starts at ${LEVEL_NAMES[level]}: set by ${caps.filter(([, v]) => v === level).map(([n]) => n).join(', ')}`];
-
-  const preg = answers.pregnancy || answers.after_birth;
-  if (preg) {
-    if (ACTIVE_BEFORE_PREGNANCY.has(preg.before || '')) {
-      why.push('active before pregnancy, so she keeps her usual level');
-    } else {
-      level = 'g';
-      why.push('little exercise before pregnancy, so Gentle and build up');
+  const lowerTo = (next: 'g' | 'm' | 'c', reason: string) => {
+    if (LEVELS.indexOf(next) < LEVELS.indexOf(level)) {
+      level = next;
+      why.push(reason);
     }
+  };
+
+  if (!answers.stairs_ok) {
+    lowerTo('g', "can't climb two flights of stairs without a rest yet: Gentle, to build up safely");
+  }
+  const preg = answers.pregnancy || answers.after_birth;
+  if (preg && !ACTIVE_BEFORE_PREGNANCY.has(preg.before || '')) {
+    lowerTo('g', 'little exercise before pregnancy, so Gentle and build up');
   }
   if (answers.red_flags.length > 0 && answers.cleared_by_doctor) {
-    level = 'g';
-    why.push('cleared by a doctor after a red flag, so Gentle');
-  }
-  if ((answers.quit_reasons || []).includes('too_hard')) {
-    level = stepLevel(level, -1);
-    why.push('quit before because it was too hard: one level lower');
-  }
-  if ((answers.quit_reasons || []).includes('too_easy')) {
-    const next = stepLevel(level, 1);
-    if (age >= 65 && next === 'c') {
-      why.push('quit before because it was too easy: Challenging is not enabled for age 65+');
-    } else {
-      level = next;
-      why.push('quit before because it was too easy: one level higher');
-    }
+    lowerTo('g', 'cleared by a doctor after a red flag, so Gentle');
   }
   if (answers.other_condition) {
-    level = stepLevel(level, -1);
-    why.push('ongoing condition or medication: one level gentler');
+    lowerTo(stepLevel(level, -1), 'ongoing condition or medication: one level gentler');
   }
-  if (age >= 65 && LEVELS.indexOf(level) > LEVELS.indexOf('m')) {
-    level = 'm';
-    why.push('age 65+ cap: Moderate at most after all adjustments');
+  if (age >= 65) {
+    lowerTo('m', 'age 65+: Moderate at most');
   }
   return { level, why };
 }

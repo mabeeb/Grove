@@ -94,13 +94,13 @@ describe('planEngine', () => {
   });
 
   describe('startingLevel', () => {
-    it('picks lowest of experience and intensity', () => {
+    it('uses the chosen intensity, not experience', () => {
       const { level, why } = startingLevel(createValidAnswers({
         tried_before: 'never',
         start_intensity: 'moderate'
       }), 30);
-      expect(level).toBe('g');
-      expect(why.some(w => w.includes('experience'))).toBe(true);
+      expect(level).toBe('m');
+      expect(why.some(w => w.includes('the level you chose'))).toBe(true);
     });
 
     // Owner decision, 29 Nov 2026: "how active are you" isn't asked any more, and activity
@@ -122,26 +122,26 @@ describe('planEngine', () => {
       expect(level).toBe('m');
     });
 
-    it('steps down for too_hard quit reason', () => {
+    it('ignores the too_hard quit reason', () => {
       const { level, why } = startingLevel(createValidAnswers({ 
         activity: 'moderate', 
         tried_before: 'tried_and_stopped', 
         quit_reasons: ['too_hard'],
         start_intensity: 'moderate'
       }), 30);
-      expect(level).toBe('g');
-      expect(why.some(w => w.includes('too hard'))).toBe(true);
+      expect(level).toBe('m');
+      expect(why.some(w => w.includes('too hard'))).toBe(false);
     });
 
-    it('steps up for too_easy quit reason', () => {
+    it('ignores the too_easy quit reason', () => {
       const { level, why } = startingLevel(createValidAnswers({ 
         activity: 'moderate', 
         tried_before: 'tried_and_stopped', 
         quit_reasons: ['too_easy'],
         start_intensity: 'moderate'
       }), 30);
-      expect(level).toBe('c');
-      expect(why.some(w => w.includes('too easy'))).toBe(true);
+      expect(level).toBe('m');
+      expect(why.some(w => w.includes('too easy'))).toBe(false);
     });
 
     it('steps down for other_condition', () => {
@@ -178,7 +178,7 @@ describe('planEngine', () => {
       });
       const { level, why } = startingLevel(answers, 30);
       expect(level).toBe('m');
-      expect(why.some(w => w.includes('active before pregnancy'))).toBe(true);
+      expect(why.some(w => w.includes('little exercise before pregnancy'))).toBe(false);
     });
 
     it('sets Gentle for red flags with clearance', () => {
