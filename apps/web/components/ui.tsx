@@ -4,6 +4,7 @@
 import React from 'react';
 import { Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { radius, Tokens, type, useTokens } from '../theme';
+import { OrchidBoard } from './OrchidBoard';
 
 const WEB = Platform.OS === 'web';
 
@@ -78,16 +79,24 @@ export function Adire({ style, children }: { style?: StyleProp<ViewStyle>; child
 }
 
 // ---------------------------------------------------------------- page frame
-// A scrolling page on `bg`, centred, at most 600px wide (laptops get a readable column).
+// A scrolling page, centred, at most 600px wide (laptops get a readable column). A light page sits on the
+// orchid board (owner's design, 29 Nov 2026: every light page gets the commit page's background), which stays
+// still behind the scrolling content. A page given its own `bg` (for example 'transparent' on forest) keeps it.
 export function Page({ children, gap = 14, padTop = 20, style, bg }: {
   children: React.ReactNode; gap?: number; padTop?: number; style?: StyleProp<ViewStyle>; bg?: string;
 }) {
-  const t = useTokens();
-  return (
-    <ScrollView style={{ flex: 1, backgroundColor: bg ?? t.bg }} keyboardShouldPersistTaps="handled"
+  const scroll = (
+    <ScrollView style={{ flex: 1, backgroundColor: bg ?? 'transparent' }} keyboardShouldPersistTaps="handled"
       contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: padTop, paddingBottom: 40, gap, width: '100%', maxWidth: 600, alignSelf: 'center' }, style]}>
       {children}
     </ScrollView>
+  );
+  if (bg !== undefined) return scroll;
+  return (
+    <View style={{ flex: 1 }}>
+      <OrchidBoard />
+      {scroll}
+    </View>
   );
 }
 

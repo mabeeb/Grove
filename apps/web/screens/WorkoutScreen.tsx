@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, AvatarLook } from '../components/Avatar';
+import { OrchidBoard } from '../components/OrchidBoard';
 import { Ayo, Speech } from '../components/Guide';
 import { Button, Chip, Flame } from '../components/Guided';
 import { Adire, Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
@@ -325,6 +326,7 @@ export default function WorkoutScreen({ navigation }: any) {
   if (loading) {
     return (
       <View style={[styles.center, { backgroundColor: t.bg }]}>
+        <OrchidBoard />
         <ActivityIndicator size="large" color={t.primary} />
       </View>
     );

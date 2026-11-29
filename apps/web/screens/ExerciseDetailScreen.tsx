@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { OrchidBoard } from '../components/OrchidBoard';
 import { Button } from '../components/Guided';
 import { Card, IconWell, Note, Page, Pill, RowLink } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
@@ -45,6 +46,7 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
   if (loading) {
     return (
       <View style={[styles.center, { backgroundColor: t.bg }]}>
+        <OrchidBoard />
         <ActivityIndicator size="large" color={t.primary} />
       </View>
     );

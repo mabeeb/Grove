@@ -365,7 +365,7 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 
 **The app's other scripts** (from `apps/web`, in `package.json`): `npm start` (QR code for Expo Go on a phone), `npm run android`, `npm run ios` (macOS only), `npm test`, `npm run test:watch`, `npm run test:coverage`. In the dev server window, `r` reloads and Ctrl+C stops. After a package change, restart with a clear cache: `npx expo start -c`.
 
-**A web build** (a folder of files, not needed for daily work): `npx expo export --platform web` from `apps/web` writes `apps/web/dist/` (ignored by Git). Builds for the app stores aren't set up: there's no `eas.json`, and `app.json` still has `"name": "web"` and `"slug": "web"`.
+**A web build** (a folder of files, not needed for daily work): `npx expo export --platform web` from `apps/web` writes `apps/web/dist/` (ignored by Git). Builds for the app stores aren't set up: there's no `eas.json`. Since 29 Nov 2026 `app.json` names the app `"Workout App"` (slug `workout-app`), and the icons, splash and browser-tab icon are the engraved coin from the commit screen, not Expo's starter artwork. They were drawn from the app's own shapes and colours with headless Chrome; to change them, replace the PNG files in `apps/web/assets/` at the same sizes.
 
 ### 6.2 Tests (results on 29 Nov 2026)
 

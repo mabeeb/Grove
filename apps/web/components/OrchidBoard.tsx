@@ -3,8 +3,9 @@
 // drifting down. Drawn with plain views, so it looks the same on phones and the web, with no picture files
 // or extra packages. Put it first inside a screen's root view; it fills the screen and takes no touches.
 // The falling stops when the phone asks for reduced motion.
-import React, { useEffect, useRef } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { useReduceMotion, useTokens } from '../theme';
 
 const NATIVE = Platform.OS !== 'web';
@@ -14,9 +15,25 @@ const PETAL_EDGE = 'rgba(91, 156, 123, 0.35)';
 const LIP = 'rgba(91, 156, 123, 0.22)';
 const BRANCH = '#CFE1D6';
 
+// True while this board's screen is the one on show. Screens left underneath in a stack, and tabs not
+// chosen, stay mounted, so their flowers pause instead of all falling at once. Outside a navigator: true.
+function useScreenFocused() {
+  const navigation = useContext(NavigationContext);
+  const [focused, setFocused] = useState(() => navigation?.isFocused?.() ?? true);
+  useEffect(() => {
+    if (!navigation) return;
+    setFocused(navigation.isFocused());
+    const offFocus = navigation.addListener('focus', () => setFocused(true));
+    const offBlur = navigation.addListener('blur', () => setFocused(false));
+    return () => { offFocus(); offBlur(); };
+  }, [navigation]);
+  return focused;
+}
+
 export function OrchidBoard() {
   const t = useTokens();
   const reduce = useReduceMotion();
+  const focused = useScreenFocused();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: t.surface }]} />
@@ -24,7 +41,7 @@ export function OrchidBoard() {
       <Cloud color={t.mint} style={{ top: -260, right: -280 }} />
       <Cloud color={t.mint} style={{ bottom: -300, left: -300 }} />
       <OrchidBranch />
-      <FallingOrchids still={reduce} />
+      <FallingOrchids still={reduce || !focused} />
     </View>
   );
 }
@@ -127,7 +144,8 @@ const FallingOrchids = React.memo(function FallingOrchids({ still }: { still: bo
         if (finished && !stopped) run(v, ms, 0);
       });
     };
-    values.forEach((v, i) => run(v, FALLERS[i].ms, FALLERS[i].phase));
+    // Carry on from where each flower stopped (a page coming back into view doesn't restart the fall).
+    values.forEach((v, i) => v.stopAnimation((now) => { if (!stopped) run(v, FALLERS[i].ms, now >= 1 ? 0 : now); }));
     return () => {
       stopped = true;
       values.forEach((v) => v.stopAnimation());

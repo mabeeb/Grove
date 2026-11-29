@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ayo, Mood, Speech } from './Guide';
 import { Icon, IconName } from './ui';
+import { OrchidBoard } from './OrchidBoard';
 import { radius, Tokens, type, useTokens } from '../theme';
 
 export const SECTIONS = ['About you', 'Health check', 'Your starting point', 'Your goal', 'Where and when', 'Daily habits'];
@@ -57,6 +58,8 @@ export function GuidedScreen({ section, sectionIndex, step, steps, say, sub, moo
 
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>
+      {/* The orchid board behind every question (owner's design, 29 Nov 2026). */}
+      <OrchidBoard />
       <View style={s.topbar}>
         {onBack ? (
           <Pressable onPress={onBack} style={s.back} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8}>
