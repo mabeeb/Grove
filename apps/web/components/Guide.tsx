@@ -1,8 +1,10 @@
 // Ayo, the guide: an African grey parrot (working name; owner decision, 23 Nov 2026) who asks the
-// questions and reacts to the answers. Drawn with plain Views and animated with React Native's
-// Animated, so it needs no download, works offline, and stays still when "reduce motion" is on.
+// questions and reacts to the answers. Since 29 Nov 2026 (owner's request: the detailed Ayo everywhere,
+// beak and eyes still moving) he is seven picture layers drawn by `Design source/tools/ayo_parts.py`,
+// stacked on one frame and moved with React Native's Animated round his joints. Bundled with the app, so
+// he works offline, and he stays still when "reduce motion" is on.
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useReduceMotion, useTokens, type } from '../theme';
 
 export type Mood = 'idle' | 'talk' | 'nod' | 'hop' | 'think' | 'care' | 'cheer' | 'serious';
@@ -13,8 +15,25 @@ function to(value: Animated.Value, toValue: number, duration: number) {
   return Animated.timing(value, { toValue, duration, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE });
 }
 
+// Ayo's picture layers and the joints they turn round (in the parts' 1000 x 1000 frame), from
+// `Design source/tools/ayo_parts.py`: run it again after changing his drawing, and copy its printed pivots here.
+const AYO = {
+  base: require('../assets/ayo/base.png'),
+  wing: require('../assets/ayo/wing.png'),
+  head: require('../assets/ayo/head.png'),
+  jaw: require('../assets/ayo/jaw.png'),
+  eye: require('../assets/ayo/eye.png'),
+  pupil: require('../assets/ayo/pupil.png'),
+  brow: require('../assets/ayo/brow.png'),
+};
+const PIVOT: Record<'neck' | 'hinge' | 'eye' | 'shoulder', [number, number]> = {
+  neck: [494, 271],
+  hinge: [615.5, 190],
+  eye: [567.5, 148],
+  shoulder: [399.5, 301],
+};
+
 export function Ayo({ mood = 'idle', size = 84 }: { mood?: Mood; size?: number }) {
-  const t = useTokens();
   const reduce = useReduceMotion();
   const bob = useRef(new Animated.Value(0)).current;
   const hop = useRef(new Animated.Value(0)).current;
@@ -22,7 +41,7 @@ export function Ayo({ mood = 'idle', size = 84 }: { mood?: Mood; size?: number }
   const jaw = useRef(new Animated.Value(0)).current;
   const blink = useRef(new Animated.Value(1)).current;
   const wing = useRef(new Animated.Value(0)).current;
-  const k = size / 100;
+  const k = size / 1000; // the parts' frame is 1000 x 1000
 
   // Always: a gentle bob and a blink every few seconds (not during a serious answer).
   useEffect(() => {
@@ -72,46 +91,33 @@ export function Ayo({ mood = 'idle', size = 84 }: { mood?: Mood; size?: number }
     return () => all.stop();
   }, [mood, reduce]);
 
-  const u = (n: number) => n * k;
   const rot = (v: Animated.Value, range: [number, number], deg: [string, string]) =>
     v.interpolate({ inputRange: range, outputRange: deg });
   const showBrow = mood === 'care' || mood === 'serious';
+  // Turn (or squash) a layer round one of Ayo's joints instead of round the middle of the frame.
+  const around = (p: [number, number], moves: any[]) => {
+    const dx = (p[0] - 500) * k;
+    const dy = (p[1] - 500) * k;
+    return [{ translateX: dx }, { translateY: dy }, ...moves, { translateX: -dx }, { translateY: -dy }];
+  };
+  const full = { position: 'absolute' as const, left: 0, top: 0, width: size, height: size };
+  const lift = Animated.multiply(Animated.add(bob, hop), size / 100);
+  const look = mood === 'think' ? { x: 4 * k * 1.5, y: -7 * k * 1.5 } : { x: 0, y: 0 };
 
   return (
     <View style={{ width: size, height: size }} accessible={false} importantForAccessibility="no-hide-descendants">
-      <Animated.View style={{ width: size, height: size, transform: [{ translateY: Animated.add(bob, hop) }] }}>
-        {/* tail */}
-        <View style={{ position: 'absolute', left: u(22), top: u(78), width: u(14), height: u(26), borderRadius: u(6),
-          backgroundColor: t.tail, transform: [{ rotate: '28deg' }] }} />
-        {/* body and belly */}
-        <View style={{ position: 'absolute', left: u(30), top: u(46), width: u(50), height: u(54), borderRadius: u(26), backgroundColor: t.feather }} />
-        <View style={{ position: 'absolute', left: u(43), top: u(60), width: u(30), height: u(36), borderRadius: u(15), backgroundColor: t.featherLight }} />
-        {/* wing */}
-        <Animated.View style={{ position: 'absolute', left: u(26), top: u(54), width: u(22), height: u(38), borderRadius: u(12),
-          backgroundColor: t.featherDark, transform: [{ rotate: rot(wing, [0, 1], ['12deg', '-55deg']) }] }} />
-        {/* feet */}
-        <View style={{ position: 'absolute', left: u(46), top: u(97), width: u(3), height: u(6), borderRadius: u(2), backgroundColor: t.beak }} />
-        <View style={{ position: 'absolute', left: u(60), top: u(97), width: u(3), height: u(6), borderRadius: u(2), backgroundColor: t.beak }} />
-        {/* head */}
-        <Animated.View style={{ position: 'absolute', left: u(38), top: u(4), width: u(58), height: u(48),
-          transform: [{ rotate: rot(head, [-30, 30], ['-30deg', '30deg']) }] }}>
-          <View style={{ position: 'absolute', left: 0, top: 0, width: u(46), height: u(46), borderRadius: u(23),
-            backgroundColor: t.feather, overflow: 'hidden' }}>
-            <View style={{ position: 'absolute', left: u(20), top: u(10), width: u(24), height: u(30), borderRadius: u(12), backgroundColor: t.face }} />
-            <View style={{ position: 'absolute', left: u(-4), top: u(5), width: u(54), height: u(7), backgroundColor: t.primary,
-              transform: [{ rotate: '-8deg' }] }} />
-          </View>
-          <View style={{ position: 'absolute', left: u(25), top: u(12), width: u(13), height: u(3), borderRadius: u(2),
-            backgroundColor: t.beak, opacity: showBrow ? 1 : 0, transform: [{ rotate: mood === 'serious' ? '0deg' : '-12deg' }] }} />
-          <Animated.View style={{ position: 'absolute', left: u(26), top: u(16), width: u(11), height: u(11), borderRadius: u(6),
-            backgroundColor: t.eye, transform: [{ scaleY: blink }] }}>
-            <View style={{ position: 'absolute', left: u(mood === 'think' ? 5 : 4.5), top: u(mood === 'think' ? 1.5 : 3),
-              width: u(5), height: u(5), borderRadius: u(3), backgroundColor: t.pupil }} />
+      <Animated.View style={{ width: size, height: size, transform: [{ translateY: lift }] }}>
+        <Image source={AYO.base} style={full} />
+        <Animated.Image source={AYO.wing} style={[full, { transform: around(PIVOT.shoulder, [{ rotate: rot(wing, [0, 1], ['0deg', '28deg']) }]) }]} />
+        <Animated.View style={[full, { transform: around(PIVOT.neck, [{ rotate: rot(head, [-30, 30], ['-30deg', '30deg']) }]) }]}>
+          <Animated.Image source={AYO.jaw} style={[full, { transform: around(PIVOT.hinge, [{ rotate: rot(jaw, [0, 1], ['0deg', '18deg']) }]) }]} />
+          <Image source={AYO.head} style={full} />
+          <Animated.View style={[full, { transform: around(PIVOT.eye, [{ scaleY: blink }]) }]}>
+            <Image source={AYO.eye} style={full} />
+            <Image source={AYO.pupil} style={[full, { transform: [{ translateX: look.x }, { translateY: look.y }] }]} />
           </Animated.View>
-          <View style={{ position: 'absolute', left: u(41), top: u(19), width: u(15), height: u(12), backgroundColor: t.beak,
-            borderTopRightRadius: u(12), borderBottomRightRadius: u(10), borderTopLeftRadius: u(2), borderBottomLeftRadius: u(6) }} />
-          <Animated.View style={{ position: 'absolute', left: u(41), top: u(28), width: u(9), height: u(6), borderRadius: u(3),
-            backgroundColor: t.beak, transform: [{ rotate: rot(jaw, [0, 1], ['0deg', '20deg']) }] }} />
+          <Image source={AYO.brow} style={[full, { opacity: showBrow ? 1 : 0,
+            transform: around(PIVOT.eye, [{ rotate: mood === 'serious' ? '6deg' : '-8deg' }, { translateY: mood === 'serious' ? 3 * k * 1.5 : 0 }]) }]} />
         </Animated.View>
       </Animated.View>
     </View>

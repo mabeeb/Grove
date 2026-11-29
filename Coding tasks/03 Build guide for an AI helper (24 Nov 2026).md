@@ -474,7 +474,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 - `theme.ts`: all colours (`useTokens()`), `type`, `fonts`, `radius`, `space`.
 - `components/ui.tsx`: `Adire` (forest with the pattern), `Page`, `Card`, `Note` (info, protect, warn, danger, ok, lighter), `Pill`, `Icon`, `IconWell`, `Eyebrow`, `RowLink`.
 - `components/Guided.tsx`: `GuidedScreen`, `OptionCard`, `Chip`, `Button` (primary, ghost, mint, glass, danger), `Hint`, `Flame`, `useReaction`.
-- `components/Guide.tsx`: `Ayo` (moods idle, talk, nod, hop, think, care, cheer, serious) and `Speech`.
+- `components/Guide.tsx`: `Ayo` (moods idle, talk, nod, hop, think, care, cheer, serious) and `Speech`. Since 29 Nov 2026 Ayo is seven picture layers in `apps/web/assets/ayo/`, drawn by `Design source/tools/ayo_parts.py` (run `python3 "Design source/tools/ayo_parts.py"` after changing his drawing, then copy its printed pivots into `PIVOT` in `Guide.tsx`).
 - `components/Avatar.tsx`, `components/StreakCard.tsx` and `components/AppTabBar.tsx`.
 - **Icons are web-only for now:** `Icon` draws SVG on the web and an empty box on phones, until `react-native-svg` is added (ask first).
 
