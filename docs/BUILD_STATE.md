@@ -63,7 +63,6 @@
 **Next, waiting for the owner:** the accounts task (proposed first step: email sign-up and sign-in on the laptop only, at no cost; Google sign-in, hosting and email delivery later) and the UI direction for a reviewer's comment (keep the look and use Ayo less is proposed; mock-up canvas "Calmer look: today vs calmer" on claude.ai, its calmer Home artboard written but not published). Task 9 still needs style previews, equipment pages and content approval before release.
 
 Still NEEDS CONFIRMATION from the owner:
-- **`interview_ai/` (1.7 GB, a separate project)** sits inside this folder, untracked and left out of every commit: move it out, or say to ignore it;
 - **two old local branches,** `backup-before-merge` and `fix/feeling-strong-checkin` (both at `28e27b7`, 27 Nov), hold 4 commits not on `dev`; their main fix is on `dev` already (`feelingStrongBlockedReason` in `utils/todaySession.ts`). Keep or delete: the owner's call;
 - **Pregnancy route loop (reported 28 Nov 2026, confirmed again by the owner; status table: BROKEN):** the owner saw the health check go back to "Are you pregnant" after a "cleared by a doctor" question. Not reproduced on `dev` (`77f46b8`): every pregnancy, after-birth, red-flag, 65+ and skip route, and 6 random-tap runs, reached Starting point in a headless browser. Needs the owner's exact answers and their `git log -1`;
 - that Tasks 3 and 4 work in the browser (their "done when" lists need the owner's test);
@@ -110,10 +109,11 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **29 Nov 2026, stated by user:** use the draft health wording ("Yes, use the draft"). Done (status table: "App: sign-up length").
 - **29 Nov 2026, the doctor's review (the owner filled in his answers):** all three health changes approved; note: people can work out once recovered from malaria or a fever, and having malaria doesn't by itself mean rest. **Stated by user, same day:** take "malaria" out of the check-in's rest answer. Done.
 - **29 Nov 2026, stated by user:** a fever or feeling ill today still means rest (yes); malaria treatment is not asked under the long-term condition question (no); focus workouts ask about illness first (yes, done).
-- **29 Nov 2026, stated by user:** commit to the laptop and GitHub, update the docs, and remove files that aren't needed. Done: committed on `dev` and pushed; removed the stray top-level `node_modules` (only a test-tool cache, git-ignored). No docs deleted: every top-level doc is still referred to by another one. `interview_ai/` and the two old branches are left for the owner to decide.
+- **29 Nov 2026, stated by user:** commit to the laptop and GitHub, update the docs, and remove files that aren't needed. Done: committed on `dev` and pushed; removed the stray top-level `node_modules` (only a test-tool cache, git-ignored). No docs deleted: every top-level doc is still referred to by another one. The two old branches are left for the owner to decide.
+- **29 Nov 2026, stated by user:** move `interview_ai/` (a separate 1.7 GB project with its own git and secret files, never committed here) out of this folder. Done: it is now `~/Documents/interview_ai`; the 34 command shortcuts in its `.venv/bin` were pointed at the new path (`pip` and its packages checked working); its own git and its 10 uncommitted changes are untouched.
 
 ## Next 3 actions
 
 1. **Owner:** on the iPhone (Expo Go), go through the new sign-up, the commit screen (press and hold Ayo), a check-in, a focus workout, and Me › "Dev: open weekly review"; report pass or fail for each.
 2. **Owner:** choose the UI direction for the reviewer's comment (keep the look and use Ayo less; an Ayo on/off setting; or a full restyle), and whether to start the accounts task with laptop-only email accounts.
-3. **Owner:** decide what to do with `interview_ai/` (move it out of this folder) and the two old local branches.
+3. **Owner:** keep or delete the two old local branches (`backup-before-merge`, `fix/feeling-strong-checkin`).
