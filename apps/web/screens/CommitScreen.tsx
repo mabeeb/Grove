@@ -1,91 +1,139 @@
-// After the plan is made: the plan in short, an optional streak goal, and the commitment, made by
-// pressing and holding Ayo (Questionnaire.md, P9; owner decision 23 Nov 2026, confirmed again on
-// 29 Nov 2026: hold, not tap). While the finger is down, Ayo's circle fills and the forest spreads
-// out from Ayo; letting go early drains it. A full hold commits: Ayo pops, the forest covers the
-// screen with Ayo rolling, and the app goes Home.
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+// After the plan is made (owner's design, 29 Nov 2026): a short note says the plan has been created and
+// fades away; then a coin comes out with Ayo engraved on it in light green, with a faint glow that beats now
+// and then like a heart, while orchid blossoms drift down a light green board from a branch in the corner.
+// Near the bottom, a light note says "Hold to commit". Pressing and holding fills the coin; letting go early
+// drains it (owner decision 23 Nov 2026, confirmed 29 Nov 2026: hold, not tap). A full hold commits: the coin
+// pops, a soft green spreads out and covers the screen while the coin spins, then Home. The streak goal is the
+// default 4 weeks; people change it on the Progress tab. If the plan is on hold (for example "see a doctor
+// first"), the top note says so and stays.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '../utils/UserContext';
 import { setStreakGoal, startTracking } from '../utils/streaks';
-import { Flame } from '../components/Guided';
 import { Ayo } from '../components/Guide';
-import { Adire, Card, Eyebrow } from '../components/ui';
 import { radius, type, useReduceMotion, useTokens } from '../theme';
 
 const NATIVE = Platform.OS !== 'web';
-const LEVEL_NAME: Record<string, string> = { g: 'Gentle', m: 'Moderate', c: 'Challenging' };
-const GOALS = [
-  { weeks: 2, label: 'A good start' },
-  { weeks: 4, label: 'Strong habit' },
-  { weeks: 8, label: 'Real routine' },
-];
+const DEFAULT_GOAL_WEEKS = 4; // changeable later on the Progress tab
+const NOTE_IN_MS = 320;
+const NOTE_SHOW_MS = 2200;
+const NOTE_OUT_MS = 320;
 const FILL_MS = 1200; // how long to hold
-const DRAIN_MS = 200; // the circle emptying after letting go early
+const DRAIN_MS = 220;
 const POP_MS = 120;
 const COVER_MS = 900;
-const ROLL_MS = 900;
+const SPIN_MS = 1400;
 const AFTER_MS = 1000; // time to read "Committed!" before Home
-const RING = 148;
-const SHADE = 700;
+const COIN = 196;
+const SHADE = 900;
+const GLOW = [120, 92, 66, 42, 20]; // faint rings, each a little wider than the coin
+
+// The coin's own light greens (owner's design: "engraved in light green, dark enough to show on the coin").
+const COIN_RIM = '#DCEBE2';
+const COIN_FACE = '#F6FAF7';
+const ENGRAVE = { line: '#5B9C7B', face: COIN_FACE, tint: '#E5F0E9' };
+// The orchids: white petals with a fine green edge and a pale green lip.
+const PETAL = '#FFFFFF';
+const PETAL_EDGE = 'rgba(91, 156, 123, 0.35)';
+const LIP = 'rgba(91, 156, 123, 0.22)';
+const BRANCH = '#CFE1D6';
+
+// A ring `extra` wider than the coin, centred on it.
+const ring = (extra: number) => ({
+  position: 'absolute' as const, left: -extra / 2, top: -extra / 2,
+  width: COIN + extra, height: COIN + extra, borderRadius: (COIN + extra) / 2,
+});
 
 export default function CommitScreen({ navigation }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const { plan, answers } = useUser();
-  const [goal, setGoal] = useState(4);
+  const { plan } = useUser();
+  const ready = plan?.status === 'plan';
+  const [phase, setPhase] = useState<'note' | 'coin'>('note');
   const [holding, setHolding] = useState(false);
   const [tooShort, setTooShort] = useState(false);
   const [committed, setCommitted] = useState(false);
   const [covering, setCovering] = useState(false);
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
   const rootRef = useRef<React.ComponentRef<typeof View>>(null);
-  const ringRef = useRef<React.ComponentRef<typeof View>>(null);
-  const goalRef = useRef(goal);
+  const holdRef = useRef<React.ComponentRef<typeof View>>(null);
   const doneRef = useRef(false);
+  const note = useRef(new Animated.Value(0)).current;
+  const appear = useRef(new Animated.Value(0)).current;
+  const beat = useRef(new Animated.Value(0)).current;
   const fill = useRef(new Animated.Value(0)).current;
   const cover = useRef(new Animated.Value(0)).current;
-  const roll = useRef(new Animated.Value(0)).current;
-  const mascotPop = useRef(new Animated.Value(1)).current;
-  const name = answers?.nickname?.trim();
-
-  useEffect(() => { startTracking().catch(() => {}); }, []);
-  useEffect(() => { goalRef.current = goal; }, [goal]);
+  const flip = useRef(new Animated.Value(0)).current;
+  const coinPop = useRef(new Animated.Value(1)).current;
 
   const goHome = () => navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
 
-  // Where the forest spreads from: the middle of Ayo's circle, in this screen's coordinates.
+  const showCoin = () => {
+    setPhase('coin');
+    if (reduce) {
+      appear.setValue(1);
+      return;
+    }
+    Animated.spring(appear, { toValue: 1, friction: 7, tension: 50, useNativeDriver: NATIVE }).start();
+  };
+
+  // The note first. A ready plan's note fades away before the coin comes out; a plan on hold keeps its note.
+  useEffect(() => {
+    startTracking().catch(() => {});
+    if (!ready) {
+      Animated.timing(note, { toValue: 1, duration: reduce ? 1 : NOTE_IN_MS, useNativeDriver: NATIVE }).start(() => showCoin());
+      return;
+    }
+    const run = Animated.sequence([
+      Animated.timing(note, { toValue: 1, duration: reduce ? 1 : NOTE_IN_MS, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }),
+      Animated.delay(NOTE_SHOW_MS),
+      Animated.timing(note, { toValue: 0, duration: reduce ? 1 : NOTE_OUT_MS, easing: Easing.in(Easing.cubic), useNativeDriver: NATIVE }),
+    ]);
+    run.start(({ finished }) => { if (finished) showCoin(); });
+    return () => run.stop();
+  }, []);
+
+  // The coin's faint glow beats now and then: two soft beats, then a rest. Still when reduce motion is on.
+  useEffect(() => {
+    if (phase !== 'coin' || reduce || committed) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(beat, { toValue: 1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+      Animated.timing(beat, { toValue: 0.4, duration: 140, easing: Easing.in(Easing.quad), useNativeDriver: NATIVE }),
+      Animated.timing(beat, { toValue: 0.8, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }),
+      Animated.timing(beat, { toValue: 0, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }),
+      Animated.delay(2400),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [phase, reduce, committed]);
+
+  // Where the green spreads from: the middle of the coin, in this screen's coordinates.
   const measureOrigin = () => {
     const root = rootRef.current;
-    const ring = ringRef.current;
-    if (!root || !ring) return;
+    const coin = holdRef.current;
+    if (!root || !coin) return;
     root.measureInWindow((rx, ry) => {
-      ring.measureInWindow((x, y, w, h) => {
+      coin.measureInWindow((x, y, w, h) => {
         if (w > 0) setOrigin({ x: x - rx + w / 2, y: y - ry + h / 2 });
       });
     });
   };
 
-  const startRoll = () => {
-    roll.setValue(0);
-    Animated.timing(roll, { toValue: 1, duration: ROLL_MS, easing: Easing.linear, useNativeDriver: NATIVE }).start(({ finished }) => {
-      if (finished && !reduce) startRoll();
+  const startFlip = () => {
+    flip.setValue(0);
+    Animated.timing(flip, { toValue: 1, duration: SPIN_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start(({ finished }) => {
+      if (finished && !reduce) startFlip();
     });
   };
 
   const finishCommit = async () => {
-    await setStreakGoal(goalRef.current).catch(() => {});
+    await setStreakGoal(DEFAULT_GOAL_WEEKS).catch(() => {});
     setCovering(true);
-    if (!reduce) startRoll();
-    Animated.timing(cover, {
-      toValue: 1,
-      duration: reduce ? 1 : COVER_MS,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: NATIVE,
-    }).start(() => {
-      setTimeout(goHome, AFTER_MS);
-    });
+    if (!reduce) startFlip();
+    Animated.timing(cover, { toValue: 1, duration: reduce ? 1 : COVER_MS, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE })
+      .start(() => { setTimeout(goHome, AFTER_MS); });
   };
 
   const commit = () => {
@@ -100,24 +148,20 @@ export default function CommitScreen({ navigation }: any) {
       return;
     }
     Animated.sequence([
-      Animated.timing(mascotPop, { toValue: 1.08, duration: POP_MS, useNativeDriver: NATIVE }),
-      Animated.timing(mascotPop, { toValue: 1, duration: POP_MS, useNativeDriver: NATIVE }),
+      Animated.timing(coinPop, { toValue: 1.06, duration: POP_MS, useNativeDriver: NATIVE }),
+      Animated.timing(coinPop, { toValue: 1, duration: POP_MS, useNativeDriver: NATIVE }),
     ]).start(() => { finishCommit(); });
   };
 
-  // Finger down: fill from wherever the circle is now. Finger up early: drain it.
+  // Finger down: fill from wherever the coin is now. Finger up early: drain it.
   const startHold = () => {
     if (doneRef.current) return;
     measureOrigin();
     setTooShort(false);
     setHolding(true);
     fill.stopAnimation((now) => {
-      Animated.timing(fill, {
-        toValue: 1,
-        duration: Math.max(1, FILL_MS * (1 - now)),
-        easing: Easing.linear,
-        useNativeDriver: NATIVE,
-      }).start(({ finished }) => { if (finished) commit(); });
+      Animated.timing(fill, { toValue: 1, duration: Math.max(1, FILL_MS * (1 - now)), easing: Easing.linear, useNativeDriver: NATIVE })
+        .start(({ finished }) => { if (finished) commit(); });
     });
   };
 
@@ -131,172 +175,331 @@ export default function CommitScreen({ navigation }: any) {
     });
   };
 
-  const ready = plan?.status === 'plan';
-  const level = ready ? LEVEL_NAME[String(plan?.level)] || String(plan?.level) : '';
-  const days = ready ? plan?.schedule?.length ?? plan?.days : null;
-  const minutes = ready ? plan?.raw?.chosen_minutes ?? answers?.minutes : null;
+  // The web handlers below are added once, so they call the latest versions through this ref.
+  const hold = useRef({ startHold, stopHold });
+  hold.current = { startHold, stopHold };
 
-  const ringFillY = fill.interpolate({ inputRange: [0, 1], outputRange: [RING, 0] });
-  const shadeOpacity = fill.interpolate({ inputRange: [0, 1], outputRange: [0, 0.45] });
-  const shadeScale = fill.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1.15] });
-  const coverOpacity = cover.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] });
-  const coverScale = cover.interpolate({ inputRange: [0, 1], outputRange: [1.15, 4.5] });
+  // On the web, a long press is also the browser's own gesture: it selects text, opens the Copy / Select all
+  // menu (laptop touchscreens, phone browsers) and then cancels the touch, which ended the hold early.
+  // This screen has nothing to copy, so those gestures are turned off here, and the coin takes Space or Enter
+  // held down too.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const root = rootRef.current as any;
+    if (!root || typeof root.addEventListener !== 'function') return;
+    const block = (e: any) => e.preventDefault();
+    root.addEventListener('contextmenu', block);
+    root.addEventListener('selectstart', block);
+    Object.assign(root.style, { userSelect: 'none', webkitUserSelect: 'none', webkitTouchCallout: 'none', touchAction: 'none' });
+    return () => {
+      root.removeEventListener('contextmenu', block);
+      root.removeEventListener('selectstart', block);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || phase !== 'coin') return;
+    const node = holdRef.current as any;
+    if (!node || typeof node.addEventListener !== 'function') return;
+    const noGesture = (e: any) => { if (e.cancelable) e.preventDefault(); };
+    const isHoldKey = (e: any) => e.key === ' ' || e.key === 'Enter';
+    const keyDown = (e: any) => { if (isHoldKey(e)) { e.preventDefault(); if (!e.repeat) hold.current.startHold(); } };
+    const keyUp = (e: any) => { if (isHoldKey(e)) { e.preventDefault(); hold.current.stopHold(); } };
+    node.addEventListener('touchstart', noGesture, { passive: false });
+    node.addEventListener('keydown', keyDown);
+    node.addEventListener('keyup', keyUp);
+    node.setAttribute('tabindex', '0');
+    node.style.cursor = 'pointer';
+    return () => {
+      node.removeEventListener('touchstart', noGesture);
+      node.removeEventListener('keydown', keyDown);
+      node.removeEventListener('keyup', keyUp);
+    };
+  }, [phase]);
+
+  const noteY = note.interpolate({ inputRange: [0, 1], outputRange: [-14, 0] });
+  const coinScale = appear.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] });
+  const tagOpacity = appear.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0, 1] });
+  const glowScale = beat.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
+  const glowOpacity = beat.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] });
+  const shadeOpacity = fill.interpolate({ inputRange: [0, 1], outputRange: [0, 0.3] });
+  const shadeScale = fill.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] });
+  const coverOpacity = cover.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] });
+  const coverScale = cover.interpolate({ inputRange: [0, 1], outputRange: [1, 3.5] });
   const overlayOpacity = cover.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1] });
-  const panelOpacity = cover.interpolate({ inputRange: [0, 0.3, 1], outputRange: [1, 0, 0] });
-  const spin = roll.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const flipY = flip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
-  const holdText = holding ? 'Keep holding' : tooShort ? 'Hold until the circle is full' : 'Press and hold Ayo to commit';
+  const tagText = holding ? 'Keep holding' : tooShort ? 'Hold a little longer' : 'Hold to commit';
   const shadeAt = origin
     ? { left: origin.x - SHADE / 2, top: origin.y - SHADE / 2 }
-    : { left: '50%' as const, top: '70%' as const, marginLeft: -SHADE / 2, marginTop: -SHADE / 2 };
+    : { left: '50%' as const, top: '50%' as const, marginLeft: -SHADE / 2, marginTop: -SHADE / 2 };
 
   return (
-    <View ref={rootRef} style={[styles.root, { backgroundColor: t.bg }]} onLayout={measureOrigin}>
-      <ScrollView contentContainerStyle={[styles.body, { paddingTop: insets.top + 18 }]}>
-        <Eyebrow color={t.text3}>Your plan</Eyebrow>
-        <View style={{ gap: 6 }}>
-          <Text style={[type.title, { color: t.text }]} accessibilityRole="header">
-            {ready ? `Your plan is ready${name ? `, ${name}` : ''}!` : 'Your answers are saved.'}
-          </Text>
-          {!ready && plan?.message ? <Text style={[type.bodySmall, { color: t.text2 }]}>{plan.message}</Text> : null}
-        </View>
+    <View ref={rootRef} style={[styles.root, { backgroundColor: t.surface }]}>
+      {/* The board: white washed with pale green, two soft mint clouds, and orchids falling from a branch. */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.primarySoft, opacity: 0.55 }]} />
+      <Cloud color={t.mint} style={{ top: -260, right: -280 }} />
+      <Cloud color={t.mint} style={{ bottom: -300, left: -300 }} />
+      <OrchidBranch />
+      <FallingOrchids still={reduce} />
 
-        {ready && (
-          <Card style={{ gap: 14 }}>
-            <Eyebrow color={t.primaryText}>Normal workout</Eyebrow>
-            {days || minutes ? (
-              <View style={styles.stats}>
-                {days ? <Stat value={String(days)} unit="days a week" /> : null}
-                {days && minutes ? <View style={[styles.divider, { backgroundColor: t.line }]} /> : null}
-                {minutes ? <Stat value={String(minutes)} unit="minutes each" /> : null}
-              </View>
-            ) : null}
-            <View style={[styles.levelNote, { backgroundColor: t.primarySoft }]}>
-              <Text style={[type.bodySmall, { color: t.text }]}>
-                <Text style={{ fontWeight: '700' }}>Starts at {level}.</Text> It grows a step when your weekly reviews say it's going well.
-              </Text>
-            </View>
-          </Card>
-        )}
-
-        <View style={{ gap: 4, marginTop: 4 }}>
-          <Text style={[type.subheading, { color: t.text }]}>Pick a streak goal</Text>
-          <Text style={[type.note, { color: t.text3 }]}>Weeks in a row of finishing your planned sessions.</Text>
-        </View>
-        <View style={styles.goals} accessibilityRole="radiogroup">
-          {GOALS.map((g) => (
-            <GoalOption key={g.weeks} weeks={g.weeks} label={g.label} selected={goal === g.weeks}
-              disabled={committed} onPress={() => setGoal(g.weeks)} />
-          ))}
-        </View>
-      </ScrollView>
-
-      {/* The forest spreading out from Ayo while holding, then covering the screen. Behind the panel. */}
+      {/* A soft green spreading out from the coin while holding, then covering the screen. */}
       <Animated.View
         pointerEvents="none"
-        style={[
-          styles.shade,
-          shadeAt,
-          { backgroundColor: t.forest, opacity: covering ? coverOpacity : shadeOpacity, transform: [{ scale: covering ? coverScale : shadeScale }] },
-        ]}
+        style={[styles.shade, shadeAt, { backgroundColor: covering ? t.primarySoft : t.mint,
+          opacity: covering ? coverOpacity : shadeOpacity, transform: [{ scale: covering ? coverScale : shadeScale }] }]}
       />
 
-      <Adire style={[styles.panel, { paddingBottom: 20 + insets.bottom }]}>
-        <Animated.View style={[styles.panelInner, { opacity: panelOpacity }]}>
-          <Pressable
-            onPressIn={startHold}
-            onPressOut={stopHold}
-            disabled={committed}
-            accessibilityRole="button"
-            accessibilityLabel={`Press and hold Ayo to commit to your ${goal} week streak goal`}
-            accessibilityHint="Hold for about one second"
-            accessibilityState={{ disabled: committed }}
-            accessibilityActions={[{ name: 'activate', label: 'Commit' }]}
-            onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'activate') commit(); }}
-            style={Platform.OS === 'web' ? ({ userSelect: 'none', cursor: 'pointer' } as any) : undefined}>
-            <Animated.View
-              ref={ringRef}
-              onLayout={measureOrigin}
-              style={[styles.ring, { borderColor: t.mint, backgroundColor: t.forestGlass, transform: [{ scale: mascotPop }] }]}>
-              <Animated.View style={[styles.ringFill, { backgroundColor: t.mint, transform: [{ translateY: ringFillY }] }]} />
-              {/* Ayo's drawing leans right (the beak), so nudge it back to the middle of the circle. */}
-              <View style={{ transform: [{ translateX: -8 }] }}>
-                <Ayo mood={holding ? 'hop' : 'cheer'} size={112} />
+      <View style={styles.center} pointerEvents="box-none">
+        {phase === 'coin' && (
+          <Animated.View style={{ opacity: appear, transform: [{ scale: coinScale }] }}>
+            <View style={{ width: COIN, height: COIN }}>
+              {/* The faint glow: thin rings of mint, layered so it fades out smoothly, beating together. */}
+              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: glowOpacity, transform: [{ scale: glowScale }] }]}>
+                {GLOW.map((extra) => <View key={extra} style={[ring(extra), { backgroundColor: t.mint, opacity: 0.06 }]} />)}
+              </Animated.View>
+              {/* The hold area. It keeps the touch until the finger lifts, so nothing else can end the hold. */}
+              <View
+                ref={holdRef}
+                onStartShouldSetResponder={() => !doneRef.current}
+                onMoveShouldSetResponder={() => false}
+                onResponderGrant={startHold}
+                onResponderRelease={stopHold}
+                onResponderTerminationRequest={() => false}
+                onResponderTerminate={stopHold}
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel="Press and hold the coin to commit to your plan"
+                accessibilityHint="Hold for about one second"
+                accessibilityState={{ disabled: committed }}
+                accessibilityActions={[{ name: 'activate', label: 'Commit' }]}
+                onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'activate') commit(); }}>
+                <Animated.View style={{ transform: [{ scale: coinPop }] }}>
+                  <Coin size={COIN} fill={fill} holding={holding} />
+                </Animated.View>
               </View>
-            </Animated.View>
-          </Pressable>
-          <Text style={[type.subheading, { color: t.onForest, textAlign: 'center' }]} accessibilityLiveRegion="polite">
-            {holdText}
-          </Text>
-          <Text style={[type.note, { color: t.onForestMuted, textAlign: 'center' }]}>
-            Rest days and sick days never break a streak.
-          </Text>
+            </View>
+          </Animated.View>
+        )}
+      </View>
+
+      {/* The note near the bottom: "Hold to commit", then "Keep holding". */}
+      <Animated.View pointerEvents="none" style={[styles.tagRow, { bottom: insets.bottom + 56, opacity: committed ? 0 : tagOpacity }]}>
+        <View style={[styles.tag, { backgroundColor: t.surface, borderColor: t.primarySoft }]}>
+          <Text selectable={false} accessibilityLiveRegion="polite" style={[type.subheading, styles.tagText, { color: t.primaryText }]}>{tagText}</Text>
+        </View>
+      </Animated.View>
+
+      {/* The top note: "Your plan has been created" (fades away), or why the plan is on hold (stays). */}
+      <View pointerEvents="none" style={[styles.noteRow, { top: insets.top + 24 }]}>
+        <Animated.View
+          accessibilityLiveRegion="polite"
+          style={[styles.note, { backgroundColor: t.surface, borderColor: t.line, shadowColor: t.forest,
+            opacity: note, transform: [{ translateY: noteY }] }]}>
+          {ready ? (
+            <View style={[styles.check, { backgroundColor: t.primarySoft }]}>
+              <View style={[styles.checkMark, { borderColor: t.primary }]} />
+            </View>
+          ) : null}
+          <View style={{ flexShrink: 1, gap: 2 }}>
+            <Text selectable={false} style={[type.body, { color: t.text, fontWeight: '600' }]}>
+              {ready ? 'Your plan has been created' : 'Your answers are saved.'}
+            </Text>
+            {!ready && plan?.message ? <Text selectable={false} style={[type.bodySmall, { color: t.text2 }]}>{plan.message}</Text> : null}
+          </View>
         </Animated.View>
-      </Adire>
+      </View>
 
       {committed && (
         <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]} pointerEvents="none">
-          <Animated.View style={{ alignItems: 'center', transform: [{ scale: mascotPop }, { rotate: spin }] }}>
-            <Ayo mood="cheer" size={132} />
+          <Animated.View style={{ transform: [{ perspective: 800 }, { rotateY: flipY }, { scale: coinPop }] }}>
+            <Coin size={150} />
           </Animated.View>
-          <Text style={[type.title, { color: t.onForest, textAlign: 'center', marginTop: 12 }]}>Committed!</Text>
-          <Text style={[type.body, { color: t.onForest, textAlign: 'center' }]}>
-            {goal} weeks. I'll be cheering for you!
-          </Text>
-          <Text style={[type.note, { color: t.onForestMuted, textAlign: 'center', marginTop: 8 }]}>Taking you home...</Text>
+          <Text selectable={false} style={[type.title, { color: t.text, textAlign: 'center', marginTop: 16 }]}>Committed!</Text>
+          <Text selectable={false} style={[type.body, { color: t.text2, textAlign: 'center' }]}>I'll be cheering for you!</Text>
+          <Text selectable={false} style={[type.note, { color: t.text3, textAlign: 'center', marginTop: 8 }]}>Taking you home...</Text>
         </Animated.View>
       )}
     </View>
   );
 }
 
-function Stat({ value, unit }: { value: string; unit: string }) {
-  const t = useTokens();
+// The coin: a raised rim, a beaded edge, a soft sheen, and Ayo engraved in light green. `fill` (when held)
+// rises inside the face in faint mint.
+function Coin({ size, fill, holding }: { size: number; fill?: Animated.Value; holding?: boolean }) {
+  const face = size - 18;
+  const beadR = face / 2 - 8;
+  const beads = useMemo(() => Array.from({ length: 56 }, (_, i) => {
+    const a = (i / 56) * Math.PI * 2;
+    return { key: i, left: face / 2 + Math.sin(a) * beadR - 1.5, top: face / 2 - Math.cos(a) * beadR - 1.5 };
+  }), [face, beadR]);
+  const fillY = fill ? fill.interpolate({ inputRange: [0, 1], outputRange: [face, 0] }) : null;
   return (
-    <View style={styles.stat}>
-      <Text style={[type.display, { color: t.text }]}>{value}</Text>
-      <Text style={[type.note, { color: t.text2 }]}>{unit}</Text>
+    <View style={[styles.coin, { width: size, height: size, borderRadius: size / 2, backgroundColor: COIN_RIM }]}>
+      <View pointerEvents="none" style={[styles.coinEdge, { borderRadius: size / 2, borderColor: ENGRAVE.line }]} />
+      <View style={{ width: face, height: face, borderRadius: face / 2, backgroundColor: COIN_FACE, overflow: 'hidden',
+        alignItems: 'center', justifyContent: 'center' }}>
+        {/* the sheen: light from the top left, a touch of shade to the bottom right */}
+        <View pointerEvents="none" style={{ position: 'absolute', left: -face * 0.25, top: -face * 0.35, width: face, height: face,
+          borderRadius: face / 2, backgroundColor: '#FFFFFF', opacity: 0.7 }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: face * 0.3, top: face * 0.35, width: face, height: face,
+          borderRadius: face / 2, backgroundColor: ENGRAVE.line, opacity: 0.04 }} />
+        {fillY ? (
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: face,
+            backgroundColor: '#6FD3A0', opacity: 0.22, transform: [{ translateY: fillY }] }} />
+        ) : null}
+        {beads.map((b) => (
+          <View key={b.key} pointerEvents="none" style={{ position: 'absolute', left: b.left, top: b.top, width: 3, height: 3,
+            borderRadius: 1.5, backgroundColor: ENGRAVE.line, opacity: 0.35 }} />
+        ))}
+        <View pointerEvents="none" style={{ position: 'absolute', top: 16, left: 16, right: 16, bottom: 16, borderRadius: (face - 32) / 2,
+          borderWidth: 1, borderColor: ENGRAVE.line, opacity: 0.3 }} />
+        {/* Ayo's drawing leans right (the beak), so nudge it back to the middle. */}
+        <View pointerEvents="none" style={{ transform: [{ translateX: -size * 0.04 }] }}>
+          <Ayo mood={holding ? 'hop' : 'idle'} size={size * 0.58} engrave={ENGRAVE} />
+        </View>
+      </View>
     </View>
   );
 }
 
-function GoalOption({ weeks, label, selected, disabled, onPress }: {
-  weeks: number; label: string; selected: boolean; disabled?: boolean; onPress: () => void;
-}) {
-  const t = useTokens();
+// A soft cloud of colour: circles inside circles, each faint, so the edge fades instead of ending in a line.
+function Cloud({ color, style }: { color: string; style: object }) {
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="radio"
-      accessibilityLabel={`${weeks} weeks, ${label}`}
-      accessibilityState={{ checked: selected, disabled: !!disabled }}
-      style={({ pressed }) => [
-        styles.goal,
-        { backgroundColor: selected ? t.primarySoft : t.surface, borderColor: selected ? t.primary : pressed ? t.lineStrong : t.line },
-      ]}>
-      <View style={{ opacity: selected ? 1 : 0.3 }}><Flame size={18} /></View>
-      <Text style={[type.heading, { color: t.text }]}>{weeks} weeks</Text>
-      <Text style={[type.note, { color: selected ? t.primaryText : t.text3, textAlign: 'center', fontWeight: selected ? '600' : '400' }]}>
-        {label}
-      </Text>
-    </Pressable>
+    <View pointerEvents="none" style={[styles.cloud, style]}>
+      {[600, 500, 400, 300, 200].map((d) => (
+        <View key={d} style={{ position: 'absolute', left: (600 - d) / 2, top: (600 - d) / 2, width: d, height: d, borderRadius: d / 2,
+          backgroundColor: color, opacity: 0.035 }} />
+      ))}
+    </View>
   );
 }
 
+// One orchid blossom, `s` px across: an upper sepal, two lower sepals, two broad petals and a small lip.
+function Orchid({ s }: { s: number }) {
+  const part = (angle: number, r: number, w: number, h: number, color: string, edge: boolean) => {
+    const a = (angle * Math.PI) / 180;
+    return (
+      <View key={`${angle}-${w}`} style={{ position: 'absolute', left: s / 2 + Math.sin(a) * r * s - (w * s) / 2,
+        top: s / 2 - Math.cos(a) * r * s - (h * s) / 2, width: w * s, height: h * s, borderRadius: (w * s) / 2,
+        backgroundColor: color, borderWidth: edge ? 1 : 0, borderColor: PETAL_EDGE, transform: [{ rotate: `${angle}deg` }] }} />
+    );
+  };
+  return (
+    <View style={{ width: s, height: s }}>
+      {part(125, 0.24, 0.22, 0.42, PETAL, true)}
+      {part(235, 0.24, 0.22, 0.42, PETAL, true)}
+      {part(0, 0.25, 0.24, 0.44, PETAL, true)}
+      {part(68, 0.2, 0.34, 0.4, PETAL, true)}
+      {part(292, 0.2, 0.34, 0.4, PETAL, true)}
+      {part(180, 0.14, 0.24, 0.22, LIP, false)}
+      <View style={{ position: 'absolute', left: s * 0.46, top: s * 0.44, width: s * 0.08, height: s * 0.1, borderRadius: s * 0.04,
+        backgroundColor: PETAL_EDGE }} />
+    </View>
+  );
+}
+
+// A single loose petal, drifting on its own.
+function Petal({ s }: { s: number }) {
+  return <View style={{ width: s * 0.55, height: s, borderRadius: s * 0.3, backgroundColor: PETAL, borderWidth: 1, borderColor: PETAL_EDGE }} />;
+}
+
+// The branch the orchids fall from: a pale curved stem across the top right corner, with blossoms on it.
+const OrchidBranch = React.memo(function OrchidBranch() {
+  const { width } = useWindowDimensions();
+  const right = width;
+  const segs = [
+    { left: right - 150, top: 26, w: 170, turn: -14 },
+    { left: right - 250, top: 58, w: 112, turn: -28 },
+    { left: right - 312, top: 100, w: 74, turn: -48 },
+  ];
+  const blooms = [
+    { left: right - 120, top: 6, s: 40, turn: 10 },
+    { left: right - 196, top: 34, s: 36, turn: -16 },
+    { left: right - 268, top: 70, s: 32, turn: 22 },
+    { left: right - 60, top: 34, s: 30, turn: -8 },
+  ];
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {segs.map((g, i) => (
+        <View key={i} style={{ position: 'absolute', left: g.left, top: g.top, width: g.w, height: 4, borderRadius: 2,
+          backgroundColor: BRANCH, transform: [{ rotate: `${g.turn}deg` }] }} />
+      ))}
+      {blooms.map((b, i) => (
+        <View key={i} style={{ position: 'absolute', left: b.left, top: b.top, transform: [{ rotate: `${b.turn}deg` }] }}>
+          <Orchid s={b.s} />
+        </View>
+      ))}
+    </View>
+  );
+});
+
+// Orchids and loose petals drifting down the board, each at its own pace, swaying a little and turning.
+// A fixed set (no randomness), so the scene is the same each time. Still when reduce motion is on.
+const FALLERS = [
+  { x: 0.08, s: 34, ms: 16000, phase: 0.1, sway: 16, spin: 120, petal: false },
+  { x: 0.3, s: 26, ms: 19000, phase: 0.55, sway: 12, spin: -90, petal: false },
+  { x: 0.52, s: 38, ms: 17500, phase: 0.8, sway: 18, spin: 140, petal: false },
+  { x: 0.74, s: 30, ms: 15000, phase: 0.35, sway: 14, spin: -110, petal: false },
+  { x: 0.9, s: 24, ms: 20000, phase: 0.65, sway: 10, spin: 80, petal: false },
+  { x: 0.18, s: 18, ms: 13000, phase: 0.45, sway: 20, spin: 200, petal: true },
+  { x: 0.42, s: 16, ms: 14500, phase: 0.05, sway: 22, spin: -220, petal: true },
+  { x: 0.64, s: 20, ms: 12500, phase: 0.7, sway: 18, spin: 180, petal: true },
+  { x: 0.84, s: 16, ms: 13800, phase: 0.25, sway: 20, spin: -160, petal: true },
+  { x: 0.6, s: 22, ms: 18500, phase: 0.95, sway: 12, spin: 100, petal: false },
+];
+
+const FallingOrchids = React.memo(function FallingOrchids({ still }: { still: boolean }) {
+  const { width, height } = useWindowDimensions();
+  const values = useRef(FALLERS.map((f) => new Animated.Value(f.phase))).current;
+  useEffect(() => {
+    if (still) return;
+    let stopped = false;
+    const run = (v: Animated.Value, ms: number, from: number) => {
+      v.setValue(from);
+      Animated.timing(v, { toValue: 1, duration: ms * (1 - from), easing: Easing.linear, useNativeDriver: NATIVE }).start(({ finished }) => {
+        if (finished && !stopped) run(v, ms, 0);
+      });
+    };
+    values.forEach((v, i) => run(v, FALLERS[i].ms, FALLERS[i].phase));
+    return () => {
+      stopped = true;
+      values.forEach((v) => v.stopAnimation());
+    };
+  }, [still]);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {FALLERS.map((f, i) => {
+        const v = values[i];
+        const y = v.interpolate({ inputRange: [0, 1], outputRange: [-60, height + 60] });
+        const x = v.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, f.sway, 0, -f.sway, 0] });
+        const turn = v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${f.spin}deg`] });
+        return (
+          <Animated.View key={i} style={{ position: 'absolute', left: f.x * width, top: 0, opacity: 0.9,
+            transform: [{ translateY: y }, { translateX: x }, { rotate: turn }] }}>
+            {f.petal ? <Petal s={f.s} /> : <Orchid s={f.s} />}
+          </Animated.View>
+        );
+      })}
+    </View>
+  );
+});
+
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  body: { paddingHorizontal: 20, paddingBottom: 24, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  stats: { flexDirection: 'row', alignItems: 'stretch' },
-  stat: { flex: 1, gap: 2 },
-  divider: { width: 1, marginHorizontal: 16 },
-  levelNote: { borderRadius: radius.sm, paddingVertical: 10, paddingHorizontal: 12 },
-  goals: { flexDirection: 'row', gap: 10 },
-  goal: { flex: 1, alignItems: 'center', gap: 4, borderWidth: 2, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 6, minHeight: 56 },
+  cloud: { position: 'absolute', width: 600, height: 600 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  coin: { alignItems: 'center', justifyContent: 'center', shadowColor: '#0E3B2C', shadowOpacity: 0.12, shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  coinEdge: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 1, opacity: 0.25 },
+  tagRow: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
+  tag: { paddingVertical: 12, paddingHorizontal: 26, borderRadius: radius.pill, borderWidth: 1 },
+  tagText: { letterSpacing: 0.3 },
   shade: { position: 'absolute', width: SHADE, height: SHADE, borderRadius: SHADE / 2 },
-  panel: { width: '100%', maxWidth: 560, alignSelf: 'center', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: 22, paddingHorizontal: 20 },
-  panelInner: { alignItems: 'center', gap: 6 },
-  ring: { width: RING, height: RING, borderRadius: RING / 2, borderWidth: 3, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  ringFill: { position: 'absolute', left: 0, right: 0, bottom: 0, height: RING },
+  noteRow: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
+  note: { maxWidth: 360, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 18,
+    borderRadius: radius.lg, borderWidth: 1, shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  check: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  checkMark: { width: 7, height: 12, borderRightWidth: 2.5, borderBottomWidth: 2.5, transform: [{ rotate: '45deg' }], marginTop: -3 },
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', gap: 4, zIndex: 2, paddingHorizontal: 24 },
 });

@@ -73,6 +73,8 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 29 Nov 2026 | Use the draft health wording (warning-signs checklist, clearer condition question, fever and malaria in the daily check-in instead of "unwell today" at sign-up). | stated by user |
 | 29 Nov 2026 | Take "malaria" out of the check-in's rest answer, after the doctor's note that having malaria doesn't by itself mean rest. | stated by user |
 | 29 Nov 2026 | A fever or feeling ill today still means rest. Malaria treatment is not asked under the long-term condition question. Focus workouts ask about illness before they start. | stated by user |
+| 29 Nov 2026 | The commit page: a short "Your plan has been created" note that disappears, then Ayo with "Hold to commit" near the bottom; a light, exquisite look: pale green board with a flower design, a faint green glow on Ayo that beats like a heart, Ayo light like a logo and blending in; colours light, not bold. | stated by user |
+| 29 Nov 2026 | Then: think of Ayo as engraved on a coin with a faint glow, the engraving light green but dark enough to show clearly; the flowers like flowers falling off an orchid tree. | stated by user |
 | 29 Nov 2026 | A reviewer commented on the UI. Owner's words: "a reviewer said to make the ui general be more friendly that a little ki wuld i think it looks nice but reiviwer is another perspective". The owner likes the current look. | stated by user |
 
 ## Still to ask
