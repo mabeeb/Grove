@@ -13,11 +13,7 @@ function to(value: Animated.Value, toValue: number, duration: number) {
   return Animated.timing(value, { toValue, duration, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE });
 }
 
-// `engrave`: draw Ayo as a one-colour engraving (lines in `line`, shapes filled with the surface's own `face`
-// colour and `tint`), as on the commit screen's coin (owner's design, 29 Nov 2026). Without it, Ayo is in colour.
-export function Ayo({ mood = 'idle', size = 84, engrave }: {
-  mood?: Mood; size?: number; engrave?: { line: string; face: string; tint: string };
-}) {
+export function Ayo({ mood = 'idle', size = 84 }: { mood?: Mood; size?: number }) {
   const t = useTokens();
   const reduce = useReduceMotion();
   const bob = useRef(new Animated.Value(0)).current;
@@ -27,13 +23,6 @@ export function Ayo({ mood = 'idle', size = 84, engrave }: {
   const blink = useRef(new Animated.Value(1)).current;
   const wing = useRef(new Animated.Value(0)).current;
   const k = size / 100;
-  const c = engrave
-    ? { tail: engrave.face, feather: engrave.face, featherLight: engrave.tint, featherDark: engrave.tint, beak: engrave.line,
-        face: engrave.face, band: engrave.line, eye: engrave.face, pupil: engrave.line }
-    : { tail: t.tail, feather: t.feather, featherLight: t.featherLight, featherDark: t.featherDark,
-        beak: t.beak, face: t.face, band: t.primary, eye: t.eye, pupil: t.pupil };
-  // An engraving's outline, on the shapes that need one; nothing extra when Ayo is in colour.
-  const ln = engrave ? { borderWidth: Math.max(1, size / 70), borderColor: engrave.line } : {};
 
   // Always: a gentle bob and a blink every few seconds (not during a serious answer).
   useEffect(() => {
@@ -93,36 +82,36 @@ export function Ayo({ mood = 'idle', size = 84, engrave }: {
       <Animated.View style={{ width: size, height: size, transform: [{ translateY: Animated.add(bob, hop) }] }}>
         {/* tail */}
         <View style={{ position: 'absolute', left: u(22), top: u(78), width: u(14), height: u(26), borderRadius: u(6),
-          backgroundColor: c.tail, ...ln, transform: [{ rotate: '28deg' }] }} />
+          backgroundColor: t.tail, transform: [{ rotate: '28deg' }] }} />
         {/* body and belly */}
-        <View style={{ position: 'absolute', left: u(30), top: u(46), width: u(50), height: u(54), borderRadius: u(26), backgroundColor: c.feather, ...ln }} />
-        <View style={{ position: 'absolute', left: u(43), top: u(60), width: u(30), height: u(36), borderRadius: u(15), backgroundColor: c.featherLight, ...ln }} />
+        <View style={{ position: 'absolute', left: u(30), top: u(46), width: u(50), height: u(54), borderRadius: u(26), backgroundColor: t.feather }} />
+        <View style={{ position: 'absolute', left: u(43), top: u(60), width: u(30), height: u(36), borderRadius: u(15), backgroundColor: t.featherLight }} />
         {/* wing */}
         <Animated.View style={{ position: 'absolute', left: u(26), top: u(54), width: u(22), height: u(38), borderRadius: u(12),
-          backgroundColor: c.featherDark, ...ln, transform: [{ rotate: rot(wing, [0, 1], ['12deg', '-55deg']) }] }} />
+          backgroundColor: t.featherDark, transform: [{ rotate: rot(wing, [0, 1], ['12deg', '-55deg']) }] }} />
         {/* feet */}
-        <View style={{ position: 'absolute', left: u(46), top: u(97), width: u(3), height: u(6), borderRadius: u(2), backgroundColor: c.beak }} />
-        <View style={{ position: 'absolute', left: u(60), top: u(97), width: u(3), height: u(6), borderRadius: u(2), backgroundColor: c.beak }} />
+        <View style={{ position: 'absolute', left: u(46), top: u(97), width: u(3), height: u(6), borderRadius: u(2), backgroundColor: t.beak }} />
+        <View style={{ position: 'absolute', left: u(60), top: u(97), width: u(3), height: u(6), borderRadius: u(2), backgroundColor: t.beak }} />
         {/* head */}
         <Animated.View style={{ position: 'absolute', left: u(38), top: u(4), width: u(58), height: u(48),
           transform: [{ rotate: rot(head, [-30, 30], ['-30deg', '30deg']) }] }}>
           <View style={{ position: 'absolute', left: 0, top: 0, width: u(46), height: u(46), borderRadius: u(23),
-            backgroundColor: c.feather, ...ln, overflow: 'hidden' }}>
-            <View style={{ position: 'absolute', left: u(20), top: u(10), width: u(24), height: u(30), borderRadius: u(12), backgroundColor: c.face, ...ln }} />
-            <View style={{ position: 'absolute', left: u(-4), top: u(5), width: u(54), height: u(7), backgroundColor: c.band,
+            backgroundColor: t.feather, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', left: u(20), top: u(10), width: u(24), height: u(30), borderRadius: u(12), backgroundColor: t.face }} />
+            <View style={{ position: 'absolute', left: u(-4), top: u(5), width: u(54), height: u(7), backgroundColor: t.primary,
               transform: [{ rotate: '-8deg' }] }} />
           </View>
           <View style={{ position: 'absolute', left: u(25), top: u(12), width: u(13), height: u(3), borderRadius: u(2),
-            backgroundColor: c.beak, opacity: showBrow ? 1 : 0, transform: [{ rotate: mood === 'serious' ? '0deg' : '-12deg' }] }} />
+            backgroundColor: t.beak, opacity: showBrow ? 1 : 0, transform: [{ rotate: mood === 'serious' ? '0deg' : '-12deg' }] }} />
           <Animated.View style={{ position: 'absolute', left: u(26), top: u(16), width: u(11), height: u(11), borderRadius: u(6),
-            backgroundColor: c.eye, ...ln, transform: [{ scaleY: blink }] }}>
+            backgroundColor: t.eye, transform: [{ scaleY: blink }] }}>
             <View style={{ position: 'absolute', left: u(mood === 'think' ? 5 : 4.5), top: u(mood === 'think' ? 1.5 : 3),
-              width: u(5), height: u(5), borderRadius: u(3), backgroundColor: c.pupil }} />
+              width: u(5), height: u(5), borderRadius: u(3), backgroundColor: t.pupil }} />
           </Animated.View>
-          <View style={{ position: 'absolute', left: u(41), top: u(19), width: u(15), height: u(12), backgroundColor: c.beak,
+          <View style={{ position: 'absolute', left: u(41), top: u(19), width: u(15), height: u(12), backgroundColor: t.beak,
             borderTopRightRadius: u(12), borderBottomRightRadius: u(10), borderTopLeftRadius: u(2), borderBottomLeftRadius: u(6) }} />
           <Animated.View style={{ position: 'absolute', left: u(41), top: u(28), width: u(9), height: u(6), borderRadius: u(3),
-            backgroundColor: c.beak, transform: [{ rotate: rot(jaw, [0, 1], ['0deg', '20deg']) }] }} />
+            backgroundColor: t.beak, transform: [{ rotate: rot(jaw, [0, 1], ['0deg', '20deg']) }] }} />
         </Animated.View>
       </Animated.View>
     </View>

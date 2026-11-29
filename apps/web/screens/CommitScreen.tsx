@@ -6,12 +6,11 @@
 // pops, a soft green spreads out and covers the screen while the coin spins, then Home. The streak goal is the
 // default 4 weeks; people change it on the Progress tab. If the plan is on hold (for example "see a doctor
 // first"), the top note says so and stays.
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '../utils/UserContext';
 import { setStreakGoal, startTracking } from '../utils/streaks';
-import { Ayo } from '../components/Guide';
 import { OrchidBoard } from '../components/OrchidBoard';
 import { radius, type, useReduceMotion, useTokens } from '../theme';
 
@@ -27,14 +26,10 @@ const COVER_MS = 900;
 const SPIN_MS = 1400;
 const AFTER_MS = 1000; // time to read "Committed!" before Home
 const FADE_MS = 1100; // the held coin fading away after the commit (owner's request, 29 Nov 2026)
-const COIN = 196;
+const COIN = 248;
 const SHADE = 900;
 const GLOW = [120, 92, 66, 42, 20]; // faint rings, each a little wider than the coin
 
-// The coin's own light greens (owner's design: "engraved in light green, dark enough to show on the coin").
-const COIN_RIM = '#DCEBE2';
-const COIN_FACE = '#F6FAF7';
-const ENGRAVE = { line: '#5B9C7B', face: COIN_FACE, tint: '#E5F0E9' };
 
 // A ring `extra` wider than the coin, centred on it.
 const ring = (extra: number) => ({
@@ -65,6 +60,7 @@ export default function CommitScreen({ navigation }: any) {
   const flip = useRef(new Animated.Value(0)).current;
   const coinPop = useRef(new Animated.Value(1)).current;
   const coinFade = useRef(new Animated.Value(1)).current;
+  const press = useRef(new Animated.Value(1)).current; // the coin pressing in a little while held
 
   const goHome = () => navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
 
@@ -159,6 +155,7 @@ export default function CommitScreen({ navigation }: any) {
     measureOrigin();
     setTooShort(false);
     setHolding(true);
+    Animated.spring(press, { toValue: 0.97, friction: 7, tension: 120, useNativeDriver: NATIVE }).start();
     fill.stopAnimation((now) => {
       Animated.timing(fill, { toValue: 1, duration: Math.max(1, FILL_MS * (1 - now)), easing: Easing.linear, useNativeDriver: NATIVE })
         .start(({ finished }) => { if (finished) commit(); });
@@ -168,6 +165,7 @@ export default function CommitScreen({ navigation }: any) {
   const stopHold = () => {
     if (doneRef.current) return;
     setHolding(false);
+    Animated.spring(press, { toValue: 1, friction: 6, tension: 120, useNativeDriver: NATIVE }).start();
     fill.stopAnimation((now) => {
       if (doneRef.current || now >= 1) return;
       setTooShort(true);
@@ -269,8 +267,8 @@ export default function CommitScreen({ navigation }: any) {
                 accessibilityState={{ disabled: committed }}
                 accessibilityActions={[{ name: 'activate', label: 'Commit' }]}
                 onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'activate') commit(); }}>
-                <Animated.View style={{ transform: [{ scale: coinPop }] }}>
-                  <Coin size={COIN} fill={fill} holding={holding} />
+                <Animated.View style={{ transform: [{ scale: Animated.multiply(coinPop, press) }] }}>
+                  <Coin size={COIN} fill={fill} />
                 </Animated.View>
               </View>
             </View>
@@ -308,7 +306,7 @@ export default function CommitScreen({ navigation }: any) {
       {committed && (
         <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]} pointerEvents="none">
           <Animated.View style={{ transform: [{ perspective: 800 }, { rotateY: flipY }, { scale: coinPop }] }}>
-            <Coin size={150} />
+            <Coin size={170} />
           </Animated.View>
           <Text selectable={false} style={[type.title, { color: t.text, textAlign: 'center', marginTop: 16 }]}>Committed!</Text>
           <Text selectable={false} style={[type.body, { color: t.text2, textAlign: 'center' }]}>I'll be cheering for you!</Text>
@@ -319,41 +317,23 @@ export default function CommitScreen({ navigation }: any) {
   );
 }
 
-// The coin: a raised rim, a beaded edge, a soft sheen, and Ayo engraved in light green. `fill` (when held)
-// rises inside the face in faint mint.
-function Coin({ size, fill, holding }: { size: number; fill?: Animated.Value; holding?: boolean }) {
-  const face = size - 18;
-  const beadR = face / 2 - 8;
-  const beads = useMemo(() => Array.from({ length: 56 }, (_, i) => {
-    const a = (i / 56) * Math.PI * 2;
-    return { key: i, left: face / 2 + Math.sin(a) * beadR - 1.5, top: face / 2 - Math.cos(a) * beadR - 1.5 };
-  }), [face, beadR]);
+// The coin: Ayo engraved on a milled coin, drawn by `Design source/tools/ayo_coin.py` (the same art as the app
+// icon). While held, faint mint rises inside the coin's face.
+const COIN_ART = require('../assets/ayo-coin.png');
+const FACE_SHARE = 880 / 1024; // the coin's face (inside the beads and lip), as a share of the picture
+
+function Coin({ size, fill }: { size: number; fill?: Animated.Value }) {
+  const face = size * FACE_SHARE;
   const fillY = fill ? fill.interpolate({ inputRange: [0, 1], outputRange: [face, 0] }) : null;
   return (
-    <View style={[styles.coin, { width: size, height: size, borderRadius: size / 2, backgroundColor: COIN_RIM }]}>
-      <View pointerEvents="none" style={[styles.coinEdge, { borderRadius: size / 2, borderColor: ENGRAVE.line }]} />
-      <View style={{ width: face, height: face, borderRadius: face / 2, backgroundColor: COIN_FACE, overflow: 'hidden',
-        alignItems: 'center', justifyContent: 'center' }}>
-        {/* the sheen: light from the top left, a touch of shade to the bottom right */}
-        <View pointerEvents="none" style={{ position: 'absolute', left: -face * 0.25, top: -face * 0.35, width: face, height: face,
-          borderRadius: face / 2, backgroundColor: '#FFFFFF', opacity: 0.7 }} />
-        <View pointerEvents="none" style={{ position: 'absolute', left: face * 0.3, top: face * 0.35, width: face, height: face,
-          borderRadius: face / 2, backgroundColor: ENGRAVE.line, opacity: 0.04 }} />
-        {fillY ? (
-          <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: face,
-            backgroundColor: '#6FD3A0', opacity: 0.22, transform: [{ translateY: fillY }] }} />
-        ) : null}
-        {beads.map((b) => (
-          <View key={b.key} pointerEvents="none" style={{ position: 'absolute', left: b.left, top: b.top, width: 3, height: 3,
-            borderRadius: 1.5, backgroundColor: ENGRAVE.line, opacity: 0.35 }} />
-        ))}
-        <View pointerEvents="none" style={{ position: 'absolute', top: 16, left: 16, right: 16, bottom: 16, borderRadius: (face - 32) / 2,
-          borderWidth: 1, borderColor: ENGRAVE.line, opacity: 0.3 }} />
-        {/* Ayo's drawing leans right (the beak), so nudge it back to the middle. */}
-        <View pointerEvents="none" style={{ transform: [{ translateX: -size * 0.04 }] }}>
-          <Ayo mood={holding ? 'hop' : 'idle'} size={size * 0.58} engrave={ENGRAVE} />
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Image source={COIN_ART} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />
+      {fillY ? (
+        <View pointerEvents="none" style={{ position: 'absolute', width: face, height: face, borderRadius: face / 2, overflow: 'hidden' }}>
+          <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: face, backgroundColor: '#6FD3A0',
+            opacity: 0.25, transform: [{ translateY: fillY }] }} />
         </View>
-      </View>
+      ) : null}
     </View>
   );
 }

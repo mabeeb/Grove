@@ -76,6 +76,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 29 Nov 2026 | The commit page: a short "Your plan has been created" note that disappears, then Ayo with "Hold to commit" near the bottom; a light, exquisite look: pale green board with a flower design, a faint green glow on Ayo that beats like a heart, Ayo light like a logo and blending in; colours light, not bold. | stated by user |
 | 29 Nov 2026 | Then: think of Ayo as engraved on a coin with a faint glow, the engraving light green but dark enough to show clearly; the flowers like flowers falling off an orchid tree. | stated by user |
 | 29 Nov 2026 | After the commit, the held coin fades away slowly. Every page with a light background gets the commit page's background design. The app is no longer a scaffold. | stated by user |
+| 29 Nov 2026 | Keep the coin as the app icon. Make the coin better, with Ayo designed to be very good, almost surreal. | stated by user |
 | 29 Nov 2026 | A reviewer commented on the UI. Owner's words: "a reviewer said to make the ui general be more friendly that a little ki wuld i think it looks nice but reiviwer is another perspective". The owner likes the current look. | stated by user |
 
 ## Still to ask
