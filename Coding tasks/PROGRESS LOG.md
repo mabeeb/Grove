@@ -6,7 +6,7 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Current task and step
 
-**All work up to 29 Nov 2026 is committed on `dev`; the last commits of 29 Nov aren't pushed yet. Nothing is owner-tested on the iPhone yet.** Next: Batch A of `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md` (Library), then the owner's tap-through and their choice between the accounts task (laptop-only email accounts first) and the calmer UI direction. Status and the next 3 actions: `docs/BUILD_STATE.md`.
+**All work up to 29 Nov 2026 is committed on `dev` and pushed to GitHub. Nothing is owner-tested on the iPhone yet.** Next: Batch A of `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md` (Library), then the owner's tap-through and their choice between the accounts task (laptop-only email accounts first) and the calmer UI direction. Status and the next 3 actions: `docs/BUILD_STATE.md`.
 
 ## Done
 
