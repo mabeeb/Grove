@@ -7,11 +7,12 @@
 // default 4 weeks; people change it on the Progress tab. If the plan is on hold (for example "see a doctor
 // first"), the top note says so and stays.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '../utils/UserContext';
 import { setStreakGoal, startTracking } from '../utils/streaks';
 import { Ayo } from '../components/Guide';
+import { OrchidBoard } from '../components/OrchidBoard';
 import { radius, type, useReduceMotion, useTokens } from '../theme';
 
 const NATIVE = Platform.OS !== 'web';
@@ -25,6 +26,7 @@ const POP_MS = 120;
 const COVER_MS = 900;
 const SPIN_MS = 1400;
 const AFTER_MS = 1000; // time to read "Committed!" before Home
+const FADE_MS = 1100; // the held coin fading away after the commit (owner's request, 29 Nov 2026)
 const COIN = 196;
 const SHADE = 900;
 const GLOW = [120, 92, 66, 42, 20]; // faint rings, each a little wider than the coin
@@ -33,11 +35,6 @@ const GLOW = [120, 92, 66, 42, 20]; // faint rings, each a little wider than the
 const COIN_RIM = '#DCEBE2';
 const COIN_FACE = '#F6FAF7';
 const ENGRAVE = { line: '#5B9C7B', face: COIN_FACE, tint: '#E5F0E9' };
-// The orchids: white petals with a fine green edge and a pale green lip.
-const PETAL = '#FFFFFF';
-const PETAL_EDGE = 'rgba(91, 156, 123, 0.35)';
-const LIP = 'rgba(91, 156, 123, 0.22)';
-const BRANCH = '#CFE1D6';
 
 // A ring `extra` wider than the coin, centred on it.
 const ring = (extra: number) => ({
@@ -67,6 +64,7 @@ export default function CommitScreen({ navigation }: any) {
   const cover = useRef(new Animated.Value(0)).current;
   const flip = useRef(new Animated.Value(0)).current;
   const coinPop = useRef(new Animated.Value(1)).current;
+  const coinFade = useRef(new Animated.Value(1)).current;
 
   const goHome = () => navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
 
@@ -132,6 +130,8 @@ export default function CommitScreen({ navigation }: any) {
     await setStreakGoal(DEFAULT_GOAL_WEEKS).catch(() => {});
     setCovering(true);
     if (!reduce) startFlip();
+    // The held coin fades away slowly while the spinning coin and "Committed!" take its place.
+    Animated.timing(coinFade, { toValue: 0, duration: reduce ? 1 : FADE_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start();
     Animated.timing(cover, { toValue: 1, duration: reduce ? 1 : COVER_MS, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE })
       .start(() => { setTimeout(goHome, AFTER_MS); });
   };
@@ -236,12 +236,7 @@ export default function CommitScreen({ navigation }: any) {
 
   return (
     <View ref={rootRef} style={[styles.root, { backgroundColor: t.surface }]}>
-      {/* The board: white washed with pale green, two soft mint clouds, and orchids falling from a branch. */}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.primarySoft, opacity: 0.55 }]} />
-      <Cloud color={t.mint} style={{ top: -260, right: -280 }} />
-      <Cloud color={t.mint} style={{ bottom: -300, left: -300 }} />
-      <OrchidBranch />
-      <FallingOrchids still={reduce} />
+      <OrchidBoard />
 
       {/* A soft green spreading out from the coin while holding, then covering the screen. */}
       <Animated.View
@@ -252,7 +247,7 @@ export default function CommitScreen({ navigation }: any) {
 
       <View style={styles.center} pointerEvents="box-none">
         {phase === 'coin' && (
-          <Animated.View style={{ opacity: appear, transform: [{ scale: coinScale }] }}>
+          <Animated.View style={{ opacity: Animated.multiply(appear, coinFade), transform: [{ scale: coinScale }] }}>
             <View style={{ width: COIN, height: COIN }}>
               {/* The faint glow: thin rings of mint, layered so it fades out smoothly, beating together. */}
               <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: glowOpacity, transform: [{ scale: glowScale }] }]}>
@@ -363,131 +358,8 @@ function Coin({ size, fill, holding }: { size: number; fill?: Animated.Value; ho
   );
 }
 
-// A soft cloud of colour: circles inside circles, each faint, so the edge fades instead of ending in a line.
-function Cloud({ color, style }: { color: string; style: object }) {
-  return (
-    <View pointerEvents="none" style={[styles.cloud, style]}>
-      {[600, 500, 400, 300, 200].map((d) => (
-        <View key={d} style={{ position: 'absolute', left: (600 - d) / 2, top: (600 - d) / 2, width: d, height: d, borderRadius: d / 2,
-          backgroundColor: color, opacity: 0.035 }} />
-      ))}
-    </View>
-  );
-}
-
-// One orchid blossom, `s` px across: an upper sepal, two lower sepals, two broad petals and a small lip.
-function Orchid({ s }: { s: number }) {
-  const part = (angle: number, r: number, w: number, h: number, color: string, edge: boolean) => {
-    const a = (angle * Math.PI) / 180;
-    return (
-      <View key={`${angle}-${w}`} style={{ position: 'absolute', left: s / 2 + Math.sin(a) * r * s - (w * s) / 2,
-        top: s / 2 - Math.cos(a) * r * s - (h * s) / 2, width: w * s, height: h * s, borderRadius: (w * s) / 2,
-        backgroundColor: color, borderWidth: edge ? 1 : 0, borderColor: PETAL_EDGE, transform: [{ rotate: `${angle}deg` }] }} />
-    );
-  };
-  return (
-    <View style={{ width: s, height: s }}>
-      {part(125, 0.24, 0.22, 0.42, PETAL, true)}
-      {part(235, 0.24, 0.22, 0.42, PETAL, true)}
-      {part(0, 0.25, 0.24, 0.44, PETAL, true)}
-      {part(68, 0.2, 0.34, 0.4, PETAL, true)}
-      {part(292, 0.2, 0.34, 0.4, PETAL, true)}
-      {part(180, 0.14, 0.24, 0.22, LIP, false)}
-      <View style={{ position: 'absolute', left: s * 0.46, top: s * 0.44, width: s * 0.08, height: s * 0.1, borderRadius: s * 0.04,
-        backgroundColor: PETAL_EDGE }} />
-    </View>
-  );
-}
-
-// A single loose petal, drifting on its own.
-function Petal({ s }: { s: number }) {
-  return <View style={{ width: s * 0.55, height: s, borderRadius: s * 0.3, backgroundColor: PETAL, borderWidth: 1, borderColor: PETAL_EDGE }} />;
-}
-
-// The branch the orchids fall from: a pale curved stem across the top right corner, with blossoms on it.
-const OrchidBranch = React.memo(function OrchidBranch() {
-  const { width } = useWindowDimensions();
-  const right = width;
-  const segs = [
-    { left: right - 150, top: 26, w: 170, turn: -14 },
-    { left: right - 250, top: 58, w: 112, turn: -28 },
-    { left: right - 312, top: 100, w: 74, turn: -48 },
-  ];
-  const blooms = [
-    { left: right - 120, top: 6, s: 40, turn: 10 },
-    { left: right - 196, top: 34, s: 36, turn: -16 },
-    { left: right - 268, top: 70, s: 32, turn: 22 },
-    { left: right - 60, top: 34, s: 30, turn: -8 },
-  ];
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {segs.map((g, i) => (
-        <View key={i} style={{ position: 'absolute', left: g.left, top: g.top, width: g.w, height: 4, borderRadius: 2,
-          backgroundColor: BRANCH, transform: [{ rotate: `${g.turn}deg` }] }} />
-      ))}
-      {blooms.map((b, i) => (
-        <View key={i} style={{ position: 'absolute', left: b.left, top: b.top, transform: [{ rotate: `${b.turn}deg` }] }}>
-          <Orchid s={b.s} />
-        </View>
-      ))}
-    </View>
-  );
-});
-
-// Orchids and loose petals drifting down the board, each at its own pace, swaying a little and turning.
-// A fixed set (no randomness), so the scene is the same each time. Still when reduce motion is on.
-const FALLERS = [
-  { x: 0.08, s: 34, ms: 16000, phase: 0.1, sway: 16, spin: 120, petal: false },
-  { x: 0.3, s: 26, ms: 19000, phase: 0.55, sway: 12, spin: -90, petal: false },
-  { x: 0.52, s: 38, ms: 17500, phase: 0.8, sway: 18, spin: 140, petal: false },
-  { x: 0.74, s: 30, ms: 15000, phase: 0.35, sway: 14, spin: -110, petal: false },
-  { x: 0.9, s: 24, ms: 20000, phase: 0.65, sway: 10, spin: 80, petal: false },
-  { x: 0.18, s: 18, ms: 13000, phase: 0.45, sway: 20, spin: 200, petal: true },
-  { x: 0.42, s: 16, ms: 14500, phase: 0.05, sway: 22, spin: -220, petal: true },
-  { x: 0.64, s: 20, ms: 12500, phase: 0.7, sway: 18, spin: 180, petal: true },
-  { x: 0.84, s: 16, ms: 13800, phase: 0.25, sway: 20, spin: -160, petal: true },
-  { x: 0.6, s: 22, ms: 18500, phase: 0.95, sway: 12, spin: 100, petal: false },
-];
-
-const FallingOrchids = React.memo(function FallingOrchids({ still }: { still: boolean }) {
-  const { width, height } = useWindowDimensions();
-  const values = useRef(FALLERS.map((f) => new Animated.Value(f.phase))).current;
-  useEffect(() => {
-    if (still) return;
-    let stopped = false;
-    const run = (v: Animated.Value, ms: number, from: number) => {
-      v.setValue(from);
-      Animated.timing(v, { toValue: 1, duration: ms * (1 - from), easing: Easing.linear, useNativeDriver: NATIVE }).start(({ finished }) => {
-        if (finished && !stopped) run(v, ms, 0);
-      });
-    };
-    values.forEach((v, i) => run(v, FALLERS[i].ms, FALLERS[i].phase));
-    return () => {
-      stopped = true;
-      values.forEach((v) => v.stopAnimation());
-    };
-  }, [still]);
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {FALLERS.map((f, i) => {
-        const v = values[i];
-        const y = v.interpolate({ inputRange: [0, 1], outputRange: [-60, height + 60] });
-        const x = v.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, f.sway, 0, -f.sway, 0] });
-        const turn = v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${f.spin}deg`] });
-        return (
-          <Animated.View key={i} style={{ position: 'absolute', left: f.x * width, top: 0, opacity: 0.9,
-            transform: [{ translateY: y }, { translateX: x }, { rotate: turn }] }}>
-            {f.petal ? <Petal s={f.s} /> : <Orchid s={f.s} />}
-          </Animated.View>
-        );
-      })}
-    </View>
-  );
-});
-
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  cloud: { position: 'absolute', width: 600, height: 600 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   coin: { alignItems: 'center', justifyContent: 'center', shadowColor: '#0E3B2C', shadowOpacity: 0.12, shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 }, elevation: 4 },
