@@ -85,6 +85,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 29 Nov 2026 | Install the package for real phone notifications. Every function in the app should work live, in real time. | stated by user |
 | 29 Nov 2026 | Claude decides when the reminders opt-in is built. | stated by user |
 | 29 Nov 2026 | Update the docs so the re-planned UI is easy to follow. | stated by user |
+| 29 Nov 2026 | Remove whatever else isn't needed; no need to keep backup copies ("no need to save recovery"). | stated by user |
 
 ## Still to ask
 

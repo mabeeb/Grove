@@ -664,7 +664,7 @@ See section 1. **Done when:**
 
 ### Task 8. Me tab, full
 
-**Status: first version built; the rest re-planned on 29 Nov 2026** (`MeScreen`: avatar, nickname, Your plan, Change my avatar, Retake). Another AI's 7 new Me screens were removed at the owner's request on 29 Nov 2026 (kept in `git stash`).
+**Status: first version built; the rest re-planned on 29 Nov 2026** (`MeScreen`: avatar, nickname, Your plan, Change my avatar, Retake). Another AI's 7 new Me screens were removed at the owner's request on 29 Nov 2026 (no backup kept, owner's request).
 
 - **Plan** (owner, 29 Nov 2026: fit what's needed into the built screens; nothing that can't work live): `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`, section 5 and Batches B and C:
   - change days, time, equipment, space and quiet through the built `WhereAndWhenScreen` in an edit mode, from a row in Me;

@@ -80,7 +80,6 @@ export default function WorkoutScreen({ navigation }: any) {
 
   const [restDay, setRestDay] = useState(false);
   const [nextSession, setNextSession] = useState<any>(null);
-  const [mostlySitting, setMostlySitting] = useState(false);
 
   const [sessionTitle, setSessionTitle] = useState("Today's Session");
   const [sessionMinutes, setSessionMinutes] = useState<number>(20);
@@ -131,7 +130,6 @@ export default function WorkoutScreen({ navigation }: any) {
 
       if (!active) return;
       setAnswers(savedAnswers || null);
-      setMostlySitting(Boolean(savedAnswers?.mostly_sitting));
       setActiveOverride(override);
       if (cachedPlan?.level) setPlanLevel(cachedPlan.level as Level);
 
@@ -355,7 +353,6 @@ export default function WorkoutScreen({ navigation }: any) {
         </View>
         <Note tone="ok">
           A relaxed walk is fine if you feel like it.
-          {mostlySitting ? ' You sit most of the day, so short movement breaks still help today.' : ''}
         </Note>
         <Button label="Back to Today" onPress={navigateBackToToday} />
       </Page>

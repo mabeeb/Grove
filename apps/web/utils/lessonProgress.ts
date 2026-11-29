@@ -18,7 +18,6 @@ export interface PendingHarderRequest {
   week_key: string;
 }
 
-const EMPTY_PROGRESS: LessonProgress = { read: [], quiz_scores: {} };
 const GATE_LESSON_ID = /^l(01|03)[-_]/;
 
 export async function getLessonProgress(): Promise<LessonProgress> {
