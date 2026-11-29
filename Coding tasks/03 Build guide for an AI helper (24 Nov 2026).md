@@ -48,7 +48,7 @@ Don't write code in the first reply.
 
 **`docs/BUILD_STATE.md` says which task is current** ("Stopped at" and "Next 3 actions"). Section 10 has the whole list in order. If `BUILD_STATE.md`, the progress log and this guide disagree, show the owner the difference and ask.
 
-**Done since 24 Nov 2026** (VERIFIED from the commits on `dev`): Task 0 (`c7412c7`), Task 1, the four tabs (`c6b5b50`), Task 2, "Done for today" (`a450b9c`), the Progress screen from Task 7 (`6b83c50`, logged as "Task 3"), Task 3, "Make today work" (`147db3b`: all six options, D2 to D7), and Task 4, the guided workout player (`ff504aa`: E1 to E9, with ending early). The owner's browser test of them is NEEDS CONFIRMATION. **The next task is Task 5, the weekly loop:** no screen calls `/v1/progression/close-week` yet.
+**Done since 24 Nov 2026** (VERIFIED from the commits on `dev`): Task 0 (`c7412c7`), Task 1, the four tabs (`c6b5b50`), Task 2, "Done for today" (`a450b9c`), the Progress screen from Task 7 (`6b83c50`, logged as "Task 3"), Task 3, "Make today work" (`147db3b`: all six options, D2 to D7), and Task 4, the guided workout player (`ff504aa`: E1 to E9, with ending early). The owner's browser test of them is NEEDS CONFIRMATION. Task 5, Task 6, and the lesson/quiz part of Task 9 are built in code on 28–29 Nov 2026 and committed on 29 Nov, not yet owner-tested. 29 Nov also brought the shorter sign-up and the doctor-approved health wording (`Sign-up redesign (29 Nov 2026).md`). **The next step is the owner's tap-through on the iPhone, then a blocked/later task.**
 
 **Note on numbers:** the progress log numbered the Progress screen "Task 3", but in section 10 it's Task 7, and Task 3 is "Make today work". Use the numbers in section 10 unless the owner says otherwise.
 
@@ -151,7 +151,7 @@ for rel, old, new in EDITS:
 A step passes only when all of these are true:
 
 1. **Type check:** `npx tsc --noEmit -p .` from `apps/web` shows no errors (0 on 27 Nov 2026).
-2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (180 tests on 28 Nov 2026).
+2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (210 tests on 29 Nov 2026).
 3. **Python tests,** if you touched the engine or the API: section 6.2.
 4. **The screen works in the browser:** the owner starts the app (section 6.1), opens the screen at phone size, and does what you list:
    - the steps to tap;
@@ -228,7 +228,7 @@ Then stop. Record the answer in the progress log under "Decisions".
 
 If a task needs one of these, ask the owner:
 1. How an early finish counts for the streak.
-2. When the weekly review opens.
+2. When the weekly review opens. **28 Nov 2026, stated by user:** after the last planned session of the week is marked done, with the next app open after the week ended as the fallback.
 3. The point values for check-ins, reviews, lessons, quizzes and the daily sign-in. **28 Nov 2026, stated by user:** no fixed weekly cap, streaks add points, other tasks give fewer; the numbers were approved the same day and are in `Backend and database.md`, section 8.
 4. Password rules for email accounts.
 5. Teen weight-loss goals: hide, disallow or allow with limits?
@@ -367,14 +367,14 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 
 **A web build** (a folder of files, not needed for daily work): `npx expo export --platform web` from `apps/web` writes `apps/web/dist/` (ignored by Git). Builds for the app stores aren't set up: there's no `eas.json`, and `app.json` still has `"name": "web"` and `"slug": "web"`.
 
-### 6.2 Tests (results on 28 Nov 2026)
+### 6.2 Tests (results on 29 Nov 2026)
 
 | Command | Pass on 28 Nov 2026 (VERIFIED) |
 | --- | --- |
-| From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 167 tests ... OK` |
+| From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 171 tests ... OK` |
 | From `Decision Model`: the same command | `Ran 89 tests ... OK` |
-| From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin` | `Ran 6 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
-| From `apps/web`: `npx vitest run` | `Test Files 15 passed (15)`, `Tests 180 passed (180)` |
+| From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin apps.api.test_anon_store` | `Ran 12 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
+| From `apps/web`: `npx vitest run` | `Test Files 22 passed (22)`, `Tests 210 passed (210)` |
 | From `apps/web`: `npx tsc --noEmit -p .` | No output, 0 errors |
 
 The tests write nothing to the repository. **After changing `Decision Model/daily_adjustments.py` or `weekly_progression.py`,** run `.venv314/bin/python "Decision Model/make_parity_cases.py"`: it rewrites the shared cases in `Decision Model/parity/`, and `test_parity_cases.py` fails until you do. Then the app's `parity.test.ts` shows whether the phone's offline copy needs the same change.
@@ -442,11 +442,11 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 ### 7.1 Screens in the app (all in the UI 2.0 look)
 
 - **Sign-up** (`screens/`), one question at a time with Ayo:
-  - `OnboardingScreen`: welcome, nickname, avatar, date of birth, gender, under-13 stop;
-  - `HealthCheckScreen`: pain areas, red flags, conditions, unwell today, **pregnancy and after-birth questions with follow-ups**, doctor clearance;
-  - `StartingPointScreen`: activity, stairs, floor, balance, experience, quit reasons, how hard to start;
+  - `OnboardingScreen`: welcome, nickname, date of birth, gender, under-13 stop (no avatar step since 29 Nov 2026: everyone gets the default avatar and changes it in Me);
+  - `HealthCheckScreen`: pain areas, red flags (one checklist since 29 Nov 2026), conditions, **pregnancy and after-birth questions with follow-ups**, doctor clearance ("unwell today" moved to the daily check-in on 29 Nov 2026; the new health wording was approved by the doctor on 29 Nov 2026);
+  - `StartingPointScreen`: stairs, floor, balance, experience, quit reasons, how hard to start ("how active are you" removed 29 Nov 2026);
   - `YourGoalScreen`: up to 2 goals, workout style;
-  - `WhereAndWhenScreen`: space, equipment, quiet, days, minutes, preferred time;
+  - `WhereAndWhenScreen`: space, equipment, quiet, days, minutes ("preferred time" removed 29 Nov 2026);
   - `DailyHabitsScreen`;
   - `CommitScreen`: plan ready, streak goal, hold to commit;
   - `TeenConsentScreen`: wording waits for the legal review.
@@ -466,7 +466,8 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 - **Workout** (`WorkoutScreen`, with `utils/workoutPlayer.ts`): the guided player from prototype `E1` to `E9` (one move at a time, rest timer, "Something hurts" triage, rating each move), the rest-day page, and the "Workout complete" screen with the real streak (commit `ff504aa`, 25 Nov), plus the "Do an extra workout" option (27 Nov).
 - **Progress** (`ProgressScreen`, with `utils/progressHelpers.ts`): summary stats, and the Streak, Path, History and Points tabs (commit `6b83c50`, 25 Nov).
 - **Me** (`MeScreen`, `ChangeAvatarScreen`): avatar, nickname, "Your plan", "Change my avatar" and "Retake the questionnaire" (first version, 25 Nov).
-- **Library:** `LibraryScreen` (search, focus workouts), `ExerciseDetailScreen`, `FocusWorkoutScreen` (Core, Glutes, Legs, Arms, Upper body; 10, 20 or 30 minutes).
+- **Library:** `LibraryScreen` (search, focus workouts), `ExerciseDetailScreen`, `FocusWorkoutScreen` (Core, Glutes, Legs, Arms, Upper body; 10, 20 or 30 minutes; since 29 Nov it first asks "How are you feeling before your session?").
+- **Weekly loop and lessons (28–29 Nov):** `WeeklyReviewScreen`, `WelcomeBackScreen`, `LessonScreen`, `LessonQuizScreen`.
 
 ### 7.2 Shared pieces to reuse (don't redraw them)
 
@@ -485,7 +486,8 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 - `todaySession.ts` (`/v1/today`, `/v1/today/swap-options`), `workoutPlayer.ts` (the guided player, `/v1/progression/move-feedback`);
 - `offlineQueue.ts` (check-in and workout sync);
 - `focusWorkouts.ts`, `storage.ts`, `UserContext.tsx`, `fonts.ts`.
-- Tests: 15 files in `utils/__tests__/` (180 tests), including `parity.test.ts` (the offline copies against `Decision Model/parity/`) and `apiFirst.test.ts`.
+- `progressionSync.ts`, `weeklyReview.ts`, `returnAfterBreak.ts` (Tasks 5 and 6); `lessonProgress.ts` (Task 9); `illnessWording.ts` (the doctor-approved illness answer, shared by the check-in and the focus workouts); `retiredAnswers.ts` (drops an old saved `sick_today` when the app loads).
+- Tests: 22 files in `utils/__tests__/` (210 tests, 29 Nov 2026), including `parity.test.ts` (the offline copies against `Decision Model/parity/`) and `apiFirst.test.ts`.
 
 ### 7.4 The API (`apps/api/main.py`)
 
@@ -503,7 +505,7 @@ Every route in `main.py` on 27 Nov 2026 (VERIFIED), and whether the app calls it
 | `POST /v1/today` | Today's session changed for today only: `minutes`, `conditions`, `swaps`, `feeling_strong`, `split`, `moved_sessions`, `checkin` | Yes (`utils/todaySession.ts`) |
 | `POST /v1/today/swap-options` | Safe alternatives for one move | Yes (`utils/todaySession.ts`) |
 | `POST /v1/progression/move-feedback` | Rate one move | Yes (`utils/workoutPlayer.ts`) |
-| `POST /v1/progression/start`, `/close-week`, `/return` | Weekly review and coming back after a break | No (Tasks 5 and 6) |
+| `GET /v1/progression/state`, `POST /v1/progression/start`, `/close-week`, `/return` | Weekly review and coming back after a break, kept per anonymous `client_id` (sent as `X-Client-Id`, allowed by CORS since 29 Nov 2026) | Yes (`utils/progressionSync.ts`) |
 
 - **Before you use any endpoint,** ask the owner to paste the matching request model and function from `main.py`. Use those field names exactly.
 
@@ -639,15 +641,15 @@ See section 1. **Done when:**
 
 ### Task 5. The weekly loop
 
-**Status: not started** (VERIFIED 27 Nov 2026: no screen calls `/v1/progression/start` or `/close-week`). **This is the next task.**
+**Status: done in code, committed 29 Nov 2026, not owner-tested** (VERIFIED 28 Nov 2026: `screens/WeeklyReviewScreen.tsx` calls `/v1/progression/start` through `utils/progressionSync.ts` and `/close-week`; `App.tsx` opens the review from the completed week or week-ended fallback).
 
 - **Goal:** the weekly review, upper/lower/core ratings, "Your next week", level up and "What changed" (prototype `F1` to `F5`), using `POST /v1/progression/start` and `/close-week`. Plus "Make it harder" (`F6`) only if the lesson gate can be checked; otherwise ask.
-- **Ask first:** where the progression state is stored, and when the review opens (open question 2).
+- **Decided 28 Nov 2026:** progression state is stored both on the phone and on the server. The server side starts as a minimal anonymous store (no accounts) and moves to the database when the separate Database and accounts task is built. The review opens after the last planned session of the week is done, with the next app open after the week ended as fallback. "Make it harder" uses lessons 1 and 3 (`l01`, `l03`) as its gate, not the older L26/L28 note. See the progress log under "Decisions the owner made".
 - **Done when:** the review changes next week exactly as the engine returns it; easier weeks are explained; tests cover saving and loading the state.
 
 ### Task 6. Welcome back after a break
 
-**Status: not started** (no screen calls `/v1/progression/return`).
+**Status: done in code, committed 29 Nov 2026, not owner-tested** (VERIFIED 29 Nov 2026: `utils/returnAfterBreak.ts` works out 2, 4 and 8 weeks away from the activity log; `screens/WelcomeBackScreen.tsx` calls `/v1/progression/return` through `utils/progressionSync.ts`, saves the returned state and regenerates the plan; `App.tsx` opens it before the weekly review).
 
 - **Goal:** `D9`, using `POST /v1/progression/return`. The app works out the weeks away from the activity log, and never asks.
 - **Done when:** 2, 4 and 8 weeks away (set in a test) show the right change.
@@ -675,10 +677,10 @@ See section 1. **Done when:**
 
 ### Task 9. Library additions
 
-**Status: not started** (no lesson or quiz screens).
+**Status: partial, committed 29 Nov 2026, not owner-tested** (VERIFIED 28 Nov 2026: lesson list, reader, quiz and F6 gate are built from `Written content/lessons.json`; style previews and equipment pages are not built).
 
 - **Goal:** lessons list, beginner course, lesson reader, quiz and result, style previews, equipment pages, and "Make it harder" in the exercise detail (prototype `H1` to `H7`).
-- **Ask first:** where the lesson text and quizzes are (the `Written content/` folder) and which are approved. Never write lesson text yourself.
+- **Decided 28 Nov 2026:** the lesson text and quizzes come from `Written content/lessons.json` and are used unchanged. The file is still `draft_for_content_and_professional_review`, so approval before release is NEEDS CONFIRMATION. Never write lesson text yourself.
 
 ### Task 10. Sign-up additions
 
@@ -693,6 +695,7 @@ See section 1. **Done when:**
 
 ### Later tasks (blocked: don't start until the owner says)
 
+- **Database and accounts** (its own task, not part of Task 5): the owner decided on 28 Nov 2026 that it belongs in this task list. Task 5 starts with a minimal anonymous server store; move that state here when this task is built. `Backend and database.md` has the plan.
 - **Accounts** (prototype `B1` to `B7`): needs real sign-in on the server (Google and email), which isn't built. `Backend and database.md` has the plan.
 - **Injury recovery check** (`I1` to `I6`): waits for the legal review and a trainer-reviewer queue on the server.
 - **Leaderboard and community** (`G7` to `G10`, `J1` to `J8`): need accounts, a database and moderation.

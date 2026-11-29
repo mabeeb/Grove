@@ -6,10 +6,17 @@ The shared memory for every AI helper. Read it before every answer. After each s
 
 ## Current task and step
 
-**Task 4 is the last task built; next is Task 5, the weekly loop** (checked against the code on 28 Nov 2026; see `docs/BUILD_STATE.md`).
+**All work up to 29 Nov 2026 is committed on `dev` and pushed to GitHub; nothing is owner-tested on the iPhone yet.** Next: the owner's tap-through, then the owner's choice between the accounts task (laptop-only email accounts first) and the calmer UI direction. Status and the next 3 actions: `docs/BUILD_STATE.md`.
 
 ## Done
 
+- **29 Nov 2026 (committed):** the commit screen is press and hold on Ayo again with a new layout, keeping the owner's animations (`CommitScreen.tsx`).
+- **29 Nov 2026 (committed):** CORS fix: the API allows the `X-Client-Id` header, so browsers can reach `/v1/progression/*` (`apps/api/main.py`, `test_cors.py`).
+- **29 Nov 2026 (committed):** shorter sign-up, 29 → 21 questions for a typical adult: no avatar step, no "how active are you", no "mostly sitting", no "when do you prefer to train"; the four warning-sign questions are one checklist; a clearer long-term condition question; "unwell today" moved to the daily check-in. Health wording approved by the doctor (the owner filled in his review), with "malaria" taken out of the rest answer. Old saved `sick_today` answers are dropped on load. Draft and decisions: `Sign-up redesign (29 Nov 2026).md`.
+- **29 Nov 2026 (committed):** focus workouts ask "How are you feeling before your session?" first, in the check-in's approved words (`FocusWorkoutScreen.tsx`, `utils/illnessWording.ts`).
+- **29 Nov 2026 (committed 29 Nov):** owner's request: removed all "Skip for now" buttons (`OnboardingScreen.tsx` avatar step, `StartingPointScreen.tsx`, `HealthCheckScreen.tsx`) and both "Continue without a plan" buttons (the review screen of each flow), and removed "Maybe later" from `CommitScreen.tsx` so press-and-hold commit is the only way forward. Added a dev-only "Dev: open weekly review" link in `MeScreen.tsx` that opens `WeeklyReview` with this Monday's `weekKey` and `reason: 'week_ended'`, so the flow can be tapped through without waiting for the automatic trigger; completing it marks the current week reviewed. VERIFIED: grep finds no old labels, `npx tsc --noEmit -p .` 0 errors, `npx vitest run` 202/202 tests pass, `npx expo export --platform web` builds. Owner browser/phone tap-through: NEEDS CONFIRMATION.
+- **29 Nov 2026 (committed 29 Nov):** built Task 6 in code: the app works out 2, 4 and 8 weeks away from the activity log and never asks; the welcome-back screen opens on return before the weekly review, calls `/v1/progression/return`, saves the returned state locally and regenerates the plan. Added `utils/returnAfterBreak.ts`, `screens/WelcomeBackScreen.tsx`, `returnAfterBreak.test.ts`, 2 new `progressionSync` tests, and the `LAST_RETURN_HANDLED` storage key. VERIFIED: web 202 tests/20 files, `tsc` 0 errors. Owner browser/phone tap-through: NEEDS CONFIRMATION.
+- **28 Nov 2026 (committed 29 Nov):** built Task 5 in code: weekly review trigger after the last planned session or the next app open after the week ended, phone and anonymous-server progression state with `client_id`, `/v1/progression/start` and `/close-week`, next-week plan regeneration from the returned state, and F1–F5 review/result screens. Added the lesson list, reader, quiz and F6 gate in code using `Written content/lessons.json` unchanged (`l01` and `l03` gate, week 4+). Added `apps/api/anon_store.py`, 3 new web test files, and 5 API store tests. VERIFIED: web 198 tests/19 files, `tsc` 0 errors, web export succeeded, Python suites 167/89/11 OK. Owner browser/phone tap-through and lesson approval: NEEDS CONFIRMATION.
 - **28 Nov 2026 (from the owner's laptop commit `28e27b7`, 27 Nov):** "Feeling strong" in the Make today work sheet only shows after a real, good check-in and no longer sends a made-up check-in (`feelingStrongBlockedReason()` in `utils/todaySession.ts`, 6 tests; 180 app tests pass). The laptop's old react-native patch fix wasn't needed: the patch was already removed on `dev`.
 - **28 Nov 2026 (owner approved):** deleted `Start-WorkoutApp.ps1`, `Full chat - workout app.md`, the Gemini UI brief and its 17 paste files, and `Audit (7 Nov 2026).md`; removed the Windows launcher test (174 app tests) and the build guide's Windows section.
 - **28 Nov 2026 (owner request: "remove the old and work with the new"):** removed the app's old on-device plan maker and weekly review (only tests used them; plans come from the API) with their 63 tests; the check-in and move ratings now ask the API first and use the phone's copy only offline (owner's choice); 880 shared parity cases keep the copy matching the Python rules. Removed `AI_HANDOFF.txt`, `Coding tasks/01` (done), and the broken Windows `refresh_download.ps1` and `shots.ps1`; removed notes about fixed issues from the docs.
@@ -27,12 +34,12 @@ The shared memory for every AI helper. Read it before every answer. After each s
 - **24 Nov 2026:** UI 2.0 prototype round 3 (116 screens) made and checked.
 - **24 Nov 2026:** build guide and this log written.
 
-## Latest checks (28 Nov 2026; VERIFIED)
+## Latest checks (29 Nov 2026; VERIFIED)
 
-- Plan templates: `Ran 167 tests ... OK`
+- Plan templates: `Ran 171 tests ... OK`
 - Decision Model: `Ran 89 tests ... OK`
-- API: `Ran 6 tests ... OK` (`apps.api.test_cors apps.api.test_checkin`, from the project folder)
-- App: `Test Files 15 passed (15)`, `Tests 180 passed (180)`
+- API: `Ran 12 tests ... OK` (`apps.api.test_cors apps.api.test_checkin apps.api.test_anon_store`, from the project folder)
+- App: `Test Files 22 passed (22)`, `Tests 210 passed (210)` (29 Nov 2026, after the sign-up and illness-wording tests)
 - Type check: `0 errors`
 - Web build: `npx expo export --platform web` with no errors
 
@@ -48,13 +55,19 @@ The shared memory for every AI helper. Read it before every answer. After each s
 - **25 Nov 2026:** Install `@react-navigation/bottom-tabs` for the tab bar; show the `248px` Forest Adire side menu on wide screens (`>= 768px`) and bottom tabs on phones (`< 768px`); reuse the avatar picker in a dedicated `ChangeAvatarScreen` opened from the Me tab.
 - ~~**25 Nov 2026:** Keep `apps/web/utils/weeklyProgression.ts` and `apps/web/utils/__tests__/weeklyProgression.test.ts` (21 Nov 2026 rules) and fix the 3 TypeScript errors.~~ Changed 28 Nov 2026: only the levels and the offline copy of rating a move are kept; the weekly review runs on the API.
 - **28 Nov 2026:** the check-in uses the API first, with the phone's copy only as the offline backup.
+- **28 Nov 2026 (owner answer, build guide 4.4 question 2):** the weekly review opens after the last planned session of the week is marked done; if that doesn't happen, it opens the next time the app is opened after the week has ended.
+- **28 Nov 2026 (owner answer):** progression state is stored both on the phone and on the server. The server part uses a minimal anonymous store now (no accounts) and moves to the database when the separate Database and accounts task is built.
+- **28 Nov 2026 (owner answer):** build the database and accounts as their own task in the task list, not inside Task 5.
+- **28 Nov 2026 (owner answer, question 3):** Task 9 lesson and quiz screens use `Written content/lessons.json` text as it is. The file is still `draft_for_content_and_professional_review`, so approval before release is NEEDS CONFIRMATION. Never write lesson text ourselves.
+- **28 Nov 2026 (owner answer):** "Make it harder" uses the 11 Nov rule: lessons 1 and 3 (`l01`, `l03`) must be read. This replaces the older L26/L28 note in `Exercise library/Lessons outline.md:9` and avoids content that isn't in `lessons.json`.
+- **29 Nov 2026:** the owner's decisions of the day (commit screen, sign-up cuts, health wording, malaria, focus workouts, committing) are in `docs/BUILD_STATE.md`, "Decisions made".
 - **Look:** UI 2.0 "Fresh green, evolved" (23 Nov 2026).
 - **Workflow:** step-by-step vibe coding (the AI gives code, the owner pastes, tests and commits), and Claude reviews.
 - **Product decisions:** the facts in section 9 of the build guide.
 
 ## Open questions
 
-See the build guide, section 4.4 (11 questions). Move each one here, with its answer, when the owner decides.
+See the build guide, section 4.4 (11 questions). Questions 2 and 3 are answered under "Decisions the owner made". Move each remaining one here, with its answer, when the owner decides.
 
 ## Problems found
 

@@ -64,6 +64,16 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 28 Nov 2026 | Run tracking must work while the app is minimised or the screen is off, and notice when the user stops so the timer stops too. | stated by user |
 | 28 Nov 2026 | Can't pay for the Apple Developer account yet. | stated by user |
 | 28 Nov 2026 | V1 run tracking on iPhone: app open with the screen kept awake, with auto-pause; screen-off tracking once there's an Apple account (decision card). | stated by user |
+| 29 Nov 2026 | The commit is press and hold on Ayo, not a tap. Keep the commit animations I added, and make the commit page look better. | stated by user |
+| 29 Nov 2026 | Approved fixing the CORS block on the weekly-loop calls (an API change). | stated by user |
+| 29 Nov 2026 | Reviewers said sign-up has too many questions. Reduce the health questions and some others; every question must be direct and get the real information the plan needs (example: someone with a fever may have "only" mild malaria). | stated by user |
+| 29 Nov 2026 | Keep the workout style question in sign-up: the other styles are planned. | stated by user |
+| 29 Nov 2026 | Remove the avatar step, the "mostly sitting" question and the "how active are you" question from sign-up. | stated by user |
+| 29 Nov 2026 | Remove "When do you prefer to train?" from sign-up (after the difference from session length was explained). | stated by user |
+| 29 Nov 2026 | Use the draft health wording (warning-signs checklist, clearer condition question, fever and malaria in the daily check-in instead of "unwell today" at sign-up). | stated by user |
+| 29 Nov 2026 | Take "malaria" out of the check-in's rest answer, after the doctor's note that having malaria doesn't by itself mean rest. | stated by user |
+| 29 Nov 2026 | A fever or feeling ill today still means rest. Malaria treatment is not asked under the long-term condition question. Focus workouts ask about illness before they start. | stated by user |
+| 29 Nov 2026 | A reviewer commented on the UI. Owner's words: "a reviewer said to make the ui general be more friendly that a little ki wuld i think it looks nice but reiviwer is another perspective". The owner likes the current look. | stated by user |
 
 ## Still to ask
 

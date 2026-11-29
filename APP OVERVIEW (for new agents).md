@@ -26,9 +26,9 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 
 ### Current implementation snapshot
 
-- **Working locally:** plans from the API (the Python plan picker); today's changes ("Make today work"); the check-in and move ratings, which ask the API first and use the phone's copy of the rules only offline; the guided workout player; the Progress screen; release-mode serving of the approved exercise bundle and reviewed focus workouts.
+- **Working locally:** plans from the API (the Python plan picker); today's changes ("Make today work"); the check-in and move ratings, which ask the API first and use the phone's copy of the rules only offline; the guided workout player; the Progress screen; the weekly review and coming back after a break; the lesson reader and quizzes; release-mode serving of the approved exercise bundle and reviewed focus workouts.
 - **Reviewed content reported by the owner:** 74 approved exercise records, 24 weekly templates for 2–5 days, and focus workouts for Core, Glutes, Legs, Arms, and Upper body. Approval metadata records the reported reviews; it is not independent verification or proof of clinical effectiveness.
-- **Not built yet:** the weekly review and coming back after a break (API routes exist, no screens), production accounts and a database, points, leaderboard, community, lessons and the admin site. See `docs/BUILD_STATE.md`.
+- **Not built yet:** production accounts and a database, points, leaderboard, community, the rest of the Library additions (style previews, equipment pages) and the admin site. See `docs/BUILD_STATE.md`.
 - **Do not treat every feature below as shipped.** Section 3 describes the V1 product rules.
 
 ## 2. How the owner works, and the rules for any AI helper
@@ -36,11 +36,11 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 - **The owner builds by step-by-step "vibe coding":** an AI gives the code one small step at a time (the file path, the complete file or block, and how to test it), and the owner pastes it into **VS Code**, runs it and commits. Claude reviews the work against the specs and tests.
 - Work in the **one folder** above. Commit after each working step. Bigger changes go on a branch and pull request.
 - **Never change files the step doesn't need.** Never invent exercises or doses, and never loosen a safety rule.
-- **Run the tests before every commit** (using `.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder). Results re-run on 28 Nov 2026:
-  - `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` (167 tests);
+- **Run the tests before every commit** (using `.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder). Results re-run on 29 Nov 2026:
+  - `../.venv314/bin/python -m unittest discover -p "test_*.py"` in `Plan templates` (171 tests);
   - the same in `Decision Model` (89 tests);
-  - `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin` from the project folder (6 tests);
-  - in `apps/web`: `npx vitest run` (180 tests) and `npx tsc --noEmit -p .` (0 errors).
+  - `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin apps.api.test_anon_store` from the project folder (12 tests);
+  - in `apps/web`: `npx vitest run` (210 tests) and `npx tsc --noEmit -p .` (0 errors).
   - All the commands, with setup and troubleshooting: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
 - **Python:** use **3.14** for the virtual environment, `.venv314` in the project folder (`python3.14 -m venv .venv314`; 3.13 also works). Don't use Python 3.15: it's too new: some packages have no ready-made builds for it, and pip then tries to compile them and fails.
 - **Never put real users' health data** in the repo or in prompts.
@@ -59,13 +59,13 @@ The full list is in `Questionnaire.md`, with each answer's saved key.
   - gender (male, female, prefer not to say);
   - a nickname.
 - **Health check:**
-  - **red flags:** chest pain, dizziness or fainting, heart problem or high blood pressure, a doctor limiting exercise;
-  - another condition or regular medication;
+  - **red flags:** chest pain, dizziness or fainting, heart problem or high blood pressure, a doctor limiting exercise (one checklist with "None of these" since 29 Nov 2026; approved by the doctor the same day);
+  - a long-term condition or daily medicine;
   - injuries or pain, on a 14-area body picker;
-  - unwell today;
+  - ("unwell today" moved to the daily check-in on 29 Nov 2026: "Fever or feeling ill · rest today");
   - **pregnancy:** pregnant, gave birth in the last 12 months, no, or prefer not to say, with follow-ups (due date, complications, exercise before; or weeks since birth, C-section, cleared, exercise before).
 - **Ability:** can get down to and up from the floor; can stand on one leg; stairs; a fall in the last year (65+ only).
-- **Starting point:** activity level, past experience, quit reasons (only if they stopped before), how hard to start.
+- **Starting point:** stairs, getting to the floor, standing on one leg, past experience, quit reasons (only if they stopped before), how hard to start. ("How active are you" was removed on 29 Nov 2026, owner decision.)
 - **Goal:** up to 2 goals, plus a focus area for "shape a specific area".
 - **Where and when:**
   - space: small indoor, room, outside or anywhere;
@@ -73,8 +73,8 @@ The full list is in `Questionnaire.md`, with each answer's saved key.
   - days: 2 to 5 (1 is designed but waits for the trainer);
   - minutes: 10, 20, 30 or 45;
   - quiet workouts;
-  - preferred time.
-- **Habits** (optional; they never change the plan): mostly sitting, sleep hours and quality.
+  - ("Preferred time" was removed on 29 Nov 2026, owner decision: reminders are fixed at 8:00.)
+- **Habits** (they never change the plan): sleep hours and quality. ("Mostly sitting" was removed on 29 Nov 2026, owner decision.)
 
 ### 3.2 Safety gates, before any plan
 
@@ -95,10 +95,12 @@ The full list is in `Questionnaire.md`, with each answer's saved key.
 The rules are in `Plan engine.md`; the reference code is `Plan templates/plan_picker.py` and `template_tools.py`.
 
 - **Templates:** 24 plans (standard and 65+, for 2 to 5 days, at 3 levels: Gentle, Moderate, Challenging).
-- **Starting level:** the lowest of activity, experience, chosen intensity and the stairs check. Then:
-  - quit reasons and conditions adjust it;
-  - 65+ is capped at Moderate;
-  - a cleared red flag means Gentle.
+- **Starting level:** the level the person chooses ("How hard do you want to start?"; owner decision, 21 Nov 2026). Only safety limits lower it (`plan_picker.py` `starting_level`):
+  - can't climb two flights of stairs: Gentle;
+  - pregnant or after birth with little exercise before: Gentle;
+  - a red flag cleared by a doctor: Gentle;
+  - an ongoing condition or medication: one level gentler;
+  - 65+ is capped at Moderate.
 - **Filters:** age, floor, balance support, pregnancy (no lying on the back after the first trimester, no head-down or fall-risk moves), injuries (nothing that loads an injured area, warm-ups and cool-downs included), space, noise, and **equipment: only ticked items**.
 - **Swaps:** a removed exercise is swapped for the closest allowed one, never harder. **Gentle gets beginner moves only**, top-ups included.
 - **Coverage:** each of 9 muscle groups is trained on 2 or more days.
