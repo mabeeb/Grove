@@ -119,21 +119,46 @@ export function MakeTodayWorkSheet({
   // Until the check-in has loaded it stays hidden.
   const [todayCheckin, setTodayCheckin] = useState<TodayCheckin | null>(null);
   const [checkinLoaded, setCheckinLoaded] = useState(false);
-  const feelingStrongBlocked = checkinLoaded
+  const [serverFeelingStrong, setServerFeelingStrong] = useState(false);
+  const localFeelingStrongBlocked = checkinLoaded
     ? feelingStrongBlockedReason(answers, todayCheckin, Boolean(activeOverride?.minutes))
     : 'checking today’s check-in';
+  const feelingStrongBlocked = checkinLoaded && !localFeelingStrongBlocked && !serverFeelingStrong
+    ? 'the server keeps today’s session as planned'
+    : localFeelingStrongBlocked;
 
   useEffect(() => {
     if (!visible) return;
     let cancelled = false;
     setCheckinLoaded(false);
     setTodayCheckin(null);
+    setServerFeelingStrong(false);
     getData('@workout_app_last_checkin')
       .catch(() => null)
-      .then((stored) => {
+      .then(async (stored) => {
         if (cancelled) return;
-        setTodayCheckin(todayCheckinForApi(stored, localIsoDate()));
+        const checkin = todayCheckinForApi(stored, localIsoDate());
+        setTodayCheckin(checkin);
         setCheckinLoaded(true);
+        if (feelingStrongBlockedReason(answers, checkin, Boolean(activeOverride?.minutes))) return;
+        try {
+          const res = await fetchTodaySession(
+            {
+              answers,
+              local_date: todayIso,
+              weekday: todayWeekday,
+              moved_sessions: activeOverride?.movedSession ? [activeOverride.movedSession] : undefined,
+              conditions: activeOverride?.conditions,
+              swaps: activeOverride?.swaps,
+              feeling_strong: true,
+              checkin,
+            },
+            accessToken
+          );
+          if (!cancelled) setServerFeelingStrong(res.status === 'plan' && (res as TodayPlanResponse).feeling_strong_applied === true);
+        } catch {
+          if (!cancelled) setServerFeelingStrong(false);
+        }
       });
     return () => {
       cancelled = true;
@@ -832,7 +857,7 @@ export function MakeTodayWorkSheet({
                     </Text>
                     {splitPreview.parts[selectedPart - 1].items.map((it, idx) => (
                       <Text key={`${it.id}-${idx}`} style={[type.bodySmall, { color: t.text }]}>
-                        ? {it.name} <Text style={{ color: t.text3 }}>({it.dose_text})</Text>
+                        • {it.name} <Text style={{ color: t.text3 }}>({it.dose_text})</Text>
                       </Text>
                     ))}
                   </View>
