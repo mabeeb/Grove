@@ -106,7 +106,6 @@ export default function HealthCheckScreen({ navigation }: any) {
   const goTo = (stepId: string) => { clear(); const i = steps.indexOf(stepId); setIndex(i >= 0 ? i : 0); };
   const next = () => { clear(); setIndex(step + 1); };
   const back = () => (step > 0 ? (clear(), setIndex(step - 1)) : navigation.canGoBack() && navigation.goBack());
-  const skip = <Button label="Skip for now" ghost onPress={next} />;
 
   const save = async () => {
     const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
@@ -162,7 +161,7 @@ export default function HealthCheckScreen({ navigation }: any) {
 
   // A Yes/No question with Ayo's reactions.
   const yesNo = (say: string, value: string, set: (v: string) => void, onYes: [string, any], onNo: [string, any] = ['OK.', 'nod'], sub?: string) => (
-    <GuidedScreen {...common} say={say} sub={sub} footer={skip}>
+    <GuidedScreen {...common} say={say} sub={sub}>
       <View style={styles.two}>
         {(['yes', 'no'] as const).map((v) => (
           <View key={v} style={{ flex: 1 }}>
@@ -178,7 +177,7 @@ export default function HealthCheckScreen({ navigation }: any) {
     case 'pain':
       return (
         <GuidedScreen {...common} say="Do you have any joint, bone or muscle pain, or an injury in the last 3 months?"
-          sub="Why we ask: so no exercise loads a part that needs to heal." footer={skip}>
+          sub="Why we ask: so no exercise loads a part that needs to heal.">
           <OptionCard title="No pain anywhere" selected={painMode === 'none'}
             onPress={() => { setPainMode('none'); setInjuryAreas([]); react('Good to know.', 'nod', next); }} />
           <OptionCard title="Yes, I'll show you where" selected={painMode === 'areas'}
@@ -211,7 +210,7 @@ export default function HealthCheckScreen({ navigation }: any) {
     case 'cleared':
       return (
         <GuidedScreen {...common} say="Has a doctor checked this and cleared you to exercise?" mood="serious"
-          sub="If not, the exercise library and lessons stay open while your plan waits." footer={skip}>
+          sub="If not, the exercise library and lessons stay open while your plan waits.">
           <OptionCard title="Yes, my doctor has cleared me" selected={clearedAnswered && clearedByDoctor}
             onPress={() => { setClearedByDoctor(true); setClearedAnswered(true); react('Thank you. Your plan will start gently.', 'nod', next); }} />
           <OptionCard title="Not yet" selected={clearedAnswered && !clearedByDoctor}
@@ -226,7 +225,7 @@ export default function HealthCheckScreen({ navigation }: any) {
         ['Rest first. Your plan will be ready when you feel better.', 'care'], ['Good.', 'nod']);
     case 'preg':
       return (
-        <GuidedScreen {...common} say="Are you pregnant, or have you given birth in the last 12 months?" footer={skip}>
+        <GuidedScreen {...common} say="Are you pregnant, or have you given birth in the last 12 months?">
           {[
             { id: 'pregnant', label: 'Pregnant', line: "Thank you. I'll follow the pregnancy rules for every move.", mood: 'care' },
             { id: 'after_birth', label: 'Gave birth in the last 12 months', line: 'Thank you. Just a few more questions.', mood: 'care' },
@@ -242,7 +241,7 @@ export default function HealthCheckScreen({ navigation }: any) {
     case 'due':
       return (
         <GuidedScreen {...common} say="What's your due date?" mood="care"
-          footer={<><Button label="Next" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(dueDate.trim())} onPress={next} />{skip}</>}>
+          footer={<Button label="Next" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(dueDate.trim())} onPress={next} />}>
           <DatePicker label="Due date" value={dueDate} onChange={setDueDate} newestYearFirst={false}
             minYear={new Date().getFullYear()} maxYear={new Date().getFullYear() + 1} />
         </GuidedScreen>
@@ -255,7 +254,7 @@ export default function HealthCheckScreen({ navigation }: any) {
         ['Great. Thank you.', 'nod'], ['OK. Your plan waits until they clear you. The library stays open.', 'care']);
     case 'before':
       return (
-        <GuidedScreen {...common} say="Before pregnancy, how did you exercise?" footer={skip}>
+        <GuidedScreen {...common} say="Before pregnancy, how did you exercise?">
           {[
             { id: 'none', label: 'None' },
             { id: 'light', label: 'Light or now and then' },
@@ -278,16 +277,14 @@ export default function HealthCheckScreen({ navigation }: any) {
         <GuidedScreen {...common} mood={done ? 'nod' : 'think'}
           say={done ? "Thank you. That's the health check done." : 'A few safety answers are still open.'}
           sub={done ? undefined : 'We need every safety answer to make a personal plan.'}
-          footer={done ? <Button label="Next" onPress={save} /> : <>
-            <Button label="Answer them now" onPress={() => goTo(open[0].at)} />
-            <Button label="Continue without a plan" ghost onPress={save} />
-          </>}>
+          footer={done ? <Button label="Next" onPress={save} /> :
+            <Button label="Answer them now" onPress={() => goTo(open[0].at)} />}>
           {!done && (
             <View style={[styles.openBox, { backgroundColor: t.fill }]}>
               <Text style={[type.label, { color: t.warning }]}>Not answered yet</Text>
               {open.map((o) => <Text key={o.label} style={[type.bodySmall, { color: t.text2 }]}>{o.label}</Text>)}
               <Text style={[type.note, { color: t.text3, marginTop: 6 }]}>
-                You can answer them now, or continue without a plan: the exercise library stays open, and you can finish these later.
+                We need every safety answer to make a personal plan.
               </Text>
             </View>
           )}

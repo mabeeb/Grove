@@ -5,8 +5,10 @@ import { Avatar, AvatarLook } from '../components/Avatar';
 import { Button } from '../components/Guided';
 import { Card, Eyebrow, Page, Pill, RowLink } from '../components/ui';
 import { type, useTokens } from '../theme';
+import { localIsoDate } from '../utils/planEngine';
 import { getData, STORAGE_KEYS } from '../utils/storage';
 import { useUser } from '../utils/UserContext';
+import { weekKeyForDate } from '../utils/weeklyReview';
 
 const LEVEL_NAME: Record<string, string> = { g: 'Gentle', m: 'Moderate', c: 'Challenging' };
 
@@ -104,6 +106,20 @@ export default function MeScreen({ navigation }: any) {
           sub="Update your health check, goals, days or equipment"
           onPress={() => navigation.navigate('Onboarding')}
         />
+
+        {__DEV__ ? (
+          <RowLink
+            icon="calendar"
+            iconBg={t.warningSoft}
+            iconColor={t.warning}
+            title="Dev: open weekly review"
+            sub="Tap through the review now (marks this week reviewed)"
+            onPress={() => navigation.navigate('WeeklyReview', {
+              weekKey: weekKeyForDate(localIsoDate()),
+              reason: 'week_ended',
+            })}
+          />
+        ) : null}
       </Page>
     </View>
   );

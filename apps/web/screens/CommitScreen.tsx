@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useUser } from '../utils/UserContext';
 import { setStreakGoal, startTracking } from '../utils/streaks';
-import { Button, Chip, GuidedScreen, Hint, useReaction } from '../components/Guided';
+import { Chip, GuidedScreen, Hint, useReaction } from '../components/Guided';
 import { type, useTokens } from '../theme';
 
 const LEVEL_NAME: Record<string, string> = { g: 'Gentle', m: 'Moderate', c: 'Challenging' };
@@ -53,8 +53,7 @@ export default function CommitScreen({ navigation }: any) {
   return (
     <GuidedScreen section="Your plan" big mood="cheer" reaction={reaction}
       say={ready ? `Your plan is ready${name ? `, ${name}` : ''}!` : 'Your answers are saved.'}
-      sub={ready ? undefined : plan?.message}
-      footer={<Button label={committed ? 'Committed!' : 'Maybe later'} ghost onPress={goHome} disabled={committed} />}>
+      sub={ready ? undefined : plan?.message}>
       {ready && (
         <View style={[styles.card, { backgroundColor: t.surface, borderColor: t.line }]}>
           <Text style={[type.label, { color: t.text3 }]}>Your plan</Text>

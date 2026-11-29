@@ -45,7 +45,6 @@ export default function StartingPointScreen({ navigation }: any) {
 
   const next = () => { clear(); setIndex(step + 1); };
   const back = () => (step > 0 ? (clear(), setIndex(step - 1)) : navigation.canGoBack() && navigation.goBack());
-  const skip = <Button label="Skip for now" ghost onPress={next} />;
 
   const save = async () => {
     const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
@@ -67,7 +66,7 @@ export default function StartingPointScreen({ navigation }: any) {
   const common = { section: SECTIONS[2], sectionIndex: 2, step, steps: steps.length, reaction, onBack: back };
 
   const pick = (say: string, value: string, set: (v: string) => void, options: Opt[], sub?: string) => (
-    <GuidedScreen {...common} say={say} sub={sub} footer={skip}>
+    <GuidedScreen {...common} say={say} sub={sub}>
       {options.map((o) => (
         <OptionCard key={o.id} title={o.label} detail={o.detail} selected={value === o.id}
           onPress={() => { set(o.id); react(o.line, o.mood, next); }} />
@@ -107,7 +106,7 @@ export default function StartingPointScreen({ navigation }: any) {
     case 'quit':
       return (
         <GuidedScreen {...common} say="What made you stop? Pick any." sub="It helps me shape your plan."
-          footer={<><Button label="Next" onPress={() => react('Thanks. That helps.', 'nod', next, 1000)} />{skip}</>}>
+          footer={<Button label="Next" onPress={() => react('Thanks. That helps.', 'nod', next, 1000)} />}>
           <View style={styles.wrap}>
             {QUIT_OPTIONS.map((o) => (
               <Chip key={o.id} label={o.label} selected={quitReasons.includes(o.id)}
@@ -128,16 +127,14 @@ export default function StartingPointScreen({ navigation }: any) {
         <GuidedScreen {...common} mood={done ? 'nod' : 'think'}
           say={done ? "That's your starting point. Thanks!" : 'A few answers are still open.'}
           sub={done ? undefined : "These decide which exercises are safe for you and where you start."}
-          footer={done ? <Button label="Next" onPress={save} /> : <>
-            <Button label="Answer them now" onPress={() => { clear(); setIndex(Math.max(0, steps.indexOf(open[0].at))); }} />
-            <Button label="Continue without a plan" ghost onPress={save} />
-          </>}>
+          footer={done ? <Button label="Next" onPress={save} /> :
+            <Button label="Answer them now" onPress={() => { clear(); setIndex(Math.max(0, steps.indexOf(open[0].at))); }} />}>
           {!done && (
             <View style={[styles.openBox, { backgroundColor: t.fill }]}>
               <Text style={[type.label, { color: t.warning }]}>Not answered yet</Text>
               {open.map((o) => <Text key={o.label} style={[type.bodySmall, { color: t.text2 }]}>{o.label}</Text>)}
               <Text style={[type.note, { color: t.text3, marginTop: 6 }]}>
-                Without them we can't make a personal plan, but the exercise library stays open.
+                We need every answer to make a personal plan.
               </Text>
             </View>
           )}

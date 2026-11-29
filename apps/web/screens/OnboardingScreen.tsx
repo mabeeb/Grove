@@ -104,10 +104,7 @@ export default function OnboardingScreen({ navigation }: any) {
     return (
       <GuidedScreen {...common} say="Let's make your avatar. It cheers you on and shows your streak."
         sub="It never changes body shape. It earns outfits instead."
-        footer={<>
-          <Button label="This is me" onPress={() => react('Looking good!', 'hop', next, 1000)} />
-          <Button label="Skip for now" ghost onPress={next} />
-        </>}>
+        footer={<Button label="This is me" onPress={() => react('Looking good!', 'hop', next, 1000)} />}>
         <View style={{ alignItems: 'center' }}><Avatar look={look} size={140} /></View>
         <Text style={[type.label, { color: t.text3 }]}>Skin tone</Text>
         <View style={styles.row}>
