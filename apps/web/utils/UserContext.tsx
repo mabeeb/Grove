@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import { withoutRetiredAnswers } from './retiredAnswers';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 import { fetchPlan, PlanResult, UserAnswers, PlanMetadata } from './planEngine';
+import { ensureProgressionState, saveLocalProgressionState } from './progressionSync';
+import { ProgressionState } from './weeklyProgression';
 
 // ============================================================
 // Types
@@ -71,6 +74,11 @@ function stableSerialize(value: unknown): string {
   }
 
   return JSON.stringify(value) ?? 'null';
+}
+
+function prepareProgression(answers: UserAnswersWithConsent, level?: unknown): void {
+  const safeLevel = level === 'g' || level === 'm' || level === 'c' ? level : 'g';
+  ensureProgressionState(answers, safeLevel).catch(() => {});
 }
 
 function hashAnswers(answers: UserAnswersWithConsent): string {
@@ -167,7 +175,7 @@ interface UserContextType extends UserState {
   // Actions
   loadUserData: () => Promise<void>;
   saveAnswers: (answers: Partial<UserAnswersWithConsent>) => Promise<void>;
-  regeneratePlan: (newAnswers?: Partial<UserAnswersWithConsent>) => Promise<void>;
+  regeneratePlan: (newAnswers?: Partial<UserAnswersWithConsent>, progression?: ProgressionState | null) => Promise<void>;
   registerUser: (answers: UserAnswersWithConsent, teenConsent?: TeenConsent) => Promise<void>;
   loginUser: (userId: string, accessToken: string, syncAllowed: boolean) => Promise<void>;
   logoutUser: () => Promise<void>;
@@ -188,10 +196,24 @@ export function UserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const hydrate = async () => {
       try {
-        const [savedAnswers, savedAuth] = await Promise.all([
+        const [loadedAnswers, savedAuth] = await Promise.all([
           getData<UserAnswersWithConsent>(STORAGE_KEYS.USER_ANSWERS),
           getData<StoredAuth>(STORAGE_KEYS.AUTH),
         ]);
+        let savedAnswers = loadedAnswers;
+        if (savedAnswers) {
+          // One-time cleanup of a retired answer. The plan doesn't depend on it (it only added a
+          // note), so a plan that matched the old answers is kept: only its answers hash is renewed,
+          // and nothing has to be rebuilt (which would need the server).
+          const cleaned = withoutRetiredAnswers(savedAnswers);
+          if (cleaned.changed) {
+            const oldMetadata = await getData<PlanMetadata>(STORAGE_KEYS.PLAN_METADATA);
+            const planMatched = !!oldMetadata && isPlanValid(oldMetadata, savedAnswers);
+            savedAnswers = cleaned.answers;
+            await saveData(STORAGE_KEYS.USER_ANSWERS, savedAnswers);
+            if (planMatched) await saveData(STORAGE_KEYS.PLAN_METADATA, createPlanMetadata(savedAnswers));
+          }
+        }
 
         if (savedAnswers) {
           const teenConsent = (savedAnswers as UserAnswersWithConsent).teen_consent || null;
@@ -215,6 +237,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
                 : {}),
             },
           });
+          if (planIsValid) prepareProgression(savedAnswers as UserAnswersWithConsent, (savedPlanData as any)?.level);
 
           // Regenerate plan if we have answers but no valid plan
           if (!planIsValid) {
@@ -226,6 +249,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
                 saveData(STORAGE_KEYS.PLAN_METADATA, metadata),
               ]);
               dispatch({ type: 'SET_PLAN', payload: { plan: generated, metadata } });
+              prepareProgression(savedAnswers as UserAnswersWithConsent, generated.level);
             } catch (e) {
               console.error('Failed to fetch plan on hydrate:', e);
               dispatch({ type: 'SET_REGENERATION_ERROR', payload: e instanceof Error ? e.message : 'Failed to generate plan' });
@@ -291,7 +315,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SET_ANSWERS', payload: merged });
   };
 
-  const regeneratePlan = async (newAnswers?: Partial<UserAnswersWithConsent>) => {
+  const regeneratePlan = async (newAnswers?: Partial<UserAnswersWithConsent>, progression?: ProgressionState | null) => {
     const baseAnswers = state.answers;
     if (!baseAnswers) return;
 
@@ -309,13 +333,18 @@ export function UserProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SET_LOADING', payload: true });
     dispatch({ type: 'SET_REGENERATION_ERROR', payload: null });
     try {
-      const generated = await fetchPlan(answersToUse, state.accessToken);
+      const generated = await fetchPlan(answersToUse, state.accessToken, progression);
       const metadata = createPlanMetadata(answersToUse);
       await Promise.all([
         saveData(STORAGE_KEYS.CURRENT_PLAN, generated),
         saveData(STORAGE_KEYS.PLAN_METADATA, metadata),
       ]);
       dispatch({ type: 'SET_PLAN', payload: { plan: generated, metadata } });
+      if (progression) {
+        await saveLocalProgressionState(progression);
+      } else {
+        prepareProgression(answersToUse, generated.level);
+      }
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : 'Failed to generate plan';
       dispatch({ type: 'SET_REGENERATION_ERROR', payload: errorMsg });
@@ -341,6 +370,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         saveData(STORAGE_KEYS.PLAN_METADATA, metadata),
       ]);
       dispatch({ type: 'SET_PLAN', payload: { plan: generated, metadata } });
+      prepareProgression(answers, generated.level);
 
       dispatch({ type: 'SET_LOADING', payload: false });
     } catch (e) {

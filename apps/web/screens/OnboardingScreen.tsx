@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
-import { Button, Chip, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
+import { Button, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
 import { DatePicker } from '../components/DatePicker';
-import { Avatar, AvatarLook, DEFAULT_LOOK, HAIR_STYLES, SKIN_TONES } from '../components/Avatar';
+import { DEFAULT_LOOK } from '../components/Avatar';
 import { type, useTokens } from '../theme';
 
 
@@ -23,14 +23,15 @@ function isValidCalendarDate(iso: string) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
-const STEPS = ['welcome', 'name', 'avatar', 'dob', 'gender'] as const;
+// No avatar step (owner decision, 29 Nov 2026, to shorten sign-up): everyone starts with the default
+// avatar and can change it any time in Me > Change my avatar.
+const STEPS = ['welcome', 'name', 'dob', 'gender'] as const;
 
 export default function OnboardingScreen({ navigation }: any) {
   const t = useTokens();
   const { reaction, react, clear } = useReaction();
   const [step, setStep] = useState(0);
   const [nickname, setNickname] = useState('');
-  const [look, setLook] = useState<AvatarLook>(DEFAULT_LOOK);
   // Date of birth starts empty: a pre-filled date would quietly set someone's age
   // (it decides the under-13, teen and 65+ rules), so the person must enter their own.
   const [dob, setDob] = useState('');
@@ -63,7 +64,8 @@ export default function OnboardingScreen({ navigation }: any) {
     const age = calculateAge(finalDob);
     const existing = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
     await saveData(STORAGE_KEYS.USER_ANSWERS, { ...existing, nickname: name, date_of_birth: finalDob, gender: chosenGender });
-    await saveData(STORAGE_KEYS.AVATAR, look);
+    // Keep an avatar made earlier (in Me, or before 29 Nov 2026) when the questionnaire is retaken.
+    if (!(await getData(STORAGE_KEYS.AVATAR))) await saveData(STORAGE_KEYS.AVATAR, DEFAULT_LOOK);
     // Ages 13 to 17 see the parent or guardian consent screen first.
     navigation.navigate(age < 18 ? 'TeenConsent' : 'HealthCheck');
   };
@@ -100,30 +102,6 @@ export default function OnboardingScreen({ navigation }: any) {
     );
   }
 
-  if (id === 'avatar') {
-    return (
-      <GuidedScreen {...common} say="Let's make your avatar. It cheers you on and shows your streak."
-        sub="It never changes body shape. It earns outfits instead."
-        footer={<Button label="This is me" onPress={() => react('Looking good!', 'hop', next, 1000)} />}>
-        <View style={{ alignItems: 'center' }}><Avatar look={look} size={140} /></View>
-        <Text style={[type.label, { color: t.text3 }]}>Skin tone</Text>
-        <View style={styles.row}>
-          {SKIN_TONES.map((c, i) => (
-            <Pressable key={c} onPress={() => setLook({ ...look, tone: i })} accessibilityRole="button"
-              accessibilityLabel={`Skin tone ${i + 1}`} accessibilityState={{ selected: look.tone === i }}
-              style={[styles.swatch, { backgroundColor: c, borderColor: look.tone === i ? t.primary : 'transparent' }]} />
-          ))}
-        </View>
-        <Text style={[type.label, { color: t.text3 }]}>Hair</Text>
-        <View style={styles.row}>
-          {HAIR_STYLES.map((h) => (
-            <Chip key={h.id} label={h.label} selected={look.hair === h.id} onPress={() => setLook({ ...look, hair: h.id })} />
-          ))}
-        </View>
-      </GuidedScreen>
-    );
-  }
-
   if (id === 'dob') {
     return (
       <GuidedScreen {...common} say="What's your date of birth?" sub="It sets the right rules for your age. It stays private."
@@ -152,6 +130,4 @@ export default function OnboardingScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   input: { borderWidth: 1.5, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 12, fontSize: 17 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 3 },
 });

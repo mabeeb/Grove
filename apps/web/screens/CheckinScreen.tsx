@@ -34,6 +34,7 @@ import {
   evaluateCheckIn,
 } from '../utils/checkinHelpers';
 import { Exercise as LibraryExercise } from '../utils/libraryTools';
+import { EMERGENCY_LINE, FEELING_FINE, ILL_ANSWER, ILL_REST_MESSAGE } from '../utils/illnessWording';
 
 function toEvaluatorLibraryMap(
   exercises: Exercise[],
@@ -448,8 +449,9 @@ export default function CheckinScreen({ navigation }: any) {
 
   if (restReason) {
     const title = restReason.kind === 'stop' ? "Let's stop for today" : "Let's rest today";
+    // Approved wording, shared with the focus workouts: utils/illnessWording.ts.
     const text = restReason.kind === 'unwell'
-      ? "You said you feel unwell. When you have a fever or feel unwell, skip exercise until you recover. See a doctor if you're worried."
+      ? ILL_REST_MESSAGE
       : restReason.kind === 'rest'
         ? 'Your check-in says rest is the safer choice today. Your plan picks up again next time.'
         : restReason.medical
@@ -461,17 +463,17 @@ export default function CheckinScreen({ navigation }: any) {
         <Text style={[type.title, { color: t.text, textAlign: 'center' }]}>{title}</Text>
         <Text style={[type.body, { color: t.text2, textAlign: 'center' }]}>{text}</Text>
         <Note tone="protect" title="Your streak is protected.">A rest day from the check-in never breaks it.</Note>
-        <Note tone="danger">Chest pain, fainting or trouble breathing? Call emergency services now (112 in Nigeria).</Note>
+        <Note tone="danger">{EMERGENCY_LINE}</Note>
         <Button label="Okay, rest today" onPress={() => navigation.navigate('Home')} />
       </Page>
     );
   }
 
   const bodyChoices: Array<{ id: BodyChoice; label: string; dot: string }> = [
-    { id: 'fine', label: 'Feeling fine and ready', dot: t.primary },
+    { id: 'fine', label: FEELING_FINE, dot: t.primary },
     { id: 'sore', label: 'Muscle soreness', dot: t.accent },
     { id: 'pain', label: 'Something hurts or feels wrong', dot: t.flame },
-    { id: 'unwell', label: 'Unwell or fever · rest today', dot: t.danger },
+    { id: 'unwell', label: ILL_ANSWER, dot: t.danger }, // approved wording: utils/illnessWording.ts
   ];
 
   return (

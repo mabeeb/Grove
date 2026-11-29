@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
-import { Button, Chip, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
+import { Button, Chip, GuidedScreen, OptionCard, SECTIONS, useReaction } from '../components/Guided';
 
 const WHERE_OPTIONS = [
   { id: 'small_indoor', label: 'Indoors in a small space' },
@@ -40,10 +40,11 @@ export default function WhereAndWhenScreen({ navigation }: any) {
   const [quiet, setQuiet] = useState('no');
   const [days, setDays] = useState(3);
   const [minutes, setMinutes] = useState(20);
-  const [preferredTime, setPreferredTime] = useState('morning');
   const [index, setIndex] = useState(0);
 
-  const steps = ['where', 'equipment', 'quiet', 'days', 'minutes', 'time'];
+  // No "When do you prefer to train?" (owner decision, 29 Nov 2026, to shorten sign-up): reminders are
+  // fixed at 8:00 (28 Nov 2026), so `preferred_time` only changed one word in the plan text. Not saved now.
+  const steps = ['where', 'equipment', 'quiet', 'days', 'minutes'];
   const step = Math.min(index, steps.length - 1);
   const id = steps[step];
   const next = () => { clear(); setIndex(step + 1); };
@@ -59,16 +60,18 @@ export default function WhereAndWhenScreen({ navigation }: any) {
     setEquipment(updated.length > 0 ? updated : ['none']);
   };
 
-  const save = async (time: string) => {
-    const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
+  // Minutes is the last question, so its choice is passed in (the state update isn't visible yet).
+  const save = async (chosenMinutes: number) => {
+    const existingAnswers = ((await getData(STORAGE_KEYS.USER_ANSWERS)) || {}) as Record<string, unknown>;
+    // Drop an answer saved before 29 Nov 2026, so a retake doesn't keep an old preferred time.
+    const { preferred_time: _notAsked, ...keptAnswers } = existingAnswers;
     await saveData(STORAGE_KEYS.USER_ANSWERS, {
-      ...existingAnswers,
+      ...keptAnswers,
       where,
       equipment,
       quiet: quiet === 'yes',
       days,
-      minutes,
-      preferred_time: time,
+      minutes: chosenMinutes,
     });
     navigation.navigate('DailyHabits');
   };
@@ -114,25 +117,15 @@ export default function WhereAndWhenScreen({ navigation }: any) {
           ))}
         </GuidedScreen>
       );
-    case 'minutes':
+    default: // minutes, the last question
       return (
         <GuidedScreen {...common} say="How long per session?" sub="A session may run up to 5 minutes over, and your plan always says so.">
           {MINUTES.map((m) => (
             <OptionCard key={m.n} title={`${m.n} minutes`} tag={m.tag} selected={minutes === m.n}
-              onPress={() => { setMinutes(m.n); react(`${m.n} minutes. Got it.`, 'nod', next, 1000); }} />
+              onPress={() => { setMinutes(m.n); react(`${m.n} minutes. Got it.`, 'nod', () => save(m.n), 1000); }} />
           ))}
           <OptionCard title="I'm not sure" tag="We'll start at 20"
-            onPress={() => { setMinutes(20); react("We'll start with 20 minutes. Change it anytime.", 'nod', next); }} />
-        </GuidedScreen>
-      );
-    default:
-      return (
-        <GuidedScreen {...common} say="When do you prefer to train?" sub="For your reminders.">
-          {['morning', 'afternoon', 'evening'].map((tm) => (
-            <OptionCard key={tm} title={tm.charAt(0).toUpperCase() + tm.slice(1)} selected={preferredTime === tm}
-              onPress={() => { setPreferredTime(tm); react('Perfect.', 'nod', () => save(tm), 900); }} />
-          ))}
-          <Hint>Reminders only start if you turn them on.</Hint>
+            onPress={() => { setMinutes(20); react("We'll start with 20 minutes. Change it anytime.", 'nod', () => save(20)); }} />
         </GuidedScreen>
       );
   }

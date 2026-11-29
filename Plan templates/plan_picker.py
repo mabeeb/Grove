@@ -260,11 +260,16 @@ def validate_answers(u, age):
 
     required("gender", lambda v: is_word(v, {"male", "female", "prefer_not"}))
     required("red_flags", lambda v: is_list_of(v, red_flags))
-    for name in ("cleared_by_doctor", "other_condition", "sick_today", "floor_ok",
+    for name in ("cleared_by_doctor", "other_condition", "floor_ok",
                  "one_leg_ok", "stairs_ok", "quiet"):
         required(name, is_bool)
+    # "Unwell right now" left sign-up on 29 Nov 2026 (owner decision): the saved answer was never
+    # cleared, and the daily check-in asks it fresh. Older saved answers may still have it.
+    if_present("sick_today", is_bool)
     required("injury_areas", lambda v: is_list_of(v, body_areas))
-    required("activity", lambda v: is_word(v, ACTIVITY))
+    # Not asked since 29 Nov 2026 (owner decision): since 21 Nov it no longer changes the level. Older
+    # saved answers may still have it, so a value that is there must still be a valid one.
+    if_present("activity", lambda v: is_word(v, ACTIVITY))
     required("tried_before", lambda v: is_word(v, EXPERIENCE))
     required("start_intensity", lambda v: is_word(v, INTENSITY))
     required("goals", lambda v: is_list_of(v, goals) and 1 <= len(v) <= 2 and len(set(v)) == len(v))
@@ -1225,7 +1230,7 @@ def pick(u, data, plans, lib, t, *, release_mode=True, today=None, progression=N
                      "a fall." if u["fall_last_year"] else ", and balance work every session."))
     if u["other_condition"]:
         notes.append("Ongoing condition or medication: a caution note, and advice to mention the plan to a doctor.")
-    if u["sick_today"]:
+    if u.get("sick_today"):
         notes.append("Feeling sick today: the plan is ready, and starts once you feel better.")
     if "boring" in (u.get("quit_reasons") or []):
         notes.append("Quit before because it was boring: exercise rotation (not built yet).")

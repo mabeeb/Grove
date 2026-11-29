@@ -94,14 +94,23 @@ describe('planEngine', () => {
   });
 
   describe('startingLevel', () => {
-    it('picks lowest of activity, experience, intensity', () => {
-      const { level, why } = startingLevel(createValidAnswers({ 
-        activity: 'barely', 
-        tried_before: 'never', 
-        start_intensity: 'moderate' 
+    it('picks lowest of experience and intensity', () => {
+      const { level, why } = startingLevel(createValidAnswers({
+        tried_before: 'never',
+        start_intensity: 'moderate'
       }), 30);
       expect(level).toBe('g');
-      expect(why.some(w => w.includes('activity level'))).toBe(true);
+      expect(why.some(w => w.includes('experience'))).toBe(true);
+    });
+
+    // Owner decision, 29 Nov 2026: "how active are you" isn't asked any more, and activity
+    // no longer caps the level (the server stopped on 21 Nov 2026).
+    it('ignores activity, and works without it', () => {
+      const withLow = startingLevel(createValidAnswers({ activity: 'barely', tried_before: 'consistent', start_intensity: 'challenging' }), 30);
+      const { activity: _omit, ...rest } = createValidAnswers({ tried_before: 'consistent', start_intensity: 'challenging' });
+      const without = startingLevel(rest as any, 30);
+      expect(withLow.level).toBe('c');
+      expect(without.level).toBe('c');
     });
 
     it('caps at Moderate for 65+', () => {
@@ -225,6 +234,27 @@ describe('planEngine', () => {
     it('flags invalid answers', () => {
       const answers = createValidAnswers({ days: 7 as any });
       expect(validateAnswers(answers, ageOn(answers.date_of_birth, FIXTURE_TODAY)).invalid.length).toBeGreaterThan(0);
+    });
+
+    // Owner decision, 29 Nov 2026: activity isn't asked any more, so it isn't missing when absent,
+    // but an old saved value must still be a valid one.
+    it('does not require activity, and still checks an old value', () => {
+      const { activity: _omit, ...rest } = createValidAnswers();
+      const result = validateAnswers(rest as any, ageOn(rest.date_of_birth, FIXTURE_TODAY));
+      expect(result.missing).not.toContain('activity');
+      expect(result.invalid).not.toContain('activity');
+      const old = createValidAnswers({ activity: 'sometimes' as any });
+      expect(validateAnswers(old, ageOn(old.date_of_birth, FIXTURE_TODAY)).invalid).toContain('activity');
+    });
+
+    // Owner decision, 29 Nov 2026: "unwell right now" left sign-up; the daily check-in asks it.
+    it('does not require sick_today, and still checks an old value', () => {
+      const { sick_today: _omit, ...rest } = createValidAnswers();
+      const result = validateAnswers(rest as any, ageOn(rest.date_of_birth, FIXTURE_TODAY));
+      expect(result.missing).not.toContain('sick_today');
+      expect(result.invalid).not.toContain('sick_today');
+      const old = createValidAnswers({ sick_today: 'maybe' as any });
+      expect(validateAnswers(old, ageOn(old.date_of_birth, FIXTURE_TODAY)).invalid).toContain('sick_today');
     });
   });
 });

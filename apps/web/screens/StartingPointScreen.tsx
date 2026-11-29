@@ -24,7 +24,6 @@ export default function StartingPointScreen({ navigation }: any) {
   // Every answer starts empty (''). The ability questions (3.2 to 3.4) decide which
   // exercises are safe, so an unanswered one is left out, never saved as "Yes"; the
   // plan engine then reports it as missing instead of guessing.
-  const [activity, setActivity] = useState('');
   const [stairsOk, setStairsOk] = useState('');
   const [floorOk, setFloorOk] = useState('');
   const [oneLegOk, setOneLegOk] = useState('');
@@ -34,12 +33,14 @@ export default function StartingPointScreen({ navigation }: any) {
   const [index, setIndex] = useState(0);
 
   const needsQuitReasons = triedBefore === 'tried_and_stopped' || triedBefore === 'on_and_off';
-  const steps = ['activity', 'stairs', 'floor', 'oneLeg', 'tried', ...(needsQuitReasons ? ['quit'] : []), 'intensity', 'review'];
+  // No "how active are you" question (owner decision, 29 Nov 2026, to shorten sign-up): since 21 Nov 2026
+  // the level is the one the person picks, so the answer no longer changed the plan.
+  const steps = ['stairs', 'floor', 'oneLeg', 'tried', ...(needsQuitReasons ? ['quit'] : []), 'intensity', 'review'];
   const step = Math.min(index, steps.length - 1);
   const id = steps[step];
 
   const open = ([
-    ['How active you are', activity, 'activity'], ['Stairs', stairsOk, 'stairs'], ['Getting to the floor', floorOk, 'floor'],
+    ['Stairs', stairsOk, 'stairs'], ['Getting to the floor', floorOk, 'floor'],
     ['Standing on one leg', oneLegOk, 'oneLeg'], ['Working out before', triedBefore, 'tried'], ['How hard to start', intensity, 'intensity'],
   ] as [string, string, string][]).filter(([, v]) => v === '').map(([label, , at]) => ({ label, at }));
 
@@ -52,7 +53,6 @@ export default function StartingPointScreen({ navigation }: any) {
     for (const key of ['activity', 'stairs_ok', 'floor_ok', 'one_leg_ok', 'tried_before', 'quit_reasons', 'start_intensity']) {
       delete updated[key];
     }
-    if (activity) updated.activity = activity;
     if (stairsOk) updated.stairs_ok = stairsOk === 'yes';
     if (floorOk) updated.floor_ok = floorOk === 'yes';
     if (oneLegOk) updated.one_leg_ok = oneLegOk === 'yes';
@@ -80,13 +80,6 @@ export default function StartingPointScreen({ navigation }: any) {
     ], sub);
 
   switch (id) {
-    case 'activity':
-      return pick('In a normal week, how active are you?', activity, setActivity, [
-        { id: 'barely', label: 'Barely', line: 'Thanks. Everyone starts somewhere.', mood: 'nod' },
-        { id: 'light', label: 'Light', detail: 'Some walking', line: 'Thanks.', mood: 'nod' },
-        { id: 'moderate', label: 'Moderate', detail: '1 to 2 workouts a week', line: 'Nice.', mood: 'nod' },
-        { id: 'regular', label: 'Regular', detail: '3 or more workouts a week', line: 'Great!', mood: 'hop' },
-      ]);
     case 'stairs':
       return yesNo('Can you climb two flights of stairs without stopping to rest?', stairsOk, setStairsOk,
         "OK. Your plan starts Gentle and builds up safely.");

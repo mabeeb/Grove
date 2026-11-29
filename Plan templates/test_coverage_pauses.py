@@ -100,6 +100,18 @@ class OptionalAnswersMayBeLeftOut(unittest.TestCase):
                                 release_mode=False, today=picker.FIXTURE_TODAY)
                 self.assertEqual(r["status"], "plan")
 
+    def test_answers_no_longer_asked_can_all_be_missing(self):
+        # Owner decisions, 29 Nov 2026: sign-up no longer asks "how active are you", "mostly sitting",
+        # "when do you prefer to train" or "unwell right now", so a new sign-up sends none of the four.
+        u = copy.deepcopy(self.users["adult-reference"])
+        for name in ("activity", "mostly_sitting", "preferred_time", "sick_today"):
+            u.pop(name)
+        r = picker.pick(u, self.data, self.plans, self.library, self.data["timing"],
+                        release_mode=False, today=picker.FIXTURE_TODAY)
+        self.assertEqual(r["status"], "plan")
+        reminders = [n for n in r["notes"] if n.startswith("Reminders")]
+        self.assertTrue(reminders and "morning" not in reminders[0], reminders)
+
 
 if __name__ == "__main__":
     unittest.main()

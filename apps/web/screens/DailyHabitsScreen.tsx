@@ -9,14 +9,15 @@ export default function DailyHabitsScreen({ navigation }: any) {
   const t = useTokens();
   const { registerUser } = useUser();
   const { reaction, react, clear } = useReaction();
-  const [mostlySitting, setMostlySitting] = useState('mostly_sitting');
   const [sleepHours, setSleepHours] = useState('6-8');
   const [sleepQuality, setSleepQuality] = useState('ok');
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const steps = ['sitting', 'sleepHours', 'sleepQuality', 'making'];
+  // No "mostly sitting" question (owner decision, 29 Nov 2026, to shorten sign-up). It only added a
+  // note to the plan and one line in the workout screen, so `mostly_sitting` is no longer saved.
+  const steps = ['sleepHours', 'sleepQuality', 'making'];
   const step = Math.min(index, steps.length - 1);
   const id = steps[step];
   const next = () => { clear(); setIndex(step + 1); };
@@ -24,10 +25,11 @@ export default function DailyHabitsScreen({ navigation }: any) {
 
   const finish = async (quality: string) => {
     setIndex(steps.length - 1);
-    const existingAnswers = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
+    const existingAnswers = ((await getData(STORAGE_KEYS.USER_ANSWERS)) || {}) as Record<string, unknown>;
+    // Drop an answer saved before 29 Nov 2026, so a retake doesn't keep an old "mostly sitting".
+    const { mostly_sitting: _notAsked, ...keptAnswers } = existingAnswers;
     const updatedAnswers = {
-      ...existingAnswers,
-      mostly_sitting: mostlySitting === 'mostly_sitting',
+      ...keptAnswers,
       sleep_hours: sleepHours,
       sleep_quality: quality,
     } as UserAnswersWithConsent;
@@ -48,15 +50,6 @@ export default function DailyHabitsScreen({ navigation }: any) {
   const common = { section: SECTIONS[5], sectionIndex: 5, step, steps: steps.length, reaction, onBack: loading ? undefined : back };
 
   switch (id) {
-    case 'sitting':
-      return (
-        <GuidedScreen {...common} say="Is your day mostly sitting, or mostly on your feet?">
-          <OptionCard title="Mostly sitting" selected={mostlySitting === 'mostly_sitting'}
-            onPress={() => { setMostlySitting('mostly_sitting'); react("I'll add short movement breaks, rest days too.", 'nod', next); }} />
-          <OptionCard title="Mostly on my feet" selected={mostlySitting === 'mostly_on_feet'}
-            onPress={() => { setMostlySitting('mostly_on_feet'); react('Got it.', 'nod', next, 900); }} />
-        </GuidedScreen>
-      );
     case 'sleepHours':
       return (
         <GuidedScreen {...common} say="How many hours do you usually sleep?" sub="For your own history. It never changes your plan.">

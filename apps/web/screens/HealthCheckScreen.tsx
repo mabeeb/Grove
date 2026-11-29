@@ -37,6 +37,17 @@ const answered = (v: string) => v === 'yes' || v === 'no';
 
 const RED_FLAG_LINE = 'Thank you for telling me. Before a plan, a doctor should check this.';
 
+// The four warning signs, asked on one screen (owner decision, 29 Nov 2026, to shorten sign-up).
+// The doctor-reviewed questions of 17 Nov 2026 turned into a list; approved by the doctor on
+// 29 Nov 2026 (the owner filled in the doctor's review), including the dropped "heart" and "ever".
+// The engine gets the same `red_flags` list as before.
+const RED_FLAGS = [
+  { id: 'chest_pain', label: 'Chest pain or tightness, at rest or when active' },
+  { id: 'dizziness', label: 'You fainted, or felt dizzy enough to lose your balance, in the last year' },
+  { id: 'heart_or_bp', label: 'A doctor told you that you have a heart problem or high blood pressure' },
+  { id: 'doctor_limits', label: 'A doctor told you to limit exercise, or to exercise only with supervision' },
+];
+
 export default function HealthCheckScreen({ navigation }: any) {
   const t = useTokens();
   const { reaction, react, clear } = useReaction();
@@ -47,14 +58,13 @@ export default function HealthCheckScreen({ navigation }: any) {
   const [is65Plus, setIs65Plus] = useState(false);
   const [painMode, setPainMode] = useState<'' | 'none' | 'areas'>('');
   const [injuryAreas, setInjuryAreas] = useState<string[]>([]);
-  const [chestPain, setChestPain] = useState('');
-  const [dizziness, setDizziness] = useState('');
-  const [heartOrBp, setHeartOrBp] = useState('');
-  const [doctorLimits, setDoctorLimits] = useState('');
+  // The warning-signs checklist: the ticks, and whether it was answered. It counts as answered only
+  // after "None of these" or Next with something ticked, never just because nothing is ticked.
+  const [flags, setFlags] = useState<string[]>([]);
+  const [flagsAnswer, setFlagsAnswer] = useState<'' | 'none' | 'some'>('');
   const [clearedByDoctor, setClearedByDoctor] = useState(false);
   const [clearedAnswered, setClearedAnswered] = useState(false);
   const [otherCondition, setOtherCondition] = useState('');
-  const [sickToday, setSickToday] = useState('');
   const [pregChoice, setPregChoice] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [pregComplication, setPregComplication] = useState('');
@@ -72,13 +82,15 @@ export default function HealthCheckScreen({ navigation }: any) {
   }, []);
 
   const asksPregnancy = gender !== 'male';
-  const hasRedFlag = chestPain === 'yes' || dizziness === 'yes' || heartOrBp === 'yes' || doctorLimits === 'yes';
+  const hasRedFlag = flagsAnswer === 'some';
 
   // The steps, in order. Follow-up steps appear right after the answer that needs them.
   const steps: string[] = [
     'pain', ...(painMode === 'areas' ? ['areas'] : []),
-    'chest', 'dizzy', 'heart', 'limits', ...(hasRedFlag ? ['cleared'] : []),
-    'other', 'sick',
+    'flags', ...(hasRedFlag ? ['cleared'] : []),
+    // No "unwell right now" here any more (owner decision, 29 Nov 2026): the answer was saved and never
+    // cleared, and the daily check-in asks it fresh before every planned workout.
+    'other',
     ...(asksPregnancy ? ['preg', ...(pregChoice === 'pregnant' ? ['due', 'complication', 'before']
       : pregChoice === 'after_birth' ? ['postCleared', 'before'] : [])] : []),
     ...(is65Plus ? ['fall'] : []),
@@ -90,11 +102,8 @@ export default function HealthCheckScreen({ navigation }: any) {
   // What's still open, with the step that asks it.
   const open: { label: string; at: string }[] = [];
   if (painMode === '' || (painMode === 'areas' && injuryAreas.length === 0)) open.push({ label: 'Pain or injury', at: painMode === 'areas' ? 'areas' : 'pain' });
-  ([['Chest pain', chestPain, 'chest'], ['Dizziness or fainting', dizziness, 'dizzy'], ['Heart or blood pressure', heartOrBp, 'heart'],
-    ['Limits from a doctor', doctorLimits, 'limits'], ['Other condition or medication', otherCondition, 'other'],
-    ['Feeling unwell today', sickToday, 'sick']] as [string, string, string][]).forEach(([label, v, at]) => {
-    if (!answered(v)) open.push({ label, at });
-  });
+  if (flagsAnswer === '') open.push({ label: 'Health warning signs', at: 'flags' });
+  if (!answered(otherCondition)) open.push({ label: 'Long-term condition or daily medicine', at: 'other' });
   if (asksPregnancy) {
     if (pregChoice === '') open.push({ label: 'Pregnancy', at: 'preg' });
     if (pregChoice === 'pregnant' && !dueDate.trim()) open.push({ label: 'Due date', at: 'due' });
@@ -115,14 +124,10 @@ export default function HealthCheckScreen({ navigation }: any) {
       'pregnancy_status', 'pregnancy', 'after_birth', 'fall_last_year']) {
       delete updated[key];
     }
-    const redFlagAnswers: [string, string][] = [
-      ['chest_pain', chestPain], ['dizziness', dizziness], ['heart_or_bp', heartOrBp], ['doctor_limits', doctorLimits],
-    ];
-    if (redFlagAnswers.every(([, v]) => answered(v))) {
-      updated.red_flags = redFlagAnswers.filter(([, v]) => v === 'yes').map(([flag]) => flag);
-    }
+    if (flagsAnswer === 'none') updated.red_flags = [];
+    if (flagsAnswer === 'some') updated.red_flags = RED_FLAGS.map((f) => f.id).filter((f) => flags.includes(f));
     if (answered(otherCondition)) updated.other_condition = otherCondition === 'yes';
-    if (answered(sickToday)) updated.sick_today = sickToday === 'yes';
+    // `sick_today` stays out (deleted above), so an old "unwell" answer can't keep blocking anything.
     if (painMode === 'none') updated.injury_areas = [];
     if (painMode === 'areas' && injuryAreas.length > 0) updated.injury_areas = injuryAreas;
 
@@ -199,14 +204,24 @@ export default function HealthCheckScreen({ navigation }: any) {
         </GuidedScreen>
       );
     }
-    case 'chest':
-      return yesNo('Do you ever feel heart or chest pain or tightness, at rest or when active?', chestPain, setChestPain, [RED_FLAG_LINE, 'serious']);
-    case 'dizzy':
-      return yesNo('In the last year, have you fainted, or felt dizzy enough to lose your balance?', dizziness, setDizziness, [RED_FLAG_LINE, 'serious']);
-    case 'heart':
-      return yesNo('Has a doctor ever told you that you have a heart problem or high blood pressure?', heartOrBp, setHeartOrBp, [RED_FLAG_LINE, 'serious']);
-    case 'limits':
-      return yesNo('Has a doctor ever told you to limit exercise, or to exercise only with supervision?', doctorLimits, setDoctorLimits, [RED_FLAG_LINE, 'serious']);
+    case 'flags':
+      return (
+        <GuidedScreen {...common} say="Do any of these apply to you? Tick all that apply."
+          footer={<Button label="Next" disabled={flags.length === 0}
+            onPress={() => { setFlagsAnswer('some'); react(RED_FLAG_LINE, 'serious', next); }} />}>
+          {RED_FLAGS.map((f) => (
+            <OptionCard key={f.id} title={f.label} selected={flags.includes(f.id)}
+              onPress={() => {
+                // Changing a tick needs Next again, so an earlier answer is never kept by accident.
+                setFlagsAnswer('');
+                setFlags((prev) => (prev.includes(f.id) ? prev.filter((x) => x !== f.id) : [...prev, f.id]));
+              }} />
+          ))}
+          <View style={[styles.divider, { backgroundColor: t.line }]} />
+          <OptionCard title="None of these" selected={flagsAnswer === 'none'}
+            onPress={() => { setFlags([]); setFlagsAnswer('none'); react('Good to know.', 'nod', next); }} />
+        </GuidedScreen>
+      );
     case 'cleared':
       return (
         <GuidedScreen {...common} say="Has a doctor checked this and cleared you to exercise?" mood="serious"
@@ -218,11 +233,11 @@ export default function HealthCheckScreen({ navigation }: any) {
         </GuidedScreen>
       );
     case 'other':
-      return yesNo('Do you have another ongoing health condition, or take regular medication for one?', otherCondition, setOtherCondition,
-        ["Thanks. I'll make your plan one level gentler. It's worth mentioning to your doctor.", 'care']);
-    case 'sick':
-      return yesNo('Are you unwell right now, for example with a fever?', sickToday, setSickToday,
-        ['Rest first. Your plan will be ready when you feel better.', 'care'], ['Good.', 'nod']);
+      // More direct, with local examples (29 Nov 2026); approved by the doctor on 29 Nov 2026 as shown,
+      // examples included (the owner filled in the doctor's review).
+      return yesNo('Do you have a long-term health condition, or take medicine for one every day?', otherCondition, setOtherCondition,
+        ["Thanks. I'll make your plan one level gentler. It's worth mentioning to your doctor.", 'care'], undefined,
+        'For example diabetes, asthma, sickle cell disease or epilepsy.');
     case 'preg':
       return (
         <GuidedScreen {...common} say="Are you pregnant, or have you given birth in the last 12 months?">
@@ -299,4 +314,5 @@ const styles = StyleSheet.create({
   two: { flexDirection: 'row', gap: 10 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   openBox: { borderRadius: 14, padding: 14, gap: 4 },
+  divider: { height: 1, marginVertical: 2 },
 });

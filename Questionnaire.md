@@ -42,6 +42,8 @@ The app (`apps/web`) asks the questions in this order, one screen each:
 5. Your goal: 4.1 to 4.3, then **4.4 workout style** (decided, not built), then the like-or-skip cards (P4)
 
 Every screen is presented by the guide character, and the person's avatar appears from step 1 (decided 23 Nov 2026; see `Upgrades from Simple and Liftoff (23 Nov 2026).md`, section 2).
+
+**29 Nov 2026, owner decision (to shorten sign-up):** removed the avatar step (everyone starts with the default avatar and changes it in Me › Change my avatar), 3.1 "how active are you", 5.6 "when do you prefer to train" and 6.1 "mostly sitting". Workout style (4.4) stays: the styles are planned. The rest of the redesign is a draft: `Sign-up redesign (29 Nov 2026).md`.
 6. Where and when, with answer labels (P7), equipment shown as pictures (P8), and "I'm not sure" for minutes (P6)
 7. Daily habits
 8. Medical disclaimer
@@ -60,16 +62,18 @@ Every screen is presented by the guide character, and the person's avatar appear
 
 The safety questions are required for a personalized workout plan. Answers are processed on the device to apply safety filters whether or not the user chooses server sync. A separate, optional consent controls syncing health answers to the server. If declined, health answers stay on the device; non-health account data can still sync. Store health answers as choices/flags only, never free-text descriptions. Users can view their own health history; staff see aggregates only.
 
+**29 Nov 2026, owner decision:** 2.1 to 2.4 are asked on one screen, "Do any of these apply to you? Tick all that apply.", with the four lines below and a separate **None of these** button. Nothing starts ticked; Next stays off until something is ticked, so every person gives an answer. It saves the same `red_flags` list. **Approved by the doctor on 29 Nov 2026** (the owner filled in the doctor's review in the review doc). (`Sign-up redesign (29 Nov 2026).md`, section 3)
+
 | # | Question | Answers | Shown when | Saved as | What it changes |
 | --- | --- | --- | --- | --- | --- |
 | 2.1 | Do you ever feel chest pain, at rest or when you're active? | Yes · No | always | `red_flags` gets `chest_pain` | **Red flag** |
 | 2.2 | In the last year, have you fainted, or felt dizzy enough to lose your balance? | Yes · No | always | `red_flags` gets `dizziness` | **Red flag** |
 | 2.3 | Has a doctor ever told you that you have a heart problem or high blood pressure? | Yes · No | always | `red_flags` gets `heart_or_bp` | **Red flag** |
 | 2.4 | Has a doctor ever told you to limit exercise, or to exercise only with supervision? | Yes · No | always | `red_flags` gets `doctor_limits` | **Red flag** |
-| 2.5 | Do you have another ongoing health condition, or take regular medication for one? | Yes · No | always | `other_condition` | One level gentler, a caution note, and advice to mention the plan to a doctor |
+| 2.5 | ~~Do you have another ongoing health condition, or take regular medication for one?~~ **Since 29 Nov 2026:** Do you have a long-term health condition, or take medicine for one every day? *(For example diabetes, asthma, sickle cell disease or epilepsy.)* **Approved by the doctor on 29 Nov 2026** (the owner filled in the doctor's review in the review doc). | Yes · No | always | `other_condition` | One level gentler, a caution note, and advice to mention the plan to a doctor |
 | 2.6 | Do you have a joint, bone, or muscle problem, or an injury in the last 3 months, that exercise could make worse? | Yes · No | always | (leads to 2.6a) | |
 | 2.6a | Where? | the 14-area body picker, several allowed (`neck`, `shoulders`, `upper_back`, `lower_back`, `chest`, `arms_elbows`, `wrists`, `core`, `hips`, `glutes`, `thighs`, `knees`, `calves_shins`, `ankles_feet`) | 2.6 is Yes | `injury_areas` | Removes every exercise that loads those areas; shows "Work for the … is paused to protect your …" (rule 11) |
-| 2.7 | Are you unwell right now, for example with a fever? | Yes · No | always | `sick_today` | The plan is ready but starts when they feel better |
+| ~~2.7~~ | ~~Are you unwell right now, for example with a fever?~~ | — | **not asked at sign-up since 29 Nov 2026** (owner decision): the answer was saved and never cleared, so a Yes kept blocking the check-in. The daily check-in asks it fresh before every planned workout ("Fever or feeling ill · rest today", approved by the doctor on 29 Nov 2026 with "malaria" taken out: having malaria doesn't by itself mean rest) | `sick_today` (optional; an old saved value is removed when the app loads) | Nothing at sign-up now |
 | 2.8 | Are you pregnant, or have you given birth in the last 12 months? | Pregnant · Gave birth in the last 12 months · No · Prefer not to say | gender Female or Prefer not to say, and age 13+ | leads to 2.9 or 2.10; saved as `pregnancy_status` (`yes`, `no`) | **Decided 11 Nov:** "Prefer not to say", or no answer, means the plan stays locked, and the library and lessons stay open. The screen says so next to the answer. This matches 1.2 ("a declined answer is not a confirmed No"). The picker needs `pregnancy_status` for everyone, so the app sends `no` for users who aren't asked (Male). Male users are not asked this question. |
 | 2.9a | What's your due date? (Or: how many weeks pregnant are you?) | a date, or a number of weeks | 2.8 is Pregnant | `pregnancy.due_date` | Works out the trimester and keeps it current; after the first trimester, no exercises lying on the back or belly; from the due date, asks "Has your baby arrived?" (rule 6) |
 | 2.9b | Before pregnancy, how did you exercise? | None · Light or now and then · Regular cardio · Regular strength training · Both (`none`, `light`, `regular_cardio`, `regular_strength`, `both`) | 2.8 is Pregnant | `pregnancy.before` | Regular exercise: keeps her usual level. None or light: starts Gentle and builds up |
@@ -88,7 +92,7 @@ The safety questions are required for a personalized workout plan. Answers are p
 
 | # | Question | Answers | Shown when | Saved as | What it changes |
 | --- | --- | --- | --- | --- | --- |
-| 3.1 | In a normal week, how active are you? | Barely · Light (some walking) · Moderate (1 to 2 workouts) · Regular (3 or more) (`barely`, `light`, `moderate`, `regular`) | always | `activity` | Saved as context. Since 21 Nov 2026 it no longer sets the level: 3.7 does |
+| ~~3.1~~ | ~~In a normal week, how active are you?~~ | — | **not asked since 29 Nov 2026** (owner decision) | `activity` (optional: an older saved value is still checked, but not used) | Nothing. It stopped setting the level on 21 Nov 2026: 3.7 does |
 | 3.2 | Can you climb two flights of stairs without stopping to rest? | Yes · No | always | `stairs_ok` | No: starts Gentle |
 | 3.3 | Can you get down to the floor and back up without help? | Yes · No | always | `floor_ok` | No: removes floor exercises at any age |
 | 3.4 | Can you stand on one leg for about 10 seconds? | Yes · No | always | `one_leg_ok` | No: removes high-balance moves; medium-balance moves only with support |
@@ -116,7 +120,7 @@ The safety questions are required for a personalized workout plan. Answers are p
 | 5.3 | Do you need quiet, low-impact workouts (neighbours, family sleeping, sore joints)? | Yes · No | always | `quiet` | No jumping, jogging, or noisy moves |
 | 5.4 | How many days a week can you train? | 1 · 2 · 3 · 4 · 5 (1 added 12 Nov 2026) | always | `days` | Number of training days, at every level (decision 12). 1 day gets one full-body session and an honest note that 2 or more days do more; see `Plan templates/1-day plans (proposal, 12 Nov 2026).md` |
 | 5.5 | How long per session? | 10 · 20 · 30 · 45 minutes | always | `minutes` | A session may run up to 5 minutes over, and the plan says so, instead of losing exercises (owner decision, 21 Nov 2026). 10 minutes runs as a circuit (decision 12) |
-| 5.6 | When do you prefer to train? | Morning · Afternoon · Evening (`morning`, `afternoon`, `evening`) | always | `preferred_time` | Reminder times |
+| ~~5.6~~ | ~~When do you prefer to train?~~ | — | **not asked since 29 Nov 2026** (owner decision) | `preferred_time` (optional; no longer saved) | Nothing now: reminders are fixed at 8:00 (28 Nov 2026). Not the session length: that's 5.5 |
 
 **Optional, later in the profile** (owner decisions, 21 Nov 2026): the person's own training days (`training_days`), a different length on some days (`minutes_by_day`), and circuit style (`session_style`). They aren't onboarding questions. See `Plan engine.md`, section 9, "Flexible options".
 
@@ -124,7 +128,7 @@ The safety questions are required for a personalized workout plan. Answers are p
 
 | # | Question | Answers | Shown when | Saved as | What it changes |
 | --- | --- | --- | --- | --- | --- |
-| 6.1 | Is your day mostly sitting, or mostly on your feet? | Mostly sitting · Mostly on my feet | always | `mostly_sitting` | Mostly sitting: short movement breaks and mobility every day, rest days included |
+| ~~6.1~~ | ~~Is your day mostly sitting, or mostly on your feet?~~ | — | **not asked since 29 Nov 2026** (owner decision) | `mostly_sitting` (no longer saved) | Nothing now. It used to add a movement-breaks note to the plan and one line in the workout screen |
 | 6.2 | How many hours do you usually sleep? | Under 6 · 6 to 8 · Over 8 (`<6`, `6-8`, `>8`) | always | `sleep_hours` | Saved for the user's personal history and aggregate reporting only. It does not change the plan, today's workout, or progression. |
 | 6.3 | How well do you usually sleep? | Poor · OK · Good (`poor`, `ok`, `good`) | always | `sleep_quality` | Saved for the user's personal history and aggregate reporting only. It does not change the plan, today's workout, or progression. |
 

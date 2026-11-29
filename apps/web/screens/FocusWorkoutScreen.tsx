@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ayo } from '../components/Guide';
-import { Button, Chip } from '../components/Guided';
+import { Button, Chip, OptionCard } from '../components/Guided';
 import { Adire, Card, Eyebrow, Note, Page } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { buildFocusWorkout, logFocusWorkout } from '../utils/focusWorkouts';
+import { EMERGENCY_LINE, FEELING_FINE, ILL_ANSWER, ILL_REST_MESSAGE } from '../utils/illnessWording';
 
 const MINUTES = [10, 20, 30];
 
@@ -31,6 +32,9 @@ export default function FocusWorkoutScreen({ route, navigation }: any) {
   const [error, setError] = useState('');
   const [hurts, setHurts] = useState(false);
   const [done, setDone] = useState(false);
+  // Asked before every focus workout (owner decision, 29 Nov 2026): focus workouts start without the daily
+  // check-in, so this is the one question about illness, in the check-in's approved words.
+  const [feel, setFeel] = useState<'' | 'fine' | 'ill'>('');
 
   const choose = async (m: number) => {
     setMinutes(m);
@@ -73,6 +77,20 @@ export default function FocusWorkoutScreen({ route, navigation }: any) {
     );
   }
 
+  if (feel === 'ill') {
+    return (
+      <Page style={{ alignItems: 'center', paddingTop: 32 }} gap={16}>
+        <Ayo mood="care" size={140} />
+        <Text style={[type.display, { color: t.text, textAlign: 'center' }]}>Let's rest today</Text>
+        <Text style={[type.body, { color: t.text2, textAlign: 'center' }]}>{ILL_REST_MESSAGE}</Text>
+        <View style={{ alignSelf: 'stretch' }}><Note tone="danger">{EMERGENCY_LINE}</Note></View>
+        <View style={{ alignSelf: 'stretch', marginTop: 4 }}>
+          <Button label="Back to Today" onPress={() => navigation.navigate('Home')} />
+        </View>
+      </Page>
+    );
+  }
+
   const workout = result?.status === 'focus_workout' ? result : null;
 
   return (
@@ -84,12 +102,22 @@ export default function FocusWorkoutScreen({ route, navigation }: any) {
         {blurb ? <Text style={[type.bodySmall, { color: t.onMint, maxWidth: 220 }]}>{blurb}</Text> : null}
       </View>
 
-      <Text style={[type.subheading, { color: t.text }]}>How long?</Text>
-      <View style={styles.row}>
-        {MINUTES.map((m) => (
-          <Chip key={m} label={`${m} min`} selected={minutes === m} onPress={() => choose(m)} />
-        ))}
-      </View>
+      {feel === '' ? (
+        <View style={{ gap: 10 }}>
+          <Text style={[type.subheading, { color: t.text }]}>How are you feeling before your session?</Text>
+          <OptionCard title={FEELING_FINE} onPress={() => setFeel('fine')} />
+          <OptionCard title={ILL_ANSWER} onPress={() => setFeel('ill')} />
+        </View>
+      ) : (
+        <>
+          <Text style={[type.subheading, { color: t.text }]}>How long?</Text>
+          <View style={styles.row}>
+            {MINUTES.map((m) => (
+              <Chip key={m} label={`${m} min`} selected={minutes === m} onPress={() => choose(m)} />
+            ))}
+          </View>
+        </>
+      )}
 
       {loading && <ActivityIndicator size="large" color={t.primary} style={{ marginTop: 30 }} />}
       {error ? <Note tone="danger">{error}</Note> : null}

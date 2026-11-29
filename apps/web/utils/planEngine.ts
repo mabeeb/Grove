@@ -47,13 +47,15 @@ export interface UserAnswers {
   red_flags: string[];
   cleared_by_doctor: boolean;
   other_condition: boolean;
-  sick_today: boolean;
+  /** Not asked at sign-up since 29 Nov 2026 (the daily check-in asks it); older saved answers may have it. */
+  sick_today?: boolean;
   injury_areas: string[];
   floor_ok: boolean;
   one_leg_ok: boolean;
   stairs_ok: boolean;
   fall_last_year?: boolean;
-  activity: 'barely' | 'light' | 'moderate' | 'regular';
+  /** Not asked since 29 Nov 2026; older saved answers may still have it. Not used for the level. */
+  activity?: 'barely' | 'light' | 'moderate' | 'regular';
   tried_before: 'never' | 'tried_and_stopped' | 'on_and_off' | 'consistent';
   quit_reasons?: string[];
   start_intensity: 'very_gentle' | 'moderate' | 'challenging';
@@ -215,8 +217,9 @@ function buildProfile(answers: UserAnswers, age: number, today: Date): UserProfi
 }
 
 function startingLevel(answers: UserAnswers, age: number): { level: 'g' | 'm' | 'c'; why: string[] } {
+  // Activity level isn't a cap any more: the server stopped using it on 21 Nov 2026 (plan_picker.py
+  // starting_level), and it isn't asked since 29 Nov 2026.
   const caps: [string, 'g' | 'm' | 'c'][] = [
-    ['activity level', ACTIVITY_MAP[answers.activity]],
     ['experience', EXPERIENCE_MAP[answers.tried_before]],
     ['chosen starting intensity', INTENSITY_MAP[answers.start_intensity]],
   ];
@@ -404,11 +407,14 @@ function validateAnswers(answers: UserAnswers, age: number): { missing: string[]
 
   require('gender', v => isWord(v, new Set(['male', 'female', 'prefer_not'])));
   require('red_flags', v => isListOf(v, RED_FLAGS));
-  for (const name of ['cleared_by_doctor', 'other_condition', 'sick_today', 'floor_ok', 'one_leg_ok', 'stairs_ok', 'quiet']) {
+  for (const name of ['cleared_by_doctor', 'other_condition', 'floor_ok', 'one_leg_ok', 'stairs_ok', 'quiet']) {
     require(name, isBool);
   }
+  // Not asked at sign-up since 29 Nov 2026 (owner decision); an older saved value must still be a yes/no.
+  ifPresent('sick_today', isBool);
   require('injury_areas', v => isListOf(v, BODY_AREAS));
-  require('activity', v => isWord(v, new Set(Object.keys(ACTIVITY_MAP))));
+  // Not asked since 29 Nov 2026 (owner decision); a value saved before then must still be valid.
+  ifPresent('activity', v => isWord(v, new Set(Object.keys(ACTIVITY_MAP))));
   require('tried_before', v => isWord(v, new Set(Object.keys(EXPERIENCE_MAP))));
   require('start_intensity', v => isWord(v, new Set(Object.keys(INTENSITY_MAP))));
   require('goals', v => isListOf(v, new Set(['health', 'strength', 'shape_area', 'stamina', 'body_fat', 'stiffness'])) && v.length >= 1 && v.length <= 2 && new Set(v).size === v.length);
@@ -499,11 +505,16 @@ export function toEvaluatorPlanItems(session: Pick<FormattedScheduleDay, 'items'
   }));
 }
 
-export async function fetchPlan(answers: UserAnswers, accessToken?: string | null): Promise<PlanResult> {
+export async function fetchPlan(
+  answers: UserAnswers,
+  accessToken?: string | null,
+  progression?: ProgressionState | null
+): Promise<PlanResult> {
   const body: Record<string, any> = { ...answers };
   if (typeof body.focus_area === 'string') {
     body.focus_area = body.focus_area.trim() ? [body.focus_area.trim()] : [];
   }
+  if (progression && typeof progression === 'object') body.progression = progression;
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 

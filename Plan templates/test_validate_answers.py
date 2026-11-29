@@ -48,8 +48,8 @@ def pick(u):
 # ---------------------------------------------------------------------------
 REQUIRED_FIELDS = [
     "gender", "red_flags", "cleared_by_doctor", "other_condition",
-    "sick_today", "floor_ok", "one_leg_ok", "stairs_ok", "quiet",
-    "injury_areas", "activity", "tried_before", "start_intensity",
+    "floor_ok", "one_leg_ok", "stairs_ok", "quiet",
+    "injury_areas", "tried_before", "start_intensity",
     "goals", "where", "equipment", "days", "minutes",
 ]
 
@@ -69,13 +69,11 @@ class TestMissingRequired(unittest.TestCase):
     def test_red_flags(self):       self._check("red_flags")
     def test_cleared_by_doctor(self): self._check("cleared_by_doctor")
     def test_other_condition(self): self._check("other_condition")
-    def test_sick_today(self):      self._check("sick_today")
     def test_floor_ok(self):        self._check("floor_ok")
     def test_one_leg_ok(self):      self._check("one_leg_ok")
     def test_stairs_ok(self):       self._check("stairs_ok")
     def test_quiet(self):           self._check("quiet")
     def test_injury_areas(self):    self._check("injury_areas")
-    def test_activity(self):        self._check("activity")
     def test_tried_before(self):    self._check("tried_before")
     def test_start_intensity(self): self._check("start_intensity")
     def test_goals(self):           self._check("goals")
@@ -83,6 +81,50 @@ class TestMissingRequired(unittest.TestCase):
     def test_equipment(self):       self._check("equipment")
     def test_days(self):            self._check("days")
     def test_minutes(self):         self._check("minutes")
+
+
+class TestActivityNotAsked(unittest.TestCase):
+    """Owner decision, 29 Nov 2026: "how active are you" is no longer asked (since 21 Nov it doesn't
+    change the level). A plan is made without it; an old saved value must still be a valid one."""
+
+    def test_plan_without_activity(self):
+        u = valid_user()
+        del u["activity"]
+        r = pick(u)
+        self.assertEqual(r["status"], "plan", r.get("message"))
+
+    def test_same_plan_with_or_without_activity(self):
+        with_it, without = valid_user(), valid_user()
+        del without["activity"]
+        a, b = pick(with_it), pick(without)
+        self.assertEqual(a["status"], "plan")
+        self.assertEqual(a["level"], b["level"])
+        self.assertEqual(a["plan_id"], b["plan_id"])
+        self.assertEqual(a["schedule"], b["schedule"])
+
+    def test_old_invalid_activity_still_rejected(self):
+        u = valid_user()
+        u["activity"] = "sometimes"
+        r = pick(u)
+        self.assertEqual(r["status"], "invalid_answers")
+        self.assertIn("activity", r["invalid"])
+
+
+class TestSickTodayNotAsked(unittest.TestCase):
+    """Owner decision, 29 Nov 2026: "unwell right now" left sign-up (the daily check-in asks it fresh).
+    A plan is made without it; an old saved value must still be a yes/no."""
+
+    def test_plan_without_sick_today(self):
+        u = valid_user()
+        del u["sick_today"]
+        self.assertEqual(pick(u)["status"], "plan")
+
+    def test_old_invalid_sick_today_still_rejected(self):
+        u = valid_user()
+        u["sick_today"] = "maybe"
+        r = pick(u)
+        self.assertEqual(r["status"], "invalid_answers")
+        self.assertIn("sick_today", r["invalid"])
 
 
 # ---------------------------------------------------------------------------
