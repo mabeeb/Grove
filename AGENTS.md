@@ -9,4 +9,5 @@ Before anything else, every session:
 
 How to build, run and test: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
 The app's own Expo notes: `apps/web/AGENTS.md`.
+Building or changing any screen? Follow `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`: what's built and protected, what to build next, and which built screen it goes in.
 Work on branch `dev`.

@@ -185,7 +185,7 @@ The spec is `Community (12 Nov 2026).md`.
 
 ## 6. Next steps
 
-The next steps are in `docs/BUILD_STATE.md` ("Next 3 actions"); the task list is in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 10.
+The next steps are in `docs/BUILD_STATE.md` ("Next 3 actions"); the task list is in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 10; the plan for every unbuilt screen, fitted into the built ones, is `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`.
 
 ## 7. Gates and open questions
 

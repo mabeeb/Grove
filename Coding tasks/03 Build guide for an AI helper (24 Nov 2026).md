@@ -48,7 +48,7 @@ Don't write code in the first reply.
 
 **`docs/BUILD_STATE.md` says which task is current** ("Stopped at" and "Next 3 actions"). Section 10 has the whole list in order. If `BUILD_STATE.md`, the progress log and this guide disagree, show the owner the difference and ask.
 
-**Done since 24 Nov 2026** (VERIFIED from the commits on `dev`): Task 0 (`c7412c7`), Task 1, the four tabs (`c6b5b50`), Task 2, "Done for today" (`a450b9c`), the Progress screen from Task 7 (`6b83c50`, logged as "Task 3"), Task 3, "Make today work" (`147db3b`: all six options, D2 to D7), and Task 4, the guided workout player (`ff504aa`: E1 to E9, with ending early). The owner's browser test of them is NEEDS CONFIRMATION. Task 5, Task 6, and the lesson/quiz part of Task 9 are built in code on 28–29 Nov 2026 and committed on 29 Nov, not yet owner-tested. 29 Nov also brought the shorter sign-up and the doctor-approved health wording (`Sign-up redesign (29 Nov 2026).md`). **The next step is the owner's tap-through on the iPhone, then a blocked/later task.**
+**Done since 24 Nov 2026** (VERIFIED from the commits on `dev`): Task 0 (`c7412c7`), Task 1, the four tabs (`c6b5b50`), Task 2, "Done for today" (`a450b9c`), the Progress screen from Task 7 (`6b83c50`, logged as "Task 3"), Task 3, "Make today work" (`147db3b`: all six options, D2 to D7), and Task 4, the guided workout player (`ff504aa`: E1 to E9, with ending early). The owner's browser test of them is NEEDS CONFIRMATION. Task 5, Task 6, and the lesson/quiz part of Task 9 are built in code on 28–29 Nov 2026 and committed on 29 Nov, not yet owner-tested. 29 Nov also brought the shorter sign-up and the doctor-approved health wording (`Sign-up redesign (29 Nov 2026).md`). **29 Nov 2026, later:** the owner had another AI's new Me screens removed and the pages restored, then asked for every unbuilt screen to be fitted inside the built screens, with nothing that can't work live. **For any UI work, follow `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`**: what's built and protected, what each planned screen became (keep, fold in, or park), and the batches in order. **Next:** its Batch A. The owner's iPhone tap-through is still open.
 
 **Note on numbers:** the progress log numbered the Progress screen "Task 3", but in section 10 it's Task 7, and Task 3 is "Make today work". Use the numbers in section 10 unless the owner says otherwise.
 
@@ -476,6 +476,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 - `components/Guided.tsx`: `GuidedScreen`, `OptionCard`, `Chip`, `Button` (primary, ghost, mint, glass, danger), `Hint`, `Flame`, `useReaction`.
 - `components/Guide.tsx`: `Ayo` (moods idle, talk, nod, hop, think, care, cheer, serious) and `Speech`. Since 29 Nov 2026 Ayo is seven picture layers in `apps/web/assets/ayo/`, drawn by `Design source/tools/ayo_parts.py` (run `python3 "Design source/tools/ayo_parts.py"` after changing his drawing, then copy its printed pivots into `PIVOT` in `Guide.tsx`).
 - `components/Avatar.tsx`, `components/StreakCard.tsx` and `components/AppTabBar.tsx`.
+- **Phone notifications:** `expo-notifications` (`~58.1.10`) is installed (29 Nov 2026, owner's request) but not used yet. On the web it can't schedule (`scheduleNotificationAsync` throws "unavailable"); phones get real notifications. Batch C of the 04 map uses it.
 - **Icons are web-only for now:** `Icon` draws SVG on the web and an empty box on phones, until `react-native-svg` is added (ask first).
 
 ### 7.3 Logic in the app (`apps/web/utils`)
@@ -663,33 +664,26 @@ See section 1. **Done when:**
 
 ### Task 8. Me tab, full
 
-**Status: first version only** (`MeScreen`: avatar, nickname, Your plan, Change my avatar, Retake). The rest isn't started.
+**Status: first version built; the rest re-planned on 29 Nov 2026** (`MeScreen`: avatar, nickname, Your plan, Change my avatar, Retake). Another AI's 7 new Me screens were removed at the owner's request on 29 Nov 2026 (kept in `git stash`).
 
-- **Goal:**
-  - My plan (read-only level and step);
-  - Change my plan (its fixed reasons, days, minutes 10/20/30/45, sets or circuit, style) through the existing plan API;
-  - health and injuries (local);
-  - reminders settings;
-  - privacy and data (local switches only for now);
-  - appearance and language;
-  - help (prototype `K1` to `K11`).
-- **Ask first:** reminders need `expo-notifications`; download and delete need a server (show "coming soon" only if the owner agrees).
+- **Plan** (owner, 29 Nov 2026: fit what's needed into the built screens; nothing that can't work live): `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`, section 5 and Batches B and C:
+  - change days, time, equipment, space and quiet through the built `WhereAndWhenScreen` in an edit mode, from a row in Me;
+  - a Reminders card in Me with real phone notifications at 8:00 (`expo-notifications`, installed 29 Nov 2026);
+  - parked: health and injuries (Retake covers it), appearance and language, privacy and data, account, help.
+- **Ask first:** anything on the parked list.
 
 ### Task 9. Library additions
 
-**Status: partial, committed 29 Nov 2026, not owner-tested** (VERIFIED 28 Nov 2026: lesson list, reader, quiz and F6 gate are built from `Written content/lessons.json`; style previews and equipment pages are not built).
+**Status: partial, committed 29 Nov 2026, not owner-tested** (VERIFIED 28 Nov 2026: lesson list, reader, quiz and F6 gate are built from `Written content/lessons.json`; the Library opens only the first 5 lessons).
 
-- **Goal:** lessons list, beginner course, lesson reader, quiz and result, style previews, equipment pages, and "Make it harder" in the exercise detail (prototype `H1` to `H7`).
+- **Plan (29 Nov 2026):** Batch A of the 04 map, all inside `LibraryScreen`: all 25 lessons by module, the beginner course (lessons 1 to 5, owner 29 Nov 2026) and an equipment filter on the exercise list. Style previews and equipment pages are parked (no other style can start yet; the equipment text waits for the trainer).
 - **Decided 28 Nov 2026:** the lesson text and quizzes come from `Written content/lessons.json` and are used unchanged. The file is still `draft_for_content_and_professional_review`, so approval before release is NEEDS CONFIRMATION. Never write lesson text yourself.
 
 ### Task 10. Sign-up additions
 
-**Status: not started** (no "Before the health questions" or reminders opt-in screen).
+**Status: re-planned 29 Nov 2026: no new sign-up screens** (the owner: don't add screens that aren't needed; sign-up was just shortened).
 
-- **Goal:**
-  - compare the built sign-up with prototype `C1` to `C8`;
-  - add "Before the health questions" (`C1`) and the reminders opt-in (`C8`);
-  - restyle "waiting for clearance" (`C3`) if it differs.
+- **Plan (04 map, section 5):** `C1` parked; `C3` is Today's built on-hold card, unchanged; `C8` becomes a one-time reminders card on Today after the commit (Batch C); the starting-point and Where-and-when merges are parked.
 - **Note:** pregnancy and after-birth questions already exist in `HealthCheckScreen`: don't rebuild them.
 - **Ask first:** the body picture (`C5`) needs `react-native-svg`; the strength check (`C6`) is a proposal waiting for the owner and the trainer.
 

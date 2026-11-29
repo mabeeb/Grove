@@ -131,6 +131,8 @@ Dark values exist in `theme.ts`, but **dark mode is not designed yet**: design l
 | Run tracking | Opens from planned walk and jog sessions on Today |
 | AI coach (version 2) | Inside the workout player |
 
+> **29 Nov 2026:** where each feature goes inside the built screens, and what waits, is now in `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`, section 5. The "Full week" moment is part of the weekly review's result, not a separate screen.
+
 ## 5. Screens to design
 
 Each area lists the screens, what's on each, the states to show and the rules. Design phone first (390 × 844); add laptop where marked **(+ laptop)**. **Status** is *Decided* (the owner chose it) or *Pending* (waiting for an owner choice).

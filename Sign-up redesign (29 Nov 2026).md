@@ -1,6 +1,8 @@
 # Sign-up redesign: fewer, more direct questions (draft, 29 Nov 2026)
 
 > **Status: DRAFT, partly built.** Built on 29 Nov 2026 (owner's decisions, section 0.1): no avatar step, no "how active are you", no "mostly sitting", no "when do you prefer to train"; and the health changes in sections 3 and 4 (the warning-signs checklist, the clearer condition question, "unwell today" moved to the daily check-in). **The doctor approved all three on 29 Nov 2026,** with "malaria" taken out of the check-in's rest answer at his note (section 0.2). Still proposals: the "Can you do these?" screen, cutting tried before and what made you stop, and the screen merges in Where and when. The starting-point changes still need the trainer (build guide section 4.1: never invent health wording; `docs/AI_RULES.md`). Read `docs/AI_RULES.md` first.
+>
+> **29 Nov 2026, later (owner):** another AI's half-done "Can you do these?" merge made sign-up loop; it was removed and the three separate questions are back. The merges ("Can you do these?", where + quiet, days + minutes) are parked: `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`, section 5.
 
 ## 0. Why
 
