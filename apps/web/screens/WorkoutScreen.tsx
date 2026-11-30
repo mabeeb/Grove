@@ -12,6 +12,7 @@ import { resolveWorkoutScreenSession, SoreSeverity } from '../utils/checkinHelpe
 import { Exercise as LibraryExercise } from '../utils/libraryTools';
 import { localIsoDate, PLAN_CACHE_KEY, UserAnswers } from '../utils/planEngine';
 import { getData, removeData, saveData, STORAGE_KEYS } from '../utils/storage';
+import { rescheduleReminders } from '../utils/reminders';
 import {
   fetchStreaks,
   recordProtectedDay,
@@ -225,6 +226,8 @@ export default function WorkoutScreen({ navigation }: any) {
       await recordProtectedDay(todayIso).catch(() => {});
       await removeData('@workout_app_checkin_session').catch(() => {});
     }
+
+    await rescheduleReminders().catch(() => {});
 
     if (action === 'done' || action === 'protect' || outcome === 'ended_early') {
       fetchStreaks(trainingDays)

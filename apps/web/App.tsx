@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import OnboardingScreen from './screens/OnboardingScreen';
 import TeenConsentScreen from './screens/TeenConsentScreen';
@@ -28,6 +28,7 @@ import WelcomeBackScreen from './screens/WelcomeBackScreen';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
+import { MorningSheet } from './components/MorningSheet';
 import { Avatar, AvatarLook } from './components/Avatar';
 import { Ayo } from './components/Guide';
 import { Button, OptionCard } from './components/Guided';
@@ -55,6 +56,20 @@ import { useOfflineQueue } from './utils/offlineQueue';
 import { getLastReturnHandled, getLastReviewedWeek } from './utils/progressionSync';
 import { getWelcomeBackPrompt } from './utils/returnAfterBreak';
 import { getWeeklyReviewPrompt } from './utils/weeklyReview';
+import {
+  DEFAULT_REMINDER_SETTINGS,
+  getMorningSheetDecision,
+  getMorningSheetShown,
+  getSavedReminderSettings,
+  markMorningSheetShown,
+  MorningSheetDecision,
+  ReminderCheckin,
+  ReminderSettings,
+  requestReminderPermission,
+  rescheduleReminders,
+  saveReminderSettings,
+  scheduleWeek,
+} from './utils/reminders';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const FULL_DAY: Record<string, string> = {
@@ -115,6 +130,9 @@ function HomeScreen({ navigation }: any) {
   const [streak, setStreak] = useState<StreakResult | null>(null);
   const [todayOverride, setTodayOverride] = useState<TodayOverride | null>(null);
   const [makeTodayOpen, setMakeTodayOpen] = useState(false);
+  const [reminderChoice, setReminderChoice] = useState<ReminderSettings | null | undefined>(undefined);
+  const [reminderError, setReminderError] = useState<string | null>(null);
+  const [morningSheet, setMorningSheet] = useState<MorningSheetDecision | null>(null);
 
   const handleDoctorClearance = async () => {
     if (!answers) return;
@@ -140,6 +158,25 @@ function HomeScreen({ navigation }: any) {
     } else {
       await loadUserData();
     }
+  };
+
+  const handleTurnOnReminders = async () => {
+    const allowed = await requestReminderPermission().catch(() => false);
+    if (!allowed) {
+      setReminderError('Notifications are off in your phone’s settings.');
+      return;
+    }
+    const next: ReminderSettings = { morning: true, checkin: true };
+    await saveReminderSettings(next).catch(() => {});
+    setReminderChoice(next);
+    setReminderError(null);
+    await scheduleWeek(planResult, next).catch(() => {});
+  };
+
+  const handleDismissReminders = async () => {
+    await saveReminderSettings(DEFAULT_REMINDER_SETTINGS).catch(() => {});
+    setReminderChoice({ ...DEFAULT_REMINDER_SETTINGS });
+    setReminderError(null);
   };
 
   // Refresh the avatar, streak, today-only override, and completion state each time Home comes back into view.
@@ -205,6 +242,19 @@ function HomeScreen({ navigation }: any) {
     return () => { active = false; };
   }, [refreshKey, todayIso, trainingDays.join(',')]);
 
+  useEffect(() => {
+    let active = true;
+    getSavedReminderSettings()
+      .then((saved) => { if (active) setReminderChoice(saved); })
+      .catch(() => { if (active) setReminderChoice(null); });
+    return () => { active = false; };
+  }, [refreshKey]);
+
+  useEffect(() => {
+    if (loading || !planResult) return;
+    rescheduleReminders().catch(() => {});
+  }, [loading, planResult, refreshKey]);
+
   const next = nextSession(schedule);
   const name = answers?.nickname || 'Welcome';
   const doneToday = isWorkoutDoneToday(activityLog, todayIso);
@@ -213,6 +263,34 @@ function HomeScreen({ navigation }: any) {
   const streakCount = streak?.session_streak ?? 0;
   const pendingSyncCount = pendingCounts.checkins + pendingCounts.workouts;
   const activeError = regenerationError || error;
+
+  useEffect(() => {
+    let active = true;
+    if (loading || !planResult || planResult.status !== 'plan' || doneToday) return;
+    (async () => {
+      try {
+        const [shown, lastCheckin] = await Promise.all([
+          getMorningSheetShown().catch(() => null),
+          getData<ReminderCheckin>('@workout_app_last_checkin').catch(() => null),
+        ]);
+        const decision = getMorningSheetDecision({
+          now: new Date(),
+          todayIso,
+          lastShownDate: shown,
+          doneToday,
+          onHold: planResult.status !== 'plan',
+          session: session || null,
+          lastCheckin: lastCheckin || null,
+        });
+        if (!active || !decision) return;
+        await markMorningSheetShown(todayIso).catch(() => {});
+        if (active) setMorningSheet(decision);
+      } catch {
+        if (active) setMorningSheet(null);
+      }
+    })();
+    return () => { active = false; };
+  }, [loading, refreshKey, doneToday, todayIso, planResult?.status, session?.name, session?.minutes]);
 
   const header = (
     <View style={styles.header}>
@@ -252,6 +330,25 @@ function HomeScreen({ navigation }: any) {
   const libraryLink = (
     <RowLink icon="book" iconBg={t.accentSoft} iconColor={t.accentInk} title="Exercise library"
       sub="Every move with how to do it, plus focus workouts" onPress={() => navigation.navigate('Library')} />
+  );
+
+  const remindersOptInCard = (
+    <Card>
+      <Text style={[type.subheading, { color: t.text }]}>Morning reminders</Text>
+      <Text style={[type.bodySmall, { color: t.text2 }]}>Every day at 8:00 am, your time.</Text>
+      {Platform.OS === 'web' ? (
+        <Text style={[type.note, { color: t.text3 }]}>Reminders arrive in the phone app.</Text>
+      ) : null}
+      {reminderError ? <Note tone="warn">{reminderError}</Note> : null}
+      {Platform.OS === 'web' ? (
+        <Button label="OK" onPress={handleDismissReminders} />
+      ) : (
+        <View style={{ gap: 8 }}>
+          <Button label="Turn on reminders" onPress={handleTurnOnReminders} />
+          <Button ghost label="Not now" onPress={handleDismissReminders} />
+        </View>
+      )}
+    </Card>
   );
 
   let body: React.ReactNode;
@@ -380,6 +477,8 @@ function HomeScreen({ navigation }: any) {
         ) : null}
 
         <StreakCard trainingDays={trainingDays} refreshKey={refreshKey} />
+
+        {reminderChoice === null ? remindersOptInCard : null}
 
         <Card>
           <View style={styles.rowBetween}>
@@ -521,6 +620,18 @@ function HomeScreen({ navigation }: any) {
           onApplied={(ov) => setTodayOverride(ov)}
         />
       ) : null}
+      <MorningSheet
+        visible={Boolean(morningSheet)}
+        decision={morningSheet}
+        streakCount={streakCount}
+        onClose={() => setMorningSheet(null)}
+        onPrimary={() => {
+          const action = morningSheet?.mainAction;
+          setMorningSheet(null);
+          if (action === 'checkin') navigation.navigate('Checkin');
+          if (action === 'workout') navigation.navigate('Workout');
+        }}
+      />
       <StatusBar style="dark" />
     </View>
   );

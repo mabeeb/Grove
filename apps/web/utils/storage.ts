@@ -15,6 +15,8 @@ const STORAGE_KEYS = {
   LAST_RETURN_HANDLED: '@workout_app_last_return_handled',
   LESSON_PROGRESS: '@workout_app_lesson_progress',
   PENDING_HARDER: '@workout_app_pending_harder',
+  REMINDERS: '@workout_app_reminders',
+  MORNING_SHEET_SHOWN: '@workout_app_morning_sheet_shown',
 };
 
 // Save a key-value pair

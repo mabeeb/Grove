@@ -18,6 +18,7 @@ import { Exercise, buildApprovedLibraryMap, loadExerciseLibrary, validateSession
 import { useUser } from '../utils/UserContext';
 import { recordProtectedDay } from '../utils/streaks';
 import { applyOverrideToSchedule, getTodayOverride } from '../utils/todaySession';
+import { rescheduleReminders } from '../utils/reminders';
 import { Ayo, Speech } from '../components/Guide';
 import { Button, Chip, OptionCard } from '../components/Guided';
 import { Note, Page } from '../components/ui';
@@ -145,6 +146,21 @@ export default function CheckinScreen({ navigation }: any) {
     setSelectedAreas((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
   };
 
+  const saveRestCheckin = async (reason: RestReason) => {
+    await saveData('@workout_app_last_checkin', {
+      date: localIsoDate(),
+      energy,
+      sleep,
+      body: bodyStatus,
+      pain_areas: bodyStatus === 'pain' ? selectedAreas : [],
+      sore_areas: bodyStatus === 'sore' ? selectedAreas : [],
+      evaluated_for_today: true,
+      rest_day: true,
+      safety_stop: reason.kind === 'stop',
+    });
+    await rescheduleReminders().catch(() => {});
+  };
+
   const handleSelectEnergy = (lvl: EnergyChoice) => {
     setEnergy(lvl);
     if (lvl > 2) {
@@ -191,6 +207,7 @@ export default function CheckinScreen({ navigation }: any) {
       went_lighter: workoutPayload.goLighter,
       evaluated_for_today: true,
     });
+    await rescheduleReminders().catch(() => {});
     navigation.replace('Workout', { checkinWorkout: workoutPayload });
   };
 
@@ -199,6 +216,7 @@ export default function CheckinScreen({ navigation }: any) {
 
     if (bodyStatus === 'unwell') {
       await recordProtectedDay().catch(() => {});
+      await saveRestCheckin({ kind: 'unwell' });
       setRestReason({ kind: 'unwell' });
       return;
     }
@@ -272,11 +290,13 @@ export default function CheckinScreen({ navigation }: any) {
 
       if (evalResult.status === 'rest_recommended') {
         await recordProtectedDay().catch(() => {});
+        await saveRestCheckin({ kind: 'rest' });
         setRestReason({ kind: 'rest' });
         return;
       }
       if (evalResult.status === 'safety_stop') {
         await recordProtectedDay().catch(() => {});
+        await saveRestCheckin({ kind: 'stop', medical: Boolean(evalResult.seek_medical_help) });
         setRestReason({ kind: 'stop', medical: Boolean(evalResult.seek_medical_help) });
         return;
       }
