@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 import {
   buildProfile,
@@ -6,6 +6,7 @@ import {
   ageOn,
   safetyGate,
   validateAnswers,
+  fetchPlan,
 } from '../planEngine';
 import type { UserAnswers } from '../planEngine';
 
@@ -255,6 +256,33 @@ describe('planEngine', () => {
       expect(result.invalid).not.toContain('sick_today');
       const old = createValidAnswers({ sick_today: 'maybe' as any });
       expect(validateAnswers(old, ageOn(old.date_of_birth, FIXTURE_TODAY)).invalid).toContain('sick_today');
+    });
+  });
+
+  describe('fetchPlan', () => {
+    it('sends progression at the payload root, not inside answers', async () => {
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ status: 'plan', level: 'c' }),
+      });
+      const originalFetch = global.fetch;
+      global.fetch = fetchMock as any;
+      const progression = {
+        level: 'c',
+        step: 1,
+        sets: 3,
+        harder: 0,
+        weeks_on_step: 0,
+        counts: { too_easy: 0, just_right: 0, too_hard: 0 },
+      };
+      try {
+        await fetchPlan(createValidAnswers(), null, progression as any);
+        const payload = JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string);
+        expect(payload.progression).toEqual(progression);
+        expect(payload.answers.progression).toBeUndefined();
+      } finally {
+        global.fetch = originalFetch;
+      }
     });
   });
 });

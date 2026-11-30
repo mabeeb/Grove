@@ -87,6 +87,17 @@ export default function MeScreen({ navigation }: any) {
           </Card>
         )}
 
+        {answers && plan ? (
+          <RowLink
+            icon="swap"
+            iconBg={t.accentSoft}
+            iconColor={t.accentInk}
+            title="Change my days, time or equipment"
+            sub="Where you train, equipment, quiet, days and minutes"
+            onPress={() => navigation.navigate('WhereAndWhen', { edit: true })}
+          />
+        ) : null}
+
         <RowLink
           icon="person"
           iconBg={t.primarySoft}

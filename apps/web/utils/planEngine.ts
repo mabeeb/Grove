@@ -492,14 +492,15 @@ export async function fetchPlan(
   if (typeof body.focus_area === 'string') {
     body.focus_area = body.focus_area.trim() ? [body.focus_area.trim()] : [];
   }
-  if (progression && typeof progression === 'object') body.progression = progression;
+  const payload: Record<string, any> = { answers: body, local_date: localIsoDate() };
+  if (progression && typeof progression === 'object') payload.progression = progression;
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   const response = await fetch(`${API_BASE_URL}/v1/plan/pick`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ answers: body, local_date: localIsoDate() }),
+    body: JSON.stringify(payload),
   });
   if (!response.ok) {
     throw new Error(`Plan API returned HTTP ${response.status}`);

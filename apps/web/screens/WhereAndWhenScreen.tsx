@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
+import { Note } from '../components/ui';
 import { Button, Chip, GuidedScreen, OptionCard, SECTIONS, useReaction } from '../components/Guided';
+import { useUser, type UserAnswersWithConsent } from '../utils/UserContext';
+import { getProgressionState } from '../utils/progressionSync';
 
 const WHERE_OPTIONS = [
   { id: 'small_indoor', label: 'Indoors in a small space' },
@@ -33,14 +36,20 @@ const MINUTES = [
   { n: 45, tag: 'Full session' },
 ];
 
-export default function WhereAndWhenScreen({ navigation }: any) {
+export default function WhereAndWhenScreen({ navigation, route }: any) {
   const { reaction, react, clear } = useReaction();
-  const [where, setWhere] = useState('indoor_room');
-  const [equipment, setEquipment] = useState<string[]>(['wall', 'doorway']);
-  const [quiet, setQuiet] = useState('no');
-  const [days, setDays] = useState(3);
-  const [minutes, setMinutes] = useState(20);
+  const { answers, regeneratePlan, regenerationError } = useUser();
+  const edit = route?.params?.edit === true;
+  const saved = edit && answers ? answers : null;
+  const [where, setWhere] = useState(() => String(saved?.where ?? 'indoor_room'));
+  const [equipment, setEquipment] = useState<string[]>(() =>
+    Array.isArray(saved?.equipment) ? saved.equipment.map(String) : ['wall', 'doorway']);
+  const [quiet, setQuiet] = useState(() => (saved?.quiet ? 'yes' : 'no'));
+  const [days, setDays] = useState(() => ([2, 3, 4, 5].includes(Number(saved?.days)) ? Number(saved?.days) : 3));
+  const [minutes, setMinutes] = useState(() => ([10, 20, 30, 45].includes(Number(saved?.minutes)) ? Number(saved?.minutes) : 20));
   const [index, setIndex] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveDone, setSaveDone] = useState(false);
 
   // No "When do you prefer to train?" (owner decision, 29 Nov 2026, to shorten sign-up): reminders are
   // fixed at 8:00 (28 Nov 2026), so `preferred_time` only changed one word in the plan text. Not saved now.
@@ -62,6 +71,21 @@ export default function WhereAndWhenScreen({ navigation }: any) {
 
   // Minutes is the last question, so its choice is passed in (the state update isn't visible yet).
   const save = async (chosenMinutes: number) => {
+    if (edit) {
+      setSaveDone(false);
+      setSaving(true);
+      const progression = await getProgressionState();
+      await regeneratePlan({
+        where: where as UserAnswersWithConsent['where'],
+        equipment,
+        quiet: quiet === 'yes',
+        days: days as UserAnswersWithConsent['days'],
+        minutes: chosenMinutes as UserAnswersWithConsent['minutes'],
+      }, progression);
+      setSaving(false);
+      setSaveDone(true);
+      return;
+    }
     const existingAnswers = ((await getData(STORAGE_KEYS.USER_ANSWERS)) || {}) as Record<string, unknown>;
     // Drop an answer saved before 29 Nov 2026, so a retake doesn't keep an old preferred time.
     const { preferred_time: _notAsked, ...keptAnswers } = existingAnswers;
@@ -76,7 +100,22 @@ export default function WhereAndWhenScreen({ navigation }: any) {
     navigation.navigate('DailyHabits');
   };
 
+  useEffect(() => {
+    if (!saveDone) return;
+    const timer = setTimeout(() => {
+      if (!regenerationError) navigation.goBack();
+      setSaveDone(false);
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [saveDone, regenerationError, navigation]);
+
   const common = { section: SECTIONS[4], sectionIndex: 4, step, steps: steps.length, reaction, onBack: back };
+  const editFooter = edit && !saving && regenerationError ? (
+    <>
+      <Note tone="warn">{regenerationError}</Note>
+      <Button label="Try again" onPress={() => save(minutes)} />
+    </>
+  ) : undefined;
 
   switch (id) {
     case 'where':
@@ -119,7 +158,7 @@ export default function WhereAndWhenScreen({ navigation }: any) {
       );
     default: // minutes, the last question
       return (
-        <GuidedScreen {...common} say="How long per session?" sub="A session may run up to 5 minutes over, and your plan always says so.">
+        <GuidedScreen {...common} say="How long per session?" sub="A session may run up to 5 minutes over, and your plan always says so." footer={editFooter}>
           {MINUTES.map((m) => (
             <OptionCard key={m.n} title={`${m.n} minutes`} tag={m.tag} selected={minutes === m.n}
               onPress={() => { setMinutes(m.n); react(`${m.n} minutes. Got it.`, 'nod', () => save(m.n), 1000); }} />
