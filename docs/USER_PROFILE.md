@@ -45,7 +45,8 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 28 Nov 2026 | Streaks add points. No fixed weekly points cap; points harder to get, and other tasks give fewer points, so farming doesn't pay and points stay fair. Replaces "Points don't change" (23 Nov). Numbers not approved yet. | stated by user |
 | 28 Nov 2026 | Add the food scanner, to teach users about diet for discipline. Replaces "food scanner: not in V1" (23 Nov). | stated by user |
 | 28 Nov 2026 | Add a daily encouragement pop-up and a daily pop-up urging users to check in and work out for their streak. | stated by user |
-| 28 Nov 2026 | Add the progress photo every 3 weeks, in the safe version (adults only, off by default, on the phone only). Replaces "no body photos anywhere" (23 Nov) for this feature. | stated by user |
+| 28 Nov 2026 | Add the progress photo every 3 weeks, in the safe version (adults only, off by default, ~~on the phone only~~). Replaces "no body photos anywhere" (23 Nov) for this feature. | stated by user |
+| 30 Nov 2026 | Progress photos change: saved on the user's account on the server ("server only, to save app space"), so a new phone still shows them. Only their account can access them; no super admin. Replaces the "on the phone only" part of 28 Nov. Not built yet: accounts and server storage are still to be built. | stated by user |
 | 28 Nov 2026 | Daily tips should be automated, different every day and really helpful. | stated by user |
 | 28 Nov 2026 | Keep heart rate from the camera in the plan as a draft, to be decided. | stated by user |
 | 28 Nov 2026 | Uses an iPhone with Expo Go. | stated by user |
