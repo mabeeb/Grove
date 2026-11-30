@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const platform = vi.hoisted(() => ({ OS: 'ios' }));
 const notifications = vi.hoisted(() => ({
@@ -13,6 +13,7 @@ const notifications = vi.hoisted(() => ({
 
 const mockStorage = new Map<string, string>();
 vi.mock('expo', () => ({ Platform: platform }));
+vi.mock('react-native', () => ({ Platform: platform }));
 vi.mock('expo-notifications', () => notifications);
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
@@ -28,6 +29,7 @@ import {
   loadReminderSettings,
   nextMorningDates,
   notificationPermissionDenied,
+  reminderCopyForDay,
   requestReminderPermission,
   saveReminderSettings,
   scheduleWeek,
@@ -76,6 +78,10 @@ beforeEach(() => {
   notifications.requestPermissionsAsync.mockResolvedValue(granted);
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('reminder settings', () => {
   it('starts with both reminders off and saves a choice', async () => {
     expect(await getSavedReminderSettings()).toBeNull();
@@ -108,21 +114,22 @@ describe('permissions', () => {
 
 describe('scheduleWeek', () => {
   it('schedules seven 8:00 notifications with one per morning', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 29, 9, 30, 0, 0));
     await scheduleWeek(plan, { morning: true, checkin: true });
     expect(notifications.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(1);
     expect(notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(7);
     const calls = notifications.scheduleNotificationAsync.mock.calls as any[];
     expect(calls.map((call) => call[0].trigger.date.getHours())).toEqual([8, 8, 8, 8, 8, 8, 8]);
     expect(calls.map((call) => call[0].trigger.date.getDate())).toEqual([30, 1, 2, 3, 4, 5, 6]);
-    expect(calls[0][0].content).toEqual({
-      title: 'Strength',
-      body: 'Your 20 min session is ready. Check in first so it fits how you feel.',
-    });
-    expect(calls[1][0].content).toEqual({
-      title: 'Rest day',
-      body: 'Rest day. A 1-minute check-in keeps your streak on track.',
-    });
-    expect(calls[2][0].content.title).toBe('Balance');
+    expect(calls[0][0].content.title).toContain('Example:');
+    expect(calls[0][0].content.body).toContain('Example copy for layout testing:');
+    expect(calls[0][0].content.body).toContain('Your 20 min session is ready. Check in first so it fits how you feel.');
+    expect(calls[1][0].content.title).toContain('Example:');
+    expect(calls[1][0].content.body).toContain('Example copy for layout testing:');
+    expect(calls[1][0].content.body).toContain('Rest day. A 1-minute check-in keeps your streak on track.');
+    expect(new Set(calls.map((call) => call[0].content.title)).size).toBe(7);
+    expect(new Set(calls.map((call) => call[0].content.body)).size).toBe(7);
   });
 
   it('cancels earlier reminders when both settings are off', async () => {
@@ -136,6 +143,15 @@ describe('scheduleWeek', () => {
     await scheduleWeek(plan, { morning: true, checkin: true });
     expect(notifications.cancelAllScheduledNotificationsAsync).not.toHaveBeenCalled();
     expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('reminder copy', () => {
+  it('uses the tip as the headline and keeps the full tip in the body', () => {
+    expect(reminderCopyForDay(session, { title: 'Example tip', text: 'Example tip text.' })).toEqual({
+      title: 'Example tip',
+      body: 'Example tip text.\n\nYour 20 min session is ready. Check in first so it fits how you feel.',
+    });
   });
 });
 

@@ -3,10 +3,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, AvatarLook, DEFAULT_LOOK } from '../components/Avatar';
 import { Button } from '../components/Guided';
+import { PhotosPanel } from '../components/PhotosPanel';
 import { StreakCard } from '../components/StreakCard';
 import { Adire, Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { localIsoDate } from '../utils/planEngine';
+import { canUseProgressPhotos } from '../utils/photos';
 import {
   buildMonthRows,
   GOAL_OPTIONS,
@@ -26,7 +28,7 @@ import {
 import { useUser } from '../utils/UserContext';
 import { Level, LEVEL_NAMES, LEVELS } from '../utils/weeklyProgression';
 
-type ProgressTab = 'streak' | 'path' | 'history' | 'points';
+type ProgressTab = 'streak' | 'path' | 'history' | 'points' | 'photos';
 
 const TABS: { id: ProgressTab; label: string }[] = [
   { id: 'streak', label: 'Streak' },
@@ -38,7 +40,7 @@ const TABS: { id: ProgressTab; label: string }[] = [
 export default function ProgressScreen({ navigation }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
-  const { plan } = useUser();
+  const { plan, answers } = useUser();
 
   const [activeTab, setActiveTab] = useState<ProgressTab>('streak');
   const [log, setLog] = useState<ActivityLog | null>(null);
@@ -46,6 +48,8 @@ export default function ProgressScreen({ navigation }: any) {
   const [avatarLook, setAvatarLook] = useState<AvatarLook>(DEFAULT_LOOK);
   const [refreshKey, setRefreshKey] = useState(0);
   const [savingGoal, setSavingGoal] = useState(false);
+  const photosAllowed = canUseProgressPhotos(answers);
+  const tabs = photosAllowed ? [...TABS, { id: 'photos' as const, label: 'Photos' }] : TABS;
 
   const now = new Date();
   const todayIso = localIsoDate(now);
@@ -56,6 +60,10 @@ export default function ProgressScreen({ navigation }: any) {
     const unsubscribe = navigation.addListener('focus', () => setRefreshKey((k) => k + 1));
     return unsubscribe;
   }, [navigation]);
+
+  useEffect(() => {
+    if (!photosAllowed && activeTab === 'photos') setActiveTab('streak');
+  }, [photosAllowed, activeTab]);
 
   const schedule = plan?.status === 'plan' ? plan.schedule || [] : [];
   const trainingDays = schedule.map((d) => d.weekday);
@@ -173,7 +181,7 @@ export default function ProgressScreen({ navigation }: any) {
 
             {/* Filter pills */}
             <View style={styles.tabRow} accessibilityRole="tablist">
-              {TABS.map((tab) => {
+              {tabs.map((tab) => {
                 const selected = activeTab === tab.id;
                 return (
                   <Pressable
@@ -585,6 +593,18 @@ export default function ProgressScreen({ navigation }: any) {
                   Your history records completed sessions and protected rest days only. Health check answers are never stored in session history.
                 </Note>
               </>
+            )}
+
+            {activeTab === 'photos' && photosAllowed && (
+              <PhotosPanel
+                navigation={navigation}
+                refreshKey={refreshKey}
+                sessionsDone={totalSessions}
+                bestStreak={bestSessionStreak}
+                levelName={levelName}
+                currentStep={currentStep}
+                onDismiss={() => setActiveTab('streak')}
+              />
             )}
 
             {activeTab === 'points' && (

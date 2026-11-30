@@ -25,6 +25,9 @@ import WeeklyReviewScreen from './screens/WeeklyReviewScreen';
 import LessonScreen from './screens/LessonScreen';
 import LessonQuizScreen from './screens/LessonQuizScreen';
 import WelcomeBackScreen from './screens/WelcomeBackScreen';
+import PhotoCaptureScreen from './screens/PhotoCaptureScreen';
+import FoodScannerScreen from './screens/FoodScannerScreen';
+import RunScreen from './screens/RunScreen';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
@@ -32,8 +35,9 @@ import { MorningSheet } from './components/MorningSheet';
 import { Avatar, AvatarLook } from './components/Avatar';
 import { Ayo } from './components/Guide';
 import { Button, OptionCard } from './components/Guided';
-import { Adire, Card, Eyebrow, Icon, Note, Page, Pill, RowLink } from './components/ui';
+import { Adire, Card, Eyebrow, Icon, IconWell, Note, Page, Pill, RowLink, type IconName } from './components/ui';
 import { getData, STORAGE_KEYS } from './utils/storage';
+import { canUseProgressPhotos, getPhotoSettings, getProgressPhotos, nextPhotoDate, skipPhotoToday } from './utils/photos';
 import { loadWebFonts } from './utils/fonts';
 import { fonts, radius, type, useTokens } from './theme';
 import { UserProvider, useUser } from './utils/UserContext';
@@ -70,6 +74,16 @@ import {
   saveReminderSettings,
   scheduleWeek,
 } from './utils/reminders';
+import {
+  buildTipContext,
+  getTipForToday,
+  getTipHistory,
+  markTipShown,
+  Tip,
+  TipCheckinState,
+  TipHistory,
+  TOPIC_ICONS,
+} from './utils/tips';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const FULL_DAY: Record<string, string> = {
@@ -133,6 +147,8 @@ function HomeScreen({ navigation }: any) {
   const [reminderChoice, setReminderChoice] = useState<ReminderSettings | null | undefined>(undefined);
   const [reminderError, setReminderError] = useState<string | null>(null);
   const [morningSheet, setMorningSheet] = useState<MorningSheetDecision | null>(null);
+  const [dailyTip, setDailyTip] = useState<Tip | null>(null);
+  const [photoDue, setPhotoDue] = useState(false);
 
   const handleDoctorClearance = async () => {
     if (!answers) return;
@@ -239,8 +255,18 @@ function HomeScreen({ navigation }: any) {
         .then((res) => { if (active) setStreak(res); })
         .catch(() => {});
     }
+    if (canUseProgressPhotos(answers)) {
+      Promise.all([getPhotoSettings(), getProgressPhotos()])
+        .then(([settings, photos]) => {
+          if (!active) return;
+          setPhotoDue(Boolean(settings.enabled && nextPhotoDate(photos, todayIso) <= todayIso && settings.lastSkipped !== todayIso));
+        })
+        .catch(() => { if (active) setPhotoDue(false); });
+    } else if (active) {
+      setPhotoDue(false);
+    }
     return () => { active = false; };
-  }, [refreshKey, todayIso, trainingDays.join(',')]);
+  }, [refreshKey, todayIso, trainingDays.join(','), answers]);
 
   useEffect(() => {
     let active = true;
@@ -291,6 +317,34 @@ function HomeScreen({ navigation }: any) {
     })();
     return () => { active = false; };
   }, [loading, refreshKey, doneToday, todayIso, planResult?.status, session?.name, session?.minutes]);
+
+  useEffect(() => {
+    let active = true;
+    if (loading || !answers || planResult?.status !== 'plan') return;
+    (async () => {
+      try {
+        const history: TipHistory = await getTipHistory().catch(() => ({ shown: {} } as TipHistory));
+        const lastCheckin = await getData<TipCheckinState>('@workout_app_last_checkin').catch(() => null);
+        const now = new Date();
+        const context = buildTipContext({
+          answers,
+          plan: planResult,
+          workout: Boolean(session),
+          lastCheckIn: lastCheckin,
+          now,
+        });
+        const tip = getTipForToday(context, now, history);
+        if (!active || !tip) return;
+        if (!history.shown[todayIso]) {
+          await markTipShown(todayIso, tip.id).catch(() => undefined);
+        }
+        if (active) setDailyTip(tip);
+      } catch {
+        if (active) setDailyTip(null);
+      }
+    })();
+    return () => { active = false; };
+  }, [answers, loading, planResult, refreshKey, session, todayIso]);
 
   const header = (
     <View style={styles.header}>
@@ -477,6 +531,36 @@ function HomeScreen({ navigation }: any) {
         ) : null}
 
         <StreakCard trainingDays={trainingDays} refreshKey={refreshKey} />
+
+        {photoDue ? (
+          <Card>
+            <View style={styles.rowBetween}>
+              <IconWell name="camera" bg={t.primarySoft} color={t.primary} />
+              <Pill tone="soft" label="Due today" />
+            </View>
+            <Text style={[type.subheading, { color: t.text }]}>Progress photo day</Text>
+            <Text style={[type.bodySmall, { color: t.text2 }]}>
+              Same place, same light, similar clothes. Prop the phone at waist height and use the 10-second timer.
+            </Text>
+            <Button icon="camera" label="Take photo" onPress={() => navigation.navigate('PhotoCapture', { view: 'front' })} />
+            <Button ghost label="Skip this time" onPress={async () => {
+              await skipPhotoToday(todayIso).catch(() => undefined);
+              setPhotoDue(false);
+            }} />
+            <Text style={[type.note, { color: t.text3 }]}>Saved on this phone only. No points are given for photos.</Text>
+          </Card>
+        ) : null}
+
+        {dailyTip ? (
+          <Card>
+            <View style={styles.rowBetween}>
+              <IconWell name={TOPIC_ICONS[dailyTip.topic] as IconName} bg={t.accentSoft} color={t.accentInk} />
+              <Eyebrow>Tip of the day</Eyebrow>
+            </View>
+            <Text style={[type.subheading, { color: t.text }]}>{dailyTip.title}</Text>
+            <Text style={[type.body, { color: t.text2 }]}>{dailyTip.text}</Text>
+          </Card>
+        ) : null}
 
         {reminderChoice === null ? remindersOptInCard : null}
 
@@ -695,6 +779,9 @@ export default function App() {
         <Stack.Screen name="Lesson" component={LessonScreen} options={{ title: 'Lesson' }} />
         <Stack.Screen name="LessonQuiz" component={LessonQuizScreen} options={{ title: 'Quiz' }} />
         <Stack.Screen name="WelcomeBack" component={WelcomeBackScreen} options={{ title: 'Welcome back', headerShown: false }} />
+        <Stack.Screen name="PhotoCapture" component={PhotoCaptureScreen} options={{ title: 'Progress photo' }} />
+        <Stack.Screen name="FoodScanner" component={FoodScannerScreen} options={{ title: 'Food scanner' }} />
+        <Stack.Screen name="Run" component={RunScreen} options={{ title: 'Run', headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
     </UserProvider>

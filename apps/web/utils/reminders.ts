@@ -1,7 +1,21 @@
 import { Platform } from 'expo';
 import * as Notifications from 'expo-notifications';
-import { FormattedScheduleDay, localIsoDate, PlanResult } from './planEngine';
+import { FormattedScheduleDay, localIsoDate, PlanResult, UserAnswers } from './planEngine';
 import { getData, saveData, STORAGE_KEYS } from './storage';
+import {
+  canGetPhotoReminder,
+  getPhotoSettings,
+  getProgressPhotos,
+  nextPhotoDate,
+} from './photos';
+import {
+  buildTipContext,
+  getTipForToday,
+  getTipHistory,
+  getTipLibrary,
+  TipCheckinState,
+  TipHistory,
+} from './tips';
 
 export interface ReminderSettings {
   morning: boolean;
@@ -103,17 +117,26 @@ export function previousIsoDate(now: Date = new Date()): string {
   return localIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
 }
 
-export function reminderCopyForDay(day: FormattedScheduleDay | undefined): { title: string; body: string } {
-  if (day) {
-    return {
+export function reminderCopyForDay(
+  day: FormattedScheduleDay | undefined,
+  tip?: { title: string; text: string } | null,
+): { title: string; body: string } {
+  const base = day
+    ? {
       title: day.name,
       body: `Your ${Math.round(day.minutes)} min session is ready. Check in first so it fits how you feel.`,
+    }
+    : {
+      title: 'Rest day',
+      body: 'Rest day. A 1-minute check-in keeps your streak on track.',
+    };
+  if (tip) {
+    return {
+      title: tip.title,
+      body: `${tip.text}\n\n${base.body}`,
     };
   }
-  return {
-    title: 'Rest day',
-    body: 'Rest day. A 1-minute check-in keeps your streak on track.',
-  };
+  return base;
 }
 
 export async function scheduleWeek(
@@ -127,10 +150,37 @@ export async function scheduleWeek(
   if (!plan || plan.status !== 'plan') return;
 
   const schedule = plan.schedule || [];
+  const [answers, lastCheckIn, history] = await Promise.all([
+    getData<UserAnswers>(STORAGE_KEYS.USER_ANSWERS),
+    getData<TipCheckinState>('@workout_app_last_checkin').catch(() => null),
+    getTipHistory().catch(() => ({ shown: {} } as TipHistory)),
+  ]);
+  const tipHistory: TipHistory = history || { shown: {} };
+  const usedTipIds = new Set(Object.values(tipHistory.shown));
+  const tipLibrary = getTipLibrary();
   for (const date of nextMorningDates()) {
     const weekday = weekdayForDate(date);
     const day = schedule.find((item) => item.weekday === weekday);
-    const content = reminderCopyForDay(day);
+    const context = buildTipContext({
+      answers: answers || ({} as UserAnswers),
+      plan: plan as PlanResult,
+      workout: Boolean(day),
+      lastCheckIn,
+      now: date,
+    });
+    const dateKey = localIsoDate(date);
+    const availableLibrary = tipHistory.shown[dateKey]
+      ? tipLibrary
+      : {
+        ...tipLibrary,
+        tips: tipLibrary.tips.filter((item) => !usedTipIds.has(item.id)),
+      };
+    const tip = getTipForToday(context, date, tipHistory, availableLibrary);
+    if (tip) {
+      usedTipIds.add(tip.id);
+      tipHistory.shown[dateKey] = tip.id;
+    }
+    const content = reminderCopyForDay(day, tip);
     await Notifications.scheduleNotificationAsync({
       content: { title: content.title, body: content.body },
       trigger: {
@@ -138,6 +188,24 @@ export async function scheduleWeek(
         date,
       },
     });
+  }
+
+  const [photoSettings, photos] = await Promise.all([getPhotoSettings(), getProgressPhotos()]);
+  if (photoSettings.enabled && canGetPhotoReminder(answers)) {
+    const dueIso = nextPhotoDate(photos);
+    if (photoSettings.lastSkipped !== dueIso) {
+      const [year, month, dayNumber] = dueIso.split('-').map(Number);
+      const dueDate = new Date(year, month - 1, dayNumber, 8, 0, 0, 0);
+      if (dueDate.getTime() > Date.now()) {
+        await Notifications.scheduleNotificationAsync({
+          content: { title: 'Progress photo day', body: 'Take a photo in the same place and light. Saved on this phone only.' },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: dueDate,
+          },
+        });
+      }
+    }
   }
 }
 

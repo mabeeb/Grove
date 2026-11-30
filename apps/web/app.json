@@ -22,6 +22,26 @@
       "favicon": "./assets/favicon.png",
       "name": "Workout App",
       "shortName": "Workout App"
-    }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Workout App to use the camera for progress photos and food barcodes."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Workout App to choose a progress photo."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Workout App to track distance and pace during your run."
+        }
+      ]
+    ]
   }
 }

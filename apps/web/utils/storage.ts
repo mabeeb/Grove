@@ -17,6 +17,11 @@ const STORAGE_KEYS = {
   PENDING_HARDER: '@workout_app_pending_harder',
   REMINDERS: '@workout_app_reminders',
   MORNING_SHEET_SHOWN: '@workout_app_morning_sheet_shown',
+  TIPS: '@workout_app_tips',
+  PHOTOS: '@workout_app_progress_photos',
+  PHOTO_SETTINGS: '@workout_app_photo_settings',
+  FOOD_RECENTS: '@workout_app_food_recents',
+  RUNS: '@workout_app_runs',
 };
 
 // Save a key-value pair

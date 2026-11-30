@@ -1,0 +1,112 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const platform = vi.hoisted(() => ({ OS: 'web' }));
+const mockStorage = new Map<string, string>();
+
+vi.mock('react-native', () => ({ Platform: platform }));
+vi.mock('@react-native-async-storage/async-storage', () => ({
+  default: {
+    getItem: vi.fn(async (key: string) => (mockStorage.has(key) ? mockStorage.get(key)! : null)),
+    setItem: vi.fn(async (key: string, value: string) => { mockStorage.set(key, value); }),
+    removeItem: vi.fn(async (key: string) => { mockStorage.delete(key); }),
+  },
+}));
+
+import {
+  canGetPhotoReminder,
+  canUseProgressPhotos,
+  deleteAllProgressPhotos,
+  deleteProgressPhoto,
+  daysUntilNextPhoto,
+  getPhotoSettings,
+  getProgressPhotos,
+  isPhotoDue,
+  isTeen,
+  nextPhotoDate,
+  savePhotoSettings,
+  saveProgressPhoto,
+  setPhotosEnabled,
+  skipPhotoToday,
+  type ProgressPhoto,
+} from '../photos';
+import type { UserAnswers } from '../planEngine';
+
+const adult = { date_of_birth: '1990-01-01', pregnancy_status: 'no' } as UserAnswers;
+const teen = { date_of_birth: '2012-01-01', pregnancy_status: 'no' } as UserAnswers;
+
+beforeEach(() => {
+  platform.OS = 'web';
+  mockStorage.clear();
+});
+
+describe('photo audience', () => {
+  it('allows adults only', () => {
+    expect(canUseProgressPhotos(adult, new Date('2026-11-30T09:00:00'))).toBe(true);
+    expect(canUseProgressPhotos(teen, new Date('2026-11-30T09:00:00'))).toBe(false);
+    expect(isTeen(teen, new Date('2026-11-30T09:00:00'))).toBe(true);
+  });
+
+  it('never sends the reminder in pregnancy or after birth', () => {
+    const pregnancy = {
+      ...adult,
+      pregnancy_status: 'yes',
+      pregnancy: { due_date: '2027-06-01', complication: false },
+    } as UserAnswers;
+    const afterBirth = { ...adult, after_birth: { cleared: true } } as UserAnswers;
+    expect(canGetPhotoReminder(pregnancy)).toBe(false);
+    expect(canGetPhotoReminder(afterBirth)).toBe(false);
+    expect(canGetPhotoReminder(adult)).toBe(true);
+    expect(canGetPhotoReminder(teen)).toBe(false);
+  });
+});
+
+describe('photo settings and due date', () => {
+  it('starts off and turns on with today recorded', async () => {
+    expect(await getPhotoSettings()).toEqual({ enabled: false, enabledAt: null, lastSkipped: null });
+    const settings = await setPhotosEnabled(true, '2026-11-30');
+    expect(settings.enabled).toBe(true);
+    expect(settings.enabledAt).toBe('2026-11-30');
+    expect(await getPhotoSettings()).toEqual(settings);
+  });
+
+  it('is due today when turned on with no photos', async () => {
+    const settings = await savePhotoSettings({ enabled: true, enabledAt: '2026-11-30', lastSkipped: null });
+    expect(isPhotoDue([], settings, '2026-11-30')).toBe(true);
+    expect(nextPhotoDate([], '2026-11-30')).toBe('2026-11-30');
+  });
+
+  it('waits 21 days after the latest photo', () => {
+    const photos = [{ date: '2026-11-28' } as ProgressPhoto];
+    expect(nextPhotoDate(photos, '2026-11-30')).toBe('2026-12-19');
+    expect(daysUntilNextPhoto(photos, '2026-11-30')).toBe(19);
+  });
+
+  it('skips only today', async () => {
+    await savePhotoSettings({ enabled: true, enabledAt: '2026-11-30', lastSkipped: null });
+    const skipped = await skipPhotoToday('2026-11-30');
+    expect(isPhotoDue([], skipped, '2026-11-30')).toBe(false);
+    expect(isPhotoDue([], skipped, '2026-12-01')).toBe(true);
+  });
+});
+
+describe('private photo storage', () => {
+  it('saves web photos as data URLs and deletes them', async () => {
+    const photo = await saveProgressPhoto({ uri: 'blob:temporary', base64: 'abc123' }, {
+      view: 'front',
+      today: '2026-11-30',
+      now: new Date('2026-11-30T09:00:00'),
+    });
+    expect(photo.uri).toBe('data:image/jpeg;base64,abc123');
+    expect((await getProgressPhotos())[0].id).toBe(photo.id);
+    expect(await deleteProgressPhoto(photo.id)).toEqual([]);
+    expect(await getProgressPhotos()).toEqual([]);
+  });
+
+  it('deletes all photos', async () => {
+    await saveProgressPhoto({ uri: 'blob:one', base64: 'one' }, { view: 'front', today: '2026-11-30' });
+    await saveProgressPhoto({ uri: 'blob:two', base64: 'two' }, { view: 'side', today: '2026-11-30' });
+    expect(await getProgressPhotos()).toHaveLength(2);
+    await deleteAllProgressPhotos();
+    expect(await getProgressPhotos()).toEqual([]);
+  });
+});

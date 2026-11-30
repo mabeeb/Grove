@@ -33,6 +33,10 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   person: 'M12 7a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 12 7zM12 8v7M7 10.5l5-1.5 5 1.5M9 21l3-6 3 6',
   redo: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
+  camera: 'M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  food: 'M7 3v7M4 3v4a3 3 0 0 0 6 0V3M7 10v11M17 3c-1.7 2-2 4.5-2 7h4V3h-2zM17 10v11',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
+  pause: 'M9 5v14M15 5v14',
 } as const;
 export type IconName = keyof typeof PATHS;
 

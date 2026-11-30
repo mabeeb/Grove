@@ -559,6 +559,7 @@ export default function WorkoutScreen({ navigation }: any) {
   // E2: Active move & set player
   if (player.screen === 'E2' && currentMove) {
     const usesBackpack = currentMove.equipment.includes('backpack');
+    const canTrackRun = currentMove.id === 'brisk-walk' || currentMove.id === 'walk-jog-intervals' || /walk[- ]?jog|brisk walk/i.test(currentMove.name);
     return (
       <Page padTop={insets.top + 14}>
         <View style={styles.rowBetween}>
@@ -633,6 +634,28 @@ export default function WorkoutScreen({ navigation }: any) {
                 Find your load (Backpack)
               </Text>
               <Icon name="chevron" color={t.accentInk} size={18} />
+            </Pressable>
+          ) : null}
+
+          {canTrackRun ? (
+            <Pressable
+              onPress={() => navigation.navigate('Run', {
+                itemId: currentMove.id,
+                itemName: currentMove.name,
+                doseText: currentMove.dose,
+                planLevel,
+                fallbackMinutes: sessionMinutes,
+              })}
+              accessibilityRole="button"
+              accessibilityLabel="Track this run"
+              style={[styles.backpackBanner, { backgroundColor: t.primarySoft, borderColor: t.primary }]}
+            >
+              <Icon name="play" color={t.primaryText} size={18} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <Text style={[type.bodySmall, { color: t.primaryText, fontWeight: '700' }]}>Track this run</Text>
+                <Text style={[type.note, { color: t.text2 }]}>Spoken cues, distance and pace. Screen stays on.</Text>
+              </View>
+              <Icon name="chevron" color={t.primaryText} size={18} />
             </Pressable>
           ) : null}
 
