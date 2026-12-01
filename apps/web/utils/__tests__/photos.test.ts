@@ -24,6 +24,7 @@ import {
   isTeen,
   nextPhotoDate,
   savePhotoSettings,
+  saveProgressAlbum,
   saveProgressPhoto,
   setPhotosEnabled,
   skipPhotoToday,
@@ -99,6 +100,28 @@ describe('private photo storage', () => {
     expect(photo.uri).toBe('data:image/jpeg;base64,abc123');
     expect((await getProgressPhotos())[0].id).toBe(photo.id);
     expect(await deleteProgressPhoto(photo.id)).toEqual([]);
+    expect(await getProgressPhotos()).toEqual([]);
+  });
+
+  it('saves a complete album with one date and all three views', async () => {
+    const drafts = {
+      front: { uri: 'blob:front', base64: 'front' },
+      left: { uri: 'blob:left', base64: 'left' },
+      right: { uri: 'blob:right', base64: 'right' },
+    };
+    const saved = await saveProgressAlbum(drafts, { today: '2026-11-30', now: new Date('2026-11-30T09:00:00') });
+    expect(saved.map((photo) => photo.view)).toEqual(['front', 'left', 'right']);
+    expect(new Set(saved.map((photo) => photo.date)).size).toBe(1);
+    expect(await getProgressPhotos()).toHaveLength(3);
+  });
+
+  it('refuses to save an incomplete album', async () => {
+    const drafts = {
+      front: { uri: 'blob:front', base64: 'front' },
+      left: { uri: 'blob:left', base64: 'left' },
+      right: { uri: '', base64: null },
+    };
+    await expect(saveProgressAlbum(drafts, { today: '2026-11-30' })).rejects.toThrow('all three photos are required');
     expect(await getProgressPhotos()).toEqual([]);
   });
 

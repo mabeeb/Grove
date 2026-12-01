@@ -543,7 +543,7 @@ function HomeScreen({ navigation }: any) {
             <Text style={[type.bodySmall, { color: t.text2 }]}>
               Same place, same light, similar clothes. Prop the phone at waist height and use the 10-second timer.
             </Text>
-            <Button icon="camera" label="Take photo" onPress={() => navigation.navigate('PhotoCapture', { view: 'front' })} />
+            <Button icon="camera" label="Take three photos" onPress={() => navigation.navigate('PhotoCapture')} />
             <Text style={[type.note, { color: t.text3 }]}>Front, left side and right side in one album. No points are given for photos.</Text>
           </Card>
         ) : null}

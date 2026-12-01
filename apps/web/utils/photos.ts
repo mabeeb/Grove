@@ -132,6 +132,33 @@ async function persistDraft(draft: PhotoDraft, id: string): Promise<string> {
   return file.uri;
 }
 
+export interface AlbumDrafts {
+  front: PhotoDraft;
+  left: PhotoDraft;
+  right: PhotoDraft;
+}
+
+export async function saveProgressAlbum(
+  drafts: AlbumDrafts,
+  input: { today?: string; now?: Date }
+): Promise<ProgressPhoto[]> {
+  if (!drafts?.front?.uri || !drafts?.left?.uri || !drafts?.right?.uri) {
+    throw new Error('all three photos are required');
+  }
+  const now = input.now || new Date();
+  const date = input.today || localIsoDate(now);
+  const views: Array<'front' | 'left' | 'right'> = ['front', 'left', 'right'];
+  const current = await getProgressPhotos();
+  const saved: ProgressPhoto[] = [];
+  for (const view of views) {
+    const id = `photo-${now.getTime()}-${view}-${Math.random().toString(36).slice(2, 8)}`;
+    const uri = await persistDraft(drafts[view], id);
+    saved.push({ id, uri, date, view, createdAt: now.toISOString() });
+  }
+  await saveData(STORAGE_KEYS.PHOTOS, [...saved, ...current]);
+  return saved;
+}
+
 export async function saveProgressPhoto(
   draft: PhotoDraft,
   input: { view: PhotoView; today?: string; now?: Date }

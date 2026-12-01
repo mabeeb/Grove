@@ -198,7 +198,7 @@ export async function scheduleWeek(
       const dueDate = new Date(year, month - 1, dayNumber, 8, 0, 0, 0);
       if (dueDate.getTime() > Date.now()) {
         await Notifications.scheduleNotificationAsync({
-          content: { title: 'Progress photo day', body: 'Take a photo in the same place and light. Saved on this phone only.' },
+          content: { title: 'Progress photo day', body: 'Front, left side and right side in one album. Same place and light.' },
           trigger: {
             type: Notifications.SchedulableTriggerInputTypes.DATE,
             date: dueDate,

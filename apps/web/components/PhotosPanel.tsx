@@ -88,8 +88,8 @@ export function PhotosPanel({
     setConfirmAll(false);
   };
 
-  const openCamera = (view: 'front' | 'side') => {
-    navigation.navigate('PhotoCapture', { view });
+  const openCamera = () => {
+    navigation.navigate('PhotoCapture');
   };
 
   if (loading) {
@@ -168,11 +168,10 @@ export function PhotosPanel({
           ) : null}
         </View>
         <Text style={[type.bodySmall, { color: t.text2 }]}>
-          Same place, same light, similar clothes. Prop the phone at waist height and use the 10-second timer.
+          Front, left side and right side in one album. Same place, same light, similar clothes. The app guides you through all three.
         </Text>
         <View style={{ gap: 8 }}>
-          <Button icon="camera" label="Take photo" onPress={() => openCamera('front')} />
-          <Button ghost label="Add side photo (optional)" onPress={() => openCamera('side')} />
+          <Button icon="camera" label="Take three photos" onPress={() => openCamera()} />
         </View>
         <Text style={[type.note, { color: t.text3 }]}>Saved on this phone only. No points are given for photos.</Text>
       </Card>
