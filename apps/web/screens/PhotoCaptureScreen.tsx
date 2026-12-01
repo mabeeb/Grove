@@ -3,11 +3,11 @@ import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Button } from '../components/Guided';
+import WatermarkFrame from '../components/WatermarkFrame';
 import { Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { useUser } from '../utils/UserContext';
 import { burnWatermark } from '../utils/burnWatermark';
-import type { BurnInput } from '../utils/watermarkTypes';
 import { canUseProgressPhotos, saveProgressAlbum, type AlbumDrafts, type PhotoDraft } from '../utils/photos';
 import { viewLabel } from '../utils/photoAlbums';
 
@@ -26,7 +26,7 @@ export default function PhotoCaptureScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const { answers } = useUser();
   const cameraRef = useRef<CameraView | null>(null);
-  const watermarkRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const watermarkRef = useRef<React.ComponentRef<typeof WatermarkFrame> | null>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [phase, setPhase] = useState<Phase>('prep');
   const [viewIndex, setViewIndex] = useState(0);
@@ -82,7 +82,7 @@ export default function PhotoCaptureScreen({ navigation }: any) {
     if (!draft || busy) return;
     setBusy(true);
     try {
-      const burned = await burnWatermark({ draft, ref: watermarkRef as unknown as BurnInput['ref'] });
+      const burned = await burnWatermark({ draft, ref: watermarkRef });
       setCaptured((current) => ({ ...current, [view]: burned }));
       setDraft(null);
       setCountdown(10);
@@ -92,8 +92,9 @@ export default function PhotoCaptureScreen({ navigation }: any) {
         setViewIndex((value) => value + 1);
         setPhase('ready');
       }
-    } catch {
-      setError('The coin watermark could not be added. Try again.');
+    } catch (err) {
+      console.error('Watermark failed', err);
+      setError(`The coin watermark could not be added: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setBusy(false);
     }
@@ -214,12 +215,12 @@ export default function PhotoCaptureScreen({ navigation }: any) {
   if (phase === 'preview' && draft) {
     return (
       <View style={[styles.preview, { backgroundColor: t.forest }]}>
-        <View ref={watermarkRef} style={StyleSheet.absoluteFill}>
+        <WatermarkFrame ref={watermarkRef} style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }]}>
           <Image source={{ uri: draft.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           <View pointerEvents="none" style={[styles.previewCoin, { shadowColor: t.forest }]}>
             <Image source={COIN_ART} style={styles.previewCoinImage} accessibilityIgnoresInvertColors />
           </View>
-        </View>
+        </WatermarkFrame>
         <View style={[styles.previewTop, { paddingTop: insets.top + 12 }]}>
           <Pill tone="glass" label={`${viewLabel(view)} · ${viewIndex + 1} of ${VIEWS.length}`} />
         </View>
