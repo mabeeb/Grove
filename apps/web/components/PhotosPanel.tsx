@@ -17,8 +17,6 @@ import {
 } from '../utils/photos';
 import { groupPhotosByDate } from '../utils/photoAlbums';
 
-const COIN_ART = require('../assets/ayo-coin.png');
-
 interface Props {
   navigation: any;
   refreshKey: number;
@@ -214,8 +212,13 @@ export function PhotosPanel({
             accessibilityRole="button"
             accessibilityLabel="Open your photo albums"
             style={({ pressed }) => [styles.albumButton, { borderColor: pressed ? t.primary : t.line, backgroundColor: t.primarySoft }]}>
-            <View style={[styles.albumCoin, { shadowColor: t.primary }]}>
-              <Image source={COIN_ART} style={styles.albumCoinImage} accessibilityIgnoresInvertColors />
+            <View style={styles.albumThumb}>
+              <View style={[styles.albumThumbBack, { backgroundColor: t.primarySoft, borderColor: t.surface }]} />
+              {photos[0] ? (
+                <Image source={{ uri: photos[0].uri }} style={styles.albumThumbImage} />
+              ) : (
+                <Icon name="camera" color={t.primary} size={22} />
+              )}
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[type.heading, { color: t.text }]}>Open your albums</Text>
@@ -261,6 +264,7 @@ const styles = StyleSheet.create({
   compareCol: { flex: 1, gap: 6 },
   compareImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: radius.md },
   albumButton: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderWidth: 1, borderRadius: radius.lg },
-  albumCoin: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
-  albumCoinImage: { width: 52, height: 52 },
+  albumThumb: { width: 54, height: 58, alignItems: 'center', justifyContent: 'center' },
+  albumThumbBack: { position: 'absolute', width: 38, height: 48, borderRadius: radius.sm, borderWidth: 2, transform: [{ translateX: 7 }, { rotate: '5deg' }] },
+  albumThumbImage: { width: 38, height: 48, borderRadius: radius.sm, borderWidth: 2, borderColor: '#FFFFFF' },
 });
