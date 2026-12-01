@@ -47,6 +47,8 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 28 Nov 2026 | Add a daily encouragement pop-up and a daily pop-up urging users to check in and work out for their streak. | stated by user |
 | 28 Nov 2026 | Add the progress photo every 3 weeks, in the safe version (adults only, off by default, ~~on the phone only~~). Replaces "no body photos anywhere" (23 Nov) for this feature. | stated by user |
 | 30 Nov 2026 | Progress photos change: saved on the user's account on the server ("server only, to save app space"), so a new phone still shows them. Only their account can access them; no super admin. Replaces the "on the phone only" part of 28 Nov. Not built yet: accounts and server storage are still to be built. | stated by user |
+| 30 Nov 2026 | Each photo album has three photos: front, left side and right side; the app guides the user. Refuse to save an album until all three sides are taken. Remove the "Skip this time" button. Reuse the Ayo coin for the album and watermark; improve its engraving/design only if the result is better than before, and don't update it if it's worse. | stated by user |
+| 30 Nov 2026 | Gallery interactions: tap an album for a slideshow, press and hold a photo to make it stand out, tap a photo for full size (hover is web-only). The watermark must be burned permanently into the saved image. Build the phone-only UI now and add server upload when the server/accounts task is built. | stated by user |
 | 28 Nov 2026 | Daily tips should be automated, different every day and really helpful. | stated by user |
 | 28 Nov 2026 | Keep heart rate from the camera in the plan as a draft, to be decided. | stated by user |
 | 28 Nov 2026 | Uses an iPhone with Expo Go. | stated by user |

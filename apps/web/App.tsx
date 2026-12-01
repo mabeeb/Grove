@@ -26,6 +26,7 @@ import LessonScreen from './screens/LessonScreen';
 import LessonQuizScreen from './screens/LessonQuizScreen';
 import WelcomeBackScreen from './screens/WelcomeBackScreen';
 import PhotoCaptureScreen from './screens/PhotoCaptureScreen';
+import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import { AppTabBar } from './components/AppTabBar';
@@ -37,7 +38,7 @@ import { Ayo } from './components/Guide';
 import { Button, OptionCard } from './components/Guided';
 import { Adire, Card, Eyebrow, Icon, IconWell, Note, Page, Pill, RowLink, type IconName } from './components/ui';
 import { getData, STORAGE_KEYS } from './utils/storage';
-import { canUseProgressPhotos, getPhotoSettings, getProgressPhotos, nextPhotoDate, skipPhotoToday } from './utils/photos';
+import { canUseProgressPhotos, getPhotoSettings, getProgressPhotos, nextPhotoDate } from './utils/photos';
 import { loadWebFonts } from './utils/fonts';
 import { fonts, radius, type, useTokens } from './theme';
 import { UserProvider, useUser } from './utils/UserContext';
@@ -543,11 +544,7 @@ function HomeScreen({ navigation }: any) {
               Same place, same light, similar clothes. Prop the phone at waist height and use the 10-second timer.
             </Text>
             <Button icon="camera" label="Take photo" onPress={() => navigation.navigate('PhotoCapture', { view: 'front' })} />
-            <Button ghost label="Skip this time" onPress={async () => {
-              await skipPhotoToday(todayIso).catch(() => undefined);
-              setPhotoDue(false);
-            }} />
-            <Text style={[type.note, { color: t.text3 }]}>Saved on this phone only. No points are given for photos.</Text>
+            <Text style={[type.note, { color: t.text3 }]}>Front, left side and right side in one album. No points are given for photos.</Text>
           </Card>
         ) : null}
 
@@ -780,6 +777,7 @@ export default function App() {
         <Stack.Screen name="LessonQuiz" component={LessonQuizScreen} options={{ title: 'Quiz' }} />
         <Stack.Screen name="WelcomeBack" component={WelcomeBackScreen} options={{ title: 'Welcome back', headerShown: false }} />
         <Stack.Screen name="PhotoCapture" component={PhotoCaptureScreen} options={{ title: 'Progress photo' }} />
+        <Stack.Screen name="PhotoAlbum" component={PhotoAlbumScreen} options={{ title: 'Photo albums' }} />
         <Stack.Screen name="FoodScanner" component={FoodScannerScreen} options={{ title: 'Food scanner' }} />
         <Stack.Screen name="Run" component={RunScreen} options={{ title: 'Run', headerShown: false }} />
       </Stack.Navigator>

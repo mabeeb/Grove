@@ -7,16 +7,17 @@ import { radius, type, useTokens } from '../theme';
 import {
   daysUntilNextPhoto,
   deleteAllProgressPhotos,
-  deleteProgressPhoto,
   getPhotoSettings,
   getProgressPhotos,
   nextPhotoDate,
   PHOTO_INTERVAL_DAYS,
-  savePhotoSettings,
   setPhotosEnabled,
   type PhotoSettings,
   type ProgressPhoto,
 } from '../utils/photos';
+import { groupPhotosByDate } from '../utils/photoAlbums';
+
+const COIN_ART = require('../assets/ayo-coin.png');
 
 interface Props {
   navigation: any;
@@ -46,7 +47,6 @@ export function PhotosPanel({
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<PhotoSettings | null>(null);
   const [photos, setPhotos] = useState<ProgressPhoto[]>([]);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
   const [confirmAll, setConfirmAll] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,23 +76,10 @@ export function PhotosPanel({
     setSettings(next);
   };
 
-  const skip = async () => {
-    if (!settings) return;
-    const next = await savePhotoSettings({ ...settings, lastSkipped: todayIso });
-    setSettings(next);
-  };
-
   const turnOff = async () => {
     const next = await setPhotosEnabled(false, todayIso);
     setSettings(next);
     setConfirmOff(false);
-  };
-
-  const removeOne = async () => {
-    if (!deleteId) return;
-    const next = await deleteProgressPhoto(deleteId);
-    setPhotos(next);
-    setDeleteId(null);
   };
 
   const removeAll = async () => {
@@ -185,7 +172,6 @@ export function PhotosPanel({
         </Text>
         <View style={{ gap: 8 }}>
           <Button icon="camera" label="Take photo" onPress={() => openCamera('front')} />
-          {due ? <Button ghost label="Skip this time" onPress={skip} /> : null}
           <Button ghost label="Add side photo (optional)" onPress={() => openCamera('side')} />
         </View>
         <Text style={[type.note, { color: t.text3 }]}>Saved on this phone only. No points are given for photos.</Text>
@@ -223,34 +209,23 @@ export function PhotosPanel({
 
       {photos.length > 0 ? (
         <Card>
-          <View style={styles.rowBetween}>
-            <Eyebrow>Your timeline</Eyebrow>
-            <Text style={[type.note, { color: t.text3 }]}>{photos.length} {photos.length === 1 ? 'photo' : 'photos'}</Text>
-          </View>
-          <View style={{ gap: 14 }}>
-            {photos.map((photo) => (
-              <View key={photo.id} style={[styles.photoRow, { borderTopColor: t.line }]}>
-                <Image source={{ uri: photo.uri }} style={[styles.thumb, { backgroundColor: t.fill }]} />
-                <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={[type.bodySmall, { color: t.text, fontWeight: '600' }]}>{dateLabel(photo.date)}</Text>
-                  <Text style={[type.note, { color: t.text3 }]}>{photo.view === 'side' ? 'Side' : 'Front'}</Text>
-                  {deleteId === photo.id ? (
-                    <View style={{ gap: 6, marginTop: 4 }}>
-                      <Text style={[type.note, { color: t.text2 }]}>Deleting can’t be undone.</Text>
-                      <View style={styles.actions}>
-                        <Button variant="danger" label="Delete photo" onPress={removeOne} />
-                        <Button ghost label="Keep" onPress={() => setDeleteId(null)} />
-                      </View>
-                    </View>
-                  ) : (
-                    <Pressable onPress={() => setDeleteId(photo.id)} accessibilityRole="button" accessibilityLabel={`Delete photo from ${dateLabel(photo.date)}`} style={{ alignSelf: 'flex-start', paddingVertical: 3 }}>
-                      <Text style={[type.note, { color: t.danger, fontWeight: '600' }]}>Delete</Text>
-                    </Pressable>
-                  )}
-                </View>
-              </View>
-            ))}
-          </View>
+          <Eyebrow>Your gallery</Eyebrow>
+          <Pressable
+            onPress={() => navigation.navigate('PhotoAlbum')}
+            accessibilityRole="button"
+            accessibilityLabel="Open your photo albums"
+            style={({ pressed }) => [styles.albumButton, { borderColor: pressed ? t.primary : t.line, backgroundColor: t.primarySoft }]}>
+            <View style={[styles.albumCoin, { shadowColor: t.primary }]}>
+              <Image source={COIN_ART} style={styles.albumCoinImage} accessibilityIgnoresInvertColors />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[type.heading, { color: t.text }]}>Open your albums</Text>
+              <Text style={[type.note, { color: t.text3 }]}>
+                {groupPhotosByDate(photos).length} {groupPhotosByDate(photos).length === 1 ? 'album' : 'albums'} · tap to browse
+              </Text>
+            </View>
+            <Icon name="chevron" color={t.primaryText} size={20} />
+          </Pressable>
         </Card>
       ) : null}
 
@@ -286,7 +261,7 @@ const styles = StyleSheet.create({
   compareRow: { flexDirection: 'row', gap: 10 },
   compareCol: { flex: 1, gap: 6 },
   compareImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: radius.md },
-  photoRow: { flexDirection: 'row', gap: 12, paddingTop: 14, borderTopWidth: 1 },
-  thumb: { width: 76, height: 102, borderRadius: radius.sm },
-  actions: { gap: 6 },
+  albumButton: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderWidth: 1, borderRadius: radius.lg },
+  albumCoin: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
+  albumCoinImage: { width: 52, height: 52 },
 });

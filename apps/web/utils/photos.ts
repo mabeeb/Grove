@@ -2,7 +2,9 @@ import { Platform } from 'react-native';
 import { ageOn, localIsoDate, type UserAnswers } from './planEngine';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 
-export type PhotoView = 'front' | 'side';
+export type PhotoView = 'front' | 'left' | 'right' | 'side';
+
+const PHOTO_VIEWS: PhotoView[] = ['front', 'left', 'right', 'side'];
 
 export interface ProgressPhoto {
   id: string;
@@ -109,7 +111,7 @@ export async function getProgressPhotos(): Promise<ProgressPhoto[]> {
       id: photo.id,
       uri: photo.uri,
       date: photo.date,
-      view: (photo.view === 'side' ? 'side' : 'front') as PhotoView,
+      view: PHOTO_VIEWS.includes(photo.view) ? photo.view : 'front',
       createdAt: photo.createdAt || photo.date,
     }))
     .sort((a, b) => (a.date === b.date ? b.createdAt.localeCompare(a.createdAt) : b.date.localeCompare(a.date)));
