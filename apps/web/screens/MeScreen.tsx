@@ -94,7 +94,7 @@ export default function MeScreen({ navigation }: any) {
             iconBg={t.primarySoft}
             iconColor={t.primary}
             title={accountUser.email}
-            sub="Verified account · Private progress photos enabled"
+            sub="Private progress photos · Synced to your account"
             onPress={() => navigation.navigate('Account')}
           />
         ) : (

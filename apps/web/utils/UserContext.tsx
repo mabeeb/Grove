@@ -11,6 +11,7 @@ import { withoutRetiredAnswers } from './retiredAnswers';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 import { fetchPlan, PlanResult, UserAnswers, PlanMetadata } from './planEngine';
 import { ensureProgressionState, saveLocalProgressionState } from './progressionSync';
+import { startAccountSync, stopAccountSync, syncAccountOnLogin } from './cloudSync';
 import { ProgressionState } from './weeklyProgression';
 
 // ============================================================
@@ -290,6 +291,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
           });
         }
         if (savedAuth?.accessToken) {
+          // A saved session: keep pushing local changes to the account, but
+          // do not pull, or an offline change could be overwritten. A teen who
+          // did not allow syncing is also guarded inside cloudSync.
+          if (savedAuth.syncAllowed) {
+            startAccountSync(savedAuth.accessToken).catch((e) => {
+              console.error('Account sync failed:', e);
+            });
+          } else {
+            stopAccountSync();
+          }
           fetchCurrentAccount(savedAuth.accessToken)
             .then(async (freshUser) => {
               dispatch({
@@ -310,6 +321,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
             })
             .catch(async (err) => {
               if (err instanceof AuthApiError && err.status === 401) {
+                stopAccountSync();
                 await clearStoredAuth().catch(() => {});
                 dispatch({ type: 'CLEAR_AUTH' });
               }
@@ -448,9 +460,22 @@ export function UserProvider({ children }: { children: ReactNode }) {
     const accountUser = user ?? null;
     dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed, accountUser } });
     await saveStoredAuth({ userId, accessToken, syncAllowed, user: accountUser });
+    // A real sign-in: upload this device's data to a brand-new account, or
+    // restore the account's data on a new phone or after a reinstall.
+    if (!syncAllowed) {
+      stopAccountSync();
+      return;
+    }
+    try {
+      const pulledFromServer = await syncAccountOnLogin(accessToken);
+      if (pulledFromServer) await loadUserData();
+    } catch (e) {
+      console.error('Account sync failed:', e);
+    }
   };
 
   const signOutAccount = async () => {
+    stopAccountSync();
     await clearStoredAuth();
     dispatch({ type: 'CLEAR_AUTH' });
   };

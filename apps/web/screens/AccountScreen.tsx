@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { DatePicker } from '../components/DatePicker';
 import { Ayo } from '../components/Guide';
 import { Button, Chip } from '../components/Guided';
-import { Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
+import { Card, Eyebrow, Note, Page } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import {
   AuthApiError,
@@ -188,14 +188,7 @@ export default function AccountScreen({ navigation }: any) {
       <View style={{ flex: 1, backgroundColor: t.bg }}>
         <Page>
           <Card>
-            <View style={styles.rowBetween}>
-              <Eyebrow>Signed-in account</Eyebrow>
-              <Pill
-                tone="soft"
-                icon={<Icon name="check" color={t.primaryText} size={14} stroke={2.4} />}
-                label="Verified"
-              />
-            </View>
+            <Eyebrow>Signed-in account</Eyebrow>
             <Text style={[type.heading, { color: t.text }]}>{accountUser.email}</Text>
             <View style={{ gap: 4 }}>
               {accountUser.nickname ? (
@@ -205,8 +198,8 @@ export default function AccountScreen({ navigation }: any) {
             </View>
           </Card>
 
-          <Note tone="ok" icon="lock" title="Private progress photos:">
-            Your progress photos are saved to your account on the server so a new phone keeps them. Only you can open them.
+          <Note tone="ok" icon="lock" title="Saved to your account:">
+            Your answers, plan, settings and progress sync to this account. Sign in on a new phone, or install the app again, and they come back. Only you can open your progress photos.
           </Note>
 
           <Button

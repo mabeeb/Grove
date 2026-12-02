@@ -127,7 +127,7 @@ app.add_middleware(
     allow_origin_regex=r"https://.*\.trycloudflare\.com",
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     # X-Client-Id: the anonymous id the app sends on every /v1/progression call (utils/progressionSync.ts).
     # Without it here, browsers block those calls at the preflight ("Disallowed CORS headers").
     allow_headers=["Authorization", "Content-Type", "X-Client-Id"],
@@ -625,6 +625,48 @@ def read_current_user(user: dict = Depends(get_current_user)):
             headers={"WWW-Authenticate": "Bearer"},
         )
     return {"user": record}
+
+
+MAX_USER_STATE_BYTES = 2_000_000
+MAX_USER_STATE_KEYS = 100
+
+
+class UserStatePayload(BaseModel):
+    items: Dict[str, Any]
+
+
+@app.get("/v1/user/state")
+def read_user_state(user: dict = Depends(get_current_user)):
+    """Return everything this account has saved on the server so a new device,
+    or a reinstall, can restore it."""
+    items = accounts.get_user_state(str(user.get("sub", "")))
+    return {"status": "ok", "items": items}
+
+
+@app.put("/v1/user/state")
+def write_user_state(
+    payload: UserStatePayload,
+    request: Request,
+    user: dict = Depends(get_current_user),
+):
+    """Upsert the app keys the account has changed. Only key names are audited,
+    never the values, because answers and settings are private."""
+    if not payload.items:
+        return {"status": "ok", "saved": 0}
+    if len(payload.items) > MAX_USER_STATE_KEYS:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "state_too_many_keys", "message": "Too many keys in one save."},
+        )
+    encoded = json.dumps(payload.items, ensure_ascii=False).encode("utf-8")
+    if len(encoded) > MAX_USER_STATE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail={"code": "state_too_large", "message": "That is too much data to save at once."},
+        )
+    saved = accounts.put_user_state(str(user.get("sub", "")), payload.items)
+    _audit_log("user_state_saved", str(user.get("sub", "")), {"keys": sorted(payload.items)}, request)
+    return {"status": "ok", "saved": saved}
 
 
 class PhotoAlbumUploadRequest(BaseModel):

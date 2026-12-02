@@ -1,5 +1,6 @@
 import bcrypt
 from contextlib import closing
+import json
 import logging
 import os
 import re
@@ -71,6 +72,14 @@ def init_db(db_path: Optional[Path] = None) -> None:
                 FOREIGN KEY(email) REFERENCES users(email)
             );
             CREATE INDEX IF NOT EXISTS email_codes_email_idx ON email_codes(email, purpose, consumed);
+            CREATE TABLE IF NOT EXISTS user_state (
+                user_id TEXT NOT NULL,
+                key TEXT NOT NULL,
+                value TEXT NOT NULL,
+                updated_at INTEGER NOT NULL,
+                PRIMARY KEY (user_id, key),
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            );
             """
         )
 
@@ -251,3 +260,51 @@ def get_user(user_id: str, db_path: Optional[Path] = None) -> Optional[Dict[str,
     with closing(connect(db_path)) as conn, conn:
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         return public_user(row) if row else None
+
+
+def get_user_state(user_id: str, db_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Return every stored key for one account as a plain dict.
+
+    Values are stored as JSON text so any shape the app saves (objects, arrays,
+    numbers) round-trips unchanged. A corrupt row is skipped rather than
+    breaking the whole account's restore."""
+    init_db(db_path)
+    with closing(connect(db_path)) as conn:
+        rows = conn.execute(
+            "SELECT key, value FROM user_state WHERE user_id = ?", (user_id,)
+        ).fetchall()
+    state: Dict[str, Any] = {}
+    for row in rows:
+        try:
+            state[row["key"]] = json.loads(row["value"])
+        except (TypeError, ValueError):
+            logging.warning("Skipping unreadable user_state row for user %s", user_id)
+    return state
+
+
+def put_user_state(
+    user_id: str,
+    items: Dict[str, Any],
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> int:
+    """Upsert one or more key/value pairs for an account. Returns how many were saved."""
+    if not isinstance(items, dict):
+        raise AccountError("invalid_state")
+    init_db(db_path)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    saved = 0
+    with closing(connect(db_path)) as conn, conn:
+        for key, value in items.items():
+            if not isinstance(key, str) or not key:
+                raise AccountError("invalid_state_key")
+            payload = json.dumps(value, ensure_ascii=False)
+            conn.execute(
+                """INSERT INTO user_state (user_id, key, value, updated_at)
+                   VALUES (?, ?, ?, ?)
+                   ON CONFLICT(user_id, key)
+                   DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at""",
+                (user_id, key, payload, now_ts),
+            )
+            saved += 1
+    return saved

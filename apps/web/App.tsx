@@ -764,13 +764,29 @@ function MainTabs() {
   );
 }
 
-export default function App() {
+function AccountGate() {
   const t = useTokens();
-  useEffect(() => { loadWebFonts(); }, []);
-  // Every screen that calls useUser() (Home, Check-in, the offline queue) must sit inside
-  // UserProvider, or it throws "useUser must be used within a UserProvider" and the page is blank.
+  const { loading } = useUser();
+  if (loading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+        <Ayo mood="idle" size={96} />
+        <Text style={[type.bodySmall, { color: t.text3 }]}>Loading your account…</Text>
+        <StatusBar style="dark" />
+      </View>
+    );
+  }
   return (
-    <UserProvider>
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <AccountScreen />
+      <StatusBar style="dark" />
+    </View>
+  );
+}
+
+function MainApp() {
+  const t = useTokens();
+  return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Home" screenOptions={{
         headerStyle: { backgroundColor: t.bg },
@@ -805,6 +821,25 @@ export default function App() {
         <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account' }} />
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+function Root() {
+  const { accessToken, loading } = useUser();
+  // Account first: until someone signs in and verifies their email, the app
+  // shows only the account screen. Everything the app saves then belongs to
+  // that account and follows it to a new phone or a reinstall.
+  if (loading || !accessToken) return <AccountGate />;
+  return <MainApp />;
+}
+
+export default function App() {
+  useEffect(() => { loadWebFonts(); }, []);
+  // Every screen that calls useUser() (Home, Check-in, the offline queue) must sit inside
+  // UserProvider, or it throws "useUser must be used within a UserProvider" and the page is blank.
+  return (
+    <UserProvider>
+      <Root />
     </UserProvider>
   );
 }

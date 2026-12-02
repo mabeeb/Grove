@@ -24,11 +24,30 @@ const STORAGE_KEYS = {
   RUNS: '@workout_app_runs',
 };
 
+// Called after every successful local save. Account sync uses this so it
+// catches every change, however it was made, without touching each caller.
+type StorageWriteListener = (key: string, value: any) => void;
+const writeListeners = new Set<StorageWriteListener>();
+
+export const onStorageWrite = (listener: StorageWriteListener): (() => void) => {
+  writeListeners.add(listener);
+  return () => {
+    writeListeners.delete(listener);
+  };
+};
+
 // Save a key-value pair
 export const saveData = async (key: string, value: any): Promise<void> => {
   try {
     const jsonValue = JSON.stringify(value);
     await AsyncStorage.setItem(key, jsonValue);
+    writeListeners.forEach((listener) => {
+      try {
+        listener(key, value);
+      } catch (e) {
+        console.error('Storage listener failed', e);
+      }
+    });
   } catch (e) {
     console.error('Error saving data to local storage', e);
     throw e;
