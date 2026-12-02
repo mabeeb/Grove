@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Workout App",
+    "name": "Grove",
     "slug": "workout-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,26 +20,26 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Workout App",
-      "shortName": "Workout App"
+      "name": "Grove",
+      "shortName": "Grove"
     },
     "plugins": [
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Workout App to use the camera for progress photos and food barcodes."
+          "cameraPermission": "Allow Grove to use the camera for progress photos and food barcodes."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Workout App to choose a progress photo."
+          "photosPermission": "Allow Grove to choose a progress photo."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow Workout App to track distance and pace during your run."
+          "locationWhenInUsePermission": "Allow Grove to track distance and pace during your run."
         }
       ]
     ]

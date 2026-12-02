@@ -7,11 +7,12 @@
 #                                     or Exercise library is saved
 #   ./start-workout-app.sh --lan      development-only access from a phone on the same Wi-Fi
 #                                     (never expose this to the public internet)
-#   ./start-workout-app.sh --tunnel   development-only access from a phone on ANY network (mobile data,
+#   ./start-workout-app.sh --tunnel   development-only public access from any network (mobile data,
 #                                     shared Wi-Fi that blocks devices from seeing each other).
-#                                     The app goes through Expo's tunnel (needs `npx expo login` once)
-#                                     and the API through a Cloudflare quick tunnel (needs cloudflared).
-#                                     Both get temporary PUBLIC https addresses while it runs.
+#                                     Both the web app and the API get temporary PUBLIC https addresses
+#                                     through Cloudflare quick tunnels (needs cloudflared). Open the
+#                                     printed web address in the phone's browser. (Expo Go's own tunnel
+#                                     is not used: it is unreliable and kills the web app when it times out.)
 #
 # Both servers run in this terminal, and their output goes to logs/api.log and logs/web.log.
 # Press Ctrl+C to stop both.
@@ -98,40 +99,39 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# 3b. Tunnels (--tunnel): a public https address for the API, and Expo's tunnel for the app.
+# 3b. Tunnels (--tunnel): public https addresses through Cloudflare quick tunnels.
+# Starts one tunnel for a local port, waits for its address, and sets the named variable.
+start_cf_tunnel() { # $1=port  $2=log file  $3=variable to receive the https URL
+  local port="$1" log="$2" out="$3" url=""
+  : >"$log"
+  cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$port" >"$log" 2>&1 &
+  PIDS+=("$!")
+  for _ in $(seq 1 45); do
+    url="$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$log" 2>/dev/null | head -n1 || true)"
+    [ -n "$url" ] && break
+    sleep 1
+  done
+  printf -v "$out" '%s' "$url"
+}
+
 if [ "$TUNNEL" = 1 ]; then
   if ! command -v cloudflared >/dev/null 2>&1; then
-    echo "Missing: cloudflared (it gives the API a temporary public address for the phone)." >&2
+    echo "Missing: cloudflared (it gives the app and API temporary public addresses)." >&2
     echo "Install it once on Ubuntu:" >&2
     echo "  curl -L -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb" >&2
     echo "  sudo dpkg -i /tmp/cloudflared.deb" >&2
     exit 1
   fi
-  # Expo's tunnel (the default in SDK 58) needs this computer signed in to an Expo account.
-  # This check asks Expo's servers, so a temporary network problem can make it fail even
-  # when the computer is signed in: warn, don't abort. A real sign-in problem still shows
-  # up when the tunnel starts below (see logs/web.log).
-  if ! (cd "$WEB_DIR" && npx --no-install expo whoami) >/dev/null 2>&1; then
-    echo "Note: couldn't confirm the Expo sign-in (it may be a temporary network problem)." >&2
-    echo "If the tunnel fails, sign in once with:  cd \"$WEB_DIR\" && npx expo login" >&2
-    echo "(Use the same account as Expo Go on your phone.)" >&2
-  fi
   echo "Opening a tunnel for the API (log: logs/tunnel.log)..."
-  cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$API_PORT" >"$LOG_DIR/tunnel.log" 2>&1 &
-  PIDS+=("$!")
   TUNNEL_API=""
-  for _ in $(seq 1 45); do
-    TUNNEL_API="$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOG_DIR/tunnel.log" 2>/dev/null | head -n1 || true)"
-    [ -n "$TUNNEL_API" ] && break
-    sleep 1
-  done
+  start_cf_tunnel "$API_PORT" "$LOG_DIR/tunnel.log" TUNNEL_API
   if [ -z "$TUNNEL_API" ]; then
     echo "The API tunnel didn't start. See logs/tunnel.log:" >&2
     tail -n 20 "$LOG_DIR/tunnel.log" >&2
     exit 1
   fi
   API_URL="$TUNNEL_API"
-  EXPO_HOST_FLAG="--tunnel"
+  EXPO_HOST_FLAG="--localhost"
   echo "  Public API URL : $API_URL  (temporary; it stops when you press Ctrl+C)"
 fi
 
@@ -182,26 +182,9 @@ fi
 URL="http://localhost:$WEB_PORT/"
 [ "$LAN" = 1 ] && URL="http://$LAN_IP:$WEB_PORT/"
 
-# The address Expo Go needs. With --tunnel, Expo's own tunnel address comes from the app's manifest.
+# The address Expo Go needs on the same Wi-Fi (--lan).
 PHONE_URL=""
 [ "$LAN" = 1 ] && PHONE_URL="exp://$LAN_IP:$WEB_PORT"
-if [ "$TUNNEL" = 1 ]; then
-  echo "Waiting for Expo's tunnel (log: logs/web.log)..."
-  for _ in $(seq 1 90); do
-    if [ -n "${WEB_PID:-}" ] && ! kill -0 "$WEB_PID" 2>/dev/null; then
-      echo "The web app stopped. The end of logs/web.log:" >&2
-      tail -n 15 "$LOG_DIR/web.log" >&2
-      exit 1
-    fi
-    host="$(curl -fsS --max-time 5 -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' \
-      "http://127.0.0.1:$WEB_PORT/" 2>/dev/null | grep -o '"hostUri":"[^"]*"' | head -n1 | sed 's/^"hostUri":"//; s/"$//' || true)"
-    case "$host" in
-      ""|localhost*|127.*|192.168.*|10.*|172.*) ;;
-      *) PHONE_URL="exp://$host"; break ;;
-    esac
-    sleep 2
-  done
-fi
 
 # 6. Wait until the app is really ready: the page answers, and its JavaScript bundle is built.
 #    Metro opens the port long before the bundle exists, so opening the browser right away
@@ -224,6 +207,19 @@ else
   tail -n 20 "$LOG_DIR/web.log" >&2
 fi
 
+# With --tunnel, expose the built web app itself so it opens in the phone's browser on any network.
+if [ "$TUNNEL" = 1 ]; then
+  echo "Opening a tunnel for the web app (log: logs/web-tunnel.log)..."
+  PUBLIC_WEB_URL=""
+  start_cf_tunnel "$WEB_PORT" "$LOG_DIR/web-tunnel.log" PUBLIC_WEB_URL
+  if [ -z "$PUBLIC_WEB_URL" ]; then
+    echo "The web tunnel didn't start. See logs/web-tunnel.log:" >&2
+    tail -n 20 "$LOG_DIR/web-tunnel.log" >&2
+  else
+    URL="$PUBLIC_WEB_URL"
+  fi
+fi
+
 opened=0
 if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
   for opener in xdg-open gio sensible-browser open; do
@@ -237,7 +233,7 @@ fi
 
 echo
 echo "================================================================"
-echo "  The Workout App is ready:  $URL"
+echo "  Grove is ready:  $URL"
 if [ "$opened" = 1 ]; then
   echo "  It has been opened in your browser."
 else
@@ -245,14 +241,11 @@ else
 fi
 if [ "$TUNNEL" = 1 ]; then
   echo
-  if [ -n "$PHONE_URL" ]; then
-    echo "  On your phone (any network), in Expo Go: Enter URL manually ->"
-    echo "      $PHONE_URL"
-  else
-    echo "  Expo's tunnel didn't report an address. See the end of logs/web.log."
-  fi
+  echo "  On your phone (any network), open this in the browser:"
+  echo "      $URL"
   echo "  The app uses the API at $API_URL"
   echo "  Both addresses are public while this runs. Press Ctrl+C when you're done."
+  echo "  (For the Expo Go app on the same Wi-Fi instead, use: ./start-workout-app.sh --lan)"
 elif [ "$LAN" = 1 ]; then
   echo
   echo "  On your phone (same Wi-Fi), in Expo Go: Enter URL manually ->"

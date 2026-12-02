@@ -92,9 +92,9 @@ LESSONS_DATA = (json.loads(LESSONS_PATH.read_text(encoding="utf-8")) if LESSONS_
                 else {"lessons": [], "status": "missing", "lesson_count": 0})
 
 app = FastAPI(
-    title="Workout App API",
+    title="Grove API",
     version="1.0.0",
-    description="Backend API for the home-first Nigerian workout app.",
+    description="Backend API for Grove, the home-first Nigerian workout app.",
 )
 
 # Rate limiting
@@ -404,7 +404,7 @@ def _audit_log(event: str, user_id: str, details: dict, request: Request):
 def read_root(request: Request):
     return {
         "status": "online",
-        "message": "Workout App FastAPI server is running.",
+        "message": "Grove API is running.",
         "library_version": LIBRARY_DATA.get("version"),
         "exercises_loaded": len(LIB_BY_ID),
         "templates_loaded": len(PLANS_BY_ID),

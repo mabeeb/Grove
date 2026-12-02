@@ -36,7 +36,7 @@ export function AppTabBar({ state, navigation, isWide }: BottomTabBarProps & { i
         ]}
       >
         <View style={{ gap: 6 }}>
-          <Text style={[styles.brandTitle, { color: t.onForest }]}>Workout App</Text>
+          <Text style={[styles.brandTitle, { color: t.onForest }]}>Grove</Text>
           <Text style={[type.note, { color: t.onForestMuted, marginBottom: 14 }]}>
             Safe home workouts
           </Text>
