@@ -2,6 +2,22 @@ import { Image } from 'react-native';
 import type { PhotoDraft } from './photos';
 import type { BurnInput } from './watermarkTypes';
 
+function resolveAssetUri(source: unknown): string | null {
+  if (!source) return null;
+  if (typeof source === 'string') return source;
+  if (typeof source === 'object') {
+    const obj = source as { uri?: unknown; default?: unknown };
+    if (typeof obj.uri === 'string') return obj.uri;
+    if (typeof obj.default === 'string') return obj.default;
+    if (obj.default && typeof obj.default === 'object' && typeof (obj.default as { uri?: unknown }).uri === 'string') {
+      return (obj.default as { uri: string }).uri;
+    }
+  }
+  const resolver = (Image as unknown as { resolveAssetSource?: (src: unknown) => { uri?: string } | undefined }).resolveAssetSource;
+  return typeof resolver === 'function' ? (resolver(source)?.uri ?? null) : null;
+}
+
+
 const COIN_ART = require('../assets/ayo-coin.png');
 
 export async function burnWatermark(input: BurnInput): Promise<PhotoDraft> {
@@ -16,7 +32,7 @@ export async function burnWatermark(input: BurnInput): Promise<PhotoDraft> {
   if (!context) throw new Error('canvas unavailable');
   context.drawImage(photo, 0, 0, canvas.width, canvas.height);
 
-  const coinSource = Image.resolveAssetSource(COIN_ART)?.uri;
+  const coinSource = resolveAssetUri(COIN_ART);
   if (!coinSource) throw new Error('coin artwork unavailable');
   const coin = new window.Image();
   coin.src = coinSource;

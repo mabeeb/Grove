@@ -124,6 +124,7 @@ def _parse_allowed_origins(raw: str | None) -> list[str]:
 ALLOWED_ORIGINS = _parse_allowed_origins(os.environ.get("ALLOWED_ORIGINS"))
 app.add_middleware(
     CORSMiddleware,
+    allow_origin_regex=r"https://.*\.trycloudflare\.com",
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],

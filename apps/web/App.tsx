@@ -87,6 +87,27 @@ import {
   TOPIC_ICONS,
 } from './utils/tips';
 
+if (typeof document !== 'undefined' && !document.getElementById('ayo-web-viewport-fix')) {
+  const style = document.createElement('style');
+  style.id = 'ayo-web-viewport-fix';
+  style.textContent = `
+    html, body, #root {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+    #root > div {
+      width: 100%;
+      min-height: 100%;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const FULL_DAY: Record<string, string> = {
   Mon: 'Monday',
