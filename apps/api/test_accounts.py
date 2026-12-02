@@ -1,0 +1,201 @@
+import asyncio
+import os
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from fastapi import HTTPException
+from fastapi.security import HTTPAuthorizationCredentials
+from starlette.requests import Request
+
+from apps.api import accounts
+from apps.api.main import (
+    LoginRequest,
+    RegisterRequest,
+    ResendCodeRequest,
+    VerifyEmailRequest,
+    get_current_user,
+    login_user,
+    read_current_user,
+    register_user,
+    resend_verification_code,
+    verify_user_email,
+)
+
+
+def _req(path: str, ip: str = "10.0.0.1") -> Request:
+    return Request(
+        {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "http",
+            "path": path,
+            "raw_path": path.encode("ascii"),
+            "query_string": b"",
+            "headers": [],
+            "client": (ip, 50000),
+            "server": ("127.0.0.1", 8000),
+        }
+    )
+
+
+class AccountsApiTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.db_path = Path(self._tmp.name) / "test_accounts.sqlite3"
+        self._prev_db = os.environ.get("WORKOUT_APP_DB_PATH")
+        self._prev_dev = os.environ.get("WORKOUT_APP_DEV_CODES")
+        self._prev_env = os.environ.get("WORKOUT_APP_ENV")
+        os.environ["WORKOUT_APP_DB_PATH"] = str(self.db_path)
+        os.environ["WORKOUT_APP_DEV_CODES"] = "true"
+        os.environ["WORKOUT_APP_ENV"] = "development"
+
+    def tearDown(self):
+        for key, prev in [
+            ("WORKOUT_APP_DB_PATH", self._prev_db),
+            ("WORKOUT_APP_DEV_CODES", self._prev_dev),
+            ("WORKOUT_APP_ENV", self._prev_env),
+        ]:
+            if prev is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = prev
+        self._tmp.cleanup()
+
+    def test_register_verify_login_and_me_flow(self):
+        body = register_user(
+            RegisterRequest(
+                email="Ada@Example.com ",
+                password="Password123",
+                nickname="Ada",
+                date_of_birth="1996-05-10",
+            ),
+            _req("/v1/auth/register", "10.0.1.1"),
+        )
+        self.assertEqual(body["status"], "verification_required")
+        self.assertEqual(body["user"]["email"], "ada@example.com")
+        self.assertFalse(body["user"]["verified"])
+        code = body.get("dev_code")
+        self.assertEqual(len(code), 6)
+
+        # Cannot log in before verifying email
+        with self.assertRaises(HTTPException) as early_ctx:
+            login_user(
+                LoginRequest(email="ada@example.com", password="Password123"),
+                _req("/v1/auth/login", "10.0.1.2"),
+            )
+        self.assertEqual(early_ctx.exception.status_code, 401)
+
+        # Wrong code fails
+        wrong_code = "000000" if code != "000000" else "111111"
+        with self.assertRaises(HTTPException) as bad_ctx:
+            verify_user_email(
+                VerifyEmailRequest(email="ada@example.com", code=wrong_code),
+                _req("/v1/auth/verify-email", "10.0.1.3"),
+            )
+        self.assertEqual(bad_ctx.exception.status_code, 400)
+
+        # Valid code succeeds and issues token
+        v_body = verify_user_email(
+            VerifyEmailRequest(email="ada@example.com", code=code),
+            _req("/v1/auth/verify-email", "10.0.1.4"),
+        )
+        self.assertTrue(v_body["user"]["verified"])
+        token = v_body["access_token"]
+        self.assertTrue(token)
+
+        # GET /v1/auth/me works with Bearer token
+        claims = asyncio.run(
+            get_current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials=token))
+        )
+        me = read_current_user(user=claims)
+        self.assertEqual(me["user"]["nickname"], "Ada")
+
+        # Login succeeds after verification
+        logged = login_user(
+            LoginRequest(email="ada@example.com", password="Password123"),
+            _req("/v1/auth/login", "10.0.1.5"),
+        )
+        self.assertIn("access_token", logged)
+
+    def test_validation_and_duplicate_checks(self):
+        # Under 13 blocked
+        with self.assertRaises(HTTPException) as young_ctx:
+            register_user(
+                RegisterRequest(
+                    email="kid@example.com",
+                    password="Password123",
+                    nickname="Kid",
+                    date_of_birth="2018-01-01",
+                ),
+                _req("/v1/auth/register", "10.0.2.1"),
+            )
+        self.assertEqual(young_ctx.exception.status_code, 403)
+
+        # Weak password blocked
+        with self.assertRaises(HTTPException) as weak_ctx:
+            register_user(
+                RegisterRequest(
+                    email="weak@example.com",
+                    password="short",
+                    nickname="Weak",
+                    date_of_birth="1995-01-01",
+                ),
+                _req("/v1/auth/register", "10.0.2.2"),
+            )
+        self.assertEqual(weak_ctx.exception.status_code, 400)
+
+        # Duplicate email blocked
+        first = register_user(
+            RegisterRequest(
+                email="dup@example.com",
+                password="Password123",
+                nickname="One",
+                date_of_birth="1995-01-01",
+            ),
+            _req("/v1/auth/register", "10.0.2.3"),
+        )
+        self.assertEqual(first["status"], "verification_required")
+
+        with self.assertRaises(HTTPException) as dup_ctx:
+            register_user(
+                RegisterRequest(
+                    email="DUP@example.com",
+                    password="Password123",
+                    nickname="Two",
+                    date_of_birth="1995-01-01",
+                ),
+                _req("/v1/auth/register", "10.0.2.4"),
+            )
+        self.assertEqual(dup_ctx.exception.status_code, 409)
+
+    def test_resend_rate_limit_and_prod_hides_dev_code(self):
+        os.environ["WORKOUT_APP_ENV"] = "production"
+        reg = register_user(
+            RegisterRequest(
+                email="prod@example.com",
+                password="Password123",
+                nickname="Prod",
+                date_of_birth="1990-02-02",
+            ),
+            _req("/v1/auth/register", "10.0.3.1"),
+        )
+        self.assertNotIn("dev_code", reg)
+
+        now = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
+        _, code = accounts.register_user(
+            "limit@example.com", "Password123", "Lim", "1990-02-02", db_path=self.db_path, now=now
+        )
+        self.assertIsNone(code)
+        accounts.resend_code("limit@example.com", db_path=self.db_path, now=now + timedelta(minutes=1))
+        accounts.resend_code("limit@example.com", db_path=self.db_path, now=now + timedelta(minutes=2))
+        with self.assertRaises(accounts.AccountError) as ctx:
+            accounts.resend_code("limit@example.com", db_path=self.db_path, now=now + timedelta(minutes=3))
+        self.assertEqual(ctx.exception.code, "too_many_codes")
+
+
+if __name__ == "__main__":
+    unittest.main()

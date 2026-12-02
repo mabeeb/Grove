@@ -18,7 +18,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import anon_store
+from apps.api import accounts, anon_store
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -293,8 +293,25 @@ class TeenConsent(BaseModel):
 
 
 class RegisterRequest(BaseModel):
-    answers: Dict[str, Any]
+    email: str
+    password: str
+    nickname: str = ""
+    date_of_birth: str
     teen_consent: TeenConsent | None = None
+
+
+class VerifyEmailRequest(BaseModel):
+    email: str
+    code: str
+
+
+class ResendCodeRequest(BaseModel):
+    email: str
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
 
 
 # ============================================================
@@ -479,88 +496,134 @@ def pick_user_plan(payload: PlanRequest, request: Request, user: dict = Depends(
     return _to_json_safe(result)
 
 
-@app.post("/v1/auth/register")
-@limiter.limit("5/minute")
-async def register_user(payload: RegisterRequest, request: Request):
-    """Register a new user with optional teen consent for data sync."""
-    answers = dict(payload.answers)
-
-    # Calculate age from date_of_birth
-    dob = answers.get("date_of_birth")
-    if not dob:
-        raise HTTPException(status_code=400, detail="date_of_birth is required")
-
-    try:
-        from datetime import date as dt_date
-        birth = dt_date.fromisoformat(dob)
-        today = dt_date.today()
-        age = today.year - birth.year
-        if (today.month, today.day) < (birth.month, birth.day):
-            age -= 1
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date_of_birth format")
-
-    # Under 13: no account allowed
-    if age < 13:
-        raise HTTPException(
+def _account_http_error(err: accounts.AccountError) -> HTTPException:
+    code = err.code
+    if code == "too_young":
+        return HTTPException(
             status_code=403,
-            detail="This app is for ages 13 and over. We can't make an account or a personal plan for anyone under 13."
+            detail={
+                "code": code,
+                "message": "This app is for ages 13 and over. We can't make an account for anyone under 13.",
+            },
         )
-
-    # Ages 13-17: require parent/guardian consent for data sync
-    if 13 <= age < 18:
-        consent = payload.teen_consent
-        if not consent or not consent.given:
-            # Allow registration but mark sync as not allowed
-            return {
-                "status": "registered_no_sync",
-                "message": "Account created but data sync requires parent/guardian consent. Your data will stay on this device.",
-                "user_id": f"teen_local_{os.urandom(8).hex()}",
-                "sync_allowed": False,
-                "age": age,
-            }
-        if not consent.guardian_name or not consent.guardian_email:
-            raise HTTPException(
-                status_code=400,
-                detail="Guardian name and email are required for teen consent"
-            )
-        # Validate email format
-        import re
-        if not re.match(r'^[^\s@]+@[^\s@]+\.[^\s@]+$', consent.guardian_email):
-            raise HTTPException(status_code=400, detail="Invalid guardian email format")
-
-        # Store consent info in answers for audit
-        answers["teen_consent"] = {
-            "given": True,
-            "guardian_name": consent.guardian_name,
-            "guardian_email": consent.guardian_email,
-            "consent_date": consent.consent_date or dt_date.today().isoformat(),
-            "sync_allowed": True,
-        }
-
-    # Generate a user ID (in production, this would come from a database)
-    import uuid
-    user_id = str(uuid.uuid4())
-
-    # Create access token
-    access_token = create_access_token({"sub": user_id, "age": age})
-
-    _audit_log(
-        "user_registered",
-        user_id,
-        {"age": age, "has_teen_consent": 13 <= age < 18 and consent.given if 'consent' in locals() else False},
-        request,
+    if code == "email_taken":
+        return HTTPException(
+            status_code=409,
+            detail={"code": code, "message": "An account with this email already exists."},
+        )
+    if code == "invalid_credentials":
+        return HTTPException(
+            status_code=401,
+            detail={"code": code, "message": "Email or password is incorrect, or your email is not verified yet."},
+        )
+    if code == "too_many_codes":
+        return HTTPException(
+            status_code=429,
+            detail={"code": code, "message": "Too many verification codes requested. Please wait an hour and try again."},
+        )
+    messages = {
+        "invalid_email": "Please enter a valid email address.",
+        "weak_password": "Password must be at least 8 characters.",
+        "invalid_date_of_birth": "Please enter a valid date of birth.",
+        "invalid_code": "That verification code is invalid or expired.",
+        "unknown_email": "No account was found for that email address.",
+        "already_verified": "This email address is already verified.",
+    }
+    return HTTPException(
+        status_code=400,
+        detail={"code": code, "message": messages.get(code, code)},
     )
 
+
+def _auth_token_response(user: Dict[str, Any]) -> Dict[str, Any]:
+    age = accounts.age_on_date_of_birth(user["date_of_birth"])
+    access_token = create_access_token({"sub": user["id"], "age": age})
     return {
-        "status": "registered",
-        "user_id": user_id,
+        "status": "authenticated",
         "access_token": access_token,
         "token_type": "bearer",
         "expires_in": ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        "sync_allowed": True,
-        "age": age,
+        "user": user,
     }
+
+
+@app.post("/v1/auth/register")
+@limiter.limit("10/minute")
+def register_user(payload: RegisterRequest, request: Request):
+    """Create an email + password account and issue a 6-digit verification code."""
+    try:
+        user, dev_code = accounts.register_user(
+            email=payload.email,
+            password=payload.password,
+            nickname=payload.nickname,
+            date_of_birth=payload.date_of_birth,
+        )
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+
+    age = accounts.age_on_date_of_birth(user["date_of_birth"])
+    _audit_log("user_registered", user["id"], {"age": age, "verified": False}, request)
+    resp: Dict[str, Any] = {
+        "status": "verification_required",
+        "user": user,
+    }
+    if dev_code is not None:
+        resp["dev_code"] = dev_code
+    return resp
+
+
+@app.post("/v1/auth/verify-email")
+@limiter.limit("15/minute")
+def verify_user_email(payload: VerifyEmailRequest, request: Request):
+    """Verify the 6-digit email code and return an access token."""
+    try:
+        user = accounts.verify_email(email=payload.email, code=payload.code)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+
+    _audit_log("user_email_verified", user["id"], {}, request)
+    return _auth_token_response(user)
+
+
+@app.post("/v1/auth/resend-code")
+@limiter.limit("10/minute")
+def resend_verification_code(payload: ResendCodeRequest, request: Request):
+    """Issue a fresh 6-digit verification code for an unverified account."""
+    try:
+        dev_code = accounts.resend_code(email=payload.email)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+
+    resp: Dict[str, Any] = {"status": "code_sent"}
+    if dev_code is not None:
+        resp["dev_code"] = dev_code
+    return resp
+
+
+@app.post("/v1/auth/login")
+@limiter.limit("15/minute")
+def login_user(payload: LoginRequest, request: Request):
+    """Sign in with a verified email and password."""
+    try:
+        user = accounts.login(email=payload.email, password=payload.password)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+
+    _audit_log("user_logged_in", user["id"], {}, request)
+    return _auth_token_response(user)
+
+
+@app.get("/v1/auth/me")
+def read_current_user(user: dict = Depends(get_current_user)):
+    """Return the signed-in user's public account profile."""
+    record = accounts.get_user(str(user.get("sub", "")))
+    if not record:
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "invalid_token", "message": "Account not found."},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return {"user": record}
 
 
 @app.post("/v1/checkin/evaluate")

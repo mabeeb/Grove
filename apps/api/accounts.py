@@ -1,0 +1,230 @@
+import bcrypt
+from contextlib import closing
+import os
+import re
+import secrets
+import sqlite3
+import time
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+CODE_EXPIRY_SECONDS = 20 * 60
+MAX_CODE_ATTEMPTS = 5
+MAX_CODES_PER_HOUR = 3
+PASSWORD_MIN_LENGTH = 8
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class AccountError(Exception):
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+def default_db_path() -> Path:
+    override = os.environ.get("WORKOUT_APP_DB_PATH")
+    return Path(override) if override else ROOT_DIR / "apps" / "api" / "data" / "workout.sqlite3"
+
+
+def dev_codes_enabled() -> bool:
+    enabled = os.environ.get("WORKOUT_APP_DEV_CODES", "false").strip().lower() == "true"
+    environment = os.environ.get("WORKOUT_APP_ENV", "development").strip().lower()
+    return enabled and environment != "production"
+
+
+def connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
+    path = Path(db_path) if db_path else default_db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(path))
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def init_db(db_path: Optional[Path] = None) -> None:
+    with closing(connect(db_path)) as conn, conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                nickname TEXT NOT NULL,
+                date_of_birth TEXT NOT NULL,
+                verified INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS email_codes (
+                id TEXT PRIMARY KEY,
+                email TEXT NOT NULL,
+                purpose TEXT NOT NULL,
+                code_hash TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                expires_at INTEGER NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                consumed INTEGER NOT NULL DEFAULT 0,
+                FOREIGN KEY(email) REFERENCES users(email)
+            );
+            CREATE INDEX IF NOT EXISTS email_codes_email_idx ON email_codes(email, purpose, consumed);
+            """
+        )
+
+
+def normalize_email(email: str) -> str:
+    value = (email or "").strip().lower()
+    if not EMAIL_RE.match(value):
+        raise AccountError("invalid_email")
+    return value
+
+
+def hash_password(password: str) -> str:
+    if len(password or "") < PASSWORD_MIN_LENGTH:
+        raise AccountError("weak_password")
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
+
+
+def check_password(password: str, password_hash: str) -> bool:
+    try:
+        return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("ascii"))
+    except (ValueError, TypeError):
+        return False
+
+
+def hash_code(email: str, code: str) -> str:
+    return bcrypt.hashpw(f"{email}:{code}".encode("utf-8"), bcrypt.gensalt()).decode("ascii")
+
+
+def check_code(email: str, code: str, code_hash: str) -> bool:
+    try:
+        return bcrypt.checkpw(f"{email}:{code}".encode("utf-8"), code_hash.encode("ascii"))
+    except (ValueError, TypeError):
+        return False
+
+
+def age_on_date_of_birth(value: str, today: Optional[date] = None) -> int:
+    try:
+        born = date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise AccountError("invalid_date_of_birth")
+    now = today or datetime.now(timezone.utc).date()
+    if born > now:
+        raise AccountError("invalid_date_of_birth")
+    return now.year - born.year - ((now.month, now.day) < (born.month, born.day))
+
+
+def public_user(row: sqlite3.Row) -> Dict[str, Any]:
+    return {
+        "id": row["id"],
+        "email": row["email"],
+        "nickname": row["nickname"],
+        "date_of_birth": row["date_of_birth"],
+        "verified": bool(row["verified"]),
+        "created_at": row["created_at"],
+    }
+
+
+def _issue_code(conn: sqlite3.Connection, email: str, now_ts: int) -> str:
+    recent = conn.execute(
+        "SELECT COUNT(*) FROM email_codes WHERE email = ? AND created_at >= ?",
+        (email, now_ts - 3600),
+    ).fetchone()[0]
+    if recent >= MAX_CODES_PER_HOUR:
+        raise AccountError("too_many_codes")
+    code = f"{secrets.randbelow(1000000):06d}"
+    conn.execute(
+        """INSERT INTO email_codes (id, email, purpose, code_hash, created_at, expires_at, attempts, consumed)
+           VALUES (?, ?, 'verify_email', ?, ?, ?, 0, 0)""",
+        (secrets.token_hex(12), email, hash_code(email, code), now_ts, now_ts + CODE_EXPIRY_SECONDS),
+    )
+    return code
+
+
+def register_user(
+    email: str,
+    password: str,
+    nickname: str,
+    date_of_birth: str,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Tuple[Dict[str, Any], Optional[str]]:
+    init_db(db_path)
+    email = normalize_email(email)
+    if age_on_date_of_birth(date_of_birth, now.date() if now else None) < 13:
+        raise AccountError("too_young")
+    password_hash = hash_password(password)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        if conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+            raise AccountError("email_taken")
+        user_id = secrets.token_hex(16)
+        conn.execute(
+            """INSERT INTO users (id, email, password_hash, nickname, date_of_birth, verified, created_at)
+               VALUES (?, ?, ?, ?, ?, 0, ?)""",
+            (user_id, email, password_hash, (nickname or "").strip()[:60], date_of_birth, now_ts),
+        )
+        code = _issue_code(conn, email, now_ts)
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    return public_user(row), (code if dev_codes_enabled() else None)
+
+
+def resend_code(email: str, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Optional[str]:
+    init_db(db_path)
+    email = normalize_email(email)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        row = conn.execute("SELECT verified FROM users WHERE email = ?", (email,)).fetchone()
+        if not row:
+            raise AccountError("unknown_email")
+        if row["verified"]:
+            raise AccountError("already_verified")
+        code = _issue_code(conn, email, now_ts)
+    return code if dev_codes_enabled() else None
+
+
+def verify_email(
+    email: str,
+    code: str,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    init_db(db_path)
+    email = normalize_email(email)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if not user or user["verified"]:
+            raise AccountError("invalid_code")
+        rows = conn.execute(
+            """SELECT * FROM email_codes
+               WHERE email = ? AND purpose = 'verify_email' AND consumed = 0 AND attempts < ? AND expires_at > ?
+               ORDER BY created_at DESC""",
+            (email, MAX_CODE_ATTEMPTS, now_ts),
+        ).fetchall()
+        for row in rows:
+            if check_code(email, code or "", row["code_hash"]):
+                conn.execute("UPDATE email_codes SET consumed = 1 WHERE id = ?", (row["id"],))
+                conn.execute("UPDATE users SET verified = 1 WHERE email = ?", (email,))
+                verified = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+                return public_user(verified)
+        for row in rows:
+            conn.execute("UPDATE email_codes SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
+        raise AccountError("invalid_code")
+
+
+def login(email: str, password: str, db_path: Optional[Path] = None) -> Dict[str, Any]:
+    init_db(db_path)
+    email = normalize_email(email)
+    with closing(connect(db_path)) as conn, conn:
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if not row or not row["verified"] or not check_password(password or "", row["password_hash"]):
+            raise AccountError("invalid_credentials")
+        return public_user(row)
+
+
+def get_user(user_id: str, db_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+    init_db(db_path)
+    with closing(connect(db_path)) as conn, conn:
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        return public_user(row) if row else None
