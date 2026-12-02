@@ -108,11 +108,13 @@ if [ "$TUNNEL" = 1 ]; then
     exit 1
   fi
   # Expo's tunnel (the default in SDK 58) needs this computer signed in to an Expo account.
+  # This check asks Expo's servers, so a temporary network problem can make it fail even
+  # when the computer is signed in: warn, don't abort. A real sign-in problem still shows
+  # up when the tunnel starts below (see logs/web.log).
   if ! (cd "$WEB_DIR" && npx --no-install expo whoami) >/dev/null 2>&1; then
-    echo "Expo's tunnel needs this computer signed in to Expo. Run this once, then start again:" >&2
-    echo "  cd \"$WEB_DIR\" && npx expo login" >&2
+    echo "Note: couldn't confirm the Expo sign-in (it may be a temporary network problem)." >&2
+    echo "If the tunnel fails, sign in once with:  cd \"$WEB_DIR\" && npx expo login" >&2
     echo "(Use the same account as Expo Go on your phone.)" >&2
-    exit 1
   fi
   echo "Opening a tunnel for the API (log: logs/tunnel.log)..."
   cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$API_PORT" >"$LOG_DIR/tunnel.log" 2>&1 &

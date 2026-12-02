@@ -1,5 +1,6 @@
 import bcrypt
 from contextlib import closing
+import logging
 import os
 import re
 import secrets
@@ -9,10 +10,12 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
+logger = logging.getLogger(__name__)
+
 ROOT_DIR = Path(__file__).resolve().parents[2]
 CODE_EXPIRY_SECONDS = 20 * 60
 MAX_CODE_ATTEMPTS = 5
-MAX_CODES_PER_HOUR = 3
+MAX_CODES_PER_HOUR = 5
 PASSWORD_MIN_LENGTH = 8
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -125,6 +128,25 @@ def public_user(row: sqlite3.Row) -> Dict[str, Any]:
     }
 
 
+try:
+    from .mailer import can_send_email, send_verification_email
+except ImportError:
+    from mailer import can_send_email, send_verification_email
+
+
+def _deliver_code(email: str, code: str) -> None:
+    """Best-effort email delivery: a mail failure must not fail registration.
+
+    The account and the code are already saved, so the user can still ask for a
+    new code with "resend". The error is logged for the server operator.
+    """
+    try:
+        if can_send_email():
+            send_verification_email(email, code)
+    except Exception:  # noqa: BLE001 - any mail or network error is non-fatal here
+        logger.exception("Could not send the verification email to %s", email)
+
+
 def _issue_code(conn: sqlite3.Connection, email: str, now_ts: int) -> str:
     recent = conn.execute(
         "SELECT COUNT(*) FROM email_codes WHERE email = ? AND created_at >= ?",
@@ -138,6 +160,7 @@ def _issue_code(conn: sqlite3.Connection, email: str, now_ts: int) -> str:
            VALUES (?, ?, 'verify_email', ?, ?, ?, 0, 0)""",
         (secrets.token_hex(12), email, hash_code(email, code), now_ts, now_ts + CODE_EXPIRY_SECONDS),
     )
+    _deliver_code(email, code)
     return code
 
 

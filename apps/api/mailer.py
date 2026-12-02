@@ -1,0 +1,76 @@
+import base64
+import os
+import sys
+from email.message import EmailMessage
+from pathlib import Path
+
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+
+SCOPES = ["https://www.googleapis.com/auth/gmail.send"]
+BASE_DIR = Path(__file__).resolve().parent
+TOKEN_PATH = BASE_DIR / "token.json"
+SENDER_NAME = os.environ.get("GROVE_SENDER_NAME", "Grove")
+SENDER_EMAIL = os.environ.get("GROVE_SENDER_EMAIL", "coach.grove.ng@gmail.com")
+
+
+def can_send_email() -> bool:
+    main_file = getattr(sys.modules.get("__main__"), "__file__", "") or ""
+    if os.environ.get("PYTEST_CURRENT_TEST") or main_file.endswith("unittest/__main__.py"):
+        return False
+    if os.environ.get("GROVE_EMAIL_ENABLED", "1") != "1":
+        return False
+    return TOKEN_PATH.exists()
+
+
+def _load_credentials() -> Credentials:
+    creds = Credentials.from_authorized_user_file(str(TOKEN_PATH), SCOPES)
+    if creds.expired and creds.refresh_token:
+        creds.refresh(Request())
+        TOKEN_PATH.write_text(creds.to_json())
+        TOKEN_PATH.chmod(0o600)
+    return creds
+
+
+def send_verification_email(to_email: str, code: str) -> dict:
+    creds = _load_credentials()
+    service = build("gmail", "v1", credentials=creds, cache_discovery=False)
+
+    msg = EmailMessage()
+    msg["To"] = to_email
+    msg["From"] = f"{SENDER_NAME} <{SENDER_EMAIL}>"
+    msg["Subject"] = f"{code} is your Grove verification code"
+
+    msg.set_content(
+        f"Welcome to Grove!\n\n"
+        f"Your 6-digit verification code is: {code}\n\n"
+        f"This code expires in 20 minutes. If you didn't request this, you can safely ignore this email.\n\n"
+        f"— Grove"
+    )
+
+    msg.add_alternative(
+        f"""\
+<!DOCTYPE html>
+<html>
+  <body style="margin:0;padding:24px;background-color:#f3f7f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1b2e23;">
+    <div style="max-width:460px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px;border:1px solid #dce8df;">
+      <div style="font-size:20px;font-weight:700;color:#1f5c3a;margin-bottom:8px;">Grove</div>
+      <p style="margin:0 0 18px;font-size:15px;line-height:1.5;color:#354f40;">
+        Enter this 6-digit code to verify your email and finish setting up your training space:
+      </p>
+      <div style="background:#eef5f0;border:1px solid #cde0d3;border-radius:12px;padding:18px;text-align:center;margin:20px 0;">
+        <span style="font-size:32px;font-weight:700;letter-spacing:8px;color:#16472c;">{code}</span>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#627a6c;">
+        This code expires in 20 minutes. If you didn’t create a Grove account, you can ignore this message.
+      </p>
+    </div>
+  </body>
+</html>
+""",
+        subtype="html",
+    )
+
+    raw = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii")
+    return service.users().messages().send(userId="me", body={"raw": raw}).execute()

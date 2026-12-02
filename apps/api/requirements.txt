@@ -12,3 +12,7 @@ bcrypt==5.0.0  # for password sign-in later; passlib removed (it breaks with bcr
 slowapi==0.1.9
 python-multipart==0.0.6
 structlog==24.1.0
+# Email verification codes through the Gmail API (apps/api/mailer.py).
+# google-auth[requests] installs the requests package used for token refresh.
+google-api-python-client==2.202.0
+google-auth[requests]==2.63.2

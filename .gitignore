@@ -40,3 +40,5 @@ apps/api/data/
 
 # Logs from start-workout-app.sh
 logs/
+apps/api/credentials.json
+apps/api/token.json

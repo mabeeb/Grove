@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
@@ -190,11 +191,32 @@ class AccountsApiTests(unittest.TestCase):
             "limit@example.com", "Password123", "Lim", "1990-02-02", db_path=self.db_path, now=now
         )
         self.assertIsNone(code)
-        accounts.resend_code("limit@example.com", db_path=self.db_path, now=now + timedelta(minutes=1))
-        accounts.resend_code("limit@example.com", db_path=self.db_path, now=now + timedelta(minutes=2))
+        for minute in (1, 2, 3, 4):
+            accounts.resend_code("limit@example.com", db_path=self.db_path, now=now + timedelta(minutes=minute))
         with self.assertRaises(accounts.AccountError) as ctx:
-            accounts.resend_code("limit@example.com", db_path=self.db_path, now=now + timedelta(minutes=3))
+            accounts.resend_code("limit@example.com", db_path=self.db_path, now=now + timedelta(minutes=5))
         self.assertEqual(ctx.exception.code, "too_many_codes")
+        accounts.resend_code(
+            "limit@example.com",
+            db_path=self.db_path,
+            now=now + timedelta(hours=1, seconds=1),
+        )
+
+    def test_registration_succeeds_when_the_email_cannot_be_sent(self):
+        with patch.object(accounts, "can_send_email", return_value=True), patch.object(
+            accounts, "send_verification_email", side_effect=RuntimeError("gmail is down")
+        ):
+            with self.assertLogs("apps.api.accounts", level="ERROR"):
+                user, code = accounts.register_user(
+                    "mailfail@example.com",
+                    "Password123",
+                    "Mail",
+                    "1990-02-02",
+                    db_path=self.db_path,
+                )
+        self.assertFalse(user["verified"])
+        self.assertIsNotNone(code)
+        self.assertIsNotNone(accounts.get_user(user["id"], db_path=self.db_path))
 
 
 if __name__ == "__main__":
