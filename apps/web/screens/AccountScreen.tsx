@@ -147,10 +147,24 @@ export default function AccountScreen({ navigation }: any) {
         navigation.goBack();
       }
     } catch (err) {
-      if (err instanceof AuthApiError && err.code === 'invalid_credentials') {
+      const msg = err instanceof Error ? err.message : 'Could not sign in.';
+      const isUnverified =
+        (err instanceof AuthApiError && (err.code === 'email_not_verified' || err.code === 'unverified')) ||
+        /not verified|verify your email/i.test(msg);
+      if (isUnverified) {
+        setEmail(cleanEmail);
+        setMode('verify');
+        try {
+          const resent = await resendVerificationCode(cleanEmail);
+          setDevCode(resent.dev_code ?? null);
+          setInfo(`Your email isn't verified yet. We sent a fresh 6-digit code to ${cleanEmail}.`);
+        } catch {
+          setInfo(`Your email isn't verified yet. Enter the 6-digit code sent to ${cleanEmail}, or tap Resend code.`);
+        }
+      } else if (err instanceof AuthApiError && err.code === 'invalid_credentials') {
         setError(err.message);
       } else {
-        setError(err instanceof Error ? err.message : 'Could not sign in.');
+        setError(msg);
       }
     } finally {
       setBusy(false);
@@ -245,6 +259,17 @@ export default function AccountScreen({ navigation }: any) {
         </Card>
 
         {error ? <Note tone="danger">{error}</Note> : null}
+        {error && mode !== 'verify' && isValidEmail(email) ? (
+          <Button
+            ghost
+            label="Enter 6-digit verification code"
+            onPress={() => {
+              setEmail(email.trim().toLowerCase());
+              switchMode('verify');
+            }}
+            disabled={busy}
+          />
+        ) : null}
         {info ? <Note tone="info">{info}</Note> : null}
         {devCode ? (
           <Note tone="warn" title="Local test code:">
