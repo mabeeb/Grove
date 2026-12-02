@@ -497,11 +497,18 @@ export async function fetchPlan(
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
-  const response = await fetch(`${API_BASE_URL}/v1/plan/pick`, {
+  let response = await fetch(`${API_BASE_URL}/v1/plan/pick`, {
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
   });
+  if (response.status === 401 && accessToken) {
+    response = await fetch(`${API_BASE_URL}/v1/plan/pick`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  }
   if (!response.ok) {
     throw new Error(`Plan API returned HTTP ${response.status}`);
   }

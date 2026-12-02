@@ -1,4 +1,12 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import {
+  AccountUser,
+  AuthApiError,
+  clearStoredAuth,
+  fetchCurrentAccount,
+  saveStoredAuth,
+  StoredAuthSession,
+} from './auth';
 import { withoutRetiredAnswers } from './retiredAnswers';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 import { fetchPlan, PlanResult, UserAnswers, PlanMetadata } from './planEngine';
@@ -9,11 +17,7 @@ import { ProgressionState } from './weeklyProgression';
 // Types
 // ============================================================
 
-interface StoredAuth {
-  userId: string;
-  accessToken: string;
-  syncAllowed: boolean;
-}
+type StoredAuth = StoredAuthSession;
 
 export interface TeenConsent {
   given: boolean;
@@ -38,6 +42,7 @@ export interface UserState {
   syncAllowed: boolean;
   userId: string | null;
   accessToken: string | null;
+  accountUser: AccountUser | null;
   regenerationError: string | null;
 }
 
@@ -47,7 +52,8 @@ type Action =
   | { type: 'SET_ANSWERS'; payload: UserAnswersWithConsent }
   | { type: 'SET_PLAN'; payload: { plan: PlanResult; metadata: PlanMetadata } }
   | { type: 'SET_TEEN_CONSENT'; payload: TeenConsent }
-  | { type: 'SET_AUTH'; payload: { userId: string; accessToken: string; syncAllowed: boolean } }
+  | { type: 'SET_AUTH'; payload: { userId: string; accessToken: string; syncAllowed: boolean; accountUser?: AccountUser | null } }
+  | { type: 'CLEAR_AUTH' }
   | { type: 'CLEAR_USER' }
   | { type: 'HYDRATE'; payload: Partial<UserState> }
   | { type: 'SET_REGENERATION_ERROR'; payload: string | null };
@@ -125,6 +131,7 @@ const initialState: UserState = {
   syncAllowed: true,
   userId: null,
   accessToken: null,
+  accountUser: null,
   regenerationError: null,
 };
 
@@ -155,6 +162,14 @@ function userReducer(state: UserState, action: Action): UserState {
         userId: action.payload.userId,
         accessToken: action.payload.accessToken,
         syncAllowed: action.payload.syncAllowed,
+        accountUser: action.payload.accountUser !== undefined ? action.payload.accountUser : state.accountUser,
+      };
+    case 'CLEAR_AUTH':
+      return {
+        ...state,
+        userId: null,
+        accessToken: null,
+        accountUser: null,
       };
     case 'CLEAR_USER':
       return initialState;
@@ -177,7 +192,8 @@ interface UserContextType extends UserState {
   saveAnswers: (answers: Partial<UserAnswersWithConsent>) => Promise<void>;
   regeneratePlan: (newAnswers?: Partial<UserAnswersWithConsent>, progression?: ProgressionState | null) => Promise<void>;
   registerUser: (answers: UserAnswersWithConsent, teenConsent?: TeenConsent) => Promise<void>;
-  loginUser: (userId: string, accessToken: string, syncAllowed: boolean) => Promise<void>;
+  loginUser: (userId: string, accessToken: string, syncAllowed: boolean, user?: AccountUser | null) => Promise<void>;
+  signOutAccount: () => Promise<void>;
   logoutUser: () => Promise<void>;
   clearError: () => void;
   clearRegenerationError: () => void;
@@ -233,7 +249,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
               teenConsent,
               syncAllowed: (savedAnswers as UserAnswersWithConsent).teen_consent?.sync_allowed ?? true,
               ...(savedAuth?.accessToken
-                ? { userId: savedAuth.userId, accessToken: savedAuth.accessToken, syncAllowed: savedAuth.syncAllowed }
+                ? {
+                    userId: savedAuth.userId,
+                    accessToken: savedAuth.accessToken,
+                    syncAllowed: savedAuth.syncAllowed,
+                    accountUser: savedAuth.user ?? null,
+                  }
                 : {}),
             },
           });
@@ -256,7 +277,43 @@ export function UserProvider({ children }: { children: ReactNode }) {
             }
           }
         } else {
-          dispatch({ type: 'SET_LOADING', payload: false });
+          dispatch({
+            type: 'HYDRATE',
+            payload: savedAuth?.accessToken
+              ? {
+                  userId: savedAuth.userId,
+                  accessToken: savedAuth.accessToken,
+                  syncAllowed: savedAuth.syncAllowed,
+                  accountUser: savedAuth.user ?? null,
+                }
+              : {},
+          });
+        }
+        if (savedAuth?.accessToken) {
+          fetchCurrentAccount(savedAuth.accessToken)
+            .then(async (freshUser) => {
+              dispatch({
+                type: 'SET_AUTH',
+                payload: {
+                  userId: freshUser.id,
+                  accessToken: savedAuth.accessToken,
+                  syncAllowed: savedAuth.syncAllowed,
+                  accountUser: freshUser,
+                },
+              });
+              await saveStoredAuth({
+                userId: freshUser.id,
+                accessToken: savedAuth.accessToken,
+                syncAllowed: savedAuth.syncAllowed,
+                user: freshUser,
+              });
+            })
+            .catch(async (err) => {
+              if (err instanceof AuthApiError && err.status === 401) {
+                await clearStoredAuth().catch(() => {});
+                dispatch({ type: 'CLEAR_AUTH' });
+              }
+            });
         }
       } catch (e) {
         console.error('Failed to hydrate user state:', e);
@@ -289,7 +346,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
             teenConsent,
             syncAllowed: (savedAnswers as UserAnswersWithConsent).teen_consent?.sync_allowed ?? true,
             ...(savedAuth?.accessToken
-              ? { userId: savedAuth.userId, accessToken: savedAuth.accessToken, syncAllowed: savedAuth.syncAllowed }
+              ? {
+                  userId: savedAuth.userId,
+                  accessToken: savedAuth.accessToken,
+                  syncAllowed: savedAuth.syncAllowed,
+                  accountUser: savedAuth.user ?? null,
+                }
               : {}),
           },
         });
@@ -382,9 +444,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const loginUser = async (userId: string, accessToken: string, syncAllowed: boolean) => {
-    dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed } });
-    await saveData(STORAGE_KEYS.AUTH, { userId, accessToken, syncAllowed });
+  const loginUser = async (userId: string, accessToken: string, syncAllowed: boolean, user?: AccountUser | null) => {
+    const accountUser = user ?? null;
+    dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed, accountUser } });
+    await saveStoredAuth({ userId, accessToken, syncAllowed, user: accountUser });
+  };
+
+  const signOutAccount = async () => {
+    await clearStoredAuth();
+    dispatch({ type: 'CLEAR_AUTH' });
   };
 
   const logoutUser = async () => {
@@ -410,6 +478,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     regeneratePlan,
     registerUser,
     loginUser,
+    signOutAccount,
     logoutUser,
     clearError,
     clearRegenerationError,

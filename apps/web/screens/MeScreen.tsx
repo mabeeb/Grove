@@ -26,7 +26,7 @@ function sentence(text: string): string {
 export default function MeScreen({ navigation }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
-  const { answers, plan } = useUser();
+  const { answers, plan, accessToken, accountUser } = useUser();
   const [look, setLook] = useState<AvatarLook | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [reminderSettings, setReminderSettings] = useState<ReminderSettings>({ ...DEFAULT_REMINDER_SETTINGS });
@@ -87,6 +87,26 @@ export default function MeScreen({ navigation }: any) {
             </View>
           </View>
         </Card>
+
+        {accessToken && accountUser ? (
+          <RowLink
+            icon="lock"
+            iconBg={t.primarySoft}
+            iconColor={t.primary}
+            title={accountUser.email}
+            sub="Verified account · Private progress photos enabled"
+            onPress={() => navigation.navigate('Account')}
+          />
+        ) : (
+          <RowLink
+            icon="lock"
+            iconBg={t.accentSoft}
+            iconColor={t.accentInk}
+            title="Sign in or create an account"
+            sub="Save private progress photos and sign in on another phone"
+            onPress={() => navigation.navigate('Account')}
+          />
+        )}
 
         {plan && plan.status === 'plan' ? (
           <Card>

@@ -29,6 +29,7 @@ import PhotoCaptureScreen from './screens/PhotoCaptureScreen';
 import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
+import AccountScreen from './screens/AccountScreen';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
@@ -780,6 +781,7 @@ export default function App() {
         <Stack.Screen name="PhotoAlbum" component={PhotoAlbumScreen} options={{ title: 'Photo albums' }} />
         <Stack.Screen name="FoodScanner" component={FoodScannerScreen} options={{ title: 'Food scanner' }} />
         <Stack.Screen name="Run" component={RunScreen} options={{ title: 'Run', headerShown: false }} />
+        <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account' }} />
       </Stack.Navigator>
     </NavigationContainer>
     </UserProvider>
