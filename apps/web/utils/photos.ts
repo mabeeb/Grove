@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { ageOn, localIsoDate, type UserAnswers } from './planEngine';
+import { ageOn, API_BASE_URL, localIsoDate, type UserAnswers } from './planEngine';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 
 export type PhotoView = 'front' | 'left' | 'right' | 'side';
@@ -31,6 +31,22 @@ export const DEFAULT_PHOTO_SETTINGS: PhotoSettings = {
   enabledAt: null,
   lastSkipped: null,
 };
+
+const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += BASE64_CHARS[b0 >> 2];
+    out += BASE64_CHARS[((b0 & 3) << 4) | (b1 >> 4)];
+    out += i + 1 < bytes.length ? BASE64_CHARS[((b1 & 15) << 2) | (b2 >> 6)] : '=';
+    out += i + 2 < bytes.length ? BASE64_CHARS[b2 & 63] : '=';
+  }
+  return out;
+}
 
 function parseIsoDate(value: string): Date {
   const [year, month, day] = value.split('-').map(Number);
@@ -102,19 +118,103 @@ export async function skipPhotoToday(today: string = localIsoDate()): Promise<Ph
   return savePhotoSettings({ ...current, lastSkipped: today });
 }
 
-export async function getProgressPhotos(): Promise<ProgressPhoto[]> {
+function sortPhotos(photos: ProgressPhoto[]): ProgressPhoto[] {
+  return [...photos].sort((a, b) => (a.date === b.date ? b.createdAt.localeCompare(a.createdAt) : b.date.localeCompare(a.date)));
+}
+
+async function getCachedLocalPhotos(): Promise<ProgressPhoto[]> {
   const saved = await getData<ProgressPhoto[]>(STORAGE_KEYS.PHOTOS).catch(() => null);
   if (!Array.isArray(saved)) return [];
-  return saved
-    .filter((photo) => photo && typeof photo.id === 'string' && typeof photo.uri === 'string' && typeof photo.date === 'string')
-    .map((photo) => ({
-      id: photo.id,
-      uri: photo.uri,
-      date: photo.date,
-      view: PHOTO_VIEWS.includes(photo.view) ? photo.view : 'front',
-      createdAt: photo.createdAt || photo.date,
-    }))
-    .sort((a, b) => (a.date === b.date ? b.createdAt.localeCompare(a.createdAt) : b.date.localeCompare(a.date)));
+  return sortPhotos(
+    saved
+      .filter((photo) => photo && typeof photo.id === 'string' && typeof photo.uri === 'string' && typeof photo.date === 'string')
+      .map((photo) => ({
+        id: photo.id,
+        uri: photo.uri,
+        date: photo.date,
+        view: PHOTO_VIEWS.includes(photo.view) ? photo.view : 'front',
+        createdAt: photo.createdAt || photo.date,
+      }))
+  );
+}
+
+async function persistServerPhotoBytes(bytes: Uint8Array, mimeType: string, id: string): Promise<string> {
+  if (Platform.OS === 'web') {
+    const safeMime = mimeType === 'image/png' ? 'image/png' : 'image/jpeg';
+    return `data:${safeMime};base64,${bytesToBase64(bytes)}`;
+  }
+  const { Directory, File, Paths } = await import('expo-file-system');
+  const directory = new Directory(Paths.document, 'progress-photos');
+  if (!directory.exists) directory.create({ intermediates: true, idempotent: true });
+  const extension = mimeType === 'image/png' ? 'png' : 'jpg';
+  const file = new File(directory, `${id}.${extension}`);
+  if (file.exists) file.delete();
+  file.write(bytes);
+  return file.uri;
+}
+
+async function fetchServerPhotoUri(photoId: string, accessToken: string): Promise<string> {
+  const res = await fetch(`${API_BASE_URL}/v1/photos/${encodeURIComponent(photoId)}/file`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) {
+    throw new Error(`Could not load photo (${res.status}).`);
+  }
+  const mimeType = res.headers.get('content-type') || 'image/jpeg';
+  const buffer = await res.arrayBuffer();
+  return persistServerPhotoBytes(new Uint8Array(buffer), mimeType, photoId);
+}
+
+interface ServerPhotoRecord {
+  id: string;
+  date: string;
+  view: string;
+  mime_type?: string;
+  created_at?: string;
+}
+
+export async function getProgressPhotos(accessToken?: string | null): Promise<ProgressPhoto[]> {
+  const localCached = await getCachedLocalPhotos();
+  if (!accessToken) {
+    return localCached;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/v1/photos`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) {
+      return localCached;
+    }
+    const body = await res.json();
+    const serverItems: ServerPhotoRecord[] = Array.isArray(body?.photos) ? body.photos : [];
+    const cachedById = new Map(localCached.map((p) => [p.id, p]));
+    const resolved: ProgressPhoto[] = [];
+
+    for (const item of serverItems) {
+      if (!item || typeof item.id !== 'string' || typeof item.date !== 'string') continue;
+      const existing = cachedById.get(item.id);
+      let uri = existing?.uri || '';
+      if (!uri) {
+        uri = await fetchServerPhotoUri(item.id, accessToken);
+      }
+      resolved.push({
+        id: item.id,
+        uri,
+        date: item.date,
+        view: PHOTO_VIEWS.includes(item.view as PhotoView) ? (item.view as PhotoView) : 'front',
+        createdAt: item.created_at || item.date,
+      });
+    }
+
+    const sorted = sortPhotos(resolved);
+    await saveData(STORAGE_KEYS.PHOTOS, sorted);
+    return sorted;
+  } catch {
+    return localCached;
+  }
 }
 
 async function persistDraft(draft: PhotoDraft, id: string): Promise<string> {
@@ -132,6 +232,39 @@ async function persistDraft(draft: PhotoDraft, id: string): Promise<string> {
   return file.uri;
 }
 
+async function extractDraftBase64(draft: PhotoDraft): Promise<string> {
+  if (draft.base64 && draft.base64.trim()) {
+    return draft.base64.trim();
+  }
+  if (draft.uri.startsWith('data:')) {
+    const comma = draft.uri.indexOf(',');
+    if (comma !== -1) return draft.uri.slice(comma + 1).trim();
+  }
+  if (Platform.OS !== 'web') {
+    const { File } = await import('expo-file-system');
+    return await new File(draft.uri).base64();
+  }
+  const res = await fetch(draft.uri);
+  const buffer = await res.arrayBuffer();
+  return bytesToBase64(new Uint8Array(buffer));
+}
+
+async function extractApiErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const body = await response.json();
+    const detail = body?.detail;
+    if (detail && typeof detail === 'object' && typeof detail.message === 'string') {
+      return detail.message;
+    }
+    if (typeof detail === 'string' && detail.trim()) {
+      return detail.trim();
+    }
+  } catch {
+    // Ignore non-JSON bodies
+  }
+  return fallback;
+}
+
 export interface AlbumDrafts {
   front: PhotoDraft;
   left: PhotoDraft;
@@ -140,7 +273,7 @@ export interface AlbumDrafts {
 
 export async function saveProgressAlbum(
   drafts: AlbumDrafts,
-  input: { today?: string; now?: Date }
+  input: { today?: string; now?: Date; accessToken?: string | null }
 ): Promise<ProgressPhoto[]> {
   if (!drafts?.front?.uri || !drafts?.left?.uri || !drafts?.right?.uri) {
     throw new Error('all three photos are required');
@@ -148,7 +281,43 @@ export async function saveProgressAlbum(
   const now = input.now || new Date();
   const date = input.today || localIsoDate(now);
   const views: Array<'front' | 'left' | 'right'> = ['front', 'left', 'right'];
-  const current = await getProgressPhotos();
+  const current = await getCachedLocalPhotos();
+
+  if (input.accessToken) {
+    const photosPayload: Record<string, string> = {};
+    for (const view of views) {
+      photosPayload[view] = await extractDraftBase64(drafts[view]);
+    }
+    const response = await fetch(`${API_BASE_URL}/v1/photos/album`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${input.accessToken}`,
+      },
+      body: JSON.stringify({ date, photos: photosPayload }),
+    });
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, 'Could not save your album to your account.'));
+    }
+    const body = await response.json();
+    const serverRecords: ServerPhotoRecord[] = Array.isArray(body?.photos) ? body.photos : [];
+    const saved: ProgressPhoto[] = [];
+    for (const view of views) {
+      const rec = serverRecords.find((r) => r.view === view);
+      const id = rec?.id || `photo-${now.getTime()}-${view}-${Math.random().toString(36).slice(2, 8)}`;
+      const uri = await persistDraft(drafts[view], id);
+      saved.push({
+        id,
+        uri,
+        date: rec?.date || date,
+        view,
+        createdAt: rec?.created_at || now.toISOString(),
+      });
+    }
+    await saveData(STORAGE_KEYS.PHOTOS, sortPhotos([...saved, ...current]));
+    return saved;
+  }
+
   const saved: ProgressPhoto[] = [];
   for (const view of views) {
     const id = `photo-${now.getTime()}-${view}-${Math.random().toString(36).slice(2, 8)}`;
@@ -174,7 +343,7 @@ export async function saveProgressPhoto(
     view: input.view,
     createdAt: now.toISOString(),
   };
-  const current = await getProgressPhotos();
+  const current = await getCachedLocalPhotos();
   await saveData(STORAGE_KEYS.PHOTOS, [photo, ...current]);
   return photo;
 }
@@ -190,8 +359,17 @@ async function deletePrivateFile(uri: string): Promise<void> {
   }
 }
 
-export async function deleteProgressPhoto(id: string): Promise<ProgressPhoto[]> {
-  const current = await getProgressPhotos();
+export async function deleteProgressPhoto(id: string, accessToken?: string | null): Promise<ProgressPhoto[]> {
+  if (accessToken) {
+    const res = await fetch(`${API_BASE_URL}/v1/photos/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok && res.status !== 404) {
+      throw new Error(await extractApiErrorMessage(res, 'Could not delete this photo from your account.'));
+    }
+  }
+  const current = await getCachedLocalPhotos();
   const target = current.find((photo) => photo.id === id);
   if (target) await deletePrivateFile(target.uri);
   const next = current.filter((photo) => photo.id !== id);
@@ -199,8 +377,17 @@ export async function deleteProgressPhoto(id: string): Promise<ProgressPhoto[]> 
   return next;
 }
 
-export async function deleteAllProgressPhotos(): Promise<void> {
-  const current = await getProgressPhotos();
+export async function deleteAllProgressPhotos(accessToken?: string | null): Promise<void> {
+  if (accessToken) {
+    const res = await fetch(`${API_BASE_URL}/v1/photos`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) {
+      throw new Error(await extractApiErrorMessage(res, 'Could not delete your photos from your account.'));
+    }
+  }
+  const current = await getCachedLocalPhotos();
   for (const photo of current) await deletePrivateFile(photo.uri);
   await removeData(STORAGE_KEYS.PHOTOS);
 }

@@ -197,13 +197,13 @@ export default function PhotoAlbumScreen({ navigation }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const { answers } = useUser();
+  const { answers, accessToken } = useUser();
   const [photos, setPhotos] = useState<ProgressPhoto[]>([]);
   const [open, setOpen] = useState<PhotoAlbum | null>(null);
 
   const load = useCallback(async () => {
-    setPhotos(await getProgressPhotos());
-  }, []);
+    setPhotos(await getProgressPhotos(accessToken));
+  }, [accessToken]);
 
   useEffect(() => {
     load();

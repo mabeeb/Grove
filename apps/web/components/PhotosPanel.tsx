@@ -16,6 +16,7 @@ import {
   type ProgressPhoto,
 } from '../utils/photos';
 import { groupPhotosByDate } from '../utils/photoAlbums';
+import { useUser } from '../utils/UserContext';
 
 interface Props {
   navigation: any;
@@ -42,6 +43,7 @@ export function PhotosPanel({
   onDismiss,
 }: Props) {
   const t = useTokens();
+  const { accessToken } = useUser();
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<PhotoSettings | null>(null);
   const [photos, setPhotos] = useState<ProgressPhoto[]>([]);
@@ -52,16 +54,16 @@ export function PhotosPanel({
 
   const load = useCallback(async () => {
     try {
-      const [nextSettings, nextPhotos] = await Promise.all([getPhotoSettings(), getProgressPhotos()]);
+      const [nextSettings, nextPhotos] = await Promise.all([getPhotoSettings(), getProgressPhotos(accessToken)]);
       setSettings(nextSettings);
       setPhotos(nextPhotos);
       setError(null);
     } catch {
-      setError('Could not read the photos saved on this phone.');
+      setError('Could not load your progress photos.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [accessToken]);
 
   useEffect(() => {
     load();
@@ -81,9 +83,14 @@ export function PhotosPanel({
   };
 
   const removeAll = async () => {
-    await deleteAllProgressPhotos();
-    setPhotos([]);
-    setConfirmAll(false);
+    try {
+      await deleteAllProgressPhotos(accessToken);
+      setPhotos([]);
+      setConfirmAll(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete your photos.');
+      setConfirmAll(false);
+    }
   };
 
   const openCamera = () => {
@@ -93,7 +100,7 @@ export function PhotosPanel({
   if (loading) {
     return (
       <Card>
-        <Text style={[type.bodySmall, { color: t.text2 }]}>Loading the photos on this phone…</Text>
+        <Text style={[type.bodySmall, { color: t.text2 }]}>Loading your progress photos…</Text>
       </Card>
     );
   }
@@ -121,13 +128,15 @@ export function PhotosPanel({
               <View style={[styles.promiseIcon, { backgroundColor: t.primarySoft }]}>
                 <Icon name="lock" color={t.primary} size={18} />
               </View>
-              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>Only on this phone</Text>
+              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>
+                {accessToken ? 'Saved privately to your account' : 'Saved on this phone unless you sign in'}
+              </Text>
             </View>
             <View style={styles.promise}>
               <View style={[styles.promiseIcon, { backgroundColor: t.accentSoft }]}>
                 <Icon name="shield" color={t.accentInk} size={18} />
               </View>
-              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>Never uploaded or shared</Text>
+              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>Only you can open them</Text>
             </View>
             <View style={styles.promise}>
               <View style={[styles.promiseIcon, { backgroundColor: t.infoSoft }]}>
@@ -136,7 +145,14 @@ export function PhotosPanel({
               <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>Delete anytime</Text>
             </View>
           </View>
-          <Note tone="info">Deleting the app deletes these photos too.</Note>
+          <Note tone="info">
+            {accessToken
+              ? 'Signing in on a new phone keeps your private progress photos.'
+              : 'Sign in or create an account so a new phone keeps your photos.'}
+          </Note>
+          {!accessToken ? (
+            <Button ghost label="Sign in or create an account" onPress={() => navigation.navigate('Account')} />
+          ) : null}
           <Button label="Turn on" onPress={turnOn} />
           <Button ghost label="Not now" onPress={onDismiss} />
         </Card>
@@ -171,7 +187,14 @@ export function PhotosPanel({
         <View style={{ gap: 8 }}>
           <Button icon="camera" label="Take three photos" onPress={() => openCamera()} />
         </View>
-        <Text style={[type.note, { color: t.text3 }]}>Saved on this phone only. No points are given for photos.</Text>
+        <Text style={[type.note, { color: t.text3 }]}>
+          {accessToken
+            ? 'Saved privately to your account. No points are given for photos.'
+            : 'Saved on this phone only until you sign in. No points are given for photos.'}
+        </Text>
+        {!accessToken ? (
+          <Button ghost label="Sign in to keep photos across phones" onPress={() => navigation.navigate('Account')} />
+        ) : null}
       </Card>
 
       {canCompare ? (
@@ -244,7 +267,11 @@ export function PhotosPanel({
         )}
         {confirmOff ? (
           <View style={{ gap: 8 }}>
-            <Note tone="info">Turning off stops reminders. Your photos stay on this phone until you delete them.</Note>
+            <Note tone="info">
+              {accessToken
+                ? 'Turning off stops reminders. Your photos stay private on your account until you delete them.'
+                : 'Turning off stops reminders. Your photos stay on this phone until you delete them.'}
+            </Note>
             <Button variant="danger" label="Turn off progress photos" onPress={turnOff} />
             <Button ghost label="Keep progress photos on" onPress={() => setConfirmOff(false)} />
           </View>

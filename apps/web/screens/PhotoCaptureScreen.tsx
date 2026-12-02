@@ -24,7 +24,7 @@ type Phase = 'prep' | 'camera' | 'preview' | 'ready' | 'review' | 'saved';
 export default function PhotoCaptureScreen({ navigation }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
-  const { answers } = useUser();
+  const { answers, accessToken } = useUser();
   const cameraRef = useRef<CameraView | null>(null);
   const watermarkRef = useRef<React.ComponentRef<typeof WatermarkFrame> | null>(null);
   const [permission, requestPermission] = useCameraPermissions();
@@ -104,11 +104,17 @@ export default function PhotoCaptureScreen({ navigation }: any) {
     if (busy || !captured.front || !captured.left || !captured.right) return;
     setBusy(true);
     try {
-      await saveProgressAlbum(captured as AlbumDrafts, {});
+      await saveProgressAlbum(captured as AlbumDrafts, { accessToken });
       setPhase('saved');
       setError(null);
-    } catch {
-      setError('The album could not be saved on this phone.');
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : accessToken
+            ? 'The album could not be saved to your account.'
+            : 'The album could not be saved on this phone.'
+      );
     } finally {
       setBusy(false);
     }
@@ -152,7 +158,14 @@ export default function PhotoCaptureScreen({ navigation }: any) {
               </View>
             ))}
           </View>
-          <Note tone="info">Same place, same light, similar clothes. Only on this phone for now.</Note>
+          <Note tone="info">
+            {accessToken
+              ? 'Same place, same light, similar clothes. Saved privately to your account so only you can open them.'
+              : 'Same place, same light, similar clothes. Saved on this phone unless you sign in to back them up.'}
+          </Note>
+          {!accessToken ? (
+            <Button ghost label="Sign in to keep photos across phones" onPress={() => navigation.navigate('Account')} />
+          ) : null}
           <Button icon="camera" label="Start with front" onPress={openCamera} />
           <Button ghost label="Cancel" onPress={() => navigation.goBack()} />
         </Card>
@@ -204,8 +217,14 @@ export default function PhotoCaptureScreen({ navigation }: any) {
           <View style={styles.savedIcon}>
             <Icon name="check" color={t.primary} size={30} stroke={2.6} />
           </View>
-          <Text style={[type.heading, { color: t.text }]}>Album saved on this phone</Text>
-          <Text style={[type.bodySmall, { color: t.text2 }]}>Front, left side and right side, with the Ayo coin on each photo. You can open it from Progress › Photos.</Text>
+          <Text style={[type.heading, { color: t.text }]}>
+            {accessToken ? 'Album saved to your account' : 'Album saved on this phone'}
+          </Text>
+          <Text style={[type.bodySmall, { color: t.text2 }]}>
+            {accessToken
+              ? 'Front, left side and right side, with the Ayo coin on each photo. Saved privately to your account so a new phone keeps them.'
+              : 'Front, left side and right side, with the Ayo coin on each photo. You can open it from Progress › Photos.'}
+          </Text>
           <Button label="Back to photos" onPress={() => navigation.goBack()} />
         </Card>
       </Page>
@@ -253,7 +272,11 @@ export default function PhotoCaptureScreen({ navigation }: any) {
         <Card>
           <Eyebrow>Camera permission</Eyebrow>
           <Text style={[type.heading, { color: t.text }]}>Allow the camera for your photos</Text>
-          <Text style={[type.bodySmall, { color: t.text2 }]}>The camera is used only for the three photos you choose to take. They stay on this phone.</Text>
+          <Text style={[type.bodySmall, { color: t.text2 }]}>
+            {accessToken
+              ? 'The camera is used only for the three photos you choose to take. They are saved privately to your account.'
+              : 'The camera is used only for the three photos you choose to take. They stay on this phone.'}
+          </Text>
           {permission.canAskAgain ? (
             <Button label="Allow camera" onPress={() => requestPermission().catch(() => undefined)} />
           ) : (
