@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
@@ -18,7 +18,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, anon_store
+from apps.api import accounts, anon_store, photos_store
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -126,7 +126,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     # X-Client-Id: the anonymous id the app sends on every /v1/progression call (utils/progressionSync.ts).
     # Without it here, browsers block those calls at the preflight ("Disallowed CORS headers").
     allow_headers=["Authorization", "Content-Type", "X-Client-Id"],
@@ -624,6 +624,120 @@ def read_current_user(user: dict = Depends(get_current_user)):
             headers={"WWW-Authenticate": "Bearer"},
         )
     return {"user": record}
+
+
+class PhotoAlbumUploadRequest(BaseModel):
+    date: str
+    photos: Dict[str, str]  # {"front": "<base64>", "left": "<base64>", "right": "<base64>"}
+
+
+def _require_adult_account(user: dict) -> Dict[str, Any]:
+    record = accounts.get_user(str(user.get("sub", "")))
+    if not record:
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "invalid_token", "message": "Account not found."},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if accounts.age_on_date_of_birth(record["date_of_birth"]) < 18:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "adults_only",
+                "message": "Progress photos are only available for adults aged 18 and over.",
+            },
+        )
+    return record
+
+
+def _photo_http_error(err: photos_store.PhotoError) -> HTTPException:
+    if err.code == "not_found":
+        return HTTPException(status_code=404, detail={"code": err.code, "message": err.message})
+    if err.code == "image_too_large":
+        return HTTPException(status_code=413, detail={"code": err.code, "message": err.message})
+    return HTTPException(status_code=400, detail={"code": err.code, "message": err.message})
+
+
+@app.get("/v1/photos")
+@limiter.limit("30/minute")
+def list_user_photos(request: Request, user: dict = Depends(get_current_user)):
+    """List metadata for the signed-in adult user's own progress photos."""
+    account = _require_adult_account(user)
+    items = photos_store.list_photos(account["id"])
+    return {"photos": items}
+
+
+@app.post("/v1/photos/album", status_code=201)
+@limiter.limit("15/minute")
+def upload_user_photo_album(
+    payload: PhotoAlbumUploadRequest,
+    request: Request,
+    user: dict = Depends(get_current_user),
+):
+    """Save a complete three-photo album (front, left, right) privately to the owner's account."""
+    account = _require_adult_account(user)
+    try:
+        saved = photos_store.save_album(
+            user_id=account["id"],
+            photo_date=payload.date,
+            photos_b64=payload.photos,
+        )
+    except photos_store.PhotoError as err:
+        raise _photo_http_error(err)
+    _audit_log("progress_album_saved", account["id"], {"count": len(saved)}, request)
+    return {"status": "saved", "photos": saved}
+
+
+@app.get("/v1/photos/{photo_id}/file")
+@limiter.limit("60/minute")
+def download_user_photo_file(
+    photo_id: str,
+    request: Request,
+    user: dict = Depends(get_current_user),
+):
+    """Stream one private progress photo to its verified owner only."""
+    account = _require_adult_account(user)
+    try:
+        raw_bytes, mime_type = photos_store.get_photo_file(account["id"], photo_id)
+    except photos_store.PhotoError as err:
+        raise _photo_http_error(err)
+    return Response(
+        content=raw_bytes,
+        media_type=mime_type,
+        headers={"Cache-Control": "private, no-store"},
+    )
+
+
+@app.delete("/v1/photos/{photo_id}")
+@limiter.limit("30/minute")
+def delete_user_photo(
+    photo_id: str,
+    request: Request,
+    user: dict = Depends(get_current_user),
+):
+    """Delete one progress photo owned by the signed-in user."""
+    account = _require_adult_account(user)
+    try:
+        deleted = photos_store.delete_photo(account["id"], photo_id)
+    except photos_store.PhotoError as err:
+        raise _photo_http_error(err)
+    if not deleted:
+        raise HTTPException(status_code=404, detail={"code": "not_found", "message": "Photo not found."})
+    _audit_log("progress_photo_deleted", account["id"], {"photo_id": photo_id}, request)
+    return {"status": "deleted", "id": photo_id}
+
+
+@app.delete("/v1/photos")
+@limiter.limit("10/minute")
+def delete_all_user_photos(
+    request: Request,
+    user: dict = Depends(get_current_user),
+):
+    """Delete every progress photo owned by the signed-in user."""
+    account = _require_adult_account(user)
+    count = photos_store.delete_all_photos(account["id"])
+    _audit_log("progress_photos_cleared", account["id"], {"deleted_count": count}, request)
+    return {"status": "deleted", "deleted_count": count}
 
 
 @app.post("/v1/checkin/evaluate")
