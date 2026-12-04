@@ -95,7 +95,7 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 | Order | Element | The owner's words | Detail |
 | --- | --- | --- | --- |
 | 1 | **Email box and password box** | "the sign in with email box and password box would appear from the shadows with a slow animation" | They rise out of darkness: start dark and soft, then the shadow lifts and the boxes sharpen into place. Proposed: 1.2 to 1.6 seconds. |
-| — | Their position | "at the bottom centre of the screen, but not completely at the bottom, I'd say at 75vh" | Centred left to right; the middle of the two boxes sits at about **75% of the screen's height** from the top (`75vh`). |
+| — | Their position | "at the bottom centre of the screen, but not completely at the bottom, I'd say at 75vh" | Centred left to right; the middle of the two boxes aims for **75% of the screen's height** (`75vh`), moved up just enough when everything under it wouldn't fit (owner, 4 Dec 2026; section 11.7). |
 | 1b | **A "Sign in" button** | "if you press the sign in button it does the work" (owner, 4 Dec 2026) | Inside the same box, right under the password box: pressing it signs in. Pencil-drawn, with the words engraved like the other buttons. |
 | 2 | **"Forgot password?"** | "right under the box a small forgot password?" | Small text link, right under the boxes. |
 | 3 | **"Sign in with Google"** | "right under it a small curved-edges box saying sign in with google" | A small box with rounded corners, right under "Forgot password?". |
@@ -243,7 +243,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 8. Grey pencil only, or a little colour on the flowers?
 9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
 10. Should sign-up and the 6-digit code step get the same look now, or later?
-11. **New, from measuring (section 11.7):** on a standard iPhone, the box can't sit at 75% of the height and still fit "Forgot password?", the Google button and "Sign up?" under it. OK to move the whole form up just enough to fit (its centre at about 58% on a 375 × 812 iPhone, nearer 75% on taller screens)?
+11. ~~Move the form up on phones so everything fits?~~ **Answered 4 Dec 2026: "Yes, move it up"** (section 11.7: the box's centre at 75% where it fits, otherwise just high enough; about 58% on a 375 × 812 iPhone).
 
 ---
 
@@ -364,7 +364,7 @@ These colours live in their own file for this screen (proposed `apps/web/compone
 | **"Sign in with Google"** | Google's own pill button | **Not pencil and not wood** (Google's rules, section 11.10): Google's official light "Sign in with Google" pill button, centred, about 220 × 44 points. On phones, hidden inside Expo Go only (section 5.2). |
 | **"Sign up?"** | 15 points, carved | **Bottom right corner**, 20 points from the right edge, 16 points above the bottom safe area, with a faint underline: the last thing on the page. Tap area at least 44 × 44. |
 
-**Where the form sits: the owner's 75%, and a phone's limit (open: question 11).** The owner wants the box "at 75vh", with "Forgot password?", the Google button and "Sign up?" under it. Measured on a 375 × 812 iPhone, using the sizes in the table above: the email and password box with its labels is 168 points tall; everything under it (the "Sign in" button, "Forgot password?" and the Google button, with their gaps) adds 158 points; "Sign up?" takes a 44-point tap area 16 points above the 34-point bottom safe area. With the box's centre at 75% (y 609), the Google button would end at about y 851, **below the bottom of the screen** (812). Proposed rule: aim the box's centre at 75% of the height, and if what's under it doesn't fit above "Sign up?", move the whole form up just enough to fit. On a 375 × 812 iPhone that puts the box's centre at about **58%** (y 468); on taller screens it gets closer to 75%.
+**Where the form sits: the owner's 75%, moved up to fit (owner, 4 Dec 2026: "Yes, move it up").** The owner wants the box "at 75vh", with "Forgot password?", the Google button and "Sign up?" under it. Measured on a 375 × 812 iPhone, using the sizes in the table above: the email and password box with its labels is 168 points tall; everything under it (the "Sign in" button, "Forgot password?" and the Google button, with their gaps) adds 158 points; "Sign up?" takes a 44-point tap area 16 points above the 34-point bottom safe area. With the box's centre at 75% (y 609), the Google button would end at about y 851, **below the bottom of the screen** (812). **The rule (approved):** aim the box's centre at 75% of the height; if what's under it doesn't fit above "Sign up?", move the whole form up just enough to fit. On a 375 × 812 iPhone that puts the box's centre at about **58%** (y 468); on taller screens it gets closer to 75%.
 
 **Errors and messages** (today's wording, from `AccountScreen.tsx`): under the password field, in a small pencil-drawn note box with a hand-drawn "!" in a circle, the text in Graphite 900, 15 points, plain font (never carved, so it's easy to read). Screen readers announce it.
 
