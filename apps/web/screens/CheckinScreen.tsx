@@ -17,6 +17,7 @@ import {
 import { Exercise, buildApprovedLibraryMap, loadExerciseLibrary, validateSessionLibrary } from '../data/exercisesData';
 import { useUser } from '../utils/UserContext';
 import { recordProtectedDay } from '../utils/streaks';
+import { awardCheckin } from '../utils/points';
 import { applyOverrideToSchedule, getTodayOverride } from '../utils/todaySession';
 import { rescheduleReminders } from '../utils/reminders';
 import { Ayo, Speech } from '../components/Guide';
@@ -158,6 +159,7 @@ export default function CheckinScreen({ navigation }: any) {
       rest_day: true,
       safety_stop: reason.kind === 'stop',
     });
+    await awardCheckin(localIsoDate()).catch(() => null);
     await rescheduleReminders().catch(() => {});
   };
 
@@ -207,6 +209,7 @@ export default function CheckinScreen({ navigation }: any) {
       went_lighter: workoutPayload.goLighter,
       evaluated_for_today: true,
     });
+    await awardCheckin(workoutPayload.date || localIsoDate()).catch(() => null);
     await rescheduleReminders().catch(() => {});
     navigation.replace('Workout', { checkinWorkout: workoutPayload });
   };

@@ -24,6 +24,7 @@ export const SYNC_KEYS: string[] = [
   STORAGE_KEYS.PHOTO_SETTINGS,
   STORAGE_KEYS.FOOD_RECENTS,
   STORAGE_KEYS.RUNS,
+  STORAGE_KEYS.POINTS,
 ];
 
 const DIRTY_KEYS_STORAGE_KEY = '@workout_app_dirty_keys';

@@ -13,6 +13,7 @@ import { Exercise as LibraryExercise } from '../utils/libraryTools';
 import { localIsoDate, PLAN_CACHE_KEY, UserAnswers } from '../utils/planEngine';
 import { getData, removeData, saveData, STORAGE_KEYS } from '../utils/storage';
 import { rescheduleReminders } from '../utils/reminders';
+import { awardSession, getPointsLedger, sessionEarnings } from '../utils/points';
 import {
   fetchStreaks,
   recordProtectedDay,
@@ -57,6 +58,14 @@ function todayWeekday(): string {
   return WEEKDAYS[(new Date().getDay() + 6) % 7];
 }
 
+/** "+20 workout · +1 streak bonus" (Gemini brief P2), plus the full-week bonus when it lands today. */
+function pointsLine(earned: { session: number; streak: number; week: number }): string {
+  const parts = [`+${earned.session} workout`];
+  if (earned.streak > 0) parts.push(`+${earned.streak} streak bonus`);
+  if (earned.week > 0) parts.push(`+${earned.week} full week`);
+  return parts.join(' · ');
+}
+
 function nextSessionAfterToday(schedule: any[]): any | null {
   const start = WEEKDAYS.indexOf(todayWeekday());
   for (let step = 1; step <= 7; step++) {
@@ -78,6 +87,7 @@ export default function WorkoutScreen({ navigation }: any) {
   const [planLevel, setPlanLevel] = useState<Level>('g');
   const [libraryMap, setLibraryMap] = useState<Record<string, LibraryExercise>>({});
   const [streak, setStreak] = useState<StreakResult | null>(null);
+  const [earned, setEarned] = useState<{ session: number; streak: number; week: number } | null>(null);
 
   const [restDay, setRestDay] = useState(false);
   const [nextSession, setNextSession] = useState<any>(null);
@@ -211,6 +221,11 @@ export default function WorkoutScreen({ navigation }: any) {
         went_lighter: wentLighter,
       }).catch(() => {});
       await recordWorkoutDone(todayIso).catch(() => {});
+      // Points: once a day, 60 a week shared by the planned days (works offline; the streak
+      // bonuses follow when the streak answer comes back from the server).
+      await awardSession(todayIso, trainingDays.length).catch(() => null);
+      const ledger = await getPointsLedger().catch(() => null);
+      if (ledger) setEarned(sessionEarnings(ledger, todayIso));
       await removeData('@workout_app_checkin_session').catch(() => {});
 
       if (
@@ -231,7 +246,13 @@ export default function WorkoutScreen({ navigation }: any) {
 
     if (action === 'done' || action === 'protect' || outcome === 'ended_early') {
       fetchStreaks(trainingDays)
-        .then(setStreak)
+        .then(async (result) => {
+          setStreak(result);
+          if (action === 'done') {
+            const ledger = await getPointsLedger();
+            setEarned(sessionEarnings(ledger, todayIso));
+          }
+        })
         .catch(() => {});
     }
   };
@@ -476,6 +497,14 @@ export default function WorkoutScreen({ navigation }: any) {
                 </Text>
               </View>
             </View>
+          ) : null}
+          {earned && earned.session > 0 ? (
+            <Text
+              style={[type.bodySmall, { color: t.mint, textAlign: 'center', fontWeight: '700' }]}
+              accessibilityLabel={`Points: ${pointsLine(earned)}`}
+            >
+              {pointsLine(earned)}
+            </Text>
           ) : null}
           <View style={{ alignSelf: 'stretch', marginTop: 6, gap: 10 }}>
             <Button variant="mint" label="Back to Today" onPress={navigateBackToToday} />

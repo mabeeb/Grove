@@ -22,6 +22,7 @@ const STORAGE_KEYS = {
   PHOTO_SETTINGS: '@workout_app_photo_settings',
   FOOD_RECENTS: '@workout_app_food_recents',
   RUNS: '@workout_app_runs',
+  POINTS: '@workout_app_points',            // points ledger (Batch D): each award once, weekly limits
 };
 
 // Called after every successful local save. Account sync uses this so it

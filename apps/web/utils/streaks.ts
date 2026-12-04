@@ -4,6 +4,7 @@
 // (`Decision Model/streaks.py`, POST /v1/streaks); the last answer is kept for offline use.
 import { getData, saveData, STORAGE_KEYS } from './storage';
 import { API_BASE_URL, localIsoDate } from './planEngine';
+import { awardStreakBonuses } from './points';
 
 export interface ActivityLog {
   start: string | null;       // YYYY-MM-DD: the first day with a plan
@@ -146,6 +147,8 @@ export async function fetchStreaks(trainingDays: string[], today: string = local
     if (!response.ok) throw new Error(`streaks: ${response.status}`);
     const result = (await response.json()) as StreakResult;
     await saveData(STORAGE_KEYS.STREAKS_CACHE, result).catch(() => {});
+    // Streak bonuses come from a fresh server answer only, never from the offline copy.
+    if (result?.status === 'ok') await awardStreakBonuses(result, today).catch(() => []);
     return result;
   } catch {
     // Offline or the server is down: show the last streak we had.

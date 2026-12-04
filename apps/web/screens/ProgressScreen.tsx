@@ -4,11 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, AvatarLook, DEFAULT_LOOK } from '../components/Avatar';
 import { Button } from '../components/Guided';
 import { PhotosPanel } from '../components/PhotosPanel';
+import { PointsPanel } from '../components/PointsPanel';
 import { StreakCard } from '../components/StreakCard';
 import { Adire, Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { localIsoDate } from '../utils/planEngine';
 import { canUseProgressPhotos } from '../utils/photos';
+import { getPointsLedger, PointsLedger } from '../utils/points';
 import {
   buildMonthRows,
   GOAL_OPTIONS,
@@ -37,7 +39,7 @@ const TABS: { id: ProgressTab; label: string }[] = [
   { id: 'points', label: 'Points' },
 ];
 
-export default function ProgressScreen({ navigation }: any) {
+export default function ProgressScreen({ navigation, route }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
   const { plan, answers } = useUser();
@@ -48,6 +50,7 @@ export default function ProgressScreen({ navigation }: any) {
   const [avatarLook, setAvatarLook] = useState<AvatarLook>(DEFAULT_LOOK);
   const [refreshKey, setRefreshKey] = useState(0);
   const [savingGoal, setSavingGoal] = useState(false);
+  const [ledger, setLedger] = useState<PointsLedger | null>(null);
   const photosAllowed = canUseProgressPhotos(answers);
   const tabs = photosAllowed ? [...TABS, { id: 'photos' as const, label: 'Photos' }] : TABS;
 
@@ -64,6 +67,15 @@ export default function ProgressScreen({ navigation }: any) {
   useEffect(() => {
     if (!photosAllowed && activeTab === 'photos') setActiveTab('streak');
   }, [photosAllowed, activeTab]);
+
+  // "See my points" (weekly review) opens this tab on Points.
+  const requestedTab = route?.params?.tab;
+  useEffect(() => {
+    if (requestedTab === 'points' || requestedTab === 'streak' || requestedTab === 'path' || requestedTab === 'history') {
+      setActiveTab(requestedTab);
+      navigation.setParams?.({ tab: undefined });
+    }
+  }, [requestedTab]);
 
   const schedule = plan?.status === 'plan' ? plan.schedule || [] : [];
   const trainingDays = schedule.map((d) => d.weekday);
@@ -83,6 +95,9 @@ export default function ProgressScreen({ navigation }: any) {
           const result = await fetchStreaks(trainingDays);
           if (active) setStreak(result);
         }
+        // Read after the streak check: it may have just added a streak bonus.
+        const points = await getPointsLedger().catch(() => null);
+        if (active) setLedger(points);
       } catch {
         if (active) setLog(null);
       }
@@ -608,63 +623,12 @@ export default function ProgressScreen({ navigation }: any) {
             )}
 
             {activeTab === 'points' && (
-              <>
-                <Card>
-                  <View style={styles.rowBetween}>
-                    <Eyebrow>Weekly points</Eyebrow>
-                    <Pill tone="soft" label="Resets Mon 00:00 WAT" />
-                  </View>
-                  <Text style={[type.title, { color: t.text }]}>60 base · 117 max</Text>
-                  <Text style={[type.bodySmall, { color: t.text2 }]}>
-                    Every level earns the exact same points so beginners at Gentle and advanced movers at Challenging compete on equal terms.
-                  </Text>
-
-                  <View style={{ gap: 10, marginTop: 4 }}>
-                    <View
-                      style={[
-                        styles.pointsRow,
-                        { backgroundColor: t.primarySoft, borderColor: t.primary, borderWidth: 1.5 },
-                      ]}
-                    >
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={[type.subheading, { color: t.text }]}>Full planned week</Text>
-                        <Text style={[type.note, { color: t.text2 }]}>
-                          Complete all your scheduled sessions for the week (same 60 pts at every level).
-                        </Text>
-                      </View>
-                      <Text style={[type.heading, { color: t.primaryText, fontVariant: ['tabular-nums'] }]}>
-                        60 pts
-                      </Text>
-                    </View>
-
-                    <View style={[styles.pointsRow, { backgroundColor: t.surface, borderColor: t.line, borderWidth: 1 }]}>
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={[type.subheading, { color: t.text }]}>Healthy habit extras</Text>
-                        <Text style={[type.note, { color: t.text2 }]}>
-                          Daily check-ins, walks, weekly reviews, lessons, quizzes, and a daily sign-in each add a small bonus.
-                        </Text>
-                      </View>
-                      <Text style={[type.subheading, { color: t.text2 }]}>up to +57</Text>
-                    </View>
-
-                    <View style={[styles.pointsRow, { backgroundColor: t.fill, borderColor: t.line, borderWidth: 1 }]}>
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={[type.subheading, { color: t.text }]}>Weekly cap</Text>
-                        <Text style={[type.note, { color: t.text2 }]}>
-                          Maximum possible points in any single Monday–Sunday week.
-                        </Text>
-                      </View>
-                      <Text style={[type.heading, { color: t.text, fontVariant: ['tabular-nums'] }]}>
-                        117 pts
-                      </Text>
-                    </View>
-                  </View>
-
-                  <Note tone="protect">
-                    Extra focus workouts, pushing through pain, and community posts earn 0 points so nobody is pressured to overtrain.
-                  </Note>
-                </Card>
-              </>
+              <PointsPanel
+                ledger={ledger}
+                streak={streak}
+                planDays={plan.days}
+                onOpenLibrary={() => navigation.navigate('Library')}
+              />
             )}
           </>
         ) : (
@@ -774,13 +738,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  pointsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    padding: 14,
-    borderRadius: radius.lg,
   },
 });

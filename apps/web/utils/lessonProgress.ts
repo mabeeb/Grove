@@ -1,4 +1,5 @@
 import { localIsoDate } from './planEngine';
+import { awardLessonRead, awardQuizPass, isQuizPass } from './points';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 import { weekKeyForDate } from './weeklyReview';
 
@@ -37,17 +38,23 @@ export async function markLessonRead(lessonId: string): Promise<LessonProgress> 
   if (!progress.read.includes(lessonId)) {
     progress.read = [...progress.read, lessonId];
     await saveLessonProgress(progress);
+    // First read only (approved points table): reading it again earns nothing.
+    await awardLessonRead(lessonId).catch(() => null);
   }
   return progress;
 }
 
 export async function recordQuizScore(lessonId: string, correct: number, total: number): Promise<LessonProgress> {
   const progress = await getLessonProgress();
+  const earlier = progress.quiz_scores[lessonId];
+  const passedBefore = Boolean(earlier && isQuizPass(earlier.correct, earlier.total));
   progress.quiz_scores = {
     ...progress.quiz_scores,
     [lessonId]: { correct, total, completed_at: new Date().toISOString() },
   };
   await saveLessonProgress(progress);
+  // First pass only; retakes stay unlimited but never earn again.
+  if (!passedBefore && isQuizPass(correct, total)) await awardQuizPass(lessonId).catch(() => null);
   return progress;
 }
 

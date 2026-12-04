@@ -11,6 +11,8 @@ import { localIsoDate } from '../utils/planEngine';
 import { closeWeekProgression, CloseWeekResult, getProgressionState, markReviewedWeek } from '../utils/progressionSync';
 import { initialState, LEVEL_NAMES, ProgressionState, RATINGS, Rating } from '../utils/weeklyProgression';
 import { weekKeyForDate } from '../utils/weeklyReview';
+import { awardReview, getPointsLedger, nextBonusStepWeek, weekBonusFor, weekStreakBonus } from '../utils/points';
+import { fetchStreaks } from '../utils/streaks';
 
 type Step = 'rating' | 'regions' | 'result';
 type Region = 'upper' | 'lower' | 'core';
@@ -48,6 +50,8 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
   const [result, setResult] = useState<CloseWeekResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fullWeek, setFullWeek] = useState<{ points: number; streak: number } | null>(null);
+  const [reviewPoints, setReviewPoints] = useState(0);
 
   useEffect(() => {
     getProgressionState()
@@ -69,6 +73,17 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
       setState(response.state);
       setResult(response);
       await markReviewedWeek(weekKey);
+      // Points: +3 for the review (once a week), and the "Full week" moment when every planned
+      // session of the reviewed week was done (the week streak bonus is given by the streak check).
+      // "Skip review" sends no rating: skipping is not a review, so it earns nothing.
+      const reviewEvent = chosenRating ? await awardReview(weekKey).catch(() => null) : null;
+      setReviewPoints(reviewEvent?.points ?? 0);
+      const trainingDays = plan?.status === 'plan' ? (plan.schedule || []).map((d) => d.weekday) : [];
+      if (trainingDays.length > 0 && weekKey === weekKeyForDate(localIsoDate())) {
+        await fetchStreaks(trainingDays).catch(() => null);
+      }
+      const ledger = await getPointsLedger().catch(() => null);
+      setFullWeek(ledger ? weekBonusFor(ledger, weekKey) : null);
       if (response.change_kind === 'harder') {
         const progress = await getLessonProgress();
         if (isHarderGateUnlocked(progress)) await clearPendingHarder();
@@ -103,6 +118,30 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
           </Page>
         ) : null}
         <Page bg="transparent" padTop={levelUp ? 0 : insets.top + 24} gap={14}>
+          {fullWeek && fullWeek.points > 0 ? (
+            <Card>
+              <View style={styles.fullWeekRow}>
+                <Ayo mood="cheer" size={64} />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Eyebrow>Full week done</Eyebrow>
+                  {fullWeek.streak > 0 ? (
+                    <Text style={[type.heading, { color: t.text }]}>Week streak: {fullWeek.streak}</Text>
+                  ) : null}
+                  <Pill tone="streak" label={`+${fullWeek.points} streak bonus`} />
+                </View>
+              </View>
+              {fullWeek.streak > 0 ? (
+                <Text style={[type.note, { color: t.text2 }]}>
+                  Keep it going: +{weekStreakBonus(nextBonusStepWeek(fullWeek.streak))} from week {nextBonusStepWeek(fullWeek.streak)}.
+                </Text>
+              ) : null}
+              {reviewPoints > 0 ? (
+                <Text style={[type.note, { color: t.text2 }]}>+{reviewPoints} for your weekly review.</Text>
+              ) : null}
+            </Card>
+          ) : reviewPoints > 0 ? (
+            <Pill tone="glass" label={`+${reviewPoints} points for your weekly review`} />
+          ) : null}
           <Card>
             <Eyebrow>Your next week</Eyebrow>
             <Text style={[type.heading, { color: t.text }]}>{nextLabel}</Text>
@@ -110,12 +149,12 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
               <View style={[styles.column, { backgroundColor: t.fill }]}>
                 <Text style={[type.note, { color: t.text3 }]}>This week</Text>
                 <Text style={[type.subheading, { color: t.text }]}>{levelName}</Text>
-                <Text style={[type.note, { color: t.text2 }]}>Step {state?.step ?? 1} · {state?.sets ?? 1} sets</Text>
+                <Text style={[type.note, { color: t.text2 }]}>Step {state?.step ?? 1} · {state?.sets ?? 1} {(state?.sets ?? 1) === 1 ? 'set' : 'sets'}</Text>
               </View>
               <View style={[styles.column, { backgroundColor: t.primarySoft }]}>
                 <Text style={[type.note, { color: t.text3 }]}>Next week</Text>
                 <Text style={[type.subheading, { color: t.text }]}>{LEVEL_NAMES[result.state.level]}</Text>
-                <Text style={[type.note, { color: t.text2 }]}>Step {result.state.step} · {result.state.sets} sets</Text>
+                <Text style={[type.note, { color: t.text2 }]}>Step {result.state.step} · {result.state.sets} {(result.state.sets) === 1 ? 'set' : 'sets'}</Text>
               </View>
             </View>
             {result.next_week_type === 'easier' ? (
@@ -143,6 +182,13 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
             ) : null}
           </Card>
           <Button variant="mint" label="Back to Today" onPress={goHome} />
+          {fullWeek || reviewPoints > 0 ? (
+            <Button
+              variant="glass"
+              label="See my points"
+              onPress={() => navigation.navigate('Home', { screen: 'Progress', params: { tab: 'points' } })}
+            />
+          ) : null}
         </Page>
       </Adire>
     );
@@ -233,6 +279,7 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   celebrate: { alignItems: 'center', paddingTop: 24 },
+  fullWeekRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   meter: { gap: 8 },
   meterTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },
   meterFill: { height: '100%', borderRadius: 4 },
