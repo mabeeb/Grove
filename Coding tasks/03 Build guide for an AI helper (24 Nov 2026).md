@@ -4,7 +4,7 @@
 
 Written 24 Nov 2026 from the code on branch `dev` at commit `f044350`, the tests run that day, and the UI 2.0 prototype (round 3). **Updated 28 Nov 2026**: every path, command and result in sections 3, 6 and 7 was checked against the code and re-run (Linux, Python 3.13, Node 22). The owner moved from Windows to Linux on 27 Nov 2026, so section 6 is now Linux-first; the owner's own computer hasn't run the commands yet (NEEDS CONFIRMATION). It replaces nothing: `02 Handoff brief for an AI helper (17 Nov 2026).md` still holds the engine rules and the patch-script template, and this guide repeats the parts you need.
 
-**Rebuilt 4 Dec 2026 (owner's request):** section 1 is now the **build queue**, the one ordered list of what to build next, and every AI builds in that order. Sections 7 and 10 were brought up to date with the code on `dev` that day.
+**Rebuilt 4 Dec 2026 (owner's request):** section 1 is now the **build queue** (first item: the owner's welcome and sign-in screens, spec in `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`), the one ordered list of what to build next, and every AI builds in that order. Sections 7 and 10 were brought up to date with the code on `dev` that day.
 
 **Read all of it before you write any code.** Then send the first reply described in section 0.3, and nothing else.
 
@@ -60,10 +60,13 @@ Don't write code in the first reply.
 6. **Bugs come first.** A part marked BROKEN in `docs/BUILD_STATE.md` is fixed before the next step of the queue, once the owner has given what the fix needs.
 7. **Only the owner changes the order** ("move item 6 first", "add X after item 4"). Write the change here with the date and the owner's words. An AI never reorders, merges or drops an item on its own.
 8. **A request that isn't on the list:** say which item it belongs to, or that it isn't on the list, and ask: "Do it now, or add it to the queue (where)?" Do what the owner answers and record it here.
-9. **Screens:** build inside the screens that are already built, following `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md` (protected files, building blocks, no screen that can't work live). The admin site is a separate laptop website and has its own wireframes (`Design source/screens/Admin*.dc.html`).
+9. **Screens:** build inside the screens that are already built, following `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md` (protected files, building blocks, no screen that can't work live). **Exception:** item 1's two screens follow their own spec, `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`. The admin site is a separate laptop website and has its own wireframes (`Design source/screens/Admin*.dc.html`).
 10. **Never invent content.** Health, exercise, food, legal, help and FAQ text comes from the owner or an approved file, never from an AI.
 
-**Where the order comes from:** `Backend and database.md` section 13 ("How to build it, step by step"), with the parts already built taken out, plus what the owner named on 4 Dec 2026 (super admin, admin site with the leaderboard overview, account, settings and FAQs). Put in this order by Claude on 4 Dec 2026 from that section. **The owner hasn't changed the order yet.**
+**Where the order comes from:** `Backend and database.md` section 13 ("How to build it, step by step"), with the parts already built taken out, plus what the owner named on 4 Dec 2026 (super admin, admin site with the leaderboard overview, account, settings and FAQs). Put in this order by Claude on 4 Dec 2026 from that section.
+
+**Changes to the order, by the owner:**
+- **4 Dec 2026:** added the welcome and sign-in screens as **item 1** ("make it the first task it'd do in the build"). Every other item moved down one place (the backend foundation is now item 2, before launch is item 10).
 
 ### 1.2 Already built (don't rebuild it; fix it if it's broken)
 
@@ -76,17 +79,30 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 
 | # | Item | Status (4 Dec 2026) |
 | --- | --- | --- |
-| 1 | Backend foundation: migrations, events, server copies of check-ins and workouts | NOT STARTED |
-| 2 | Staff sign-in, super admin and roles: the admin site shell | NOT STARTED |
-| 3 | Admin: content (exercises, media, lessons, tips) | NOT STARTED |
-| 4 | Accounts: the rest (recovery, Google, token renewal) | PARTIAL (email accounts built) |
-| 5 | Points on the server and the leaderboard | PARTIAL (points on the phone built) |
-| 6 | Admin insights: Overview, People, Training and the Leaderboard overview | NOT STARTED |
-| 7 | Community, admin settings and system health | NOT STARTED |
-| 8 | Privacy tools, and Me: account, settings, help and FAQs | PARTIAL (reminders built) |
-| 9 | Before launch | NOT STARTED |
+| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (spec written; 10 questions for the owner) |
+| 2 | Backend foundation: migrations, events, server copies of check-ins and workouts | NOT STARTED |
+| 3 | Staff sign-in, super admin and roles: the admin site shell | NOT STARTED |
+| 4 | Admin: content (exercises, media, lessons, tips) | NOT STARTED |
+| 5 | Accounts: the rest (recovery, Google, token renewal) | PARTIAL (email accounts built) |
+| 6 | Points on the server and the leaderboard | PARTIAL (points on the phone built) |
+| 7 | Admin insights: Overview, People, Training and the Leaderboard overview | NOT STARTED |
+| 8 | Community, admin settings and system health | NOT STARTED |
+| 9 | Privacy tools, and Me: account, settings, help and FAQs | PARTIAL (reminders built) |
+| 10 | Before launch | NOT STARTED |
 
-#### Item 1. Backend foundation
+#### Item 1. Welcome and sign-in screens (the owner's design)
+
+- **Why first:** the owner, 4 Dec 2026: "make the sign in screen be the first page to show", and "make it the first task it'd do in the build".
+- **The full spec, with the owner's words unchanged:** `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`. Build from that file; this entry is only a summary.
+- **Build:**
+  - **screen A, Welcome:** the first page a signed-out person sees. A very large, old, dying orchid tree on the left, its huge roots in the ground with weeds and a few beautiful flowers, in a lush garden that's dying too; leaves falling and little birds pecking, looking around and flying away, for ever; the app's name pops out very large, then bounces into a bottom corner beside the Ayo coin; a "Sign in" button at the bottom, over the roots;
+  - **screen B, Sign in:** the back view of the same tree; the email and password boxes rise slowly from the shadows, centred at about 75% of the screen's height; under them a small "Forgot password?", then a small rounded "Sign in with Google" box; "Sign up?" in the bottom right corner, the last thing on the page;
+  - **the look:** everything an exquisite pencil drawing (the drawings, birds, falling leaves and the boxes); all writing like an engraving on fifty-year-old wood.
+- **This item has its own look.** The 04 UI map's UI 2.0 rules (section 1.1, rule 9) don't apply to these two screens. They still apply to the rest of the app.
+- **Ask the owner first:** the 10 questions in section 10 of the spec (among them: "Grove" or "Workout App" beside the coin; whether "Forgot password?" and "Sign in with Google" are built now or hidden until item 5, since no button may do nothing; who makes the drawings; adding a font and wood textures).
+- **Done when:** the checklist in section 9 of the spec is complete, including the owner's approval of the look on the iPhone.
+
+#### Item 2. Backend foundation
 
 - **Why first:** every later item stores something new on the server. `Backend and database.md` section 13, step 1.
 - **Build:**
@@ -96,16 +112,16 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   - the progression record moved from the anonymous file store (`apps/api/anon_store.py`) into the database, keyed by account;
   - separate test and live database settings (on SQLite for now: a different file for tests).
 - **Follow:** `Backend and database.md` sections 2, 3, 6 and 13.
-- **Ask the owner first** (all answered by 4 Dec 2026: item 1 is ready to build):
-  1. ~~PostgreSQL now, or keep SQLite until the hosting is chosen?~~ **Answered 4 Dec 2026, stated by user: "SQLite for now".** Build on SQLite (`apps/api/data/workout.sqlite3`), and write the migrations so the later move to PostgreSQL (item 9) is a planned step, not a rewrite: plain SQL that both understand where possible, nothing that only SQLite can do.
+- **Ask the owner first** (all answered by 4 Dec 2026: item 2 is ready to build):
+  1. ~~PostgreSQL now, or keep SQLite until the hosting is chosen?~~ **Answered 4 Dec 2026, stated by user: "SQLite for now".** Build on SQLite (`apps/api/data/workout.sqlite3`), and write the migrations so the later move to PostgreSQL (item 10) is a planned step, not a rewrite: plain SQL that both understand where possible, nothing that only SQLite can do.
   2. ~~Make `user_id` optional on `/v1/checkin/sync`?~~ **Done 4 Dec 2026 (owner: "Yes, remove it"):** the field is gone from `CheckInRequest` in `apps/api/main.py`; the server takes the user from the sign-in token, and an older app that still sends `user_id` is ignored, not rejected (tests in `apps/api/test_checkin.py`).
-  3. Hosting region (section 14, question 1). Not needed for item 1 now that it stays on SQLite; it's asked again in item 9.
+  3. Hosting region (section 14, question 1). Not needed for item 2 now that it stays on SQLite; it's asked again in item 10.
   4. ~~A conflict to settle: a separate opt-in for health data, or sync everything?~~ **Answered 4 Dec 2026, stated by user: "sync everything".** Health answers and check-ins sync to the account like every other setting, with no separate health-data tick. This replaces the "separate tick for health-answer sync" in `Backend and database.md` sections 1, 3, 4 and 9. Owner, same day: keep it, "no need for lawyer check" on this.
 - **Done when:** an empty database is built by the migrations alone; a copy of the owner's database upgrades with every account and synced key intact; a check-in and a finished workout show up in the database under the signed-in account; every test in section 6.2 passes.
 
-#### Item 2. Staff sign-in, super admin and roles: the admin site shell
+#### Item 3. Staff sign-in, super admin and roles: the admin site shell
 
-- **Why now:** every admin page (items 3, 6 and 7) sits behind staff sign-in and permissions. Section 13, step 2.
+- **Why now:** every admin page (items 4, 7 and 8) sits behind staff sign-in and permissions. Section 13, step 2.
 - **Build:**
   - `apps/admin`, a separate laptop website (`Backend and database.md` section 3: "apps/admin, the admin site (laptop), staff only");
   - staff accounts, separate from app accounts, with 2-step sign-in;
@@ -122,14 +138,14 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   3. Who is the backup super admin? (The owner types the email addresses in when setting up; never write them in a document.)
 - **Done when:** the owner signs in to the admin site with 2-step sign-in; can invite a staff member, grant and remove roles and make a custom role; a staff member sees only the pages their roles allow, and the server refuses a request without the permission (tested); the audit log lists every action; all tests pass.
 
-#### Item 3. Admin: content
+#### Item 4. Admin: content
 
 - **Build:** the Exercises list and editor, Media, and the Lessons and quiz editor, with Draft → In review → Published → Paused → Retired; the reviewer must be a different person from the editor; publishing runs the same checks as `Exercise library/library_tools.py check`; a safety alert can pause an exercise at once. The app keeps reading `GET /v1/content/bundle`. The daily tips get their edit control here (owner, 29 Nov 2026: any edit control for tips belongs in an admin backend, not in the app).
 - **Follow:** `Backend and database.md` section 11 ("Content" and "Publishing content"); wireframes `AdminExercises.dc.html`, `AdminExerciseEdit.dc.html`, `AdminMedia.dc.html`, `AdminLessons.dc.html`, `AdminLessonEdit.dc.html`, `AdminEditorView.dc.html` and `AdminEditorProfile.dc.html`.
 - **Ask the owner first:** who edits and who reviews; whether `Exercise library/exercises.json`, `Written content/lessons.json` and `Written content/tips.json` stay the source until the switch-over.
 - **Done when:** an edit goes from draft to published by a different reviewer and shows in the app; a paused exercise leaves today's sessions; a broken edit can't be published; all tests pass.
 
-#### Item 4. Accounts: the rest
+#### Item 5. Accounts: the rest
 
 - **Already built:** email sign-up, the emailed 6-digit code, sign-in and sign-out, account-first sync, teen consent.
 - **Build:** account recovery and a password reset; renewing or re-asking for sign-in when the 7-day token ends; Google sign-in if the owner wants it now. (No separate health-data consent: the owner chose "sync everything" on 4 Dec 2026.)
@@ -137,7 +153,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 - **Ask the owner first:** Google sign-in now or later (it needs a Google project); the password rules (section 4.4, question 4: today 8 or more characters, `PASSWORD_MIN_LENGTH` in `apps/api/accounts.py`); what happens when a teen turns 18 (question 6).
 - **Done when:** someone who forgot their password gets back in with an emailed code; an expired token never shows an error screen; all tests pass.
 
-#### Item 5. Points on the server and the leaderboard
+#### Item 6. Points on the server and the leaderboard
 
 - **Already built:** points on the phone (`apps/web/utils/points.ts`, Progress › Points, the "Workout complete" line and the weekly review's "Full week" card), 4 Dec 2026.
 - **Build:**
@@ -152,22 +168,22 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   2. When a plan starts mid-week, should that first, partial week earn the full-week bonus? (It does today, following the streak rules.)
 - **Done when:** points on the phone and the server agree in the shared tests; a second test account appears on the boards; a teen account never appears; the weekly reset happens at Monday 00:00 WAT; all tests pass.
 
-#### Item 6. Admin insights: Overview, People, Training and the Leaderboard overview
+#### Item 7. Admin insights: Overview, People, Training and the Leaderboard overview
 
 - **Build:** the nightly `daily_stats` built from `events`, and the pages Overview, People, Training and **Leaderboard** (members and how many share a state, the leader of every state, the top 10 in Nigeria and the world, week, month and all time, adults or teens, open reports). Totals only; no health answers.
-- **Needs:** items 1, 2 and 5.
+- **Needs:** items 2, 3 and 6.
 - **Follow:** `Backend and database.md` section 11 ("Insights" and "Dashboards"); wireframes `AdminOverview.dc.html`, `AdminPeople.dc.html`, `AdminTraining.dc.html`, `AdminLeaderboard.dc.html`.
 - **Ask the owner first:** the smallest group a dashboard may show (section 14, question 5; groups under 10 are hidden today).
 - **Done when:** the owner, signed in as super admin, sees each page with real numbers from the test data; a Viewer sees totals only; a staff member without `leaderboard.view` can't open the Leaderboard page; all tests pass.
 
-#### Item 7. Community, admin settings and system health
+#### Item 8. Community, admin settings and system health
 
-- **Build:** Feedback and safety alerts, Announcements, Requests (recovery, leaderboard reports, data download and deletion requests), admin **Settings** (points values, feature switches, terms and privacy versions, minimum app version, maintenance message), System health; then the members' community, after item 5, because "My group" uses the leaderboard groups.
+- **Build:** Feedback and safety alerts, Announcements, Requests (recovery, leaderboard reports, data download and deletion requests), admin **Settings** (points values, feature switches, terms and privacy versions, minimum app version, maintenance message), System health; then the members' community, after item 6, because "My group" uses the leaderboard groups.
 - **Follow:** `Backend and database.md` sections 11 and 13 (step 6); `Community (12 Nov 2026).md`; wireframes `AdminFeedback.dc.html`, `AdminAnnouncements.dc.html`, `AdminRequests.dc.html`, `AdminSettings.dc.html`, `AdminSystem.dc.html`, `AdminCommunity.dc.html`, `Community*.dc.html`.
 - **Ask the owner first:** the community rules text and who moderates; which feature switches exist.
 - **Done when:** each page works with test data and the right permission; a points value changed in Settings takes effect from the next Monday (section 8); all tests pass.
 
-#### Item 8. Privacy tools, and Me: account, settings, help and FAQs
+#### Item 9. Privacy tools, and Me: account, settings, help and FAQs
 
 - **Already built in Me:** avatar, nickname, "Your plan", change days/time/equipment, the Reminders card, "Change my avatar", "Retake the questionnaire".
 - **Build, inside Me unless a screen is truly needed (04 map rule):**
@@ -182,7 +198,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   3. Reuse the 29 Nov screens, or build fresh inside Me?
 - **Done when:** a download gives the person their own data; a deleted account is gone after 7 days (signing in cancels it); the FAQ shows the owner's approved text; all tests pass.
 
-#### Item 9. Before launch
+#### Item 10. Before launch
 
 - The NDPA checks (`Backend and database.md` section 9), a security review (`Backend and database.md` section 10), a backup restore test, and a reviewer's sign-off on all content: lessons, tips, food wording (chef and dietitian).
 - **Move the database from SQLite to PostgreSQL** (owner, 4 Dec 2026: "SQLite for now"; PostgreSQL was decided on 11 Nov 2026, `Backend and database.md` section 2): choose the hosting and its region (section 14, questions 1 and 2), run the migrations on PostgreSQL, copy the data across, and run every test against it.
@@ -387,7 +403,7 @@ If a task needs one of these, ask the owner:
 7. Trainer profiles: what they show, who sees them, how trainers are verified, and whether they're version 1 or 2.0.
 8. Whether the recovery check shows a response time (2 days was proposed).
 9. Badges: the list, and which unlock avatar outfits.
-10. The leaderboard: in the Progress tab or in Me? (Build queue item 5.)
+10. The leaderboard: in the Progress tab or in Me? (Build queue item 6.)
 11. The order of languages after English.
 
 ---
@@ -660,7 +676,7 @@ Every route in `main.py` on 4 Dec 2026 (VERIFIED by listing the `@app` routes), 
 | `GET /v1/user/state`, `PUT /v1/user/state` | Every synced app setting for the signed-in account; `403 sync_not_allowed` for a teen without guardian consent | Yes (`utils/cloudSync.ts`) |
 | `GET /v1/photos`, `POST /v1/photos/album`, `GET /v1/photos/{photo_id}/file`, `DELETE /v1/photos/{photo_id}`, `DELETE /v1/photos` | Progress photos, owner-only, adults only (`apps/api/photos_store.py`) | Yes (`utils/photos.ts`) |
 | `POST /v1/checkin/evaluate` | The check-in rules on today's session items | Yes (`utils/checkinHelpers.ts`) |
-| `POST /v1/checkin/sync`, `POST /v1/workouts/complete` | Record a check-in or a finished workout. **Today they only write an audit line** (build queue item 1) | Check-ins yes (`utils/offlineQueue.ts`); workouts no (`queueWorkout()` is never called) |
+| `POST /v1/checkin/sync`, `POST /v1/workouts/complete` | Record a check-in or a finished workout. **Today they only write an audit line** (build queue item 2) | Check-ins yes (`utils/offlineQueue.ts`); workouts no (`queueWorkout()` is never called) |
 | `POST /v1/streaks` | Streaks from the activity log | Yes (`utils/streaks.ts`) |
 | `POST /v1/today`, `POST /v1/today/swap-options` | Today-only changes and safe swaps | Yes (`utils/todaySession.ts`) |
 | `POST /v1/progression/move-feedback` | Rate one move | Yes (`utils/workoutPlayer.ts`) |
@@ -671,9 +687,9 @@ Every route in `main.py` on 4 Dec 2026 (VERIFIED by listing the `@app` routes), 
 ### 7.5 Known problems (fix only when the owner says, or when the build queue reaches them)
 
 - **Pregnancy route loop** (`HealthCheckScreen`): BROKEN by the owner's report on 28 Nov 2026, not reproduced; the fix needs the owner's exact taps (`docs/BUILD_STATE.md`).
-- Check-ins and finished workouts aren't stored on the server yet: `POST /v1/checkin/sync` and `POST /v1/workouts/complete` only write an audit line (build queue item 1).
+- Check-ins and finished workouts aren't stored on the server yet: `POST /v1/checkin/sync` and `POST /v1/workouts/complete` only write an audit line (build queue item 2).
 - The weekly review shows the engine's reason code as text (for example "upshift waits until after week 4"); plain wording needs the owner.
-- Before launch (build queue item 9): set `WORKOUT_APP_ENV=production` and a strong `WORKOUT_APP_SECRET_KEY`; upgrade `python-jose` and `python-multipart`; `npx expo-doctor` lists 5 Expo packages with newer SDK 58 patches (`expo` 58.0.25 → ~58.1.1, `@expo/metro-runtime`, `expo-file-system`, `expo-location`, `expo-notifications`).
+- Before launch (build queue item 10): set `WORKOUT_APP_ENV=production` and a strong `WORKOUT_APP_SECRET_KEY`; upgrade `python-jose` and `python-multipart`; `npx expo-doctor` lists 5 Expo packages with newer SDK 58 patches (`expo` 58.0.25 → ~58.1.1, `@expo/metro-runtime`, `expo-file-system`, `expo-location`, `expo-notifications`).
 
 ---
 
@@ -817,14 +833,14 @@ See section 1. **Done when:**
 
 ### Task 7. Progress tab, full
 
-**Status: the four goals below are built** (`6b83c50`, 25 Nov, logged as "Task 3"); the points explainer became live points on 4 Dec 2026 (`0e39c6b`). The leaderboard is build queue item 5; badges are on the waiting list (section 1.4).
+**Status: the four goals below are built** (`6b83c50`, 25 Nov, logged as "Task 3"); the points explainer became live points on 4 Dec 2026 (`0e39c6b`). The leaderboard is build queue item 6; badges are on the waiting list (section 1.4).
 
 - **Goal:** level path (`G2`), streak calendar with protected days (`G3`), history (`G6`), points explainer without made-up values (`G4`).
 - **Wait for decisions:** badges (`G5`, open question 9) and the leaderboard (`G7` to `G10`), which needs accounts and a server (later tasks).
 
 ### Task 8. Me tab, full
 
-**Status: first version built; Batches B and C added the plan edit and the Reminders card (29 Nov 2026). Account, privacy, settings, help and FAQs are build queue item 8.** (`MeScreen`: avatar, nickname, Your plan, Change my avatar, Retake.) Another AI's 7 new Me screens were removed at the owner's request on 29 Nov 2026 (no backup kept, owner's request).
+**Status: first version built; Batches B and C added the plan edit and the Reminders card (29 Nov 2026). Account, privacy, settings, help and FAQs are build queue item 9.** (`MeScreen`: avatar, nickname, Your plan, Change my avatar, Retake.) Another AI's 7 new Me screens were removed at the owner's request on 29 Nov 2026 (no backup kept, owner's request).
 
 - **Plan** (owner, 29 Nov 2026: fit what's needed into the built screens; nothing that can't work live): `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`, section 5 and Batches B and C:
   - change days, time, equipment, space and quiet through the built `WhereAndWhenScreen` in an edit mode, from a row in Me;
@@ -849,7 +865,7 @@ See section 1. **Done when:**
 
 ### Later tasks
 
-**Moved into the build queue on 4 Dec 2026 (section 1):** the database and accounts (items 1 and 4), the leaderboard and community (items 5 and 7), the admin site (items 2, 3, 6 and 7), privacy and the rest of Me (item 8). The rest (injury recovery check, trainer profiles, badges, dark mode, languages, fonts) is on the waiting list, section 1.4.
+**Moved into the build queue on 4 Dec 2026 (section 1):** the database and accounts (items 2 and 5), the leaderboard and community (items 6 and 8), the admin site (items 3, 4, 7 and 8), privacy and the rest of Me (item 9). The rest (injury recovery check, trainer profiles, badges, dark mode, languages, fonts) is on the waiting list, section 1.4.
 
 ---
 

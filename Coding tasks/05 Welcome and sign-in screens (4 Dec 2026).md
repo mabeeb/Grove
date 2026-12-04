@@ -1,0 +1,200 @@
+# Welcome and sign-in screens: the owner's design (4 Dec 2026)
+
+> **For any AI helper:** this is **build queue item 1** (`Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 1). The owner made it the first task on 4 Dec 2026. Read `docs/AI_RULES.md` first: it wins over this file.
+>
+> Build exactly what this file describes. Every point marked **NEEDS CONFIRMATION** is the owner's call: ask all of them in one numbered batch (section 10) before you build those parts, and build only the parts that don't depend on the answers while you wait. Never add wording, colours, scenes or behaviour that aren't here.
+
+---
+
+## 1. The owner's words (4 Dec 2026, unchanged, typos kept)
+
+> now i need you to make the sign in screen be the first page to show but heres how itll be there will bve a first welcome pagfe where at the left part of the screen is a very large orchid tree that's dying its roots are very large and rooted in the ground with weed plants growing on them adn some beautiful flowers and tree's leafs are falling down and little birds are pecking on the tree some are sightseeing and some just flew away the cycle goad as long as forever the whole backgorund is like a sloemn old large dying orchid tree in a garden alushlfull garden yet dying also and the workout app pop out very large and bounce to the bottom corner of the screen where its logo is beside the ayo coin the workout app wording
+>
+> And the bottom part of the screenwhih would be overlaying the roots of the tree which extends n to the ground in the baclground , is where the sign in bottom is
+>
+> And it'll ask to sign in and once they click that the sign in with email box and passowrd box would apear from the hshadows with a slow animation(itl appear and the bottom center of the screen but not completely at the bottom id say at 75 vh of the screen and after the box right under the box a small forgot passrword? would be there and right under it a small curved edges boxx saying sign in with google would be there aand under the botton you will see a sign up? at the bottom right corner of the age signallingt jelast thing on the page the background of this second screen would be backviewof the first welcome page of the tree orchid tree
+>
+> all of thus sketched with a pencill the drawinsg the dirds the falling leaves the boxes should look like annexqyite pencil drawing
+>
+> All the writing is like an engraving on a fifty year old wood
+>
+> That's how it feels
+
+> dont draw it, make an image to show me or just write it into the ui screen so the ai can create the screen directly an amke it the first tak itd do in the build
+
+---
+
+## 2. What it is, in short
+
+- **Two screens, shown before anyone is signed in:** screen A, **Welcome**, then screen B, **Sign in**.
+- **They replace what a signed-out person sees first today.** VERIFIED 4 Dec 2026: `apps/web/App.tsx` shows `AccountGate` while there's no `accessToken` (around line 833), and `AccountGate` shows `AccountScreen` (around line 782), which opens on the **sign-up** form (`mode` starts as `'register'` in `apps/web/screens/AccountScreen.tsx`).
+- **Signed-in people never see them.** The app stays account-first (owner, 2 Dec 2026): nothing else in the app shows until someone signs in.
+- **The feel (owner's words):** a solemn, old, large dying orchid tree in a lush, full garden that is dying too. **Everything is an exquisite pencil drawing; all writing is like an engraving on fifty-year-old wood.**
+- **Only these two screens get this look.** The rest of the app keeps the UI 2.0 look (`Coding tasks/04 UI map ...`, section 4) unless the owner says otherwise.
+
+---
+
+## 3. Screen A: Welcome
+
+### 3.1 The scene (fills the whole screen)
+
+| Part | What the owner described | How to place it (positions are proposals, adjust after the owner sees it) |
+| --- | --- | --- |
+| Background | "a solemn old large dying orchid tree in a garden, a lush full garden yet dying also" | The garden fills the whole screen behind everything: thick plants and old flower beds, some full and green, some withered. |
+| The tree | "at the left part of the screen is a very large orchid tree that's dying" | Trunk around 20–35% from the left edge; the crown is so large it runs off the top and the left edge. Thin, bare branches mixed with the last leaves and orchid blossoms. |
+| Roots | "its roots are very large and rooted in the ground" | Huge roots spread from the trunk across the bottom of the screen and into the ground. |
+| On the roots | "weed plants growing on them and some beautiful flowers" | Weeds climb the roots; a few beautiful flowers grow among them. |
+| Ground | "the roots of the tree which extends into the ground in the background" | The roots sink into the ground along the bottom third of the screen, behind the Sign in button. |
+
+### 3.2 The life in it, looping for ever
+
+The owner: "tree's leaves are falling down and little birds are pecking on the tree, some are sightseeing and some just flew away; the cycle goes as long as forever".
+
+- **Falling leaves:** they keep falling from the crown, drifting and turning slowly, and fade on the ground. Proposed: 6 to 10 on screen at once, each fall taking 6 to 10 seconds, starting at random moments.
+- **Little birds, three kinds that change over time:**
+  - **pecking:** perched on a branch or the trunk, pecking at the bark;
+  - **sightseeing:** perched, turning the head to look around;
+  - **flying away:** taking off and leaving the screen.
+  - New birds fly in, land, and become peckers or sightseers, so the scene never empties and never stops. Proposed: 3 to 5 birds on the tree, one flies away every 8 to 15 seconds, and another arrives soon after.
+- **It never ends** while the screen is open (see the reduce-motion rule in section 7).
+
+### 3.3 The app's name: pop, bounce, then the logo
+
+The owner: "the workout app pop out very large and bounce to the bottom corner of the screen, where its logo is beside the Ayo coin, the workout app wording".
+
+1. **When the page opens,** the app's name appears very large in the middle of the screen, popping out.
+2. **It then drops and bounces** down into a bottom corner of the screen.
+3. **It stays there as the logo:** the Ayo coin, with the name written beside it. The coin is the app's existing coin, `apps/web/assets/ayo-coin.png`.
+
+- Proposed timing: pop in over 0.5 s, hold 0.6 s, then drop over about 1.2 s with two small bounces. It happens each time the Welcome page opens.
+- **NEEDS CONFIRMATION, the name:** "Grove" (the app's name since 2 Dec 2026, VERIFIED in `apps/web/app.json`), or "Workout App" (the owner's words: "the workout app wording")?
+- **NEEDS CONFIRMATION, the corner:** bottom left or bottom right? Proposed: **bottom right**, because the tree and its roots fill the left side.
+- **NEEDS CONFIRMATION, the coin:** keep the coin exactly as it is (in colour), or make a pencil version to match the page? The owner's rule from 30 Nov 2026: change the coin's design only if the result is better than before.
+
+### 3.4 The Sign in button
+
+- **Where:** "the bottom part of the screen, overlaying the roots of the tree". Proposed: centred left to right, about 85% down the screen, drawn over the roots.
+- **Label:** "Sign in" (the owner's words: "it'll ask to sign in").
+- **Look:** a pencil-drawn box, with the words engraved like old wood (section 6).
+- **Tapping it** opens screen B.
+
+---
+
+## 4. Screen B: Sign in
+
+### 4.1 Background
+
+- The owner: "the background of this second screen would be the back view of the first welcome page of the orchid tree".
+- The same old tree and garden, **seen from behind**, with the same pencil look, falling leaves and birds.
+- **NEEDS CONFIRMATION:** proposed as the scene seen from the other side: the tree now stands on the **right**, its roots in front, the garden beyond it.
+- **Going from A to B:** proposed as a slow cross-fade of about 1 second, as if walking round the tree. **NEEDS CONFIRMATION.**
+
+### 4.2 The form, from top to bottom
+
+| Order | Element | The owner's words | Detail |
+| --- | --- | --- | --- |
+| 1 | **Email box and password box** | "the sign in with email box and password box would appear from the shadows with a slow animation" | They rise out of darkness: start dark and soft, then the shadow lifts and the boxes sharpen into place. Proposed: 1.2 to 1.6 seconds. |
+| — | Their position | "at the bottom centre of the screen, but not completely at the bottom, I'd say at 75vh" | Centred left to right; the middle of the two boxes sits at about **75% of the screen's height** from the top (`75vh`). |
+| 2 | **"Forgot password?"** | "right under the box a small forgot password?" | Small text link, right under the boxes. |
+| 3 | **"Sign in with Google"** | "right under it a small curved-edges box saying sign in with google" | A small box with rounded corners, right under "Forgot password?". |
+| 4 | **"Sign up?"** | "under the button you will see a sign up? at the bottom right corner of the page, signalling the last thing on the page" | Small, at the **bottom right corner**, the last thing on the page. |
+
+- **Signing in,** with a way to send it (the keyboard's "go" key and/or a small "Sign in" box under the password; **NEEDS CONFIRMATION** which, since the owner didn't draw a button here): uses the existing sign-in, `loginAccount` in `apps/web/utils/auth.ts`, which calls `POST /v1/auth/login`.
+- **Existing behaviour stays:**
+  - a wrong email or password shows the same messages `AccountScreen.tsx` shows today, in the engraved style;
+  - an account that isn't verified yet goes to the existing 6-digit code step;
+  - once signed in, the app opens exactly as it does today.
+- **"Sign up?"** opens the existing sign-up form (`AccountScreen.tsx`, `mode` `'register'`), including the teen guardian consent, exactly as it is. **NEEDS CONFIRMATION:** should sign-up and the code step get the pencil-and-wood look now, or later?
+- **The keyboard** must never cover the boxes. Use the same approach as `Page` in `apps/web/components/ui.tsx` (`KeyboardAvoidingView`).
+
+---
+
+## 5. "Every function works live" (owner, 29 Nov 2026)
+
+No button may do nothing. Two of the buttons above don't work yet (VERIFIED 4 Dec 2026: no password-reset or Google route in `apps/api/main.py`). Both are part of build queue item 5, "Accounts: the rest".
+
+- **"Forgot password?"** needs a password reset: an emailed code, then a new password. The code email already works (`apps/api/mailer.py`).
+- **"Sign in with Google"** needs Google sign-in, which needs a Google Cloud project and an OAuth client ID that the owner sets up in their own Google account.
+- **NEEDS CONFIRMATION:** build the password reset (and Google sign-in) as part of this item, or leave those two off the screen until item 5 builds them?
+
+---
+
+## 6. The look
+
+### 6.1 An exquisite pencil drawing
+
+- **What's drawn in pencil:** the tree, roots, weeds, flowers, garden, birds, falling leaves, **and the boxes and buttons**.
+- **The style:** graphite on warm off-white paper; fine hatching and cross-hatching for shade; soft, smudged shadows; lines slightly uneven, like a careful hand; a faint paper grain over the whole screen.
+- **NEEDS CONFIRMATION:** grey pencil only, or a little coloured pencil (for example on the "beautiful flowers")?
+
+### 6.2 Writing engraved in fifty-year-old wood
+
+- **Every piece of writing** looks cut into old, weathered wood: the app's name, "Sign in", the box labels, "Forgot password?", "Sign in with Google" and "Sign up?". Letters carved into the grain, darker inside the cuts, worn at the edges.
+- **What people type** in the email and password boxes stays plain, clear text. It must be readable and can't be a picture.
+- **Fonts:** VERIFIED 4 Dec 2026, the app bundles no fonts. Phones use the system font; the web loads Bricolage Grotesque and Inter from Google Fonts (`apps/web/utils/fonts.ts`); `expo-font` isn't installed. A carved-wood look needs a suitable font file and/or wood-texture images. **Adding a font, `expo-font` or texture images needs the owner's OK** (build guide section 4.2).
+
+### 6.3 How the drawings get made (NEEDS CONFIRMATION)
+
+| Option | How | Trade-off |
+| --- | --- | --- |
+| A | The owner provides, or commissions, pencil drawings | The most "exquisite"; needs an artist, or the owner's own drawings |
+| B | An image generator makes the drawings; the owner approves each one | Fast; may need several tries to look right |
+| C | The AI draws them in code (SVG with `react-native-svg`, installed 4 Dec 2026) | No cost; an AI-drawn tree will look less like a real pencil drawing |
+
+Whichever is chosen, the art must come as **separate layers**, so the scene can move (the same idea as Ayo's 7 layers in `apps/web/assets/ayo/`):
+- garden background;
+- tree trunk and crown;
+- roots and ground;
+- weeds and flowers;
+- 3 or 4 single leaves;
+- the birds in each pose (pecking, looking around, flying, with 2 or 3 frames each);
+- the box and button frames;
+- a wood texture for the letters.
+
+The **front view** (screen A) and the **back view** (screen B) are both needed. Proposed places: `apps/web/assets/welcome/` for the images, and `Design source/tools/` for any script that makes them. **The owner approves a still preview of both screens before any animation is built.**
+
+---
+
+## 7. Rules it must keep
+
+- **Reduce motion** (`useReduceMotion` in `apps/web/theme.ts`): no falling leaves, no birds moving, no pop or bounce. The drawing is still, the name is already in its corner, and the form appears without moving.
+- **Light on older phones:** few moving pieces, the native animation driver, and every animation paused when the screen isn't showing.
+- **Readable:** text no smaller than the app's `type.body`; enough contrast between the pencil grey and the paper on every box, button and label; a screen-reader label on every control ("Sign in", "Email", "Password", "Forgot password?", "Sign in with Google", "Sign up?").
+- **Works everywhere:** the iPhone in Expo Go, and the web at 375x812 and at laptop width (on a wide screen the tree keeps to the left and the form keeps its place).
+- **Words:** only the owner's: "Sign in", "Forgot password?", "Sign in with Google", "Sign up?" and the app's name. Box labels, error messages and any other text come from the owner or from `AccountScreen.tsx` as it is today. No emoji.
+- **Nothing else changes:** sign-up, the teen consent and the code step behave exactly as today; signed-in people never see these screens.
+
+---
+
+## 8. The files it will touch (VERIFIED 4 Dec 2026)
+
+- `apps/web/App.tsx`: `AccountGate` and the `!accessToken` gate show Welcome first. A protected file (04 map, section 4); this change is allowed because the owner asked for it.
+- New: `apps/web/screens/WelcomeScreen.tsx` and `apps/web/screens/SignInScreen.tsx` (proposed names), the scene pieces in `apps/web/components/`, and the images in `apps/web/assets/welcome/`.
+- `apps/web/screens/AccountScreen.tsx`: reused for sign-up and the code step.
+- `apps/web/utils/auth.ts`: reused as it is, unless the password reset or Google sign-in is built here (section 5).
+
+---
+
+## 9. Done when
+
+- [ ] Signed out, the app opens on **Welcome**: the name pops out, bounces into its corner and stays beside the coin; leaves fall; birds peck, look around and fly away, and new ones arrive, for ever.
+- [ ] Tapping **Sign in** shows the **back view**, and the email and password boxes rise from the shadows, centred at about 75% of the screen's height.
+- [ ] "Forgot password?", "Sign in with Google" and "Sign up?" sit where section 4.2 says, and each one works for real or isn't shown (the owner's choice, section 5).
+- [ ] A real account signs in; a wrong password shows an error; an unverified account goes to the code step; "Sign up?" opens sign-up.
+- [ ] Reduce motion is respected; there are no console errors; the browser check at 375x812 passes; every test in build guide section 6.2 passes.
+- [ ] **The owner approves the look** on the iPhone, and `docs/BUILD_STATE.md` is updated and committed on `dev`.
+
+---
+
+## 10. Questions to ask the owner first (one batch)
+
+1. The name next to the coin: "Grove" or "Workout App"?
+2. Which bottom corner for the logo: right (proposed) or left?
+3. The coin: keep it in colour, or a pencil version?
+4. The back view: the tree on the right (proposed)? And a slow cross-fade from screen A to screen B?
+5. How is sign-in sent: the keyboard's "go" key, a small "Sign in" box under the password, or both?
+6. "Forgot password?" and "Sign in with Google": build them now, as part of this item, or hide them until item 5?
+7. The drawings: option A (artist or the owner), B (image generator, owner approves) or C (drawn in code)?
+8. Grey pencil only, or a little colour on the flowers?
+9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
+10. Should sign-up and the 6-digit code step get the same look now, or later?

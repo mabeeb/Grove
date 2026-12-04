@@ -68,7 +68,7 @@ If 1 or 3 fails, it's **parked** with the reason. If 2 fails, it's **folded** in
 | `screens/MeScreen.tsx` | Me | Batch B adds one row; Batch C adds the Reminders card |
 | `screens/LibraryScreen.tsx` | Library | Batch A (lessons, chips, equipment filter); Batch E adds Tips |
 | `screens/WelcomeBackScreen.tsx`, `LessonScreen.tsx`, `LessonQuizScreen.tsx`, `ExerciseDetailScreen.tsx`, `ChangeAvatarScreen.tsx` | built and working | None |
-| `App.tsx` (Home and the navigator) | Today | Batch C adds the reminders card and the morning sheet; Batch E adds the tip card |
+| `App.tsx` (Home and the navigator) | Today | Batch C adds the reminders card and the morning sheet; Batch E adds the tip card; **build queue item 1 (4 Dec 2026)** puts the owner's Welcome page before sign-in (`AccountGate`): spec in `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`, which has its own look, not UI 2.0 |
 | `Plan templates/`, `Decision Model/`, `Exercise library/exercises.json`, `Written content/lessons.json`, `apps/api/` | engine, reviewed content, API | None without the owner (build guide 4.1 and 4.2) |
 
 ## 5. Every planned screen and feature, with its decision
@@ -85,9 +85,9 @@ If 1 or 3 fails, it's **parked** with the reason. If 2 fails, it's **folded** in
 | K6 Health and injuries | **Park** | "Retake the questionnaire" already updates health answers through the doctor-approved questions, and today's pain goes through the check-in. A second place to edit health answers needs the owner and doctor, and the health check still has an open bug (pregnancy route loop, `BUILD_STATE.md`). |
 | K7 Reminders | **Fold** (Batch C) | A "Reminders" card inside `MeScreen`: two switches that really schedule phone notifications. |
 | K8 Appearance and language | **Park** | One theme and one language exist, so there's nothing to choose. Dark mode and languages are later tasks (build guide 10). |
-| K9 Privacy and data | **Queued** (build queue item 8, 4 Dec 2026) | Download and delete are possible now that accounts exist (2 Dec 2026). Earlier note: "Help improve" has no analytics behind it; download and delete need accounts (not built). Neither can work live yet. |
-| K10 Account | **Partly built; rest queued** (build queue items 4 and 8) | `AccountScreen` exists (sign-up, code, sign-in, sign-out, 2 Dec 2026); password change, recovery and the account's privacy controls are queued. |
-| K11 Help and safety | **Queued** (build queue item 8, with the owner's FAQ answers) | Earlier note: No approved help text yet. The emergency line already shows where it matters (check-in, "Something hurts", the on-hold card), and Library lessons l05 ("Sore muscles or pain?") and l06 ("When to stop") cover the basics. |
+| K9 Privacy and data | **Queued** (build queue item 9, 4 Dec 2026) | Download and delete are possible now that accounts exist (2 Dec 2026). Earlier note: "Help improve" has no analytics behind it; download and delete need accounts (not built). Neither can work live yet. |
+| K10 Account | **Partly built; rest queued** (build queue items 5 and 9) | `AccountScreen` exists (sign-up, code, sign-in, sign-out, 2 Dec 2026); password change, recovery and the account's privacy controls are queued. |
+| K11 Help and safety | **Queued** (build queue item 9, with the owner's FAQ answers) | Earlier note: No approved help text yet. The emergency line already shows where it matters (check-in, "Something hurts", the on-hold card), and Library lessons l05 ("Sore muscles or pain?") and l06 ("When to stop") cover the basics. |
 
 ### Library (build guide Task 9, prototype Area H)
 
