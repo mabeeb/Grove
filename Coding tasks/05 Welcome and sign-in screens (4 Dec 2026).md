@@ -164,7 +164,7 @@ So Google sign-in works in the **real app** and on the **web**, but not inside E
 - **What's drawn in pencil:** the tree, roots, weeds, flowers, garden, birds, falling leaves, **and the boxes and buttons**.
 - **Two exceptions:** the coin beside "Grove" stays the existing coloured coin (owner, 4 Dec 2026), and the "Sign in with Google" button must be Google's own design (Google's rules, section 11.10).
 - **The style:** graphite on warm off-white paper; fine hatching and cross-hatching for shade; soft, smudged shadows; lines slightly uneven, like a careful hand; a faint paper grain over the whole screen.
-- **NEEDS CONFIRMATION:** grey pencil only, or a little coloured pencil (for example on the "beautiful flowers")?
+- **Colour on the flowers** (owner, 4 Dec 2026: "Colour on flowers"): the "beautiful flowers" (on the roots, in the foreground, and the orchid blossoms) get soft coloured pencil; everything else stays grey graphite. Proposed: faded, gentle colours, such as dusty pink, pale violet and soft yellow, as the garden is dying, for the owner to approve on the first preview.
 
 ### 6.2 Writing engraved in fifty-year-old wood
 
@@ -240,7 +240,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 5. ~~How is sign-in sent?~~ **Answered 4 Dec 2026: a "Sign in" button under the password box** ("if you press the sign in button it does the work"). The keyboard's Enter key also works, as a shortcut.
 6. ~~"Forgot password?" and "Sign in with Google": now or later?~~ **Answered 4 Dec 2026: "Build them now"** (section 5): the password reset everywhere; Google sign-in on the web, and in the real phone apps with Google's native library; hidden only inside Expo Go, which can't run it.
 7. ~~The drawings: option A, B or C?~~ **Answered 4 Dec 2026: B, an image generator, with the owner approving every picture** (section 6.3).
-8. Grey pencil only, or a little colour on the flowers?
+8. ~~Grey pencil only, or a little colour on the flowers?~~ **Answered 4 Dec 2026: colour on the flowers** (sections 6.1 and 11.13).
 9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
 10. Should sign-up and the 6-digit code step get the same look now, or later?
 11. ~~Move the form up on phones so everything fits?~~ **Answered 4 Dec 2026: "Yes, move it up"** (section 11.7: the box's centre at 75% where it fits, otherwise just high enough; about 58% on a 375 × 812 iPhone).
@@ -262,7 +262,7 @@ An old garden at the end of a long afternoon, drawn by a patient hand in graphit
 **The paper (the base of both screens).**
 - Warm off-white paper, `#F2ECE1`, with a fine, even paper grain (a tiling texture at about 6% strength) and a soft darkening towards the four edges (a vignette, about 12% darker at the corners). The darkening is a little stronger at the bottom, where the roots and the "shadows" are.
 
-**The pencil palette** (graphite shades; all drawings use only these, except the coloured coin, the Google button and the flowers if the owner chooses colour, question 8):
+**The pencil palette** (graphite shades; all drawings use only these, except the coloured coin, the Google button and the flowers, which get soft coloured pencil: owner, 4 Dec 2026):
 
 | Name | Colour | Used for |
 | --- | --- | --- |
@@ -293,7 +293,7 @@ These colours live in their own file for this screen (proposed `apps/web/compone
 | A1 | Far garden | Faint hedges, a trellis that has half fallen, tall grass, ferns, orchids in cracked clay pots, a mossy stone path winding away to the right; all in light pencil (Graphite 150 to 300), so it feels distant. The top 40% is mostly open paper (the sky) with two or three soft hatched clouds. | Fills the screen; the garden sits between y 35% and 80%, densest on the right half | No |
 | A2 | The tree | One huge, ancient orchid tree. The trunk is as wide as **30% of the screen** at its base, rising from about **x 22%, y 78%**, leaning slightly right as it rises, then bending back to the left. The bark has deep vertical cracks (Graphite 900), peeling strips and moss; there's a dark hollow knot about halfway up. The crown spreads from y 0% to about 45%, running off the top edge and the left edge. About half the branches are bare and brittle, one of them snapped and hanging; the other half carry the last leaves and four or five sprays of drooping orchid blossoms. | Trunk centre at x 22%; the whole tree covers roughly x −10% to 62%, y −5% to 80% | No (the leaves and birds move on their own layers) |
 | A3 | Roots and ground | The roots heave out of the base and spread **to the right and towards the viewer**, across the bottom of the screen: two or three huge roots arch above the earth and dive back in, the longest reaching about x 85%. The ground line is around y 80%; below it the earth is shaded darker. Weeds (thistle-like stems, long grass blades), creeping vines and ivy wind over the roots. | x 0% to 90%, y 72% to 100% | No |
-| A4 | Front weeds and flowers | A few weeds and **small, beautiful flowers** growing through the roots in the foreground, overlapping the root edges for depth: two or three small orchid blooms, a cluster of tiny wildflowers. Grey pencil, or a touch of colour **(open: question 8)**. | Mostly x 5% to 75%, y 82% to 100% | No |
+| A4 | Front weeds and flowers | A few weeds and **small, beautiful flowers** growing through the roots in the foreground, overlapping the root edges for depth: two or three small orchid blooms, a cluster of tiny wildflowers. The flowers in soft coloured pencil (owner, 4 Dec 2026); the weeds in grey. | Mostly x 5% to 75%, y 82% to 100% | No |
 | A5 | Falling leaves | Section 11.5 | Under the crown, falling to the ground | Yes |
 | A6 | Birds | Section 11.6 | On the branches and trunk, flying off to the right | Yes |
 | A7 | "Sign in" button | Section 11.7 | Centred, at y 86% (see 11.4) | Fades in once |
@@ -421,7 +421,7 @@ So the Google button keeps the owner's "small curved edges box" (Google's **pill
 
 > Exquisite graphite pencil drawing on warm off-white textured paper, fine hatching and cross-hatching, soft smudged shading, delicate slightly uneven hand-drawn lines, monochrome grey graphite only, solemn and quiet mood, no text, no letters, no signature, no frame.
 
-(For question 8, if the owner wants colour on the flowers, change "monochrome grey graphite only" to "grey graphite, with soft coloured pencil only on the small flowers" in the flower prompts only.)
+**Flowers in colour (owner, 4 Dec 2026):** in prompts 2, 3, 4, 10 and 11 (every picture with flowers or orchid blossoms), change "monochrome grey graphite only" to "grey graphite, with soft faded coloured pencil only on the flowers and orchid blossoms".
 
 | # | Picture | Prompt (plus the style line) | Background |
 | --- | --- | --- | --- |
