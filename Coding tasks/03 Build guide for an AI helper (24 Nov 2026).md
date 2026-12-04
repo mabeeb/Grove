@@ -79,7 +79,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 
 | # | Item | Status (4 Dec 2026) |
 | --- | --- | --- |
-| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (spec written; 4 questions for the owner) |
+| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (spec written; 3 questions for the owner) |
 | 2 | Backend foundation: migrations, events, server copies of check-ins and workouts | NOT STARTED |
 | 3 | Staff sign-in, super admin and roles: the admin site shell | NOT STARTED |
 | 4 | Admin: content (exercises, media, lessons, tips) | NOT STARTED |
@@ -100,7 +100,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   - **the look:** everything an exquisite pencil drawing (the drawings, birds, falling leaves and the boxes); all writing like an engraving on fifty-year-old wood.
   - **"Forgot password?" and "Sign in with Google", built for real** (owner, 4 Dec 2026: "Build them now"; spec section 5): a password reset by emailed code on every platform; Google sign-in on the web and in the real phone apps (Google's native library; the owner is building for production). Expo Go, the testing app, can't run Google sign-in (Expo's docs), so only there the Google box is hidden (spec section 5.2).
 - **This item has its own look.** The 04 UI map's UI 2.0 rules (section 1.1, rule 9) don't apply to these two screens. They still apply to the rest of the app.
-- **Ask the owner first:** the 10 questions in section 10 of the spec (answered on 4 Dec 2026: the name "Grove", the bottom right corner, the coin kept in colour, the tree on the left in the back view, a slow fade between the pages, a "Sign in" button under the password, and building "Forgot password?" and Google sign-in now; still open: who makes the drawings; grey pencil or a little colour; adding a font and wood textures; and whether sign-up and the code step get the same look now).
+- **Ask the owner first:** the 10 questions in section 10 of the spec (answered on 4 Dec 2026: the name "Grove", the bottom right corner, the coin kept in colour, the tree on the left in the back view, a slow fade between the pages, a "Sign in" button under the password, building "Forgot password?" and Google sign-in now, and an image generator for the drawings (the owner approves each one); still open: grey pencil or a little colour; adding a font and wood textures; and whether sign-up and the code step get the same look now).
 - **Done when:** the checklist in section 9 of the spec is complete, including the owner's approval of the look on the iPhone.
 
 #### Item 2. Backend foundation

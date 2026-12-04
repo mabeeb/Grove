@@ -171,15 +171,17 @@ So Google sign-in works in the **real app** and on the **web**, but not inside E
 - **What people type** in the email and password boxes stays plain, clear text. It must be readable and can't be a picture.
 - **Fonts:** VERIFIED 4 Dec 2026, the app bundles no fonts. Phones use the system font; the web loads Bricolage Grotesque and Inter from Google Fonts (`apps/web/utils/fonts.ts`); `expo-font` isn't installed. A carved-wood look needs a suitable font file and/or wood-texture images. **Adding a font, `expo-font` or texture images needs the owner's OK** (build guide section 4.2).
 
-### 6.3 How the drawings get made (NEEDS CONFIRMATION)
+### 6.3 How the drawings get made: an image generator (owner, 4 Dec 2026)
 
-| Option | How | Trade-off |
-| --- | --- | --- |
-| A | The owner provides, or commissions, pencil drawings | The most "exquisite"; needs an artist, or the owner's own drawings |
-| B | An image generator makes the drawings; the owner approves each one | Fast; may need several tries to look right |
-| C | The AI draws them in code (SVG with `react-native-svg`, installed 4 Dec 2026) | No cost; an AI-drawn tree will look less like a real pencil drawing |
+**The owner chose option B: "Image generator".** Options A (an artist or the owner) and C (drawn in code) weren't chosen.
 
-Whichever is chosen, the art must come as **separate layers**, so the scene can move (the same idea as Fola's 7 picture layers in `apps/web/assets/ayo/`):
+1. **The AI writes the prompts from sections 3, 4 and 6** (the owner's scene, the pencil look) and makes the pictures with an image generator it has access to. If it has none, it gives the owner the exact prompts to run themselves.
+2. **The owner approves every picture** before it goes into the app. A rejected picture is made again; nothing unapproved is used.
+3. **Check the generator's terms** before choosing it: the pictures must be allowed in a published app, including commercial use. Tell the owner which generator and what its terms say.
+4. **Make each layer as its own picture** on a plain or transparent background (an image generator gives flat pictures), or cut the approved scene into layers. Every part that moves (each leaf, each bird pose) is a separate picture.
+5. **Keep the prompts** in `Design source/welcome/prompts.md` (proposed), so a picture can be made again in the same style.
+
+The art must come as **separate layers**, so the scene can move (the same idea as Fola's 7 picture layers in `apps/web/assets/ayo/`):
 - garden background;
 - tree trunk and crown;
 - roots and ground;
@@ -236,7 +238,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 4. ~~The back view: the tree on the right?~~ **Answered 4 Dec 2026: keep it on the left, and a slow fade (about 1 second) from screen A to screen B.**
 5. ~~How is sign-in sent?~~ **Answered 4 Dec 2026: a "Sign in" button under the password box** ("if you press the sign in button it does the work"). The keyboard's Enter key also works, as a shortcut.
 6. ~~"Forgot password?" and "Sign in with Google": now or later?~~ **Answered 4 Dec 2026: "Build them now"** (section 5): the password reset everywhere; Google sign-in on the web, and in the real phone apps with Google's native library; hidden only inside Expo Go, which can't run it.
-7. The drawings: option A (artist or the owner), B (image generator, owner approves) or C (drawn in code)?
+7. ~~The drawings: option A, B or C?~~ **Answered 4 Dec 2026: B, an image generator, with the owner approving every picture** (section 6.3).
 8. Grey pencil only, or a little colour on the flowers?
 9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
 10. Should sign-up and the 6-digit code step get the same look now, or later?
