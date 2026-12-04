@@ -63,12 +63,12 @@ The owner: "tree's leaves are falling down and little birds are pecking on the t
 The owner: "the workout app pop out very large and bounce to the bottom corner of the screen, where its logo is beside the Ayo coin, the workout app wording".
 
 1. **When the page opens,** the app's name appears very large in the middle of the screen, popping out.
-2. **It then drops and bounces** down into a bottom corner of the screen.
+2. **It then drops and bounces** down into the **bottom right corner** of the screen.
 3. **It stays there as the logo:** the coin, with **"Grove"** written beside it. The coin is the app's existing coin with the mascot on it, `apps/web/assets/ayo-coin.png`. The mascot is now called **Fola** (owner, 4 Dec 2026), so the owner's "Ayo coin" is the Fola coin.
 
 - Proposed timing: pop in over 0.5 s, hold 0.6 s, then drop over about 1.2 s with two small bounces. It happens each time the Welcome page opens.
 - **The name: "Grove"** (answered by the owner, 4 Dec 2026: "it'd be grove"; it's also the app's name in `apps/web/app.json`).
-- **NEEDS CONFIRMATION, the corner:** bottom left or bottom right? Proposed: **bottom right**, because the tree and its roots fill the left side.
+- **The corner: bottom right** (answered by the owner, 4 Dec 2026). The tree and its roots fill the left side; the Sign in button stays at the bottom centre.
 - **NEEDS CONFIRMATION, the coin:** keep the coin exactly as it is (in colour), or make a pencil version to match the page? The owner's rule from 30 Nov 2026: change the coin's design only if the result is better than before.
 
 ### 3.4 The Sign in button
@@ -192,7 +192,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 
 
 1. ~~The name next to the coin: "Grove" or "Workout App"?~~ **Answered 4 Dec 2026: "Grove".**
-2. Which bottom corner for the logo: right (proposed) or left?
+2. ~~Which bottom corner for the logo: right (proposed) or left?~~ **Answered 4 Dec 2026: bottom right.**
 3. The coin: keep it in colour, or a pencil version?
 4. The back view: the tree on the right (proposed)? And a slow cross-fade from screen A to screen B?
 5. How is sign-in sent: the keyboard's "go" key, a small "Sign in" box under the password, or both?
