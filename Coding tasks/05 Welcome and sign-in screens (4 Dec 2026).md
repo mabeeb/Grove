@@ -30,7 +30,7 @@
 - **They replace what a signed-out person sees first today.** VERIFIED 4 Dec 2026: `apps/web/App.tsx` shows `AccountGate` while there's no `accessToken` (around line 833), and `AccountGate` shows `AccountScreen` (around line 782), which opens on the **sign-up** form (`mode` starts as `'register'` in `apps/web/screens/AccountScreen.tsx`).
 - **Signed-in people never see them.** The app stays account-first (owner, 2 Dec 2026): nothing else in the app shows until someone signs in.
 - **The feel (owner's words):** a solemn, old, large dying orchid tree in a lush, full garden that is dying too. **Everything is an exquisite pencil drawing; all writing is like an engraving on fifty-year-old wood.**
-- **Every detail, measured:** section 11 describes both screens exactly (layers, positions, sizes, colours, textures, timings, states, and the image-generator prompts), so they can be built directly from this file.
+- **Every detail, measured:** section 11 describes both screens exactly (layers, positions, sizes, colours, textures, timings, states, and what the code draws), so they can be built directly from this file.
 - **Only these two screens get this look.** The rest of the app keeps the UI 2.0 look (`Coding tasks/04 UI map ...`, section 4) unless the owner says otherwise.
 
 ---
@@ -172,28 +172,21 @@ So Google sign-in works in the **real app** and on the **web**, but not inside E
 - **What people type** in the email and password boxes stays plain, clear text. It must be readable and can't be a picture.
 - **Fonts:** VERIFIED 4 Dec 2026, the app bundles no fonts. Phones use the system font; the web loads Bricolage Grotesque and Inter from Google Fonts (`apps/web/utils/fonts.ts`); `expo-font` isn't installed. **Decided 4 Dec 2026 (owner):** add a carved-style font ("Yes, add them"), and **draw the wood grain in code, not as a picture** ("make it a coding not picture"). So: one open-licence font file and the `expo-font` package (installed with `npx expo install expo-font` when building), and no wood-texture image. Section 11.8 has the details.
 
-### 6.3 How the drawings get made: an image generator (owner, 4 Dec 2026)
+### 6.3 How the drawings get made: all in code, lifelike (owner, 4 Dec 2026)
 
-**The owner chose option B: "Image generator".** Options A (an artist or the owner) and C (drawn in code) weren't chosen.
+**The owner chose: "Code them too, everything to be lifelike"** (after "make it a coding not picture"). This replaces the image generator chosen earlier the same day. **Everything is drawn by code:** the garden, the tree, the roots, the weeds, the flowers, the birds, the leaves, the boxes and the carved writing. No image generator, no artist's pictures, no photos. The only picture used is the existing coin (`apps/web/assets/ayo-coin.png`), which the owner chose to keep in colour, plus Google's own button, which Google's rules require.
 
-1. **The AI writes the prompts from sections 3, 4 and 6** (the owner's scene, the pencil look) and makes the pictures with an image generator it has access to. If it has none, it gives the owner the exact prompts to run themselves.
-2. **The owner approves every picture** before it goes into the app. A rejected picture is made again; nothing unapproved is used.
-3. **Check the generator's terms** before choosing it: the pictures must be allowed in a published app, including commercial use. Tell the owner which generator and what its terms say.
-4. **Make each layer as its own picture** on a plain or transparent background (an image generator gives flat pictures), or cut the approved scene into layers. Every part that moves (each leaf, each bird pose) is a separate picture.
-5. **Keep the prompts** in `Design source/welcome/prompts.md` (proposed), so a picture can be made again in the same style.
+**Lifelike** means: real proportions and anatomy (the tree grows like a tree, the birds are built like real small songbirds), many fine strokes rather than simple shapes, light from one direction (the top left) with real shading, and natural movement (section 11.13).
 
-The art must come as **separate layers**, so the scene can move (the same idea as Fola's 7 picture layers in `apps/web/assets/ayo/`):
-- garden background;
-- tree trunk and crown;
-- roots and ground;
-- weeds and flowers;
-- 3 or 4 single leaves;
-- the birds in each pose (pecking, looking around, flying, with 2 or 3 frames each);
-- the box and button frames.
+**How the code draws it:**
+- **With rules and a fixed random seed.** The tree grows by a branching rule; the bark, grass and hatching are many generated strokes. The same seed draws exactly the same scene every time, so it can be checked and approved.
+- **Like a pencil:** every line is a stroke that varies a little in width and darkness and wobbles slightly. Shading is hatching and cross-hatching (more lines crossing makes it darker), clipped to each shape. A faint smudge layer softens the shadows, and a noise pattern gives the paper its grain.
+- **Where the code lives:** `apps/web/components/welcome/draw/`, in TypeScript, drawing with `react-native-svg` (installed 4 Dec 2026), the same on iPhone, Android and the web.
+- **Speed, measured, not guessed:** a lifelike tree needs thousands of strokes. Draw the still layers once and never redraw them while the leaves and birds move. If a still layer is slow to appear on an older phone (measure it), the same code draws that layer into an image once, when the app is built, the way Fola and the coin were made (`Design source/tools/ayo_parts.py`, `ayo_coin.py`). It's still drawn by code. Tell the owner before doing that.
 
-(No wood-texture picture: the wood grain in the letters is drawn in code, owner, 4 Dec 2026; section 11.8.)
+**Honest note (Claude, 4 Dec 2026):** drawing a lifelike pencil scene entirely in code is the hardest of the three ways that were offered. It can be very detailed, but it may not look as exquisite as a skilled artist's drawing. So **the owner sees a still preview of each screen early, before any animation is built**, and judges it.
 
-The **front view** (screen A) and the **back view** (screen B) are both needed. Proposed places: `apps/web/assets/welcome/` for the images, and `Design source/tools/` for any script that makes them. **The owner approves a still preview of both screens before any animation is built.**
+The drawing is built as **separate layers**, so parts can move (the same idea as Fola's 7 layers in `apps/web/assets/ayo/`): the garden; the tree; the roots and ground; the front weeds and flowers; each leaf; each bird in each pose; the box and button frames. Both the **front view** (screen A) and the **back view** (screen B).
 
 ---
 
@@ -211,7 +204,7 @@ The **front view** (screen A) and the **back view** (screen B) are both needed. 
 ## 8. The files it will touch (VERIFIED 4 Dec 2026)
 
 - `apps/web/App.tsx`: `AccountGate` and the `!accessToken` gate show Welcome first. A protected file (04 map, section 4); this change is allowed because the owner asked for it.
-- New: `apps/web/screens/WelcomeScreen.tsx` and `apps/web/screens/SignInScreen.tsx` (proposed names), the scene pieces in `apps/web/components/`, and the images in `apps/web/assets/welcome/`.
+- New: `apps/web/screens/WelcomeScreen.tsx` and `apps/web/screens/SignInScreen.tsx` (proposed names), the scene pieces in `apps/web/components/`, and the drawing code in `apps/web/components/welcome/draw/`.
 - `apps/web/screens/AccountScreen.tsx`: reused for sign-up and the code step.
 - `apps/web/utils/auth.ts`: gains the password reset and Google sign-in calls (section 5).
 - `apps/web/assets/fonts/` (the carved font) and `apps/web/package.json` (`expo-font`, owner's OK 4 Dec 2026).
@@ -241,7 +234,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 4. ~~The back view: the tree on the right?~~ **Answered 4 Dec 2026: keep it on the left, and a slow fade (about 1 second) from screen A to screen B.**
 5. ~~How is sign-in sent?~~ **Answered 4 Dec 2026: a "Sign in" button under the password box** ("if you press the sign in button it does the work"). The keyboard's Enter key also works, as a shortcut.
 6. ~~"Forgot password?" and "Sign in with Google": now or later?~~ **Answered 4 Dec 2026: "Build them now"** (section 5): the password reset everywhere; Google sign-in on the web, and in the real phone apps with Google's native library; hidden only inside Expo Go, which can't run it.
-7. ~~The drawings: option A, B or C?~~ **Answered 4 Dec 2026: B, an image generator, with the owner approving every picture** (section 6.3).
+7. ~~The drawings: option A, B or C?~~ **Answered 4 Dec 2026:** first B (an image generator), then changed the same day to **C, everything drawn in code, lifelike** ("Code them too, everything to be lifelike"; section 6.3).
 8. ~~Grey pencil only, or a little colour on the flowers?~~ **Answered 4 Dec 2026: colour on the flowers** (sections 6.1 and 11.13).
 9. ~~OK to add a font and wood-texture images?~~ **Answered 4 Dec 2026: add the font ("Yes, add them"), and draw the wood grain in code instead of a picture ("make it a coding not picture")** (section 11.8).
 10. Should sign-up and the 6-digit code step get the same look now, or later?
@@ -384,7 +377,7 @@ These colours live in their own file for this screen (proposed `apps/web/compone
   3. **The carving:** under each word, two copies of the same text: one in Wood highlight, 1 point down and right (the edge that catches the light), and one in Wood groove, 1 point up and left (the deep cut). That makes the letters look sunk into the wood. Bigger words (the "Grove" logo) get 2 points instead of 1.
   4. **The grain stays put:** it doesn't move or shimmer. It's a carving.
   5. **Check this first, on the owner's iPhone in Expo Go:** `react-native-svg` has `Pattern` and `Text` (VERIFIED in the installed package, 4 Dec 2026), but whether pattern-filled text draws correctly on iPhone and Android hasn't been tried. Build one carved word first and show the owner. If the pattern doesn't fill the letters on a phone, fall back to a gentle sideways gradient of Wood face and Wood grain, with the carving copies, and tell the owner.
-- **The word "Grove" in the logo** is drawn the same way: SVG text in the carved font, wood grain from the code, and the carving copies. No picture. Image generators are bad at spelling words anyway, so never ask one to draw "Grove".
+- **The word "Grove" in the logo** is drawn the same way: SVG text in the carved font, wood grain from the code, and the carving copies. No picture.
 - **Never carved:** what people type, the hints inside fields, error messages, and the Google button.
 
 ### 11.9 Screen B: the back view
@@ -421,40 +414,43 @@ So the Google button keeps the owner's "small curved edges box" (Google's **pill
 - **Bigger text:** the carved words and the fields grow with the phone's text-size setting, up to 1.5 times; the form moves up to make room.
 - **Battery and older phones:** at most 8 leaves and 4 birds; every animation uses the native driver; everything pauses when the screen isn't showing or the app is in the background.
 
-### 11.13 The pictures to make (with the prompts for the image generator)
+### 11.13 What the code draws, piece by piece (lifelike)
 
-**Sizes.** Full-screen layers: **1290 × 2796** pixels (portrait, covers the largest current phones at 3x; scaled down for smaller screens). Small parts (leaves, birds): drawn at 4 times their on-screen size, with see-through backgrounds (PNG). Total for both screens: aim for under 4 MB.
+Everything below is drawn in code (owner, 4 Dec 2026; section 6.3) in the pencil palette, with the light from the top left. Darker means more hatching lines crossing, not a flat grey. Sizes are on the 375 × 812 screen.
 
-**The style line, added to the end of every prompt:**
+**The pencil stroke (used by everything).** Each line is a thin tapered path: it starts and ends a little lighter, its width varies between 0.6 and 1.4 points, and it bends very slightly so it never looks ruler-straight. A darker tone is drawn by adding more strokes, not by thickening one. A faint smudge (the same shape, blurred, at 10 to 20% strength) sits under the darkest areas. The paper grain is a fine noise pattern over the whole screen.
 
-> Exquisite graphite pencil drawing on warm off-white textured paper, fine hatching and cross-hatching, soft smudged shading, delicate slightly uneven hand-drawn lines, monochrome grey graphite only, solemn and quiet mood, no text, no letters, no signature, no frame.
+| Piece | What makes it lifelike |
+| --- | --- |
+| **The garden (far)** | Hedges drawn as masses of tiny leaf strokes, lighter towards the top; a half-fallen wooden trellis (slats with wood grain lines, two snapped); clay pots with curved rims, crack lines and shaded insides, each with a wilting orchid whose leaves droop over the edge; a stone path of irregular flat stones, moss in the gaps (stippled dots), getting smaller into the distance; tall grass as hundreds of thin curved blades. Everything light (Graphite 150 to 300), so it feels far away. |
+| **The tree trunk** | Grows from wide roots up into a gnarled trunk that leans right and curves back left. The bark is long, broken vertical ridges with deep dark cracks between them, curving round the trunk so it looks round (more hatching on the right, the side away from the light). Strips of bark peel back, showing smoother wood underneath. Moss sits in the cracks low down. The hollow knot is an oval opening with a dark inside and a rim of folded bark. |
+| **The branches** | Grown by a branching rule from the trunk: each branch splits into two or three thinner ones, getting thinner each time, bending a little towards the light. About half end in **bare, brittle twigs** (thin, sharp, a few broken short); one big branch has **snapped** and hangs down, with splintered wood at the break. |
+| **The leaves on the tree** | Clusters of simple oval leaves at the ends of the living branches, each with a midrib line, some curled or torn at the edge, some darker (overlapping). Fewer leaves than a healthy tree. |
+| **The orchid blossoms** | Sprays hanging from the living branches: each flower has the orchid shape (three outer petals, two side petals, and the lip in the middle), drooping on thin curved stems; a few petals already fallen on the roots below. **In soft, faded coloured pencil** (owner: colour on the flowers), such as dusty pink and pale violet, with grey pencil shading over the colour. |
+| **The roots** | Five to seven huge roots, each a long tapering shape that leaves the trunk, arches above the ground, and dives back in. Bark lines follow each root's curve. The ground under each arch is darker (shadow). Smaller roots branch off and vanish into the soil. |
+| **Weeds and vines on the roots** | Thistles (spiky leaves, a round spiky head), long grass blades bending over, a creeping vine that winds round two roots with small heart-shaped leaves, and ivy on the back of the trunk (screen B). Grey pencil. |
+| **The small flowers on the roots** | A few small orchid blooms, as on the tree, and clusters of tiny wildflowers (five round petals and a dotted centre) growing through cracks between the roots, in **soft coloured pencil** (dusty pink, pale violet, soft yellow), shaded with grey. |
+| **The ground** | Darker soil below the root line, shaded with short sideways hatching; small pebbles; fallen leaves lying flat. |
+| **The falling leaves** | The same leaf shape as on the tree, in 4 variations. **Lifelike fall:** as a leaf falls, it tumbles: its width squeezes and widens as it turns over (it looks like it's flipping in the air), it swings side to side in slow arcs, slows a little at the end of each swing, and now and then a soft gust pushes several leaves a little to the right together. It lands flat and lies still before fading. |
+| **The birds** | Small songbirds about 22 points long, built like real ones: a round body; a smaller round head with a short pointed beak and a dark round eye with a tiny white highlight; folded wings with layered feathers (short rows of curved strokes); a tail of fanned feathers; thin legs and toes gripping the branch. Breast lighter, back and wings darker, a faint streaked pattern on the breast. All one kind. |
+| **The boxes and buttons** | The hand-drawn boxes in section 11.7. |
 
-**Flowers in colour (owner, 4 Dec 2026):** in prompts 2, 3, 4, 10 and 11 (every picture with flowers or orchid blossoms), change "monochrome grey graphite only" to "grey graphite, with soft faded coloured pencil only on the flowers and orchid blossoms".
+**Lifelike movement** (each one also stops under reduce motion, section 11.12):
+- **Pecking:** the bird leans forward from its legs, the head goes down quickly and comes back up, two or three times, then a pause, sometimes a small shake of the head.
+- **Looking around:** quick, small head turns (birds move their heads in little jerks, not smooth turns), now and then a tail flick and a blink. While perched, the body rises and falls very slightly (breathing, about 1% bigger and smaller).
+- **Hopping:** sometimes a bird hops along its branch to a nearby spot (a quick crouch, a short jump in an arc, a landing with a small wing flick).
+- **Flying away:** a quick crouch, a push off the branch, fast wing beats while it climbs, then wing beats in bursts with short glides between, curving up and to the right until it's off the screen. **Arriving** is the reverse: it glides in, slows with spread wings and fanned tail, and lands with a small bounce of the branch tip.
+- **The branch it lands on** dips slightly and settles back (only that twig).
+- **The tree itself:** the thinnest twig tips sway very slightly, about 1 degree, very slowly. The trunk and roots never move. (A proposal for the owner to judge on the preview.)
 
-| # | Picture | Prompt (plus the style line) | Background |
-| --- | --- | --- | --- |
-| 1 | Far garden, front view | A lush, overgrown old garden that is slowly dying, seen at eye level: hedges, ferns, tall grasses, a half-fallen wooden trellis, orchids wilting in cracked clay pots, a mossy stone path winding away to the right; everything faint and light as if far away; the left third and the top 40% of the picture mostly empty paper with two soft hatched clouds. Tall portrait format. | Paper |
-| 2 | The tree, front view | A single huge ancient orchid tree, dying: a massive gnarled trunk leaning slightly right then curving back left, deep vertical cracks in the bark, peeling bark and moss, a dark hollow knot halfway up; a wide crown where half the branches are bare and brittle and one branch has snapped and hangs down, the other half carrying the last leaves and a few sprays of drooping orchid blossoms; the whole tree from the top of the crown down to where the trunk meets its roots. | See-through |
-| 3 | Roots and ground, front view | Enormous ancient tree roots heaving out of the earth and spreading sideways and towards the viewer, some arching high above the ground and diving back in; weeds, thistles, long grass, creeping vines and ivy growing over the roots; dark shaded earth below. Wide format. | See-through above the ground line |
-| 4 | Front weeds and flowers | A few weeds and small beautiful flowers, two or three small orchid blooms and a cluster of tiny wildflowers, growing up through tree roots, seen close up. | See-through |
-| 5 | Falling leaves (4) | A single leaf from an old orchid tree, slightly curled, seen at an angle; make four different leaves. | See-through, one leaf per picture |
-| 6 | Bird: pecking (2) | A small songbird perched side-on on a branch, pecking at the bark; one picture with its head raised, one with its beak down at the bark. Same bird in both. | See-through |
-| 7 | Bird: looking around (3) | The same small songbird perched, head turned left / looking straight ahead / head turned right. | See-through |
-| 8 | Bird: flying (2) | The same small songbird in flight, side-on: wings raised; wings lowered. | See-through |
-| 9 | Far garden, back view | The same old dying garden seen from the other side: the stone path leading back towards the viewer, old flower beds, clay pots, ferns; faint and far away; the left third mostly empty. Tall portrait format. | Paper |
-| 10 | The tree, back view | The same huge ancient dying orchid tree seen from behind: the back of the gnarled trunk with a long split in the bark and ivy climbing it, the crown from behind, half bare branches, the last leaves and drooping orchid blossoms. | See-through |
-| 11 | Roots, back view | The same enormous roots seen from the far side, spreading away from the viewer and sinking back into the ground, weeds and vines over them, a soft pool of shadow on the ground in the middle. Wide format. | See-through above the ground line |
-| 12 | ~~Wood texture~~ | **Not needed:** the wood grain is drawn in code (owner, 4 Dec 2026: "make it a coding not picture"; section 11.8). | — |
+**The back view (screen B)** uses the same drawing code from behind: the trunk's back, with a long split in the bark and ivy climbing it; the roots spreading away into the ground; the far side of the garden; the same birds and leaves.
 
-**Rules for the pictures:**
-- Generate the same bird and the same tree in every pose and view: give the generator the first approved picture as a reference for the next ones.
-- **The owner approves every picture** before it's used (section 6.3). Show both screens put together as still previews first.
-- Save the prompts and the generator's name in `Design source/welcome/prompts.md`, and the approved pictures in `apps/web/assets/welcome/`.
+**Approval:** the owner sees a **still preview of each screen** (the code's drawing, nothing moving) before any animation is built, and approves it or asks for changes. Each change to the drawing is a change to the code's rules or seed, so it can be redone exactly.
 
 ### 11.14 How to build it (the pieces)
 
 - `apps/web/screens/WelcomeScreen.tsx` (screen A) and `apps/web/screens/SignInScreen.tsx` (screen B), shown by `AccountGate` in `apps/web/App.tsx` while nobody is signed in.
-- `apps/web/components/welcome/`: `GardenScene` (the layers, in order, sized as in 11.3), `FallingLeaves`, `Birds`, `CarvedText`, `PencilBox` (buttons and fields), `palette.ts`.
+- `apps/web/components/welcome/`: `GardenScene` (the layers, in order, sized as in 11.3), `FallingLeaves`, `Birds`, `CarvedText`, `PencilBox` (buttons and fields), `palette.ts`, and `draw/` (the drawing code: the pencil stroke, hatching, the tree's branching rule, the roots, plants, flowers, leaves and birds, with a fixed seed; section 11.13).
 - Animations with React Native's `Animated` and the native driver; a timer schedules leaves and birds; everything stops when the screen loses focus or the app goes to the background, and follows reduce motion (11.12).
 - Sign-up, the 6-digit code step and the password-reset screens follow the answer to question 10.
-- Build order: (1) a **still** preview of both screens with the approved pictures, for the owner's OK; (2) the logo's entrance and the A-to-B fade; (3) leaves and birds; (4) the form, sign-in, "Forgot password?" and Google; (5) calm mode, accessibility and laptop widths; tests and checks after each (build guide section 1.1).
+- Build order: (0) one carved word on the owner's iPhone (section 11.8, step 5) and one drawn test branch, to check the drawing code works and is fast on a phone; (1) a **still** preview of both screens, drawn by the code, for the owner's OK; (2) the logo's entrance and the A-to-B fade; (3) leaves and birds; (4) the form, sign-in, "Forgot password?" and Google; (5) calm mode, accessibility and laptop widths; tests and checks after each (build guide section 1.1).

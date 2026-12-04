@@ -98,7 +98,8 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 4 Dec 2026 | The welcome drawing's flowers are in soft coloured pencil; the rest stays grey ("Colour on flowers"). | stated by user |
 | 4 Dec 2026 | The sign-in form moves up on phones so everything under it fits ("Yes, move it up"). | stated by user |
 | 4 Dec 2026 | Wants UI specs described vividly and in full detail, so an AI can build the screen directly from the description ("vividly describe everything for the UI so it can just do the screen directly"). | stated by user |
-| 4 Dec 2026 | The welcome drawings are made with an image generator, and the owner approves each picture ("Image generator"). | stated by user |
+| ~~4 Dec 2026~~ | ~~The welcome drawings are made with an image generator, and the owner approves each picture ("Image generator").~~ Replaced the same day: see the next entry. | stated by user |
+| 4 Dec 2026 | Everything on the welcome screens is drawn in code, and lifelike: "Code them too, everything to be lifelike". | stated by user |
 | 4 Dec 2026 | "I'm building for production, it's no more a scaffold": plan for the real store apps, not just Expo Go testing. | stated by user |
 | 4 Dec 2026 | Pointed out that Google sign-in is free and it's Apple that needs paying; asked Claude to search online ("no its apple that needs that google allows free sign in ... search online"). | stated by user |
 | 4 Dec 2026 | Build "Forgot password?" and "Sign in with Google" now, as part of the welcome task ("Build them now"). | stated by user |
