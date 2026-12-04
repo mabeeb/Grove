@@ -286,5 +286,20 @@ class AccountsApiTests(unittest.TestCase):
         self.assertTrue(with_sync["user"]["sync_allowed"])
 
 
+    def test_resend_invalidates_previous_code_and_wal_enabled(self):
+        _, first_code = accounts.register_user(
+            "rotate@example.com", "Password123", "Rot", "1990-02-02", db_path=self.db_path
+        )
+        second_code = accounts.resend_code("rotate@example.com", db_path=self.db_path)
+        self.assertNotEqual(first_code, second_code)
+        with self.assertRaises(accounts.AccountError):
+            accounts.verify_email("rotate@example.com", first_code, db_path=self.db_path)
+        verified = accounts.verify_email("rotate@example.com", second_code, db_path=self.db_path)
+        self.assertTrue(verified["verified"])
+        with accounts.connect(self.db_path) as conn:
+            mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+        self.assertEqual(mode.lower(), "wal")
+
+
 if __name__ == "__main__":
     unittest.main()

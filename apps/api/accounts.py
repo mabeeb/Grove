@@ -41,9 +41,12 @@ def dev_codes_enabled() -> bool:
 def connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
     path = Path(db_path) if db_path else default_db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path))
+    conn = sqlite3.connect(str(path), timeout=5.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA synchronous = NORMAL")
     return conn
 
 
@@ -169,6 +172,10 @@ def _issue_code(conn: sqlite3.Connection, email: str, now_ts: int) -> str:
     ).fetchone()[0]
     if recent >= MAX_CODES_PER_HOUR:
         raise AccountError("too_many_codes")
+    conn.execute(
+        "UPDATE email_codes SET consumed = 1 WHERE email = ? AND purpose = 'verify_email' AND consumed = 0",
+        (email,),
+    )
     code = f"{secrets.randbelow(1000000):06d}"
     conn.execute(
         """INSERT INTO email_codes (id, email, purpose, code_hash, created_at, expires_at, attempts, consumed)

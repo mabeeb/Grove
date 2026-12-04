@@ -55,6 +55,9 @@ structlog.configure(
     cache_logger_on_first_use=True,
 )
 audit_logger = structlog.get_logger("audit")
+APP_ENV = os.environ.get("WORKOUT_APP_ENV", "development").strip().lower()
+if APP_ENV == "production" and (not SECRET_KEY or SECRET_KEY == "dev-secret-change-in-production" or len(SECRET_KEY) < 32):
+    raise RuntimeError("WORKOUT_APP_SECRET_KEY must be set to a strong (>=32 char) secret in production.")
 if SECRET_KEY == "dev-secret-change-in-production":
     audit_logger.warning("dev_secret_key_in_use",
                          detail="WORKOUT_APP_SECRET_KEY isn't set: fine for local testing, never for a real server")
@@ -124,7 +127,7 @@ def _parse_allowed_origins(raw: str | None) -> list[str]:
 ALLOWED_ORIGINS = _parse_allowed_origins(os.environ.get("ALLOWED_ORIGINS"))
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://.*\.trycloudflare\.com",
+    allow_origin_regex=(r"^https://[a-z0-9-]+\.trycloudflare\.com$" if (APP_ENV != "production" or os.environ.get("WORKOUT_APP_ALLOW_TUNNEL", "").strip().lower() == "true") else None),
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
