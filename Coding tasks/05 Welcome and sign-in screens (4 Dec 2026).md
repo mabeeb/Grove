@@ -95,11 +95,12 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 | --- | --- | --- | --- |
 | 1 | **Email box and password box** | "the sign in with email box and password box would appear from the shadows with a slow animation" | They rise out of darkness: start dark and soft, then the shadow lifts and the boxes sharpen into place. Proposed: 1.2 to 1.6 seconds. |
 | — | Their position | "at the bottom centre of the screen, but not completely at the bottom, I'd say at 75vh" | Centred left to right; the middle of the two boxes sits at about **75% of the screen's height** from the top (`75vh`). |
+| 1b | **A "Sign in" button** | "if you press the sign in button it does the work" (owner, 4 Dec 2026) | Inside the same box, right under the password box: pressing it signs in. Pencil-drawn, with the words engraved like the other buttons. |
 | 2 | **"Forgot password?"** | "right under the box a small forgot password?" | Small text link, right under the boxes. |
 | 3 | **"Sign in with Google"** | "right under it a small curved-edges box saying sign in with google" | A small box with rounded corners, right under "Forgot password?". |
 | 4 | **"Sign up?"** | "under the button you will see a sign up? at the bottom right corner of the page, signalling the last thing on the page" | Small, at the **bottom right corner**, the last thing on the page. |
 
-- **Signing in,** with a way to send it (the keyboard's "go" key and/or a small "Sign in" box under the password; **NEEDS CONFIRMATION** which, since the owner didn't draw a button here): uses the existing sign-in, `loginAccount` in `apps/web/utils/auth.ts`, which calls `POST /v1/auth/login`.
+- **Signing in:** pressing the **"Sign in" button** under the password does it (owner, 4 Dec 2026). The Enter key does the same: "go" or "return" on a phone's keyboard, Enter on a laptop. That adds nothing to the page; it's only a shortcut for people who use it. Sign-in uses the existing `loginAccount` in `apps/web/utils/auth.ts`, which calls `POST /v1/auth/login`.
 - **Existing behaviour stays:**
   - a wrong email or password shows the same messages `AccountScreen.tsx` shows today, in the engraved style;
   - an account that isn't verified yet goes to the existing 6-digit code step;
@@ -196,7 +197,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 2. ~~Which bottom corner for the logo: right (proposed) or left?~~ **Answered 4 Dec 2026: bottom right.**
 3. ~~The coin: keep it in colour, or a pencil version?~~ **Answered 4 Dec 2026: keep it in colour.**
 4. ~~The back view: the tree on the right?~~ **Answered 4 Dec 2026: keep it on the left, and a slow fade (about 1 second) from screen A to screen B.**
-5. How is sign-in sent: the keyboard's "go" key, a small "Sign in" box under the password, or both?
+5. ~~How is sign-in sent?~~ **Answered 4 Dec 2026: a "Sign in" button under the password box** ("if you press the sign in button it does the work"). The keyboard's Enter key also works, as a shortcut.
 6. "Forgot password?" and "Sign in with Google": build them now, as part of this item, or hide them until item 5?
 7. The drawings: option A (artist or the owner), B (image generator, owner approves) or C (drawn in code)?
 8. Grey pencil only, or a little colour on the flowers?
