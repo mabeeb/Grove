@@ -31,7 +31,7 @@
 - **Signed-in people never see them.** The app stays account-first (owner, 2 Dec 2026): nothing else in the app shows until someone signs in.
 - **The feel (owner's words):** a solemn, old, large dying orchid tree in a lush, full garden that is dying too. **Everything is an exquisite pencil drawing; all writing is like an engraving on fifty-year-old wood.**
 - **Every detail, measured:** section 11 describes both screens exactly (layers, positions, sizes, colours, textures, timings, states, and what the code draws), so they can be built directly from this file.
-- **Only these two screens get this look.** The rest of the app keeps the UI 2.0 look (`Coding tasks/04 UI map ...`, section 4) unless the owner says otherwise.
+- **Only the signed-out pages get this look:** these two screens, plus sign-up, the code step, the password reset and Google's first-time details (owner, 4 Dec 2026: "Same look now"; section 11.15). The rest of the app keeps the UI 2.0 look (`Coding tasks/04 UI map ...`, section 4).
 
 ---
 
@@ -106,7 +106,7 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
   - a wrong email or password shows the same messages `AccountScreen.tsx` shows today, in the engraved style;
   - an account that isn't verified yet goes to the existing 6-digit code step;
   - once signed in, the app opens exactly as it does today.
-- **"Sign up?"** opens the existing sign-up form (`AccountScreen.tsx`, `mode` `'register'`), including the teen guardian consent, exactly as it is. **NEEDS CONFIRMATION:** should sign-up and the code step get the pencil-and-wood look now, or later?
+- **"Sign up?"** opens sign-up, which works exactly as today (`AccountScreen.tsx`, `mode` `'register'`, including the teen guardian consent), in the pencil-and-wood look (owner, 4 Dec 2026: "Same look now"; section 11.15).
 - **The keyboard** must never cover the boxes. Use the same approach as `Page` in `apps/web/components/ui.tsx` (`KeyboardAvoidingView`).
 
 ---
@@ -205,7 +205,8 @@ The drawing is built as **separate layers**, so parts can move (the same idea as
 
 - `apps/web/App.tsx`: `AccountGate` and the `!accessToken` gate show Welcome first. A protected file (04 map, section 4); this change is allowed because the owner asked for it.
 - New: `apps/web/screens/WelcomeScreen.tsx` and `apps/web/screens/SignInScreen.tsx` (proposed names), the scene pieces in `apps/web/components/`, and the drawing code in `apps/web/components/welcome/draw/`.
-- `apps/web/screens/AccountScreen.tsx`: reused for sign-up and the code step.
+- `apps/web/screens/AccountScreen.tsx`: sign-up and the code step, redrawn in the pencil-and-wood look with the same behaviour and wording (section 11.15).
+- `apps/web/components/DatePicker.tsx` (protected): gains a pencil look option only; how it works doesn't change.
 - `apps/web/utils/auth.ts`: gains the password reset and Google sign-in calls (section 5).
 - `apps/web/assets/fonts/` (the carved font) and `apps/web/package.json` (`expo-font`, owner's OK 4 Dec 2026).
 - `apps/api/main.py` and `apps/api/accounts.py`: the password-reset and Google routes, with tests (`apps/api/test_accounts.py`).
@@ -225,6 +226,8 @@ The drawing is built as **separate layers**, so parts can move (the same idea as
 
 ## 10. Questions to ask the owner first (one batch)
 
+**All 11 answered by the owner on 4 Dec 2026.** Still to approve on the previews: the still drawing, the draft wording in section 11.15, and the font samples (section 11.8). Still to ask while building: whether a password reset signs other phones out (section 5.1), and which Google project to use (section 5.2).
+
 Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users only see "Fola"; the code and file names keep "ayo".
 
 
@@ -237,7 +240,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 7. ~~The drawings: option A, B or C?~~ **Answered 4 Dec 2026:** first B (an image generator), then changed the same day to **C, everything drawn in code, lifelike** ("Code them too, everything to be lifelike"; section 6.3).
 8. ~~Grey pencil only, or a little colour on the flowers?~~ **Answered 4 Dec 2026: colour on the flowers** (sections 6.1 and 11.13).
 9. ~~OK to add a font and wood-texture images?~~ **Answered 4 Dec 2026: add the font ("Yes, add them"), and draw the wood grain in code instead of a picture ("make it a coding not picture")** (section 11.8).
-10. Should sign-up and the 6-digit code step get the same look now, or later?
+10. ~~Should sign-up and the 6-digit code step get the same look now, or later?~~ **Answered 4 Dec 2026: "Same look now"**: sign-up, the code step, the password reset and Google's first-time details (section 11.15).
 11. ~~Move the form up on phones so everything fits?~~ **Answered 4 Dec 2026: "Yes, move it up", then "Tighter, near 70%"** (section 11.7: hints inside the fields, slightly smaller boxes and gaps, "Sign up?" on the Google button's line; the box sits at about 70% on a 375 × 812 iPhone and 74% on a 430 × 932 one).
 
 ---
@@ -452,5 +455,72 @@ Everything below is drawn in code (owner, 4 Dec 2026; section 6.3) in the pencil
 - `apps/web/screens/WelcomeScreen.tsx` (screen A) and `apps/web/screens/SignInScreen.tsx` (screen B), shown by `AccountGate` in `apps/web/App.tsx` while nobody is signed in.
 - `apps/web/components/welcome/`: `GardenScene` (the layers, in order, sized as in 11.3), `FallingLeaves`, `Birds`, `CarvedText`, `PencilBox` (buttons and fields), `palette.ts`, and `draw/` (the drawing code: the pencil stroke, hatching, the tree's branching rule, the roots, plants, flowers, leaves and birds, with a fixed seed; section 11.13).
 - Animations with React Native's `Animated` and the native driver; a timer schedules leaves and birds; everything stops when the screen loses focus or the app goes to the background, and follows reduce motion (11.12).
-- Sign-up, the 6-digit code step and the password-reset screens follow the answer to question 10.
-- Build order: (0) one carved word on the owner's iPhone (section 11.8, step 5) and one drawn test branch, to check the drawing code works and is fast on a phone; (1) a **still** preview of both screens, drawn by the code, for the owner's OK; (2) the logo's entrance and the A-to-B fade; (3) leaves and birds; (4) the form, sign-in, "Forgot password?" and Google; (5) calm mode, accessibility and laptop widths; tests and checks after each (build guide section 1.1).
+- Sign-up, the 6-digit code step, the password reset and Google's first-time details use the same look (section 11.15).
+- Build order: (0) one carved word on the owner's iPhone (section 11.8, step 5) and one drawn test branch, to check the drawing code works and is fast on a phone; (1) a **still** preview of both screens, drawn by the code, for the owner's OK; (2) the logo's entrance and the A-to-B fade; (3) leaves and birds; (4) the forms: sign-in, then sign-up, the code step, the password reset and Google's first-time details (section 11.15), with the server routes for the reset and Google; (5) calm mode, accessibility and laptop widths; tests and checks after each (build guide section 1.1).
+
+### 11.15 Sign-up, the code step, the password reset and Google's first-time details: the same look (owner, 4 Dec 2026)
+
+**The owner: "Same look now".** Every page a signed-out person can reach gets the pencil-and-wood look in this item: sign-up, the 6-digit code step, the password reset, and the details Google sign-in asks for the first time. They all sit on **screen B's background** (the back view of the tree, the birds and the falling leaves keep going), and each form **rises from the shadows** the same way (section 11.9).
+
+**Moving between these pages:** the current form sinks back into the shadows (0.6 s, fading and moving 24 points down), then the next one rises (1.0 s). The background never changes or restarts. The phone's back gesture goes back one page the same way.
+
+**Wording:** today's words in `apps/web/screens/AccountScreen.tsx` are kept exactly. Words marked **(draft)** are new; the owner approves them on the preview (build guide: never write wording yourself without the owner).
+
+**Where these forms sit:** they're taller than the sign-in form, so they start higher, with the top of the form at about **35%** of the screen's height, and they scroll if they don't fit (the background stays still while the form scrolls). The same widths as section 11.7: 86% of the screen, at most 360 points, centred.
+
+#### Sign-up ("Sign up?")
+
+| Order | Element | Wording (today's unless marked) | Look |
+| --- | --- | --- | --- |
+| 1 | Heading | "Create your account" | Carved, 26 points |
+| 2 | One line under it | "Keep your progress photos privately on your account across phones." | Plain Graphite 700 text, 15 points (a sentence is easier to read plain than carved) |
+| 3 | Email | Label "Email"; hint "you@example.com" | Small carved label above a pencil box, 48 points tall (sign-up has room for labels, so they stay above the boxes as today) |
+| 4 | Password | Label "Password"; hint "At least 8 characters"; "Show" / "Hide" | As above |
+| 5 | Name or nickname | Label "Name or nickname"; hint "What should Fola call you?" | As above |
+| 6 | Date of birth | Label "Date of birth"; the Day, Month and Year boxes | The existing date boxes (`apps/web/components/DatePicker.tsx`, a protected file) drawn as pencil boxes. Add a look option to the component only, without changing how it works (allowed, because the owner asked for this look). |
+| 7 | The age note | "Accounts require age 13 or over. Progress photos require age 18 or over." | Plain Graphite 500 text, 13 points |
+| 8 | Guardian consent (only for ages 13 to 17, as today) | Heading "Parent or guardian consent (ages 13–17)"; the tick "Tap if parent or guardian consents to sync", which becomes "✓ Guardian consents to cloud sync" when ticked; hints "Guardian's full name" and "Guardian's email" | Carved heading; a hand-drawn pencil tick box (an empty pencil square, which gets a pencil tick when tapped); two pencil boxes. It still starts unticked and empty (decided 4 Dec 2026: no prefilled or pre-ticked boxes). |
+| 9 | Button | "Create account" | Pencil button, full width, 48 points, carved words; pencil dots while it works |
+| 10 | Back to sign in | **"Sign in?" (draft)**, bottom right corner, the last thing on the page | Mirrors "Sign up?" on the sign-in page: small, carved, faint underline |
+
+#### The 6-digit code step (after sign-up, or when an unverified account signs in)
+
+| Order | Element | Wording (today's unless marked) | Look |
+| --- | --- | --- | --- |
+| 1 | Heading | "Verify your email" | Carved, 26 points |
+| 2 | Line | "Enter the 6-digit code to finish setting up your account." | Plain text |
+| 3 | Where it went | "Sent to" and the email | Plain Graphite 500, 13 points |
+| 4 | The code | **Six separate pencil boxes, one digit each (draft design;** today it's one box with the hint "000000"). Typing fills them left to right; pasting a code fills all six. | Each box 44 × 52 points, the digit plain, 24 points |
+| 5 | Button | "Verify email" | Pencil button, carved |
+| 6 | Small links | "Resend code" and "Use a different email" | Small carved links, side by side under the button |
+| — | Test code (development only, as today) | Today's "Local test code:" note | Plain note; never shown in the real app |
+
+#### The password reset ("Forgot password?"; section 5.1)
+
+All of this wording is **draft**; the owner approves it.
+
+| Step | Element | Wording (draft) | Look |
+| --- | --- | --- | --- |
+| 1 | Heading | "Reset your password" | Carved |
+| 1 | Line | "We'll email you a 6-digit code." | Plain |
+| 1 | Field | "Email" (hint) | Pencil box |
+| 1 | Button | "Send code" | Pencil button, carved |
+| 2 | Code | The six digit boxes, as in the code step, with "Sent to" and the email | As above |
+| 2 | New password | "New password" (hint), at least 8 characters, with "Show" / "Hide" | Pencil box |
+| 2 | Button | "Save new password" | Pencil button, carved |
+| 2 | Small link | "Resend code" (today's wording) | Small carved link |
+| 3 | After saving | Signed in straight away, into the app | The form sinks into the shadows, then the app opens |
+
+The same message for every email (section 5.1): after "Send code", the page always moves to step 2, so nobody can tell whether an email has an account.
+
+#### Google's first-time details (section 5.2)
+
+| Order | Element | Wording | Look |
+| --- | --- | --- | --- |
+| 1 | Heading | **"A few details first" (draft)** | Carved |
+| 2 | Name or nickname, Date of birth, the age note and, for ages 13 to 17, guardian consent | Today's sign-up wording (rows 5 to 8 above) | As in sign-up |
+| 3 | Button | **"Continue" (draft)** | Pencil button, carved |
+
+The email comes from Google, so there's no email or password field.
+
+**Not changed:** the signed-in account page inside the app (Me › Account: "Signed-in account", "Saved to your account:", "Sign out") keeps the app's normal look, because it's part of the app, not the welcome flow.
