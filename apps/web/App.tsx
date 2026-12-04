@@ -59,7 +59,7 @@ import {
   TodayOverride,
 } from './utils/todaySession';
 import { useOfflineQueue } from './utils/offlineQueue';
-import { getLastReturnHandled, getLastReviewedWeek } from './utils/progressionSync';
+import { getLastReturnHandled, getLastReviewedWeek, getProgressionState } from './utils/progressionSync';
 import { getWelcomeBackPrompt } from './utils/returnAfterBreak';
 import { getWeeklyReviewPrompt } from './utils/weeklyReview';
 import {
@@ -186,14 +186,15 @@ function HomeScreen({ navigation }: any) {
     if (nextMode) updated.focus_mode = nextMode;
     if (nextArea) updated.focus_area = nextArea;
     await saveAnswers(updated);
-    await regeneratePlan(updated);
+    // Keep the saved level and step: without it the server rebuilds at the starting level.
+    await regeneratePlan(updated, await getProgressionState().catch(() => null));
   };
 
   const handleRetry = async () => {
     clearError();
     clearRegenerationError();
     if (answers) {
-      await regeneratePlan(answers);
+      await regeneratePlan(answers, await getProgressionState().catch(() => null));
     } else {
       await loadUserData();
     }

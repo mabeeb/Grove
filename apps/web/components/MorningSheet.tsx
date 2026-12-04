@@ -42,9 +42,11 @@ export function MorningSheet({ visible, decision, streakCount, onClose, onPrimar
             <Speech text={decision.say} />
           </View>
 
-          <View style={styles.pillRow}>
-            <Pill tone="streak" label={`${streakCount}-session streak`} />
-          </View>
+          {streakCount > 0 ? (
+            <View style={styles.pillRow}>
+              <Pill tone="streak" label={`${streakCount}-session streak`} />
+            </View>
+          ) : null}
 
           <View style={styles.actions}>
             {decision.mainLabel && decision.mainAction ? (

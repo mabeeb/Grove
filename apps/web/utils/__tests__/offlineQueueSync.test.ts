@@ -153,3 +153,28 @@ describe('offline queue sync', () => {
     expect((await getPendingCounts()).workouts).toBe(0);
   });
 });
+
+describe('check-in sync', () => {
+  it('sends the account id the API requires, so the sync is not rejected with 422', async () => {
+    await seedToken();
+    mockStorage.set('@workout_app_checkin_queue', JSON.stringify([{
+      id: 'c1',
+      checkin: { skipped: false, body: 'fine', energy: 4, go_lighter_selected: false, areas: [], during_workout: false },
+      planId: 'std-3-moderate',
+      planItems: [],
+      library: {},
+      timestamp: Date.now(),
+      retryCount: 0,
+      status: 'pending',
+    }]));
+    const fetchMock = stubFetch(async () => ({ ok: true, json: async () => ({ status: 'synced' }) }));
+
+    await triggerSync();
+
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/v1/checkin/sync'));
+    expect(call).toBeTruthy();
+    const body = JSON.parse((call![1] as any).body);
+    expect(body).toMatchObject({ user_id: 'u1', plan_id: 'std-3-moderate' });
+    expect(body.checkin.body).toBe('fine');
+  });
+});

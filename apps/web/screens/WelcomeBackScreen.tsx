@@ -101,12 +101,12 @@ export default function WelcomeBackScreen({ navigation, route }: any) {
             <View style={{ flex: 1, backgroundColor: t.fill, borderRadius: 12, padding: 12, gap: 2 }}>
               <Text style={[type.note, { color: t.text3 }]}>Before</Text>
               <Text style={[type.subheading, { color: t.text }]}>{LEVEL_NAMES[before.level]}</Text>
-              <Text style={[type.note, { color: t.text2 }]}>Step {before.step} · {before.sets ?? 1} sets</Text>
+              <Text style={[type.note, { color: t.text2 }]}>Step {before.step} · {before.sets ?? 1} {(before.sets ?? 1) === 1 ? 'set' : 'sets'}</Text>
             </View>
             <View style={{ flex: 1, backgroundColor: t.primarySoft, borderRadius: 12, padding: 12, gap: 2 }}>
               <Text style={[type.note, { color: t.text3 }]}>Now</Text>
               <Text style={[type.subheading, { color: t.text }]}>{LEVEL_NAMES[result.state.level]}</Text>
-              <Text style={[type.note, { color: t.text2 }]}>Step {result.state.step} · {result.state.sets ?? 1} sets</Text>
+              <Text style={[type.note, { color: t.text2 }]}>Step {result.state.step} · {result.state.sets ?? 1} {(result.state.sets ?? 1) === 1 ? 'set' : 'sets'}</Text>
             </View>
           </View>
         ) : null}
