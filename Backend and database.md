@@ -299,6 +299,7 @@ Points reward consistency, not intensity. A fully completed planned week is wort
 
 - **Consent:**
   - Separate ticks for terms, optional health-answer sync, and leaderboard participation.
+  - **4 Dec 2026, stated by user: "sync everything".** Health answers and check-ins sync to the account with no separate health-sync tick (the app already did this since 2 Dec 2026). This replaces the optional health-answer sync above and in sections 1, 3 and 4. The legal review below must confirm it before launch.
   - Health questions remain required for a personalized plan; answers are applied on-device whether or not server sync is allowed.
   - Each consent is saved with its wording version and date. Withdrawing health-sync consent deletes synced health answers from the server; local safety filtering continues, and non-health account sync remains available.
 - **Data kept to the minimum:**
@@ -319,6 +320,7 @@ Points reward consistency, not intensity. A fully completed planned week is wort
   - Where the servers may be (rules on sending data outside Nigeria).
   - Whether you must register with the NDPC.
   - Whether you need a data protection impact assessment, which is likely, because the app stores health data.
+  - Whether health answers and check-ins may sync without a separate consent tick (the owner's 4 Dec 2026 choice).
 
 ## 10. Security checklist
 

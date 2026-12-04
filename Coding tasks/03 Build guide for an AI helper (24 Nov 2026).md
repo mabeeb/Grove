@@ -92,7 +92,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 - **Build:**
   - versioned database migrations for the tables that exist today (`users`, `email_codes` and `user_state` in `apps/api/accounts.py`, and the photo records in `apps/api/photos_store.py`), so the schema can change without losing anyone's account;
   - an `events` table for every check-in, finished workout and point (sections 6 and 11 use it for points and dashboards);
-  - check-ins and finished workouts saved per account. Today `POST /v1/checkin/sync` and `POST /v1/workouts/complete` only write an audit line, and nothing in the app calls `queueWorkout()` (`apps/web/utils/offlineQueue.ts`);
+  - check-ins and finished workouts saved per account (owner, 4 Dec 2026: "sync everything"). Today `POST /v1/checkin/sync` and `POST /v1/workouts/complete` only write an audit line, and nothing in the app calls `queueWorkout()` (`apps/web/utils/offlineQueue.ts`);
   - the progression record moved from the anonymous file store (`apps/api/anon_store.py`) into the database, keyed by account;
   - separate test and live database settings (on SQLite for now: a different file for tests).
 - **Follow:** `Backend and database.md` sections 2, 3, 6 and 13.
@@ -100,7 +100,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   1. ~~PostgreSQL now, or keep SQLite until the hosting is chosen?~~ **Answered 4 Dec 2026, stated by user: "SQLite for now".** Build on SQLite (`apps/api/data/workout.sqlite3`), and write the migrations so the later move to PostgreSQL (item 9) is a planned step, not a rewrite: plain SQL that both understand where possible, nothing that only SQLite can do.
   2. Make `user_id` optional on `/v1/checkin/sync`? The server already takes the user from the sign-in token.
   3. Hosting region (section 14, question 1). Not needed for item 1 now that it stays on SQLite; it's asked again in item 9.
-  4. **A conflict to settle:** `Backend and database.md` (sections 1, 3 and 4) says health answers and health check-ins sync only after a separate opt-in consent. On 2 Dec 2026 the owner told OpenCode to "sync everything into the account", and the app now syncs the questionnaire answers (health answers included) with no separate consent. Which rule wins? Check-ins can't be saved on the server until this is answered.
+  4. ~~A conflict to settle: a separate opt-in for health data, or sync everything?~~ **Answered 4 Dec 2026, stated by user: "sync everything".** Health answers and check-ins sync to the account like every other setting, with no separate health-data tick. This replaces the "separate tick for health-answer sync" in `Backend and database.md` sections 1, 3, 4 and 9. The legal review before launch must confirm it (item 9).
 - **Done when:** an empty database is built by the migrations alone; a copy of the owner's database upgrades with every account and synced key intact; a check-in and a finished workout show up in the database under the signed-in account; every test in section 6.2 passes.
 
 #### Item 2. Staff sign-in, super admin and roles: the admin site shell
@@ -132,7 +132,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 #### Item 4. Accounts: the rest
 
 - **Already built:** email sign-up, the emailed 6-digit code, sign-in and sign-out, account-first sync, teen consent.
-- **Build:** account recovery and a password reset; renewing or re-asking for sign-in when the 7-day token ends; Google sign-in if the owner wants it now; the separate consent for syncing health answers, if the owner keeps that rule (item 1, question 4).
+- **Build:** account recovery and a password reset; renewing or re-asking for sign-in when the 7-day token ends; Google sign-in if the owner wants it now. (No separate health-data consent: the owner chose "sync everything" on 4 Dec 2026.)
 - **Follow:** `Backend and database.md` sections 1, 3 and 4; wireframes `RecoverAccount.dc.html`, `CreateAccount.dc.html`, `Account.dc.html`.
 - **Ask the owner first:** Google sign-in now or later (it needs a Google project); the password rules (section 4.4, question 4: today 8 or more characters, `PASSWORD_MIN_LENGTH` in `apps/api/accounts.py`); what happens when a teen turns 18 (question 6).
 - **Done when:** someone who forgot their password gets back in with an emailed code; an expired token never shows an error screen; all tests pass.
@@ -184,7 +184,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 
 #### Item 9. Before launch
 
-- The NDPA checks (`Backend and database.md` section 9), a security review (`Backend and database.md` section 10), a backup restore test, and a reviewer's sign-off on all content: lessons, tips, food wording (chef and dietitian).
+- The NDPA checks (`Backend and database.md` section 9), including: **is syncing health answers and check-ins without a separate consent tick allowed?** (owner's "sync everything", 4 Dec 2026, replaced the planned separate tick; if the lawyer says no, a tick must be added before launch), a security review (`Backend and database.md` section 10), a backup restore test, and a reviewer's sign-off on all content: lessons, tips, food wording (chef and dietitian).
 - **Move the database from SQLite to PostgreSQL** (owner, 4 Dec 2026: "SQLite for now"; PostgreSQL was decided on 11 Nov 2026, `Backend and database.md` section 2): choose the hosting and its region (section 14, questions 1 and 2), run the migrations on PostgreSQL, copy the data across, and run every test against it.
 - Production settings: `WORKOUT_APP_ENV=production` and a `WORKOUT_APP_SECRET_KEY` of at least 32 characters (the server refuses to start without them).
 - Upgrade `python-jose` and `python-multipart`, and the Expo packages `npx expo-doctor` lists (section 7.5).
