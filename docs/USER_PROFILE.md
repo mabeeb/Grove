@@ -93,6 +93,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 4 Dec 2026 | Points: no weekly cap, and points harder to get, "since there are a lot of ways to get points now" (same as the 28 Nov table). | stated by user |
 | 4 Dec 2026 | Approved adding `react-native-svg` so icons show on the iPhone ("Yes, add it"). | stated by user |
 | 4 Dec 2026 | "Sync everything": health answers and check-ins sync to the account with no separate health-data tick (same as told to OpenCode on 2 Dec). Told of the NDPA risk. ~~The lawyer checks it before launch~~ (Claude's addition, removed: see the next entry). | stated by user |
+| 4 Dec 2026 | The welcome page fades slowly into the sign-in page ("Yes, slow fade"). | stated by user |
 | 4 Dec 2026 | On the sign-in page (the back view of the tree), the tree stays on the left ("Keep it on the left"). | stated by user |
 | 4 Dec 2026 | The coin beside "Grove" on the welcome screen stays in colour, not pencil ("Keep it in colour"). | stated by user |
 | 4 Dec 2026 | The Grove logo on the welcome screen settles in the bottom right corner ("Bottom right"). | stated by user |
