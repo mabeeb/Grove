@@ -99,7 +99,7 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 | 1b | **A "Sign in" button** | "if you press the sign in button it does the work" (owner, 4 Dec 2026) | Inside the same box, right under the password box: pressing it signs in. Pencil-drawn, with the words engraved like the other buttons. |
 | 2 | **"Forgot password?"** | "right under the box a small forgot password?" | Small text link, right under the boxes. |
 | 3 | **"Sign in with Google"** | "right under it a small curved-edges box saying sign in with google" | A small box with rounded corners, right under "Forgot password?". |
-| 4 | **"Sign up?"** | "under the button you will see a sign up? at the bottom right corner of the page, signalling the last thing on the page" | Small, at the **bottom right corner**, the last thing on the page. |
+| 4 | **"Sign up?"** | "under the button you will see a sign up? at the bottom right corner of the page, signalling the last thing on the page" | Small, at the **bottom right corner**, the last thing on the page. In the tighter layout (owner, 4 Dec 2026) it shares the last line with the Google button (section 11.7). |
 
 - **Signing in:** pressing the **"Sign in" button** under the password does it (owner, 4 Dec 2026). The Enter key does the same: "go" or "return" on a phone's keyboard, Enter on a laptop. That adds nothing to the page; it's only a shortcut for people who use it. Sign-in uses the existing `loginAccount` in `apps/web/utils/auth.ts`, which calls `POST /v1/auth/login`.
 - **Existing behaviour stays:**
@@ -243,7 +243,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 8. ~~Grey pencil only, or a little colour on the flowers?~~ **Answered 4 Dec 2026: colour on the flowers** (sections 6.1 and 11.13).
 9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
 10. Should sign-up and the 6-digit code step get the same look now, or later?
-11. ~~Move the form up on phones so everything fits?~~ **Answered 4 Dec 2026: "Yes, move it up"** (section 11.7: the box's centre at 75% where it fits, otherwise just high enough; about 58% on a 375 × 812 iPhone, 63% on a 430 × 932 one).
+11. ~~Move the form up on phones so everything fits?~~ **Answered 4 Dec 2026: "Yes, move it up", then "Tighter, near 70%"** (section 11.7: hints inside the fields, slightly smaller boxes and gaps, "Sign up?" on the Google button's line; the box sits at about 70% on a 375 × 812 iPhone and 74% on a 430 × 932 one).
 
 ---
 
@@ -347,24 +347,25 @@ These colours live in their own file for this screen (proposed `apps/web/compone
 - **Pressed:** the hatching thickens and the box moves down 2 points. **Keyboard focus** (laptop): a dashed pencil line 3 points outside the box.
 - Tap target at least 48 × 48 points (it already is).
 
-**The sign-in form on screen B** (from top to bottom; widths are the form's width: 86% of the screen, at most 360 points, centred):
+**The sign-in form on screen B: the tighter layout** (owner, 4 Dec 2026: "Tighter, near 70%"). From top to bottom; widths are the form's width: 86% of the screen, at most 360 points, centred.
 
 | Element | Size | Detail |
 | --- | --- | --- |
-| "Email" label | 15 points, carved | Left-aligned, 6 points above the field (the same word as today's form, `AccountScreen.tsx`) |
-| Email field | full width, 52 points tall | A pencil box (above). The hint inside: "you@example.com" in Graphite 500 (today's hint). Typed text: Graphite 900, the plain system font, 17 points, never carved. |
+| Email field | full width, 48 points tall | A pencil box (above). **No label above it:** the word "Email" is the light hint inside the box (Graphite 500), so the form is shorter. When someone starts typing, the hint gives way to what they type: Graphite 900, the plain system font, 17 points, never carved. |
+| Gap | 10 points | |
+| Password field | full width, 48 points tall | The same, with the hint "Password" inside, and "Show" / "Hide" at the right edge in small carved letters (today's toggle in `AccountScreen.tsx`) |
 | Gap | 12 points | |
-| "Password" label | 15 points, carved | As above |
-| Password field | full width, 52 points tall | The same, with "Show" / "Hide" at the right edge in small carved letters (today's toggle) |
-| Gap | 16 points | |
-| **"Sign in" button** | full width, 52 points tall | As screen A's button, smaller words (18 points). While signing in, the words become three pencil dots that pulse, and the button can't be pressed again. |
-| Gap | 14 points | |
+| **"Sign in" button** | full width, 48 points tall | As screen A's button, smaller words (18 points). While signing in, the words become three pencil dots that pulse, and the button can't be pressed again. |
+| Gap | 10 points | |
 | **"Forgot password?"** | 15 points, carved | Centred, with a faint hand-drawn underline. Tap area at least 44 points tall. |
-| Gap | 12 points | |
-| **"Sign in with Google"** | Google's own pill button | **Not pencil and not wood** (Google's rules, section 11.10): Google's official light "Sign in with Google" pill button, centred, about 220 × 44 points. On phones, hidden inside Expo Go only (section 5.2). |
-| **"Sign up?"** | 15 points, carved | **Bottom right corner**, 20 points from the right edge, 16 points above the bottom safe area, with a faint underline: the last thing on the page. Tap area at least 44 × 44. |
+| Gap | 10 points | |
+| **The last line: Google, and "Sign up?"** | 44 points tall | **"Sign in with Google"**: Google's own light pill button, about 200 × 44 points, centred. **Not pencil and not wood** (Google's rules, section 11.10). On phones it's hidden inside Expo Go only (section 5.2). **"Sign up?"**, on the same line at the **bottom right corner**: 15 points, carved, with a faint underline, 16 points from the right edge, tap area at least 44 × 44. Reading order puts it last, so it's still "the last thing on the page". Whenever they'd be closer than 12 points (measured: 11.5 points apart on a 375-wide iPhone, overlapping on a 320-wide phone), the Google button moves left just enough to keep 12 points between them. |
+| Bottom | 16 points above the bottom safe area | The bottom of the last line |
 
-**Where the form sits: the owner's 75%, moved up to fit (owner, 4 Dec 2026: "Yes, move it up").** The owner wants the box "at 75vh", with "Forgot password?", the Google button and "Sign up?" under it. Measured on a 375 × 812 iPhone, using the sizes in the table above: the email and password box with its labels is 168 points tall; everything under it (the "Sign in" button, "Forgot password?" and the Google button, with their gaps) adds 158 points; "Sign up?" takes a 44-point tap area 16 points above the 34-point bottom safe area. With the box's centre at 75% (y 609), the Google button would end at about y 851, **below the bottom of the screen** (812). **The rule (approved):** aim the box's centre at 75% of the height; if what's under it doesn't fit above "Sign up?", move the whole form up just enough to fit. On a 375 × 812 iPhone that puts the box's centre at about **58%** (y 468), and on a 430 × 932 iPhone at about **63%** (corrected 4 Dec 2026: an earlier line here said taller screens get close to 75%; they don't).
+**Where the form sits** (owner, 4 Dec 2026: "Yes, move it up", then "Tighter, near 70%"). The box (the two fields) aims for 75% of the screen's height. If everything under it doesn't fit above the bottom, the whole form moves up just enough.
+- **Measured:** the two fields with their gap are 106 points tall; everything under them adds 144 points; the last line ends 16 points above the bottom safe area (34 points on these iPhones).
+- **Where the box's centre lands** (measured 4 Dec 2026): about **70%** of the height on a 375 × 812 iPhone, **74%** on a 430 × 932 iPhone, **68%** on a 375 × 667 iPhone SE, and **62%** on a 320 × 568 phone (the smallest supported). A box at exactly 75% would need about 40 more points on the 812-tall iPhone.
+- **The earlier, roomier layout** (labels above the fields, 52-point boxes, "Sign up?" on its own line) only reached 58% and 63%. It's kept here only so nobody brings it back by mistake.
 
 **Errors and messages** (today's wording, from `AccountScreen.tsx`): under the password field, in a small pencil-drawn note box with a hand-drawn "!" in a circle, the text in Graphite 900, 15 points, plain font (never carved, so it's easy to read). Screen readers announce it.
 
@@ -409,7 +410,7 @@ So the Google button keeps the owner's "small curved edges box" (Google's **pill
 ### 11.12 Calm mode (reduce motion) and accessibility
 
 - **Reduce motion on** (`useReduceMotion`, `apps/web/theme.ts`): no falling leaves (none shown), the birds sit still (two perched birds, one pecking pose and one looking), the logo is already in its corner, the screens switch with no fade, and the form simply appears.
-- **Screen readers:** the drawing is hidden from them (it's decoration). They read, in order: "Grove" (a heading), then "Sign in" (a button). On screen B: "Email" (text field), "Password" (text field), "Show password" (button), "Sign in" (button), "Forgot password?" (button), "Sign in with Google" (button), "Sign up?" (button).
+- **Screen readers:** the drawing is hidden from them (it's decoration). They read, in order: "Grove" (a heading), then "Sign in" (a button). On screen B (the fields keep their names for screen readers even though the words are hints inside the boxes): "Email" (text field), "Password" (text field), "Show password" (button), "Sign in" (button), "Forgot password?" (button), "Sign in with Google" (button), "Sign up?" (button).
 - **Bigger text:** the carved words and the fields grow with the phone's text-size setting, up to 1.5 times; the form moves up to make room.
 - **Battery and older phones:** at most 8 leaves and 4 birds; every animation uses the native driver; everything pauses when the screen isn't showing or the app is in the background.
 
