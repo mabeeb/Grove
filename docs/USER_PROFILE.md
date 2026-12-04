@@ -93,6 +93,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 4 Dec 2026 | Points: no weekly cap, and points harder to get, "since there are a lot of ways to get points now" (same as the 28 Nov table). | stated by user |
 | 4 Dec 2026 | Approved adding `react-native-svg` so icons show on the iPhone ("Yes, add it"). | stated by user |
 | 4 Dec 2026 | "Sync everything": health answers and check-ins sync to the account with no separate health-data tick (same as told to OpenCode on 2 Dec). Told of the NDPA risk. ~~The lawyer checks it before launch~~ (Claude's addition, removed: see the next entry). | stated by user |
+| 4 Dec 2026 | The coin beside "Grove" on the welcome screen stays in colour, not pencil ("Keep it in colour"). | stated by user |
 | 4 Dec 2026 | The Grove logo on the welcome screen settles in the bottom right corner ("Bottom right"). | stated by user |
 | 4 Dec 2026 | The welcome screen shows "Grove" beside the coin, and the mascot is renamed **Fola** (was the working name "Ayo"): "it'd be grove and change the mascot name to fola". | stated by user |
 | 4 Dec 2026 | Designed the welcome and sign-in screens (an old dying orchid tree in a dying garden, birds and falling leaves for ever, the name bouncing beside the Ayo coin, sign-in boxes rising from the shadows; all pencil drawing, writing like engraving on fifty-year-old wood). Wanted it written as a spec, not drawn, and made the first task of the build. Full words: `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`. | stated by user |

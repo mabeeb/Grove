@@ -79,7 +79,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 
 | # | Item | Status (4 Dec 2026) |
 | --- | --- | --- |
-| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (spec written; 8 questions for the owner) |
+| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (spec written; 7 questions for the owner) |
 | 2 | Backend foundation: migrations, events, server copies of check-ins and workouts | NOT STARTED |
 | 3 | Staff sign-in, super admin and roles: the admin site shell | NOT STARTED |
 | 4 | Admin: content (exercises, media, lessons, tips) | NOT STARTED |
@@ -99,7 +99,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   - **screen B, Sign in:** the back view of the same tree; the email and password boxes rise slowly from the shadows, centred at about 75% of the screen's height; under them a small "Forgot password?", then a small rounded "Sign in with Google" box; "Sign up?" in the bottom right corner, the last thing on the page;
   - **the look:** everything an exquisite pencil drawing (the drawings, birds, falling leaves and the boxes); all writing like an engraving on fifty-year-old wood.
 - **This item has its own look.** The 04 UI map's UI 2.0 rules (section 1.1, rule 9) don't apply to these two screens. They still apply to the rest of the app.
-- **Ask the owner first:** the 10 questions in section 10 of the spec (answered on 4 Dec 2026: the name "Grove" and the bottom right corner; still open, among others: whether "Forgot password?" and "Sign in with Google" are built now or hidden until item 5, since no button may do nothing; who makes the drawings; adding a font and wood textures).
+- **Ask the owner first:** the 10 questions in section 10 of the spec (answered on 4 Dec 2026: the name "Grove", the bottom right corner, and the coin kept in colour; still open, among others: whether "Forgot password?" and "Sign in with Google" are built now or hidden until item 5, since no button may do nothing; who makes the drawings; adding a font and wood textures).
 - **Done when:** the checklist in section 9 of the spec is complete, including the owner's approval of the look on the iPhone.
 
 #### Item 2. Backend foundation
