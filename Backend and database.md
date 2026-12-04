@@ -33,7 +33,7 @@ You're building your own backend. This file says what it must do and how the par
 | Language | **TypeScript** for the React Native app and the admin site; **Python** for the server | Decided 11 Nov 2026. Was: TypeScript everywhere |
 | Server | **FastAPI** (Python) | Decided 11 Nov 2026. Was: Node.js with Fastify or NestJS |
 | Admin site | **Your API, plus an admin toolkit** (Refine or React Admin) | Decided 8 Nov 2026. The toolkit gives you ready-made tables, forms, filters, sign-in and permission checks. The rules stay in your API |
-| Database | **PostgreSQL** | Relations (users, roles, plans) plus `jsonb` columns for flexible data like a week's plan |
+| Database | **PostgreSQL** | Relations (users, roles, plans) plus `jsonb` columns for flexible data like a week's plan. **4 Dec 2026, stated by user: "SQLite for now"**: development stays on SQLite (`apps/api/data/workout.sqlite3`) and moves to PostgreSQL before launch, when the hosting is chosen (build guide, build queue item 9) |
 | Files | S3-compatible storage (for example Cloudflare R2 or Backblaze B2) behind a CDN | For exercise images and short videos. Keep videos short and compressed: data costs your users money |
 | Email | A transactional email service (for example Amazon SES, Brevo, or Resend) | For codes, staff invites, and account notices |
 | Google sign-in | Google Identity Services | Free; most Android users already have a Google account |

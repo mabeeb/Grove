@@ -94,12 +94,12 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   - an `events` table for every check-in, finished workout and point (sections 6 and 11 use it for points and dashboards);
   - check-ins and finished workouts saved per account. Today `POST /v1/checkin/sync` and `POST /v1/workouts/complete` only write an audit line, and nothing in the app calls `queueWorkout()` (`apps/web/utils/offlineQueue.ts`);
   - the progression record moved from the anonymous file store (`apps/api/anon_store.py`) into the database, keyed by account;
-  - separate test and live database settings.
+  - separate test and live database settings (on SQLite for now: a different file for tests).
 - **Follow:** `Backend and database.md` sections 2, 3, 6 and 13.
 - **Ask the owner first:**
-  1. PostgreSQL now, as section 2 plans, or keep SQLite until the hosting is chosen?
+  1. ~~PostgreSQL now, or keep SQLite until the hosting is chosen?~~ **Answered 4 Dec 2026, stated by user: "SQLite for now".** Build on SQLite (`apps/api/data/workout.sqlite3`), and write the migrations so the later move to PostgreSQL (item 9) is a planned step, not a rewrite: plain SQL that both understand where possible, nothing that only SQLite can do.
   2. Make `user_id` optional on `/v1/checkin/sync`? The server already takes the user from the sign-in token.
-  3. Hosting region (section 14, question 1). Needed only for the live database.
+  3. Hosting region (section 14, question 1). Not needed for item 1 now that it stays on SQLite; it's asked again in item 9.
   4. **A conflict to settle:** `Backend and database.md` (sections 1, 3 and 4) says health answers and health check-ins sync only after a separate opt-in consent. On 2 Dec 2026 the owner told OpenCode to "sync everything into the account", and the app now syncs the questionnaire answers (health answers included) with no separate consent. Which rule wins? Check-ins can't be saved on the server until this is answered.
 - **Done when:** an empty database is built by the migrations alone; a copy of the owner's database upgrades with every account and synced key intact; a check-in and a finished workout show up in the database under the signed-in account; every test in section 6.2 passes.
 
@@ -185,6 +185,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 #### Item 9. Before launch
 
 - The NDPA checks (`Backend and database.md` section 9), a security review (`Backend and database.md` section 10), a backup restore test, and a reviewer's sign-off on all content: lessons, tips, food wording (chef and dietitian).
+- **Move the database from SQLite to PostgreSQL** (owner, 4 Dec 2026: "SQLite for now"; PostgreSQL was decided on 11 Nov 2026, `Backend and database.md` section 2): choose the hosting and its region (section 14, questions 1 and 2), run the migrations on PostgreSQL, copy the data across, and run every test against it.
 - Production settings: `WORKOUT_APP_ENV=production` and a `WORKOUT_APP_SECRET_KEY` of at least 32 characters (the server refuses to start without them).
 - Upgrade `python-jose` and `python-multipart`, and the Expo packages `npx expo-doctor` lists (section 7.5).
 - Screen-off run tracking needs a development build and an Apple Developer account (the owner can't pay for one yet).
