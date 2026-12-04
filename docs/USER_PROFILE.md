@@ -93,6 +93,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 4 Dec 2026 | Points: no weekly cap, and points harder to get, "since there are a lot of ways to get points now" (same as the 28 Nov table). | stated by user |
 | 4 Dec 2026 | Approved adding `react-native-svg` so icons show on the iPhone ("Yes, add it"). | stated by user |
 | 4 Dec 2026 | "Sync everything": health answers and check-ins sync to the account with no separate health-data tick (same as told to OpenCode on 2 Dec). Told of the NDPA risk. ~~The lawyer checks it before launch~~ (Claude's addition, removed: see the next entry). | stated by user |
+| 4 Dec 2026 | Pointed out that Google sign-in is free and it's Apple that needs paying; asked Claude to search online ("no its apple that needs that google allows free sign in ... search online"). | stated by user |
 | 4 Dec 2026 | Build "Forgot password?" and "Sign in with Google" now, as part of the welcome task ("Build them now"). | stated by user |
 | 4 Dec 2026 | The sign-in page has a "Sign in" button that does the sign-in ("if you press the sign in button it does the work"). | stated by user |
 | 4 Dec 2026 | The welcome page fades slowly into the sign-in page ("Yes, slow fade"). | stated by user |
