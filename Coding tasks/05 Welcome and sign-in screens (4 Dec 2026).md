@@ -110,13 +110,30 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 
 ---
 
-## 5. "Every function works live" (owner, 29 Nov 2026)
+## 5. "Forgot password?" and "Sign in with Google": built in this item
 
-No button may do nothing. Two of the buttons above don't work yet (VERIFIED 4 Dec 2026: no password-reset or Google route in `apps/api/main.py`). Both are part of build queue item 5, "Accounts: the rest".
+**The owner, 4 Dec 2026: "Build them now".** Both are part of this item, no longer item 5. The rule still holds (owner, 29 Nov 2026): no button may do nothing, so each one shows only where it really works. VERIFIED 4 Dec 2026: there's no password-reset or Google route in `apps/api/main.py` yet.
 
-- **"Forgot password?"** needs a password reset: an emailed code, then a new password. The code email already works (`apps/api/mailer.py`).
-- **"Sign in with Google"** needs Google sign-in, which needs a Google Cloud project and an OAuth client ID that the owner sets up in their own Google account.
-- **NEEDS CONFIRMATION:** build the password reset (and Google sign-in) as part of this item, or leave those two off the screen until item 5 builds them?
+### 5.1 Forgot password? (every platform: iPhone, Android, web)
+
+1. **Tap "Forgot password?"** and type your email.
+2. **The server emails a 6-digit code,** the same way sign-up does (`apps/api/mailer.py`). It gives the same answer whether or not that email has an account, so nobody can use it to find out who uses the app.
+3. **Type the code and a new password** (at least 8 characters, the same rule as sign-up: `PASSWORD_MIN_LENGTH` in `apps/api/accounts.py`). Then you're signed in.
+
+- **Server:** two new routes, proposed `POST /v1/auth/forgot-password` and `POST /v1/auth/reset-password`. Use the existing `email_codes` table with a new `purpose` value, `reset_password` (VERIFIED: the table has a `purpose` column; today only `verify_email` uses it), and the same limits as sign-up codes: 20-minute expiry, 5 tries, 5 codes an hour, and a new code cancels the older ones.
+- **Ask the owner while building:** after a reset, should other phones that are signed in to that account be signed out?
+- **Look:** the same as the answer to question 10 (sign-up and the code step).
+
+### 5.2 Sign in with Google
+
+**What Expo's own documentation says** (VERIFIED 4 Dec 2026, docs.expo.dev, "Using Google authentication"): the Google sign-in libraries "can't be used in Expo Go because they require custom native code", so phones need a **development build**. The owner tests in **Expo Go on an iPhone**, and the project's docs (28 Nov 2026) record that an iPhone development build needs the paid Apple Developer account, which the owner can't pay for yet.
+
+So:
+- **Web and laptop: build it now.** Google's own sign-in for websites, with a "Web" client ID. The server checks Google's sign-in token with the `google-auth` library, which is already installed (`apps/api/requirements.txt`, used by the email sender). No new server package. Proposed route: `POST /v1/auth/google`.
+- **Phones: not in Expo Go.** On a phone the "Sign in with Google" box stays hidden until there's a development build (build queue item 5 then adds the native library; ask the owner before installing it). This follows the no-dead-button rule.
+- **The first time someone signs in with Google,** the app still needs their nickname and date of birth (the age rules), and a guardian's consent for ages 13 to 17, exactly as in sign-up. After that, Google sign-in goes straight in. An email Google has already checked counts as verified. If the email already has a Grove account, it signs in to that account.
+- **What the owner sets up (free, in their own Google account):** a Web OAuth client ID in Google Cloud Console, with the app's web address as an allowed origin. The verification emails already come from a Google project (`apps/api/credentials.json`, not in git), so the same project can probably hold this too (NEEDS CONFIRMATION). The AI walks the owner through it, step by step, and never asks for passwords or secret keys in the chat.
+- **Note on the public tunnel link** (`./start-workout-app.sh --tunnel`): its web address changes every time, and Google only allows addresses listed in advance. On the tunnel link, Google sign-in works only if that day's address is added. `localhost` works.
 
 ---
 
@@ -173,7 +190,8 @@ The **front view** (screen A) and the **back view** (screen B) are both needed. 
 - `apps/web/App.tsx`: `AccountGate` and the `!accessToken` gate show Welcome first. A protected file (04 map, section 4); this change is allowed because the owner asked for it.
 - New: `apps/web/screens/WelcomeScreen.tsx` and `apps/web/screens/SignInScreen.tsx` (proposed names), the scene pieces in `apps/web/components/`, and the images in `apps/web/assets/welcome/`.
 - `apps/web/screens/AccountScreen.tsx`: reused for sign-up and the code step.
-- `apps/web/utils/auth.ts`: reused as it is, unless the password reset or Google sign-in is built here (section 5).
+- `apps/web/utils/auth.ts`: gains the password reset and Google sign-in calls (section 5).
+- `apps/api/main.py` and `apps/api/accounts.py`: the password-reset and Google routes, with tests (`apps/api/test_accounts.py`).
 
 ---
 
@@ -181,7 +199,7 @@ The **front view** (screen A) and the **back view** (screen B) are both needed. 
 
 - [ ] Signed out, the app opens on **Welcome**: the name pops out, bounces into its corner and stays beside the coin; leaves fall; birds peck, look around and fly away, and new ones arrive, for ever.
 - [ ] Tapping **Sign in** shows the **back view**, and the email and password boxes rise from the shadows, centred at about 75% of the screen's height.
-- [ ] "Forgot password?", "Sign in with Google" and "Sign up?" sit where section 4.2 says, and each one works for real or isn't shown (the owner's choice, section 5).
+- [ ] "Forgot password?", "Sign in with Google" and "Sign up?" sit where section 4.2 says. A forgotten password is reset with an emailed code on every platform; Google sign-in works on the web, and on phones the box is hidden until a development build exists (section 5).
 - [ ] A real account signs in; a wrong password shows an error; an unverified account goes to the code step; "Sign up?" opens sign-up.
 - [ ] Reduce motion is respected; there are no console errors; the browser check at 375x812 passes; every test in build guide section 6.2 passes.
 - [ ] **The owner approves the look** on the iPhone, and `docs/BUILD_STATE.md` is updated and committed on `dev`.
@@ -198,7 +216,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 3. ~~The coin: keep it in colour, or a pencil version?~~ **Answered 4 Dec 2026: keep it in colour.**
 4. ~~The back view: the tree on the right?~~ **Answered 4 Dec 2026: keep it on the left, and a slow fade (about 1 second) from screen A to screen B.**
 5. ~~How is sign-in sent?~~ **Answered 4 Dec 2026: a "Sign in" button under the password box** ("if you press the sign in button it does the work"). The keyboard's Enter key also works, as a shortcut.
-6. "Forgot password?" and "Sign in with Google": build them now, as part of this item, or hide them until item 5?
+6. ~~"Forgot password?" and "Sign in with Google": now or later?~~ **Answered 4 Dec 2026: "Build them now"** (section 5): the password reset everywhere; Google sign-in on the web now, and on phones once a development build exists (Expo Go can't run it).
 7. The drawings: option A (artist or the owner), B (image generator, owner approves) or C (drawn in code)?
 8. Grey pencil only, or a little colour on the flowers?
 9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
