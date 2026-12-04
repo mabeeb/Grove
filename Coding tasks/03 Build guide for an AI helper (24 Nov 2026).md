@@ -151,7 +151,7 @@ for rel, old, new in EDITS:
 A step passes only when all of these are true:
 
 1. **Type check:** `npx tsc --noEmit -p .` from `apps/web` shows no errors (0 on 27 Nov 2026).
-2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (210 tests on 29 Nov 2026).
+2. **App tests:** `npx vitest run` (or `npm test`) from `apps/web` passes (31 files, 300 tests on 4 Dec 2026).
 3. **Python tests,** if you touched the engine or the API: section 6.2.
 4. **The screen works in the browser:** the owner starts the app (section 6.1), opens the screen at phone size, and does what you list:
    - the steps to tap;
@@ -367,14 +367,14 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 
 **A web build** (a folder of files, not needed for daily work): `npx expo export --platform web` from `apps/web` writes `apps/web/dist/` (ignored by Git). Builds for the app stores aren't set up: there's no `eas.json`. Since 29 Nov 2026 `app.json` names the app `"Workout App"` (slug `workout-app`), and the icons, splash and browser-tab icon are the engraved coin from the commit screen, not Expo's starter artwork. They and `assets/ayo-coin.png` (the commit screen's coin) are drawn by `Design source/tools/ayo_coin.py`: change the art there and run `python3 "Design source/tools/ayo_coin.py"` from the project folder (needs `google-chrome` or `chromium` and Pillow); `--out <folder>` writes them somewhere else to look at first.
 
-### 6.2 Tests (results on 29 Nov 2026)
+### 6.2 Tests (results on 4 Dec 2026)
 
-| Command | Pass on 28 Nov 2026 (VERIFIED) |
+| Command | Pass on 4 Dec 2026 (VERIFIED) |
 | --- | --- |
 | From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 171 tests ... OK` |
 | From `Decision Model`: the same command | `Ran 89 tests ... OK` |
-| From the project folder: `.venv314/bin/python -m unittest apps.api.test_cors apps.api.test_checkin apps.api.test_anon_store` | `Ran 12 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
-| From `apps/web`: `npx vitest run` | `Test Files 22 passed (22)`, `Tests 210 passed (210)` |
+| From the project folder: `.venv314/bin/python -W ignore::DeprecationWarning -m unittest apps.api.test_cors apps.api.test_checkin apps.api.test_anon_store apps.api.test_accounts apps.api.test_photos apps.api.test_user_state` | `Ran 29 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
+| From `apps/web`: `npx vitest run` | `Test Files 31 passed (31)`, `Tests 300 passed (300)` (4 Dec 2026) |
 | From `apps/web`: `npx tsc --noEmit -p .` | No output, 0 errors |
 
 The tests write nothing to the repository. **After changing `Decision Model/daily_adjustments.py` or `weekly_progression.py`,** run `.venv314/bin/python "Decision Model/make_parity_cases.py"`: it rewrites the shared cases in `Decision Model/parity/`, and `test_parity_cases.py` fails until you do. Then the app's `parity.test.ts` shows whether the phone's offline copy needs the same change.
