@@ -391,7 +391,7 @@ export default function AccountScreen({ navigation }: any) {
                   <TextInput
                     value={nickname}
                     onChangeText={setNickname}
-                    placeholder="What should Ayo call you?"
+                    placeholder="What should Fola call you?"
                     placeholderTextColor={t.text3}
                     maxLength={60}
                     accessibilityLabel="Name or nickname"

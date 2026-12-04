@@ -15,7 +15,7 @@ Workout App · 28 Nov 2026 · for design work in Google Stitch or a Gemini chat 
 
 ## 1. The app in one paragraph
 
-A home-first workout app for Nigeria, on phone and laptop, for people aged 13 and over (under 13s can't use it). It asks a short guided questionnaire, then builds a **safe, personal weekly plan** of bodyweight and household-item exercises from a trainer-reviewed library. It adjusts **today** with a daily check-in, adjusts **next week** with a weekly review, and keeps people coming back with streaks, badges, lessons, a leaderboard and an adults-only community. A guide character, **Ayo** (an African grey parrot), asks the questions and reacts. Each person has an **avatar** that never changes body shape. Version 1 is free. Staff run it from an **admin site** on a laptop.
+A home-first workout app for Nigeria, on phone and laptop, for people aged 13 and over (under 13s can't use it). It asks a short guided questionnaire, then builds a **safe, personal weekly plan** of bodyweight and household-item exercises from a trainer-reviewed library. It adjusts **today** with a daily check-in, adjusts **next week** with a weekly review, and keeps people coming back with streaks, badges, lessons, a leaderboard and an adults-only community. A guide character, **Fola** (an African grey parrot), asks the questions and reacts. Each person has an **avatar** that never changes body shape. Version 1 is free. Staff run it from an **admin site** on a laptop.
 
 **New in version 1 (owner, 28 Nov 2026):** points for streaks with no fixed weekly cap, automated daily tips, a morning pop-up and notification at 8:00 local time, an optional progress photo every 3 weeks (adults only, kept on the phone), a food scanner, and run tracking with spoken guidance. **In version 2:** a virtual AI coach that watches form through the camera.
 
@@ -73,7 +73,7 @@ Sources, in order of truth:
 | `danger` | #B3261E | Stops and "Something hurts". Always with an icon and words |
 | `success` | #1E7A45 | Done ticks |
 | Streak flame | `flame` #E8590C outside, `flameCore` #F2C25B inside | An icon, never text |
-| Ayo | feather #9AA4A7, wing #737E82, belly #C9D0D2, face #EEF1F1, beak #2A2D2E, tail #C8312A, headband = `primary` | |
+| Fola | feather #9AA4A7, wing #737E82, belly #C9D0D2, face #EEF1F1, beak #2A2D2E, tail #C8312A, headband = `primary` | |
 | Avatar skin tones | #F1C9A5, #D9A066, #A8693D, #7A4A2A, #4E2F1E | Hair #221B17 |
 
 Dark values exist in `theme.ts`, but **dark mode is not designed yet**: design light first.
@@ -83,7 +83,7 @@ Dark values exist in `theme.ts`, but **dark mode is not designed yet**: design l
 - Spacing on a 4px grid (4, 8, 12, 16, 20, 24, 32, 40). Phone side gutter 20px. Laptop content max 1200px wide.
 - Corners: 12 icon wells and inputs · 16 buttons and notes · 20 cards, option rows, bubbles · 28 the forest hero · pill for chips, pills and dots.
 - Tap targets at least 44px; main buttons 56px tall and full width on phones.
-- Depth: borders on paper. Only Ayo's bubble and bottom sheets have a shadow.
+- Depth: borders on paper. Only Fola's bubble and bottom sheets have a shadow.
 - Motion 150 to 250ms ease-out; all of it stops with "reduce motion". The rest timer never flashes.
 - Focus: a 2px `primaryText` outline, 2px away (mint on forest).
 
@@ -91,27 +91,27 @@ Dark values exist in `theme.ts`, but **dark mode is not designed yet**: design l
 - **Button:** primary (green), ghost (outline), mint (on forest), glass (quiet, on forest), danger (red outline, for "Something hurts"). Verb first, sentence case.
 - **Answer card (OptionRow):** full-width row, optional icon well, a `<small>` line, an optional right tag ("Main goal", "Soon"). Selected = 2px `primary` border on `primarySoft`.
 - **Chip:** pill, 44px tall, for short answers.
-- **Speech bubble:** Ayo's question, white on paper, tail corner bottom-left; the person's reply on `primarySoft`, right-aligned.
+- **Speech bubble:** Fola's question, white on paper, tail corner bottom-left; the person's reply on `primarySoft`, right-aligned.
 - **Note:** soft ground plus an icon, one or two sentences. Tones: info, protect (shield), warn, danger, ok, lighter (dashed gold outline).
-- **Hero card:** forest with the adire pattern, eyebrow in mint, title in Bricolage, pills, one mint button, Ayo peeking from the corner.
-- **Streak card:** two-tone flame, "5 sessions · in a row · 2 full weeks", Ayo's line, seven day dots (done tick, today ring, upcoming outline, protected shield, rest grey), goal bar, and the line "Rest days and check-in rest days never break your streak".
+- **Hero card:** forest with the adire pattern, eyebrow in mint, title in Bricolage, pills, one mint button, Fola peeking from the corner.
+- **Streak card:** two-tone flame, "5 sessions · in a row · 2 full weeks", Fola's line, seven day dots (done tick, today ring, upcoming outline, protected shield, rest grey), goal bar, and the line "Rest days and check-in rest days never break your streak".
 - **Pill, Card, Row link** (icon well + title + line + chevron), **icon well**, line icons on a 24px grid (1.6 to 2px stroke, round caps).
 
 ### 3.4 Voice
 - A kind coach: friendly, plain words, short sentences, never shaming. No "no excuses", no guilt about missed days.
-- "You" for the app; Ayo speaks as "I". Sentence case everywhere. Numbers as digits ("30 min", "3 sets of 12", "12 each side").
+- "You" for the app; Fola speaks as "I". Sentence case everywhere. Numbers as digits ("30 min", "3 sets of 12", "12 each side").
 - Say exactly what changed: "3 sets per move becomes 2", with old and new side by side.
 - No emoji in app copy.
 
-### 3.5 Ayo and the avatar
-- **Ayo's moods:** idle (waiting), talk (asking), nod (most answers), hop (a goal, a style, the days), think (a number, "making your plan"), care (an injury, a health answer, feeling unwell: never a celebration), serious (a red flag: still, no play), cheer (real achievements only: plan ready, workout done, streak, level up).
-- Ayo sits bottom-left of the bubble: 56 to 88px on question screens, 120 to 230px in heroes, 36 to 44px in menus. Every question is also plain text for screen readers.
-- Never: Ayo hurt, tired, cross, scolding, or on a screen that's only about data or privacy.
+### 3.5 Fola and the avatar
+- **Fola's moods:** idle (waiting), talk (asking), nod (most answers), hop (a goal, a style, the days), think (a number, "making your plan"), care (an injury, a health answer, feeling unwell: never a celebration), serious (a red flag: still, no play), cheer (real achievements only: plan ready, workout done, streak, level up).
+- Fola sits bottom-left of the bubble: 56 to 88px on question screens, 120 to 230px in heroes, 36 to 44px in menus. Every question is also plain text for screen readers.
+- Never: Fola hurt, tired, cross, scolding, or on a screen that's only about data or privacy.
 - **Avatar:** 5 skin tones, 4 hair options (low cut, braids, locs, headwrap). It never changes body shape: progress unlocks outfits and accessories. Never a photo.
 
 ### 3.6 Layout
-- **Phone:** 390 × 844 frames. Four tabs at the bottom: **Today, Progress, Library, Me**. Question screens have a back button, a step label and a progress bar at the top, Ayo and the question in the middle, answers and "Next" in a footer.
-- **Laptop:** a 248px forest side menu with Ayo, the same four items and the avatar card; content centred, up to 1200px; cards in a 1.65 : 1 grid. Under 1180px the grid becomes one column; under 900px the side menu becomes a top bar. The workout player has no side menu.
+- **Phone:** 390 × 844 frames. Four tabs at the bottom: **Today, Progress, Library, Me**. Question screens have a back button, a step label and a progress bar at the top, Fola and the question in the middle, answers and "Next" in a footer.
+- **Laptop:** a 248px forest side menu with Fola, the same four items and the avatar card; content centred, up to 1200px; cards in a 1.65 : 1 grid. Under 1180px the grid becomes one column; under 900px the side menu becomes a top bar. The workout player has no side menu.
 - **Admin site:** laptop only, its own layout (section 5, area N).
 
 
@@ -162,7 +162,7 @@ There is **no fixed weekly maximum**. A perfect first week with 3 planned days i
    - "What never earns points": extra workouts, pushing through pain, opening the app, food scans, photos. One line on why: "so nobody is pushed to overtrain".
    - States: no streak yet; streak running; a protected rest day this week ("Rest day for your health. Your streak and bonus are safe."); a streak that just ended ("A new streak starts today. Your best is 12 sessions." and the bonus back to 5).
 2. **"Workout complete" (add to the existing forest screen)** · a points line: "+20 workout · +1 streak bonus", under the streak. No points line after an extra workout; show the existing note instead.
-3. **"Full week" moment (new, forest)** · shown once, on the first open after a full streak week: Ayo cheering, "Full week done", "Week streak: 4", "+6 streak bonus", and the next step ("Keep it going: +7 from week 8"). One mint button: "See my points".
+3. **"Full week" moment (new, forest)** · shown once, on the first open after a full streak week: Fola cheering, "Full week done", "Week streak: 4", "+6 streak bonus", and the next step ("Keep it going: +7 from week 8"). One mint button: "See my points".
 4. **Leaderboard rows (adjust the canvas design)** · nickname, initials badge, country, points, and a small streak flame with the streak length next to the nickname (decided 28 Nov 2026).
 5. **Teens** · they see Points and the bonus, but no leaderboard rows or "Join the leaderboard" link.
 
@@ -180,14 +180,14 @@ The app picks a new tip each day from a large tip library, matched to the person
 
 **Owner, 28 Nov 2026:** both a phone notification and a pop-up in the app, every morning at **8:00 in the person's own time zone**. Two kinds: **encouragement**, and a **nudge to check in and do today's workout** for the streak.
 
-1. **Reminders opt-in (sign-up, and Me › Reminders)** · Ayo explains in one line, then two switches: "Morning encouragement" and "Check-in and workout reminder", each with a preview of the real notification. A line "Every day at 8:00 am, your time". A main button "Turn on reminders" that leads to the phone's own permission prompt, and "Not now". The time is fixed at 8:00 (decided 28 Nov 2026): no time picker.
+1. **Reminders opt-in (sign-up, and Me › Reminders)** · Fola explains in one line, then two switches: "Morning encouragement" and "Check-in and workout reminder", each with a preview of the real notification. A line "Every day at 8:00 am, your time". A main button "Turn on reminders" that leads to the phone's own permission prompt, and "Not now". The time is fixed at 8:00 (decided 28 Nov 2026): no time picker.
 2. **Notification previews (iPhone lock screen and Android)** · the app icon, "Workout App", and one line. Examples, marked "example":
    - Workout day: "Your 20 min session is ready. Check in first so it fits how you feel."
    - Rest day: "Rest day. A 1-minute check-in keeps your streak on track."
    - Streak running: "5 sessions in a row. Today keeps it going."
    - Encouragement: one short line from the approved list.
    - At most one encouragement and one reminder a day; on the same morning they can be one combined notification.
-3. **Morning pop-up in the app** · a bottom sheet the first time the app opens each day (not on top of a safety screen): Ayo, the encouragement line, today in one line ("Today: Lower body, 20 min"), the streak count, and one main button: "Check in" (if not done), then "Start workout". A quiet "Later". Shown once a day.
+3. **Morning pop-up in the app** · a bottom sheet the first time the app opens each day (not on top of a safety screen): Fola, the encouragement line, today in one line ("Today: Lower body, 20 min"), the streak count, and one main button: "Check in" (if not done), then "Start workout". A quiet "Later". Shown once a day.
 4. **States of the pop-up:**
    - the check-in made today a rest day: "Rest day for your health. Your streak is safe." and no workout button;
    - yesterday ended with pain or a safety stop: "How are you feeling today?" and "Check in", never "Start workout";
@@ -207,7 +207,7 @@ The app picks a new tip each day from a large tip library, matched to the person
 6. **Photo day card on Today** · "Progress photo day" with "Take photo" and "Skip this time". A matching 8:00 notification, only if photos are on.
 7. **Delete and turn off** · delete one photo, delete all, turn off. A calm confirm: "Deleting can't be undone."
 8. **States:** no photos yet; one photo (compare not yet possible); locked behind Face ID or the phone's passcode (proposal, pending a technical check); camera permission off.
-9. **Rules:** no comments on the body from Ayo or the app ("You look slimmer" is never allowed); no "before and after" labels; no share button anywhere on these screens; grey placeholder figures in mock-ups.
+9. **Rules:** no comments on the body from Fola or the app ("You look slimmer" is never allowed); no "before and after" labels; no share button anywhere on these screens; grey placeholder figures in mock-ups.
 
 ### T. Food scanner (+ laptop) · Decided: barcodes first
 
@@ -273,11 +273,11 @@ Paste the design rules once, then one area prompt at a time.
 
 **Design rules (paste first)**
 
-> Design screens for "Workout App", a home workout app for Nigeria (ages 13+), mobile first (390×844), with laptop versions later. Look: "Fresh green, evolved". Paper background #F7F8F6, white cards #FFFFFF with #E1E6E2 borders, text #17201B / #45514A / #58645D. One action colour on paper: green #1E6B4A (white text). Special "moment" screens use a deep forest #0E3B2C ground with a subtle adire-style dot and diagonal weave pattern; on forest only, the action is mint #6FD3A0 (dark text #06291C) and highlights are gold #F2C25B. Soft notes: blue #E1EAF5 with #1F4A78, sand #F4EBDB with #6E4A0E (shield = protected), cream #FFF6E5 with #8A5A00 (caution), pink #FBE9E7 with #5C1712 (emergency). Fonts: Bricolage Grotesque bold for titles and big numbers, Inter for text; nothing under 12px. Corners: 16px buttons, 20px cards, 28px hero cards, pill chips. Buttons 56px tall, full width, sentence case, verb first. Borders, not shadows. Line icons, round caps. A friendly African grey parrot guide called Ayo (grey, red tail, green headband) speaks in a white speech bubble; the user has a simple round avatar, never a photo, never body-shape changes. Voice: kind coach, plain short sentences, never shaming, no guilt, no emoji. Safety screens are calm with one next step. Bottom tabs: Today, Progress, Library, Me. Use grey placeholder figures, never real body photos.
+> Design screens for "Workout App", a home workout app for Nigeria (ages 13+), mobile first (390×844), with laptop versions later. Look: "Fresh green, evolved". Paper background #F7F8F6, white cards #FFFFFF with #E1E6E2 borders, text #17201B / #45514A / #58645D. One action colour on paper: green #1E6B4A (white text). Special "moment" screens use a deep forest #0E3B2C ground with a subtle adire-style dot and diagonal weave pattern; on forest only, the action is mint #6FD3A0 (dark text #06291C) and highlights are gold #F2C25B. Soft notes: blue #E1EAF5 with #1F4A78, sand #F4EBDB with #6E4A0E (shield = protected), cream #FFF6E5 with #8A5A00 (caution), pink #FBE9E7 with #5C1712 (emergency). Fonts: Bricolage Grotesque bold for titles and big numbers, Inter for text; nothing under 12px. Corners: 16px buttons, 20px cards, 28px hero cards, pill chips. Buttons 56px tall, full width, sentence case, verb first. Borders, not shadows. Line icons, round caps. A friendly African grey parrot guide called Fola (grey, red tail, green headband) speaks in a white speech bubble; the user has a simple round avatar, never a photo, never body-shape changes. Voice: kind coach, plain short sentences, never shaming, no guilt, no emoji. Safety screens are calm with one next step. Bottom tabs: Today, Progress, Library, Me. Use grey placeholder figures, never real body photos.
 
 **P: Points and streak points**
 
-> Design (1) Progress › Points: this week's points as a big number, "Week streak bonus: +6", rows for how you earn points (planned session 60 a week split over the planned days; +1 per session once the session streak is 3 or more; week streak bonus 5, plus 1 for every 4 weeks, no limit; check-in 1, up to 6 a week; rest-day walk 2, up to 3 a week; weekly review 3; lesson 2, up to 3 a week; quiz 3, up to 3 a week), a small step graph showing the bonus growing 5 → 6 → 7 with "you are here", and "What never earns points" (extra workouts, pushing through pain, opening the app, food scans, photos). (2) The forest "Workout complete" screen with "+20 workout · +1 streak bonus". (3) A forest "Full week done" moment with Ayo cheering, "Week streak: 4", "+6 streak bonus", "Keep it going: +7 from week 8", and a mint "See my points" button. (4) Leaderboard rows with nickname, initials, country, points and a small streak flame with the number. Also states: a protected rest day ("Your streak and bonus are safe") and a streak that just ended ("A new streak starts today. Your best is 12 sessions.").
+> Design (1) Progress › Points: this week's points as a big number, "Week streak bonus: +6", rows for how you earn points (planned session 60 a week split over the planned days; +1 per session once the session streak is 3 or more; week streak bonus 5, plus 1 for every 4 weeks, no limit; check-in 1, up to 6 a week; rest-day walk 2, up to 3 a week; weekly review 3; lesson 2, up to 3 a week; quiz 3, up to 3 a week), a small step graph showing the bonus growing 5 → 6 → 7 with "you are here", and "What never earns points" (extra workouts, pushing through pain, opening the app, food scans, photos). (2) The forest "Workout complete" screen with "+20 workout · +1 streak bonus". (3) A forest "Full week done" moment with Fola cheering, "Week streak: 4", "+6 streak bonus", "Keep it going: +7 from week 8", and a mint "See my points" button. (4) Leaderboard rows with nickname, initials, country, points and a small streak flame with the number. Also states: a protected rest day ("Your streak and bonus are safe") and a streak that just ended ("A new streak starts today. Your best is 12 sessions.").
 
 **Q: Daily tips**
 
@@ -285,7 +285,7 @@ Paste the design rules once, then one area prompt at a time.
 
 **R: Morning pop-up and notifications**
 
-> Design (1) a reminders opt-in screen: Ayo explains, two switches ("Morning encouragement", "Check-in and workout reminder") each with a preview of the notification, "Every day at 8:00 am, your time", a "Turn on reminders" button and "Not now"; (2) iPhone lock-screen notifications: "Your 20 min session is ready. Check in first so it fits how you feel.", "Rest day. A 1-minute check-in keeps your streak on track.", "5 sessions in a row. Today keeps it going."; (3) a morning bottom sheet in the app with Ayo, an encouragement line, "Today: Lower body, 20 min", the streak count, a main "Check in" button and a quiet "Later"; its states: a rest day for health (no workout button), the day after pain ("How are you feeling today?"); (4) Me › Reminders with the two switches and a note when notifications are off in the phone's settings. Never guilt or "you'll lose your streak". Text is example.
+> Design (1) a reminders opt-in screen: Fola explains, two switches ("Morning encouragement", "Check-in and workout reminder") each with a preview of the notification, "Every day at 8:00 am, your time", a "Turn on reminders" button and "Not now"; (2) iPhone lock-screen notifications: "Your 20 min session is ready. Check in first so it fits how you feel.", "Rest day. A 1-minute check-in keeps your streak on track.", "5 sessions in a row. Today keeps it going."; (3) a morning bottom sheet in the app with Fola, an encouragement line, "Today: Lower body, 20 min", the streak count, a main "Check in" button and a quiet "Later"; its states: a rest day for health (no workout button), the day after pain ("How are you feeling today?"); (4) Me › Reminders with the two switches and a note when notifications are off in the phone's settings. Never guilt or "you'll lose your streak". Text is example.
 
 **S: Progress photos (adults only)**
 

@@ -64,10 +64,10 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 
 1. **When the page opens,** the app's name appears very large in the middle of the screen, popping out.
 2. **It then drops and bounces** down into a bottom corner of the screen.
-3. **It stays there as the logo:** the Ayo coin, with the name written beside it. The coin is the app's existing coin, `apps/web/assets/ayo-coin.png`.
+3. **It stays there as the logo:** the coin, with **"Grove"** written beside it. The coin is the app's existing coin with the mascot on it, `apps/web/assets/ayo-coin.png`. The mascot is now called **Fola** (owner, 4 Dec 2026), so the owner's "Ayo coin" is the Fola coin.
 
 - Proposed timing: pop in over 0.5 s, hold 0.6 s, then drop over about 1.2 s with two small bounces. It happens each time the Welcome page opens.
-- **NEEDS CONFIRMATION, the name:** "Grove" (the app's name since 2 Dec 2026, VERIFIED in `apps/web/app.json`), or "Workout App" (the owner's words: "the workout app wording")?
+- **The name: "Grove"** (answered by the owner, 4 Dec 2026: "it'd be grove"; it's also the app's name in `apps/web/app.json`).
 - **NEEDS CONFIRMATION, the corner:** bottom left or bottom right? Proposed: **bottom right**, because the tree and its roots fill the left side.
 - **NEEDS CONFIRMATION, the coin:** keep the coin exactly as it is (in colour), or make a pencil version to match the page? The owner's rule from 30 Nov 2026: change the coin's design only if the result is better than before.
 
@@ -141,7 +141,7 @@ No button may do nothing. Two of the buttons above don't work yet (VERIFIED 4 De
 | B | An image generator makes the drawings; the owner approves each one | Fast; may need several tries to look right |
 | C | The AI draws them in code (SVG with `react-native-svg`, installed 4 Dec 2026) | No cost; an AI-drawn tree will look less like a real pencil drawing |
 
-Whichever is chosen, the art must come as **separate layers**, so the scene can move (the same idea as Ayo's 7 layers in `apps/web/assets/ayo/`):
+Whichever is chosen, the art must come as **separate layers**, so the scene can move (the same idea as Fola's 7 picture layers in `apps/web/assets/ayo/`):
 - garden background;
 - tree trunk and crown;
 - roots and ground;
@@ -161,7 +161,7 @@ The **front view** (screen A) and the **back view** (screen B) are both needed. 
 - **Light on older phones:** few moving pieces, the native animation driver, and every animation paused when the screen isn't showing.
 - **Readable:** text no smaller than the app's `type.body`; enough contrast between the pencil grey and the paper on every box, button and label; a screen-reader label on every control ("Sign in", "Email", "Password", "Forgot password?", "Sign in with Google", "Sign up?").
 - **Works everywhere:** the iPhone in Expo Go, and the web at 375x812 and at laptop width (on a wide screen the tree keeps to the left and the form keeps its place).
-- **Words:** only the owner's: "Sign in", "Forgot password?", "Sign in with Google", "Sign up?" and the app's name. Box labels, error messages and any other text come from the owner or from `AccountScreen.tsx` as it is today. No emoji.
+- **Words:** only the owner's: "Sign in", "Forgot password?", "Sign in with Google", "Sign up?" and "Grove". Box labels, error messages and any other text come from the owner or from `AccountScreen.tsx` as it is today. No emoji.
 - **Nothing else changes:** sign-up, the teen consent and the code step behave exactly as today; signed-in people never see these screens.
 
 ---
@@ -188,7 +188,10 @@ The **front view** (screen A) and the **back view** (screen B) are both needed. 
 
 ## 10. Questions to ask the owner first (one batch)
 
-1. The name next to the coin: "Grove" or "Workout App"?
+Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users only see "Fola"; the code and file names keep "ayo".
+
+
+1. ~~The name next to the coin: "Grove" or "Workout App"?~~ **Answered 4 Dec 2026: "Grove".**
 2. Which bottom corner for the logo: right (proposed) or left?
 3. The coin: keep it in colour, or a pencil version?
 4. The back view: the tree on the right (proposed)? And a slow cross-fade from screen A to screen B?

@@ -19,7 +19,7 @@ The smaller question ideas (P1 to P12) are in `Questionnaire.md`, and the workou
 
 ### 2.1 The guide
 
-- **Our own character, never a copy.** Proposed: an **African grey parrot**, a talking bird from West Africa, which suits a character who asks questions. The name is the owner's choice; working name "Ayo" (Yoruba for joy). The prototype (section 7) shows it.
+- **Our own character, never a copy.** Proposed: an **African grey parrot**, a talking bird from West Africa, which suits a character who asks questions. The name is the owner's choice; working name "Ayo" (Yoruba for joy). **4 Dec 2026, the owner chose the name: "Fola".** The prototype (section 7) shows it.
 - **It talks.** Each question appears in its speech bubble, typed in with the beak moving, then the answers appear below.
 - **It reacts to the answer**, briefly and in a way that fits:
 
@@ -188,7 +188,7 @@ Found under Profile › Health, and through the **Feeling better?** button. The 
 A clickable prototype of the new sign-up (guide, avatar, workout styles, the injury path and the streak) was published as a private page for the owner, and approved on 23 Nov 2026.
 
 **Built in the app the same day** (`apps/web`):
-- **The guided sign-up:** the six onboarding screens now ask one question at a time, presented by Ayo, who reacts to each answer. Ayo is in `components/Guide.tsx`, the layout in `components/Guided.tsx`, and the colours in `theme.ts`.
+- **The guided sign-up:** the six onboarding screens now ask one question at a time, presented by Fola (named Ayo until 4 Dec 2026), who reacts to each answer. The guide is the `Ayo` component in `components/Guide.tsx`, the layout in `components/Guided.tsx`, and the colours in `theme.ts`.
 - **The avatar:** made in step 1 and shown on Home (`components/Avatar.tsx`).
 - **The workout-style question:** only Normal workout can be chosen; the other six show "Coming soon".
 - **The commit screen:** a streak goal with press and hold (`screens/CommitScreen.tsx`).

@@ -56,7 +56,7 @@ If 1 or 3 fails, it's **parked** with the reason. If 2 fails, it's **folded** in
 | `theme.ts` | colour tokens, `type`, `radius`, `space`, `useReduceMotion` | None |
 | `components/ui.tsx` | `Page` (with the orchid board), `Card`, `Eyebrow`, `RowLink`, `Note`, `Pill`, `Adire`, `Icon`, `IconWell` | **Add** icon paths to `PATHS`. Nothing else |
 | `components/Guided.tsx` | `GuidedScreen`, `OptionCard`, `Chip`, `Button`, `Hint`, `Flame`, `useReaction`, `SECTIONS` | None |
-| `components/Guide.tsx`, `assets/ayo/*.png` | the detailed 7-layer Ayo and `Speech` | None |
+| `components/Guide.tsx`, `assets/ayo/*.png` | the detailed 7-layer Fola and `Speech` | None |
 | `components/OrchidBoard.tsx`, `AppTabBar.tsx`, `Avatar.tsx`, `StreakCard.tsx`, `DatePicker.tsx`, `MakeTodayWorkSheet.tsx` | background, tab bar, avatar, streak card, date boxes, "Make today work" | None |
 | `screens/CommitScreen.tsx`, `assets/ayo-coin.png`, `app.json`, the app icons | the hold-the-coin commit page, name, icons | None |
 | `screens/OnboardingScreen.tsx`, `TeenConsentScreen.tsx`, `HealthCheckScreen.tsx`, `StartingPointScreen.tsx`, `YourGoalScreen.tsx`, `DailyHabitsScreen.tsx` | sign-up; the health wording was approved by the doctor on 29 Nov | None |
@@ -106,7 +106,7 @@ If 1 or 3 fails, it's **parked** with the reason. If 2 fails, it's **folded** in
 | --- | --- | --- |
 | C1 Before the health questions | **Park** | An extra screen in a sign-up that was just shortened; its text is a legal-review draft, and its "You can skip any question" line is out of date (skips were removed 29 Nov). |
 | C2 Pregnancy and after-birth follow-ups | **Keep** | Built in `HealthCheckScreen`. |
-| C3 Waiting for clearance | **Keep, no change** | Today's built on-hold card already does this (Ayo, the reason, the emergency line on `see_doctor`, "My doctor has cleared me", "Update my answers", the Library link). An after-birth "I've been cleared" button needs the owner and the doctor. |
+| C3 Waiting for clearance | **Keep, no change** | Today's built on-hold card already does this (Fola, the reason, the emergency line on `see_doctor`, "My doctor has cleared me", "Update my answers", the Library link). An after-birth "I've been cleared" button needs the owner and the doctor. |
 | C4 Equipment | **Keep** | Built in `WhereAndWhenScreen`. |
 | C5 Body picture, C6 Strength check | **Park** | C5 waits for the owner's go-ahead (`react-native-svg` is installed since 4 Dec 2026); C6 is a proposal for the owner and trainer. |
 | C7 Making your plan | **Keep** | Built (`DailyHabitsScreen`, "making" step). |
@@ -150,7 +150,7 @@ All inside `LibraryScreen.tsx`. No new screen, no new route.
    - on the last question, call `regeneratePlan({ where, equipment, quiet, days, minutes }, await getProgressionState())` and then `navigation.goBack()`, instead of going to `DailyHabits`;
    - **pass the progression state** (`getProgressionState()` from `utils/progressionSync.ts`), as `WeeklyReviewScreen` and `WelcomeBackScreen` do: without it the server builds the plan from the answers alone, at the starting level, so someone who has stepped up would drop back (VERIFIED by reading `regeneratePlan` in `utils/UserContext.tsx` and `fetchPlan` in `utils/planEngine.ts`);
    - `regeneratePlan` doesn't throw: it saves the new answers first, then puts any server error in `regenerationError` (from `useUser()`). If that's set after the call, stay on the screen and show it in a `Note tone="warn"` with "Try again";
-   - the questions, wording, Ayo's lines and the sign-up path stay exactly as they are.
+   - the questions, wording, Fola's lines and the sign-up path stay exactly as they are.
 3. Days stay 2 to 5 (the engine's limit).
 4. **Check:** with a plan, change days from 3 to 4 in Me; Today and Me show 4 days and the same level; a full sign-up still ends at the commit screen.
 5. **Also check (NEEDS CONFIRMATION, found while reading):** Today's "My doctor has cleared me" and "switch focus" (`App.tsx`, lines 123 and 132) call `regeneratePlan(updated)` without the progression state too. Tell the owner whether that resets a stepped-up level; don't change it without their OK.
@@ -167,7 +167,7 @@ All inside `LibraryScreen.tsx`. No new screen, no new route.
 2. **Notification text:** there's no approved list yet. Until the owner approves lines, use only the brief's R2 lines, shown to the owner first as "draft" (for example "Your 20 min session is ready. Check in first so it fits how you feel." and "Rest day. A 1-minute check-in keeps your streak on track."). NEEDS CONFIRMATION before release.
 3. **Today, one-time opt-in card** (`App.tsx`, after the commit, when no reminder choice is saved yet, never on top of the on-hold card): "Morning reminders" with the line "Every day at 8:00 am, your time.", a `Button` "Turn on reminders" (asks the phone's permission, then saves both on and schedules) and a ghost "Not now" (saves both off). Shown once. On the web it says reminders arrive on the phone app and offers only "OK" (no dead button).
 4. **Me, "Reminders" card** (`MeScreen.tsx`): two `OptionCard`s, "Morning encouragement" and "Check-in and workout reminder", each with `tag` On or Off, and `Note tone="info" icon="clock"` "Every day at 8:00 am, your time." If the phone's permission is **denied**, a `Note tone="warn"`: notifications are off in the phone's settings. On the web, the card says reminders work in the phone app and shows no switches.
-5. **Morning sheet on Today** (brief R3 and R4; the same modal look as `MakeTodayWorkSheet`): the first time the app opens each day at or after 8:00 local time, with Ayo (`talk`), today in one line ("Today: {session}, {minutes} min"), the streak pill, one main button ("Check in", or "Start workout" once checked in) and a ghost "Later". Save the date it was shown. Never on top of the on-hold card; not when today's session is done; on a check-in rest day "Rest day for your health. Your streak is safe." with no workout button; after yesterday's pain or safety stop, "How are you feeling today?" and "Check in" only. **No encouragement line until there's an approved list** (the sheet still works without it).
+5. **Morning sheet on Today** (brief R3 and R4; the same modal look as `MakeTodayWorkSheet`): the first time the app opens each day at or after 8:00 local time, with Fola (`talk`), today in one line ("Today: {session}, {minutes} min"), the streak pill, one main button ("Check in", or "Start workout" once checked in) and a ghost "Later". Save the date it was shown. Never on top of the on-hold card; not when today's session is done; on a check-in rest day "Rest day for your health. Your streak is safe." with no workout button; after yesterday's pain or safety stop, "How are you feeling today?" and "Check in" only. **No encouragement line until there's an approved list** (the sheet still works without it).
 6. **Check:** on the iPhone in Expo Go, turn reminders on and receive a test notification (temporarily schedule one a minute ahead, then put it back to 8:00); in the browser, the morning sheet opens once a day and never over the on-hold card.
 
 ### Batch D. Points
@@ -206,7 +206,7 @@ import { radius, space, type, useTokens } from '../theme';
 | Piece | Props, exactly as in the code | How to use it |
 | --- | --- | --- |
 | `Page` | `children, gap = 14, padTop = 20, style, bg` | Draws the orchid board behind the scroll unless `bg` is given. Tab screens use `padTop={insets.top + 18}`; pushed screens under the stack header keep the default. |
-| `GuidedScreen` | `section, sectionIndex?, step?, steps?, say, sub?, mood?, reaction?, onBack?, big?, children, footer?` | Orchid board, back arrow, progress bar (only with `sectionIndex`), Ayo and `Speech`. |
+| `GuidedScreen` | `section, sectionIndex?, step?, steps?, say, sub?, mood?, reaction?, onBack?, big?, children, footer?` | Orchid board, back arrow, progress bar (only with `sectionIndex`), Fola and `Speech`. |
 | `OptionCard` | `title, detail?, tag?, selected?, disabled?, icon?, onPress` | There's no switch component: for on/off use `selected` with `tag={on ? 'On' : 'Off'}`. |
 | `Chip` | `label, selected?, onPress` | In a row: `{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }`. |
 | `Button` | `label, onPress, variant?: 'primary' \| 'ghost' \| 'mint' \| 'glass' \| 'danger', disabled?, icon?` | Primary at most once per screen; mint and glass only on forest. |
@@ -214,14 +214,14 @@ import { radius, space, type, useTokens } from '../theme';
 | `Note` | `tone: 'info' \| 'protect' \| 'warn' \| 'danger' \| 'ok' \| 'lighter', title?, children, icon?` | |
 | `Pill` | `label, tone?: 'glass' \| 'lighter' \| 'streak' \| 'soft' \| 'plain', icon?` | `glass` only on forest; `lighter` is the dashed draft look. |
 | `Adire` | `style, children` | Forest with the pattern, at most one per screen. |
-| `Ayo` | `mood: 'idle' \| 'talk' \| 'nod' \| 'hop' \| 'think' \| 'care' \| 'cheer' \| 'serious'`, `size` | Never on a data or privacy-only screen; never `cheer` on a health answer. |
+| `Ayo` (draws **Fola**, the guide's name since 4 Dec 2026) | `mood: 'idle' \| 'talk' \| 'nod' \| 'hop' \| 'think' \| 'care' \| 'cheer' \| 'serious'`, `size` | Never on a data or privacy-only screen; never `cheer` on a health answer. |
 | `Eyebrow` | `children, color?` | Upper-cases by itself: write "Beginner course". |
 | `Icon` names | `home chart play check shield clock swap calendar info alert back chevron heart book down search lock star close person redo` | Need another (bell, bookmark, camera)? Add a 24px path to `PATHS` in `ui.tsx`. Icons draw on the web and, since 4 Dec 2026, on phones too (`react-native-svg`). |
 | Colours and type | `const t = useTokens();` and `type.*` from `theme.ts` | Never type a hex colour. |
 
 **Navigation:** if a batch ever does need a screen, add it as a `Stack.Screen` in `App.tsx`; pushed screens cover the tab bar by themselves. Never add a `Tab.Screen`.
 
-**Copy (build guide section 8):** no emoji; sentence case; digits; "you" for the app, "I" for Ayo; buttons start with a verb. Never write health, exercise-safety, food, legal or tip wording yourself.
+**Copy (build guide section 8):** no emoji; sentence case; digits; "you" for the app, "I" for Fola; buttons start with a verb. Never write health, exercise-safety, food, legal or tip wording yourself.
 
 **Data (VERIFIED):** `useUser()` (`answers`, `plan`, `regeneratePlan`, `saveAnswers`) from `utils/UserContext.tsx`; `STORAGE_KEYS` in `utils/storage.ts`; lessons via `loadLessons()` in `data/exercisesData.ts` (25 lessons, field `module`), progress in `utils/lessonProgress.ts`; `Exercise.equipment: string[]`; age via `ageOn()` in `utils/planEngine.ts` (private: export it rather than writing a second one); plan statuses in `utils/planEngine.ts` line 83.
 

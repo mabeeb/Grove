@@ -693,7 +693,7 @@ function HomeScreen({ navigation }: any) {
           <Ayo mood="cheer" size={170} />
           <Text style={[type.display, { color: t.onForest, textAlign: 'center' }]}>Your home workout, made for you.</Text>
           <Text style={[type.bodySmall, { color: t.onForestMuted, textAlign: 'center' }]}>
-            Ayo asks a few questions, then builds a safe plan for your body, your space and your week.
+            Fola asks a few questions, then builds a safe plan for your body, your space and your week.
           </Text>
           <View style={{ alignSelf: 'stretch', marginTop: 6 }}>
             <Button variant="mint" label="Let's start" onPress={() => navigation.navigate('Onboarding')} />

@@ -148,7 +148,7 @@ export default function PhotoCaptureScreen({ navigation }: any) {
           <Eyebrow>Three photos, one album</Eyebrow>
           <Text style={[type.heading, { color: t.text }]}>Front, left side, right side</Text>
           <Text style={[type.bodySmall, { color: t.text2 }]}>
-            I will guide you through all three. The album is saved only when every photo is taken, and each photo gets the Ayo coin watermark.
+            I will guide you through all three. The album is saved only when every photo is taken, and each photo gets the Fola coin watermark.
           </Text>
           <View style={{ gap: 8 }}>
             {VIEWS.map((step, index) => (
@@ -222,8 +222,8 @@ export default function PhotoCaptureScreen({ navigation }: any) {
           </Text>
           <Text style={[type.bodySmall, { color: t.text2 }]}>
             {accessToken
-              ? 'Front, left side and right side, with the Ayo coin on each photo. Saved privately to your account so a new phone keeps them.'
-              : 'Front, left side and right side, with the Ayo coin on each photo. You can open it from Progress › Photos.'}
+              ? 'Front, left side and right side, with the Fola coin on each photo. Saved privately to your account so a new phone keeps them.'
+              : 'Front, left side and right side, with the Fola coin on each photo. You can open it from Progress › Photos.'}
           </Text>
           <Button label="Back to photos" onPress={() => navigation.goBack()} />
         </Card>

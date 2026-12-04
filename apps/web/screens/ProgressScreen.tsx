@@ -635,7 +635,7 @@ export default function ProgressScreen({ navigation, route }: any) {
           <Card>
             <Text style={[type.heading, { color: t.text }]}>No workout plan yet</Text>
             <Text style={[type.bodySmall, { color: t.text2 }]}>
-              Answer a few quick questions with Ayo to get your safe home plan and start tracking your streak.
+              Answer a few quick questions with Fola to get your safe home plan and start tracking your streak.
             </Text>
             <Button label="Start setup" onPress={() => navigation.navigate('Onboarding')} />
           </Card>

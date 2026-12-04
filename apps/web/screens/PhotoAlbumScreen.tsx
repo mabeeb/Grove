@@ -241,7 +241,7 @@ export default function PhotoAlbumScreen({ navigation }: any) {
         ) : (
           albums.map((album) => <AlbumCard key={album.date} album={album} onOpen={() => setOpen(album)} reduce={reduce} />)
         )}
-        {albums.length > 0 ? <Note tone="info">Every photo carries the Ayo coin watermark.</Note> : null}
+        {albums.length > 0 ? <Note tone="info">Every photo carries the Fola coin watermark.</Note> : null}
       </Page>
       {open ? <Slideshow album={open} onClose={() => setOpen(null)} reduce={reduce} /> : null}
     </>

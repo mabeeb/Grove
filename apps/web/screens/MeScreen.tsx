@@ -138,7 +138,7 @@ export default function MeScreen({ navigation }: any) {
           <Card>
             <Text style={[type.subheading, { color: t.text }]}>No workout plan yet</Text>
             <Text style={[type.bodySmall, { color: t.text2 }]}>
-              Answer a few questions with Ayo to build a safe plan for your space and week.
+              Answer a few questions with Fola to build a safe plan for your space and week.
             </Text>
             <Button label="Let's start" onPress={() => navigation.navigate('Onboarding')} />
           </Card>

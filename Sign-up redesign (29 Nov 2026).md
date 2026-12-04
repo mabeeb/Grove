@@ -187,4 +187,4 @@ A typical adult answers **14 questions**, down from 29. With what's built on 29 
 
 ## 7. Make it feel faster too (no question changes)
 
-After every answer Ayo shows a reaction for at least 1.1 seconds before the next question (`useReaction` in `components/Guided.tsx`; longer for long lines), and each question types in at 2 letters every 22 ms (`Speech` in `components/Guide.tsx`). A shorter pause and faster typing would make every remaining question quicker. The exact timings are the owner's choice.
+After every answer Fola shows a reaction for at least 1.1 seconds before the next question (`useReaction` in `components/Guided.tsx`; longer for long lines), and each question types in at 2 letters every 22 ms (`Speech` in `components/Guide.tsx`). A shorter pause and faster typing would make every remaining question quicker. The exact timings are the owner's choice.

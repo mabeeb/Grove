@@ -71,7 +71,7 @@ Don't write code in the first reply.
 ### 1.2 Already built (don't rebuild it; fix it if it's broken)
 
 Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 2026:
-- **The app:** four tabs, sign-up with Ayo and the doctor-approved health questions, the commit screen, the daily check-in, "Make today work", the guided workout player, the weekly review, welcome back after a break, focus workouts, Library (exercises with an equipment filter, all 25 lessons, the beginner course, quizzes, tips, the food scanner), Progress (streak, path, history, live **points** and adult-only **progress photos** in 3-photo albums with a burned-in coin), Me (avatar, nickname, your plan, change days/time/equipment, reminders), 8:00 reminders and the morning sheet, run tracking, phone icons.
+- **The app:** four tabs, sign-up with Fola and the doctor-approved health questions, the commit screen, the daily check-in, "Make today work", the guided workout player, the weekly review, welcome back after a break, focus workouts, Library (exercises with an equipment filter, all 25 lessons, the beginner course, quizzes, tips, the food scanner), Progress (streak, path, history, live **points** and adult-only **progress photos** in 3-photo albums with a burned-in coin), Me (avatar, nickname, your plan, change days/time/equipment, reminders), 8:00 reminders and the morning sheet, run tracking, phone icons.
 - **Accounts:** email sign-up with a 6-digit code sent by Gmail, sign-in and sign-out; account-first (nothing works before sign-in); every personal setting syncs to the account; teen guardian consent controls syncing; progress photos stored on the server, owner-only.
 - **The server:** the plan engine, the check-in and progression rules, streaks, accounts, user state and photos (section 7.4).
 
@@ -79,7 +79,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 
 | # | Item | Status (4 Dec 2026) |
 | --- | --- | --- |
-| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (spec written; 10 questions for the owner) |
+| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (spec written; 9 questions for the owner) |
 | 2 | Backend foundation: migrations, events, server copies of check-ins and workouts | NOT STARTED |
 | 3 | Staff sign-in, super admin and roles: the admin site shell | NOT STARTED |
 | 4 | Admin: content (exercises, media, lessons, tips) | NOT STARTED |
@@ -95,11 +95,11 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 - **Why first:** the owner, 4 Dec 2026: "make the sign in screen be the first page to show", and "make it the first task it'd do in the build".
 - **The full spec, with the owner's words unchanged:** `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`. Build from that file; this entry is only a summary.
 - **Build:**
-  - **screen A, Welcome:** the first page a signed-out person sees. A very large, old, dying orchid tree on the left, its huge roots in the ground with weeds and a few beautiful flowers, in a lush garden that's dying too; leaves falling and little birds pecking, looking around and flying away, for ever; the app's name pops out very large, then bounces into a bottom corner beside the Ayo coin; a "Sign in" button at the bottom, over the roots;
+  - **screen A, Welcome:** the first page a signed-out person sees. A very large, old, dying orchid tree on the left, its huge roots in the ground with weeds and a few beautiful flowers, in a lush garden that's dying too; leaves falling and little birds pecking, looking around and flying away, for ever; the name "Grove" pops out very large, then bounces into a bottom corner beside the Fola coin; a "Sign in" button at the bottom, over the roots;
   - **screen B, Sign in:** the back view of the same tree; the email and password boxes rise slowly from the shadows, centred at about 75% of the screen's height; under them a small "Forgot password?", then a small rounded "Sign in with Google" box; "Sign up?" in the bottom right corner, the last thing on the page;
   - **the look:** everything an exquisite pencil drawing (the drawings, birds, falling leaves and the boxes); all writing like an engraving on fifty-year-old wood.
 - **This item has its own look.** The 04 UI map's UI 2.0 rules (section 1.1, rule 9) don't apply to these two screens. They still apply to the rest of the app.
-- **Ask the owner first:** the 10 questions in section 10 of the spec (among them: "Grove" or "Workout App" beside the coin; whether "Forgot password?" and "Sign in with Google" are built now or hidden until item 5, since no button may do nothing; who makes the drawings; adding a font and wood textures).
+- **Ask the owner first:** the 10 questions in section 10 of the spec (the name is answered: "Grove", 4 Dec 2026; still open, among others: whether "Forgot password?" and "Sign in with Google" are built now or hidden until item 5, since no button may do nothing; who makes the drawings; adding a font and wood textures).
 - **Done when:** the checklist in section 9 of the spec is complete, including the owner's approval of the look on the iPhone.
 
 #### Item 2. Backend foundation
@@ -413,7 +413,7 @@ If a task needs one of these, ask the owner:
 - **What it is:** a home-first workout app for Nigeria, on phone and laptop. It gives each person a **safe, personal weekly plan** of bodyweight and household-item exercises.
   - It changes **today** with a daily check-in, and **next week** with a weekly review.
   - It keeps people coming back with streaks, badges, lessons, a leaderboard and a community.
-  - A guide called **Ayo** (an African grey parrot) asks the questions. Each person has an **avatar** that never changes body shape.
+  - A guide called **Fola** (an African grey parrot) asks the questions. Each person has an **avatar** that never changes body shape.
 - **Who it's for:** ages 13 and up, beginners to regular exercisers, including people 65+, pregnant women and women after birth, with stricter rules for each. Under 13s can't use it.
 - **Version 1** is free and rule-based. There are no AI-made plans; that waits for version 2. Plans come only from the trainer-reviewed library, filtered by the person's answers. If no safe plan fits, the app says so and keeps the library and lessons open.
 - **Not in version 1:** payments, photos of people, direct messages, trainer-assigned plans (2.0), 1-day plans (waiting for the trainer), and the six extra workout styles (they show as "Coming soon").
@@ -608,7 +608,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`) and brought up to da
 
 ### 7.1 Screens in the app (all in the UI 2.0 look)
 
-- **Sign-up** (`screens/`), one question at a time with Ayo:
+- **Sign-up** (`screens/`), one question at a time with Fola:
   - `OnboardingScreen`: welcome, nickname, date of birth, gender, under-13 stop (no avatar step since 29 Nov 2026: everyone gets the default avatar and changes it in Me);
   - `HealthCheckScreen`: pain areas, red flags (one checklist since 29 Nov 2026), conditions, **pregnancy and after-birth questions with follow-ups**, doctor clearance ("unwell today" moved to the daily check-in on 29 Nov 2026; the new health wording was approved by the doctor on 29 Nov 2026);
   - `StartingPointScreen`: stairs, floor, balance, experience, quit reasons, how hard to start ("how active are you" removed 29 Nov 2026);
@@ -645,7 +645,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`) and brought up to da
 - `theme.ts`: all colours (`useTokens()`), `type`, `fonts`, `radius`, `space`.
 - `components/ui.tsx`: `Adire` (forest with the pattern), `Page`, `Card`, `Note` (info, protect, warn, danger, ok, lighter), `Pill`, `Icon`, `IconWell`, `Eyebrow`, `RowLink`.
 - `components/Guided.tsx`: `GuidedScreen`, `OptionCard`, `Chip`, `Button` (primary, ghost, mint, glass, danger), `Hint`, `Flame`, `useReaction`.
-- `components/Guide.tsx`: `Ayo` (moods idle, talk, nod, hop, think, care, cheer, serious) and `Speech`. Since 29 Nov 2026 Ayo is seven picture layers in `apps/web/assets/ayo/`, drawn by `Design source/tools/ayo_parts.py` (run `python3 "Design source/tools/ayo_parts.py"` after changing his drawing, then copy its printed pivots into `PIVOT` in `Guide.tsx`).
+- `components/Guide.tsx`: `Ayo`, the component that draws **Fola** (the guide's name since 4 Dec 2026; the code keeps the old working name), with moods idle, talk, nod, hop, think, care, cheer and serious; and `Speech`. Since 29 Nov 2026 Fola is seven picture layers in `apps/web/assets/ayo/`, drawn by `Design source/tools/ayo_parts.py` (run `python3 "Design source/tools/ayo_parts.py"` after changing his drawing, then copy its printed pivots into `PIVOT` in `Guide.tsx`).
 - `components/Avatar.tsx`, `components/StreakCard.tsx` and `components/AppTabBar.tsx`.
 - **Phone notifications:** `expo-notifications` (`~58.1.10`) schedules the 8:00 local reminders on phones (`utils/reminders.ts`); on the web it can't schedule, so the app shows the morning sheet instead.
 - **Icons:** `Icon` draws inline SVG on the web and the same paths with `react-native-svg` on phones (since 4 Dec 2026). The `Adire` forest pattern is still web-only: plain forest on phones.
@@ -704,11 +704,11 @@ Every route in `main.py` on 4 Dec 2026 (VERIFIED by listing the `@app` routes), 
   - no emoji in app text;
   - "danger" always comes with an icon and words;
   - no red "missed" days;
-  - Ayo never cheers on a health answer;
+  - Fola never cheers on a health answer;
   - the avatar never changes body shape and is never a photo.
 - **Voice:**
   - a kind coach, plain short sentences, never shaming;
-  - "you" for the app, "I" for Ayo;
+  - "you" for the app, "I" for Fola;
   - sentence case;
   - numbers as digits ("30 min", "3 sets of 12").
 - **The prototype** (`Design source/ui-2.0-prototype/`, added in Task 0): 14 HTML files, 116 screens, plus a `HANDOFF.md`. Open a file in a browser; the bar at the top switches screens, views and states.
@@ -723,6 +723,8 @@ Every route in `main.py` on 4 Dec 2026 (VERIFIED by listing the `@app` routes), 
 
 | Topic | The fact |
 | --- | --- |
+| The guide's name | **Fola** (owner, 4 Dec 2026), an African grey parrot. It was the working name "Ayo" until then. Users only ever see "Fola". The code and files keep the old name, which users never see: the `Ayo` component (`apps/web/components/Guide.tsx`), `apps/web/assets/ayo/`, `apps/web/assets/ayo-coin.png`, `Design source/tools/ayo_coin.py` and `ayo_parts.py`. Don't rename them without the owner. |
+| The app's name | **Grove** (owner, 2 Dec 2026; `apps/web/app.json`). The welcome screen shows "Grove" beside the coin (owner, 4 Dec 2026). |
 | Ages | Under 13: no account, a kind stop. 13 to 17: parent or guardian consent before anything syncs (wording waits for legal review); teen limits; no leaderboard or community (hidden, not locked). 65+: capped at Moderate, no floor work |
 | Red flags | Chest pain, dizziness or fainting, a heart problem or high blood pressure, or a doctor limiting exercise, **without clearance → "See a doctor first"**. The plan locks, the Library and lessons stay open, and "My doctor has cleared me" unlocks it. The emergency line is only for symptoms **right now**: "Chest pain, fainting or trouble breathing right now? Call emergency services (112 in Nigeria)" |
 | Pregnancy | Pregnant, gave birth in the last 12 months, no, or prefer not to say. Complications need clearance; after birth, the plan waits for a doctor or midwife's OK; "Prefer not to say" or no answer keeps the plan locked. Already built in `HealthCheckScreen` |
