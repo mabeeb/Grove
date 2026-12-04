@@ -98,7 +98,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   - **screen A, Welcome:** the first page a signed-out person sees. A very large, old, dying orchid tree on the left, its huge roots in the ground with weeds and a few beautiful flowers, in a lush garden that's dying too; leaves falling and little birds pecking, looking around and flying away, for ever; the name "Grove" pops out very large, then bounces into the bottom right corner beside the Fola coin; a "Sign in" button at the bottom, over the roots;
   - **screen B, Sign in:** reached by a slow fade; the back view of the same tree, still on the left; the email and password boxes, with a "Sign in" button under them, rise slowly from the shadows, centred at about 75% of the screen's height; under them a small "Forgot password?", then a small rounded "Sign in with Google" box; "Sign up?" in the bottom right corner, the last thing on the page;
   - **the look:** everything an exquisite pencil drawing (the drawings, birds, falling leaves and the boxes); all writing like an engraving on fifty-year-old wood.
-  - **"Forgot password?" and "Sign in with Google", built for real** (owner, 4 Dec 2026: "Build them now"; spec section 5): a password reset by emailed code on every platform; Google sign-in on the web now. Google's part is free; the obstacle on phones is Expo Go (Expo's docs: "Expo Go cannot be used for ... OAuth"). So the build tries a server route on the owner's iPhone first (spec section 5.2); if that doesn't work, the Google box stays hidden on phones until a development build exists.
+  - **"Forgot password?" and "Sign in with Google", built for real** (owner, 4 Dec 2026: "Build them now"; spec section 5): a password reset by emailed code on every platform; Google sign-in on the web and in the real phone apps (Google's native library; the owner is building for production). Expo Go, the testing app, can't run Google sign-in (Expo's docs), so only there the Google box is hidden (spec section 5.2).
 - **This item has its own look.** The 04 UI map's UI 2.0 rules (section 1.1, rule 9) don't apply to these two screens. They still apply to the rest of the app.
 - **Ask the owner first:** the 10 questions in section 10 of the spec (answered on 4 Dec 2026: the name "Grove", the bottom right corner, the coin kept in colour, the tree on the left in the back view, a slow fade between the pages, a "Sign in" button under the password, and building "Forgot password?" and Google sign-in now; still open: who makes the drawings; grey pencil or a little colour; adding a font and wood textures; and whether sign-up and the code step get the same look now).
 - **Done when:** the checklist in section 9 of the spec is complete, including the owner's approval of the look on the iPhone.
@@ -149,10 +149,10 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 #### Item 5. Accounts: the rest
 
 - **Already built:** email sign-up, the emailed 6-digit code, sign-in and sign-out, account-first sync, teen consent.
-- **Build:** account recovery (for example, someone who lost access to their email); renewing or re-asking for sign-in when the 7-day token ends; **Google sign-in on phones**, if the server route tried in item 1 doesn't work in Expo Go: with a development build (the native library needs the owner's OK; an iPhone development build needs the Apple Developer account). The password reset and Google sign-in on the web moved to item 1 (owner, 4 Dec 2026: "Build them now"). (No separate health-data consent: the owner chose "sync everything" on 4 Dec 2026.)
+- **Build:** account recovery (for example, someone who lost access to their email); renewing or re-asking for sign-in when the 7-day token ends. The password reset and Google sign-in (web and the real phone apps) moved to item 1 (owner, 4 Dec 2026: "Build them now"). (No separate health-data consent: the owner chose "sync everything" on 4 Dec 2026.)
 - **Follow:** `Backend and database.md` sections 1, 3 and 4; wireframes `RecoverAccount.dc.html`, `CreateAccount.dc.html`, `Account.dc.html`.
 - **Ask the owner first:** the password rules (section 4.4, question 4: today 8 or more characters, `PASSWORD_MIN_LENGTH` in `apps/api/accounts.py`); what happens when a teen turns 18 (question 6).
-- **Done when:** someone who lost access to their email can get their account back; an expired token never shows an error screen; Google sign-in works on a phone development build; all tests pass.
+- **Done when:** someone who lost access to their email can get their account back; an expired token never shows an error screen; all tests pass.
 
 #### Item 6. Points on the server and the leaderboard
 
@@ -205,7 +205,8 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 - **Move the database from SQLite to PostgreSQL** (owner, 4 Dec 2026: "SQLite for now"; PostgreSQL was decided on 11 Nov 2026, `Backend and database.md` section 2): choose the hosting and its region (section 14, questions 1 and 2), run the migrations on PostgreSQL, copy the data across, and run every test against it.
 - Production settings: `WORKOUT_APP_ENV=production` and a `WORKOUT_APP_SECRET_KEY` of at least 32 characters (the server refuses to start without them).
 - Upgrade `python-jose` and `python-multipart`, and the Expo packages `npx expo-doctor` lists (section 7.5).
-- Screen-off run tracking needs a development build and an Apple Developer account (the owner can't pay for one yet).
+- **Set up the real app builds** (VERIFIED 4 Dec 2026: `apps/web/app.json` has no iPhone `bundleIdentifier`, no Android `package` and no app `scheme`, and there's no `eas.json`): the owner chooses the app's store names (for example from a web domain they own); the iOS and Android Google client IDs (welcome spec section 5.2); a development build to test on phones; the **Apple Developer membership** (needed for the App Store and any iPhone build; the owner can't pay for it yet) and a **Google Play developer account** (it has its own sign-up fee: NEEDS CONFIRMATION of the amount).
+- Screen-off run tracking needs the development build too.
 
 ### 1.4 Waiting: not in the queue until the owner adds it
 

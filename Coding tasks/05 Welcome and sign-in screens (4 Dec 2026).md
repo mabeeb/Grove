@@ -126,22 +126,33 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 
 ### 5.2 Sign in with Google
 
-**Google's part is free** (the owner, 4 Dec 2026: "Google allows free sign-in"; that's right). **The obstacle on the iPhone is Expo Go, not money:**
-- Expo's guide "Using Google authentication" (VERIFIED 4 Dec 2026, docs.expo.dev): the Google sign-in libraries "can't be used in Expo Go because they require custom native code".
-- Expo's guide "Authentication with OAuth or OpenID providers" (VERIFIED 4 Dec 2026): "Expo Go cannot be used for local development and testing of OAuth or OpenID Connect-enabled apps due to the inability to customize your app scheme." It recommends a development build.
-- The paid part is Apple's: the project's docs (28 Nov 2026) record that an iPhone development build needs the Apple Developer account, which the owner can't pay for yet.
+**The owner, 4 Dec 2026:** Google sign-in is free (right; the paid part is Apple's), and "I'm building for production, it's no more a scaffold". So Google sign-in is built for the **real Grove app**, not just for testing.
 
-So:
-- **Web and laptop: build it now.** Google's own sign-in for websites, with a "Web" client ID. The server checks Google's sign-in token with the `google-auth` library, which is already installed (`apps/api/requirements.txt`, used by the email sender). No new server package. Proposed route: `POST /v1/auth/google`.
-- **Phones: try the server route first, then decide.** Community write-ups (not Expo's docs) describe a way round Expo Go:
-  1. The app opens a Grove server page in the phone's own browser window (`expo-web-browser`, which Expo Go includes).
-  2. Google sends the person back to Grove's **server**, not the app.
-  3. The server hands them back to the app.
-  This might work in Expo Go on the iPhone for free. It's **unverified**, and it needs the server on a fixed public `https` address that's listed in Google Cloud Console. The `--tunnel` link changes every run, so this needs a fixed address, or the new address added each time.
-  - **While building item 1:** try it on the owner's iPhone. If it works, the Google box shows on phones too. If it doesn't, the box stays hidden on phones (the no-dead-button rule) until a development build exists (build queue item 5 then adds the native library, with the owner's OK).
-- **The first time someone signs in with Google,** the app still needs their nickname and date of birth (the age rules), and a guardian's consent for ages 13 to 17, exactly as in sign-up. After that, Google sign-in goes straight in. An email Google has already checked counts as verified. If the email already has a Grove account, it signs in to that account.
-- **What the owner sets up (free, in their own Google account):** a Web OAuth client ID in Google Cloud Console, with the app's web address as an allowed origin. The verification emails already come from a Google project (`apps/api/credentials.json`, not in git), so the same project can probably hold this too (NEEDS CONFIRMATION). The AI walks the owner through it, step by step, and never asks for passwords or secret keys in the chat.
-- **Note on the public tunnel link** (`./start-workout-app.sh --tunnel`): its web address changes every time, and Google only allows addresses listed in advance. On the tunnel link, Google sign-in works only if that day's address is added. `localhost` works.
+**Words used here:**
+- **Expo Go:** the free testing app from the App Store that runs Grove while it's being built. Real users never use it.
+- **The real Grove app:** Grove built as its own app, installed from the App Store or Google Play (a "production build"). A **development build** is the same kind of app, made for testing before release.
+
+**What Expo's official docs say** (VERIFIED 4 Dec 2026, docs.expo.dev):
+- "Expo Go cannot be used for local development and testing of OAuth or OpenID Connect-enabled apps due to the inability to customize your app scheme" ("Authentication with OAuth or OpenID providers").
+- The Google sign-in libraries "can't be used in Expo Go because they require custom native code" ("Using Google authentication").
+
+So Google sign-in works in the **real app** and on the **web**, but not inside Expo Go.
+
+**What to build now:**
+- **Web:** Google's own sign-in for websites, with a "Web" client ID. It works, and can be tested, straight away.
+- **The real phone apps (iPhone and Android):** Google's native sign-in, with the library Expo's guide names, `@react-native-google-signin/google-signin` (installed with `npx expo install`; confirm the package with the owner at install time, build guide 4.2). It works in the real app and in a development build.
+- **Inside Expo Go only,** the Google box is hidden, because it can't work there (the no-dead-button rule). Show the box only when the Google sign-in module is really available. Real users never use Expo Go, so every real user sees it. (`expo-constants` alone can't tell Expo Go from a development build: VERIFIED, its `storeClient` value covers both.)
+- **The server** checks Google's sign-in token with the `google-auth` library, which is already installed (`apps/api/requirements.txt`). Proposed route: `POST /v1/auth/google`.
+- **The first time someone signs in with Google,** the app still asks their nickname and date of birth (the age rules), and a guardian's consent for ages 13 to 17, exactly as in sign-up. After that, Google sign-in goes straight in. An email Google has already checked counts as verified, and if the email already has a Grove account, it signs in to that account.
+
+**What the owner sets up (free, in their own Google account), step by step with the AI:**
+- now: a **Web** client ID in Google Cloud Console, with the app's web address as an allowed origin;
+- once the app has its iPhone and Android names (build queue item 10): an **iOS** and an **Android** client ID.
+- The verification emails already come from a Google project (`apps/api/credentials.json`, not in git), so the same project can probably hold these too (NEEDS CONFIRMATION). The owner never pastes passwords or secret keys into the chat.
+
+**Testing on a phone before launch:** it needs a development build. On the iPhone, that needs the Apple Developer membership. That membership is also needed to put Grove on the App Store at all, so it comes with launch (build queue item 10). Until then, test Google sign-in on the web.
+
+**On the public tunnel link** (`./start-workout-app.sh --tunnel`): its web address changes every run, and Google only accepts addresses listed in advance. So web Google sign-in works on `localhost`, or on the tunnel only if that day's address is added.
 
 ---
 
@@ -207,7 +218,7 @@ The **front view** (screen A) and the **back view** (screen B) are both needed. 
 
 - [ ] Signed out, the app opens on **Welcome**: the name pops out, bounces into its corner and stays beside the coin; leaves fall; birds peck, look around and fly away, and new ones arrive, for ever.
 - [ ] Tapping **Sign in** shows the **back view**, and the email and password boxes rise from the shadows, centred at about 75% of the screen's height.
-- [ ] "Forgot password?", "Sign in with Google" and "Sign up?" sit where section 4.2 says. A forgotten password is reset with an emailed code on every platform; Google sign-in works on the web; on phones it works through the server route, or the box is hidden until a development build exists (section 5.2).
+- [ ] "Forgot password?", "Sign in with Google" and "Sign up?" sit where section 4.2 says. A forgotten password is reset with an emailed code on every platform; Google sign-in works on the web and is built into the real phone apps; inside Expo Go the box is hidden (section 5.2).
 - [ ] A real account signs in; a wrong password shows an error; an unverified account goes to the code step; "Sign up?" opens sign-up.
 - [ ] Reduce motion is respected; there are no console errors; the browser check at 375x812 passes; every test in build guide section 6.2 passes.
 - [ ] **The owner approves the look** on the iPhone, and `docs/BUILD_STATE.md` is updated and committed on `dev`.
@@ -224,7 +235,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 3. ~~The coin: keep it in colour, or a pencil version?~~ **Answered 4 Dec 2026: keep it in colour.**
 4. ~~The back view: the tree on the right?~~ **Answered 4 Dec 2026: keep it on the left, and a slow fade (about 1 second) from screen A to screen B.**
 5. ~~How is sign-in sent?~~ **Answered 4 Dec 2026: a "Sign in" button under the password box** ("if you press the sign in button it does the work"). The keyboard's Enter key also works, as a shortcut.
-6. ~~"Forgot password?" and "Sign in with Google": now or later?~~ **Answered 4 Dec 2026: "Build them now"** (section 5): the password reset everywhere; Google sign-in on the web now; on phones, try the server route in Expo Go first, otherwise wait for a development build.
+6. ~~"Forgot password?" and "Sign in with Google": now or later?~~ **Answered 4 Dec 2026: "Build them now"** (section 5): the password reset everywhere; Google sign-in on the web, and in the real phone apps with Google's native library; hidden only inside Expo Go, which can't run it.
 7. The drawings: option A (artist or the owner), B (image generator, owner approves) or C (drawn in code)?
 8. Grey pencil only, or a little colour on the flowers?
 9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
