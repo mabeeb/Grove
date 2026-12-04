@@ -56,3 +56,4 @@ Done: ... | Verified by: ... | Needs your confirmation: ... | Next action: ... |
 - **These rules win.** Where `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, `Coding tasks/PROGRESS LOG.md` or any other file says something different, follow this file and tell the owner about the conflict.
 - **`docs/BUILD_STATE.md`** is the source of truth for what's done, broken and next. **`Coding tasks/PROGRESS LOG.md`** keeps the step-by-step history and the owner's dated decisions from before 27 Nov 2026. When the two disagree, tell the owner.
 - **How to build and test:** `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
+- **What to build, in order:** the build queue, `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 1 (owner's request, 4 Dec 2026). It's the list of phases that rule 3 means by "Do not skip or reorder phases I gave you": build its first unfinished item, and only the owner changes the order.

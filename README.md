@@ -32,7 +32,7 @@ The launcher starts the API with the release approval gate on, so approved focus
 ## If you're an AI helping with this project
 
 1. **Read `docs/AI_RULES.md` and follow it.** Then `docs/BUILD_STATE.md` and `docs/USER_PROFILE.md`. Check `git log`, `git status` and the tests, and reply "Resuming at: <task>" before doing anything else.
-2. Read `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md` (how to work with the owner, how to build and test, what's built, the task list) and `Coding tasks/PROGRESS LOG.md` (the history).
+2. Read `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`: **section 1 is the build queue, the order in which everything is built** (build its first unfinished item; never skip ahead), then how to work with the owner, how to build and test, and what's built. `Coding tasks/PROGRESS LOG.md` has the history.
 3. For the whole picture: `APP OVERVIEW (for new agents).md` and `Start here.md` (the read order and open questions).
 4. The newest product decisions are in `Decisions and pre-build (11 Nov 2026)/`, plus the dated sections at the top of `Design decisions (7 Nov 2026).md`. Newer decisions win over older wording.
 5. **How we build: step-by-step vibe coding.** You (the AI) write the code, and the owner pastes it into VS Code. Give one small step at a time:

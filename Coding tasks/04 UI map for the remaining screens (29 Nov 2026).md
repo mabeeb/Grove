@@ -2,6 +2,8 @@
 
 > **For any AI helper doing UI work** (OpenCode, Claude, Gemini or any other). This is the plan for every screen and feature that isn't built yet, fitted into the screens that **are** built. Read `docs/AI_RULES.md` first: it wins over this file. If this file and the code disagree, trust the code and tell the owner.
 >
+> **4 Dec 2026: Batches A to F are built. What to build next is the build queue in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 1.** This map still decides *where* app work goes (protected files, which built screen, the building blocks in section 7).
+>
 > **Revised 29 Nov 2026 at the owner's request.** The first version of this map planned about 20 new screens. The owner asked to remove the 7 new Me screens another agent had added, restore the pages as they were, and then go through every planned screen: drop what isn't needed, and **put what is needed inside the screens already built** rather than adding new ones. Section 2 has the owner's words and decisions.
 
 ## Paste this into the agent
@@ -83,9 +85,9 @@ If 1 or 3 fails, it's **parked** with the reason. If 2 fails, it's **folded** in
 | K6 Health and injuries | **Park** | "Retake the questionnaire" already updates health answers through the doctor-approved questions, and today's pain goes through the check-in. A second place to edit health answers needs the owner and doctor, and the health check still has an open bug (pregnancy route loop, `BUILD_STATE.md`). |
 | K7 Reminders | **Fold** (Batch C) | A "Reminders" card inside `MeScreen`: two switches that really schedule phone notifications. |
 | K8 Appearance and language | **Park** | One theme and one language exist, so there's nothing to choose. Dark mode and languages are later tasks (build guide 10). |
-| K9 Privacy and data | **Park** | "Help improve" has no analytics behind it; download and delete need accounts (not built). Neither can work live yet. |
-| K10 Account | **Park** | Needs accounts (a later task). |
-| K11 Help and safety | **Park** | No approved help text yet. The emergency line already shows where it matters (check-in, "Something hurts", the on-hold card), and Library lessons l05 ("Sore muscles or pain?") and l06 ("When to stop") cover the basics. |
+| K9 Privacy and data | **Queued** (build queue item 8, 4 Dec 2026) | Download and delete are possible now that accounts exist (2 Dec 2026). Earlier note: "Help improve" has no analytics behind it; download and delete need accounts (not built). Neither can work live yet. |
+| K10 Account | **Partly built; rest queued** (build queue items 4 and 8) | `AccountScreen` exists (sign-up, code, sign-in, sign-out, 2 Dec 2026); password change, recovery and the account's privacy controls are queued. |
+| K11 Help and safety | **Queued** (build queue item 8, with the owner's FAQ answers) | Earlier note: No approved help text yet. The emergency line already shows where it matters (check-in, "Something hurts", the on-hold card), and Library lessons l05 ("Sore muscles or pain?") and l06 ("When to stop") cover the basics. |
 
 ### Library (build guide Task 9, prototype Area H)
 
@@ -126,7 +128,7 @@ If 1 or 3 fails, it's **parked** with the reason. If 2 fails, it's **folded** in
 | T Food scanner | **Park until the owner approves the packages and a food database** (Batch F) | A "Food" section inside Library; the barcode camera is the one screen it really needs. |
 | U Run tracking | **Park until the owner approves the packages** (Batch F) | Opens from the walk and jog moves inside the built workout player; one full-screen run view. |
 
-## 6. What to build, in this order (decided by Claude, 29 Nov 2026)
+## 6. What to build, in this order (decided by Claude, 29 Nov 2026; all six batches built by 4 Dec 2026)
 
 Smallest and safest first; each batch works live on its own. One batch at a time; tests, browser check, `BUILD_STATE.md` and a commit after each (`docs/AI_RULES.md`, rule 3).
 

@@ -28,7 +28,7 @@ A **home-first workout app for Nigeria**, on phone and laptop, that gives each p
 
 - **Working locally:** plans from the API (the Python plan picker); today's changes ("Make today work"); the check-in and move ratings, which ask the API first and use the phone's copy of the rules only offline; the guided workout player; the Progress screen; the weekly review and coming back after a break; the lesson reader and quizzes; release-mode serving of the approved exercise bundle and reviewed focus workouts.
 - **Reviewed content reported by the owner:** 74 approved exercise records, 24 weekly templates for 2–5 days, and focus workouts for Core, Glutes, Legs, Arms, and Upper body. Approval metadata records the reported reviews; it is not independent verification or proof of clinical effectiveness.
-- **Not built yet:** production accounts and a database, points, leaderboard, community, the rest of the Library additions (style previews, equipment pages) and the admin site. See `docs/BUILD_STATE.md`.
+- **Not built yet (4 Dec 2026):** the production database, the leaderboard, community, the admin site (staff, super admin, roles, dashboards), privacy tools and Me's account, settings, help and FAQs. They're in the build queue (build guide section 1). Email accounts, points on the phone and progress photos are built. See `docs/BUILD_STATE.md`.
 - **Do not treat every feature below as shipped.** Section 3 describes the V1 product rules.
 
 ## 2. How the owner works, and the rules for any AI helper
@@ -185,7 +185,7 @@ The spec is `Community (12 Nov 2026).md`.
 
 ## 6. Next steps
 
-The next steps are in `docs/BUILD_STATE.md` ("Next 3 actions"); the task list is in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 10; the plan for every unbuilt screen, fitted into the built ones, is `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md`.
+**What to build next, in order: the build queue, `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 1** (rebuilt 4 Dec 2026 at the owner's request). `docs/BUILD_STATE.md` ("Next 3 actions") says where work stopped; `Coding tasks/04 UI map for the remaining screens (29 Nov 2026).md` says which built screen app work goes in.
 
 ## 7. Gates and open questions
 

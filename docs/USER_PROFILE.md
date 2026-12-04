@@ -92,6 +92,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 29 Nov 2026 | Remove whatever else isn't needed; no need to keep backup copies ("no need to save recovery"). | stated by user |
 | 4 Dec 2026 | Points: no weekly cap, and points harder to get, "since there are a lot of ways to get points now" (same as the 28 Nov table). | stated by user |
 | 4 Dec 2026 | Approved adding `react-native-svg` so icons show on the iPhone ("Yes, add it"). | stated by user |
+| 4 Dec 2026 | Wants every AI to build in the order of the build doc: "add it to the build doc and rebuild the doc in a way to ask it to prioritise building according to the doc build". Wants the super admin, the admin site with a leaderboard overview, account, settings and FAQs in that plan. | stated by user |
 | 4 Dec 2026 | Asked for a full review: restore the build checkpoint, check the whole code, fix the build checks, build the screens that weren't added, and improve the app. | stated by user |
 
 ## Still to ask
