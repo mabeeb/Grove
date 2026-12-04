@@ -15,6 +15,8 @@ from apps.api.main import (
     LoginRequest,
     RegisterRequest,
     ResendCodeRequest,
+    TeenConsent,
+    UserStatePayload,
     VerifyEmailRequest,
     get_current_user,
     login_user,
@@ -22,6 +24,7 @@ from apps.api.main import (
     register_user,
     resend_verification_code,
     verify_user_email,
+    write_user_state,
 )
 
 
@@ -217,6 +220,70 @@ class AccountsApiTests(unittest.TestCase):
         self.assertFalse(user["verified"])
         self.assertIsNotNone(code)
         self.assertIsNotNone(accounts.get_user(user["id"], db_path=self.db_path))
+
+
+    def test_teen_guardian_consent_controls_sync_allowed(self):
+        teen_dob = f"{datetime.now(timezone.utc).year - 15}-06-15"
+        # Teen without guardian consent gets sync_allowed=False and cannot push user_state
+        no_sync = register_user(
+            RegisterRequest(
+                email="teennosync@example.com",
+                password="Password123",
+                nickname="TeenNoSync",
+                date_of_birth=teen_dob,
+                teen_consent=TeenConsent(given=False, sync_allowed=False),
+            ),
+            _req("/v1/auth/register", "10.0.4.1"),
+        )
+        self.assertFalse(no_sync["user"]["sync_allowed"])
+        verified = verify_user_email(
+            VerifyEmailRequest(email="teennosync@example.com", code=no_sync["dev_code"]),
+            _req("/v1/auth/verify-email", "10.0.4.2"),
+        )
+        self.assertFalse(verified["user"]["sync_allowed"])
+        claims = asyncio.run(
+            get_current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials=verified["access_token"]))
+        )
+        with self.assertRaises(HTTPException) as sync_ctx:
+            write_user_state(
+                UserStatePayload(items={"@workout_app_answers": {"goal": "strength"}}),
+                _req("/v1/user/state", "10.0.4.3"),
+                user=claims,
+            )
+        self.assertEqual(sync_ctx.exception.status_code, 403)
+
+        # Teen with guardian consent but missing guardian email is rejected
+        with self.assertRaises(HTTPException) as bad_consent:
+            register_user(
+                RegisterRequest(
+                    email="teenbad@example.com",
+                    password="Password123",
+                    nickname="TeenBad",
+                    date_of_birth=teen_dob,
+                    teen_consent=TeenConsent(given=True, guardian_name="Jane Doe", sync_allowed=True),
+                ),
+                _req("/v1/auth/register", "10.0.4.4"),
+            )
+        self.assertEqual(bad_consent.exception.status_code, 400)
+
+        # Teen with valid guardian consent gets sync_allowed=True
+        with_sync = register_user(
+            RegisterRequest(
+                email="teenyes@example.com",
+                password="Password123",
+                nickname="TeenYes",
+                date_of_birth=teen_dob,
+                teen_consent=TeenConsent(
+                    given=True,
+                    guardian_name="Jane Doe",
+                    guardian_email="jane@example.com",
+                    consent_date="2026-12-04",
+                    sync_allowed=True,
+                ),
+            ),
+            _req("/v1/auth/register", "10.0.4.5"),
+        )
+        self.assertTrue(with_sync["user"]["sync_allowed"])
 
 
 if __name__ == "__main__":

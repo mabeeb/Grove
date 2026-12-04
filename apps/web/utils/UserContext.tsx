@@ -11,7 +11,12 @@ import { withoutRetiredAnswers } from './retiredAnswers';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 import { fetchPlan, PlanResult, UserAnswers, PlanMetadata } from './planEngine';
 import { ensureProgressionState, saveLocalProgressionState } from './progressionSync';
-import { startAccountSync, stopAccountSync, syncAccountOnLogin } from './cloudSync';
+import {
+  clearLocalSyncState,
+  startAccountSync,
+  stopAccountSync,
+  syncAccountOnLogin,
+} from './cloudSync';
 import { ProgressionState } from './weeklyProgression';
 
 // ============================================================
@@ -167,10 +172,8 @@ function userReducer(state: UserState, action: Action): UserState {
       };
     case 'CLEAR_AUTH':
       return {
-        ...state,
-        userId: null,
-        accessToken: null,
-        accountUser: null,
+        ...initialState,
+        loading: false,
       };
     case 'CLEAR_USER':
       return initialState;
@@ -291,11 +294,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
           });
         }
         if (savedAuth?.accessToken) {
-          // A saved session: keep pushing local changes to the account, but
-          // do not pull, or an offline change could be overwritten. A teen who
-          // did not allow syncing is also guarded inside cloudSync.
+          // A saved session: flush any dirty local changes to the account,
+          // but do not pull, or an offline change could be overwritten. A teen
+          // who did not allow syncing is also guarded inside cloudSync.
           if (savedAuth.syncAllowed) {
-            startAccountSync(savedAuth.accessToken).catch((e) => {
+            startAccountSync(savedAuth.accessToken, savedAuth.userId).catch((e) => {
               console.error('Account sync failed:', e);
             });
           } else {
@@ -303,19 +306,21 @@ export function UserProvider({ children }: { children: ReactNode }) {
           }
           fetchCurrentAccount(savedAuth.accessToken)
             .then(async (freshUser) => {
+              const resolvedSync = freshUser.sync_allowed ?? savedAuth.syncAllowed;
+              if (!resolvedSync) stopAccountSync();
               dispatch({
                 type: 'SET_AUTH',
                 payload: {
                   userId: freshUser.id,
                   accessToken: savedAuth.accessToken,
-                  syncAllowed: savedAuth.syncAllowed,
+                  syncAllowed: resolvedSync,
                   accountUser: freshUser,
                 },
               });
               await saveStoredAuth({
                 userId: freshUser.id,
                 accessToken: savedAuth.accessToken,
-                syncAllowed: savedAuth.syncAllowed,
+                syncAllowed: resolvedSync,
                 user: freshUser,
               });
             })
@@ -467,7 +472,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
-      const pulledFromServer = await syncAccountOnLogin(accessToken);
+      const pulledFromServer = await syncAccountOnLogin(accessToken, userId);
       if (pulledFromServer) await loadUserData();
     } catch (e) {
       console.error('Account sync failed:', e);
@@ -475,17 +480,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
   };
 
   const signOutAccount = async () => {
-    stopAccountSync();
+    await clearLocalSyncState();
     await clearStoredAuth();
     dispatch({ type: 'CLEAR_AUTH' });
   };
 
   const logoutUser = async () => {
-    await saveData(STORAGE_KEYS.USER_ANSWERS, null);
-    await saveData(STORAGE_KEYS.CURRENT_PLAN, null);
-    await saveData(STORAGE_KEYS.PLAN_METADATA, null);
+    await clearLocalSyncState();
     await removeData(STORAGE_KEYS.AUTH);
-    dispatch({ type: 'CLEAR_USER' });
+    dispatch({ type: 'CLEAR_AUTH' });
   };
 
   const clearError = () => {

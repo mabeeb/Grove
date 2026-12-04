@@ -548,22 +548,45 @@ def _auth_token_response(user: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _resolve_registration_sync(date_of_birth: str, consent: Optional[TeenConsent]) -> bool:
+    age = accounts.age_on_date_of_birth(date_of_birth)
+    if age < 13:
+        raise accounts.AccountError("too_young")
+    if age >= 18:
+        return True
+    if consent is None or not consent.given or not consent.sync_allowed:
+        return False
+    g_name = (consent.guardian_name or "").strip()
+    g_email = (consent.guardian_email or "").strip()
+    if not g_name or "@" not in g_email or "." not in g_email.split("@")[-1]:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "guardian_consent_required",
+                "message": "Parent or guardian name and email are required to sync data for ages 13–17.",
+            },
+        )
+    return True
+
+
 @app.post("/v1/auth/register")
 @limiter.limit("10/minute")
 def register_user(payload: RegisterRequest, request: Request):
     """Create an email + password account and issue a 6-digit verification code."""
     try:
+        sync_allowed = _resolve_registration_sync(payload.date_of_birth, payload.teen_consent)
         user, dev_code = accounts.register_user(
             email=payload.email,
             password=payload.password,
             nickname=payload.nickname,
             date_of_birth=payload.date_of_birth,
+            sync_allowed=sync_allowed,
         )
     except accounts.AccountError as err:
         raise _account_http_error(err)
 
     age = accounts.age_on_date_of_birth(user["date_of_birth"])
-    _audit_log("user_registered", user["id"], {"age": age, "verified": False}, request)
+    _audit_log("user_registered", user["id"], {"age": age, "verified": False, "sync_allowed": sync_allowed}, request)
     resp: Dict[str, Any] = {
         "status": "verification_required",
         "user": user,
@@ -651,6 +674,15 @@ def write_user_state(
 ):
     """Upsert the app keys the account has changed. Only key names are audited,
     never the values, because answers and settings are private."""
+    record = accounts.get_user(str(user.get("sub", "")))
+    if record and not record.get("sync_allowed", True):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "sync_not_allowed",
+                "message": "Parent or guardian consent is required before syncing data for ages 13–17.",
+            },
+        )
     if not payload.items:
         return {"status": "ok", "saved": 0}
     if len(payload.items) > MAX_USER_STATE_KEYS:

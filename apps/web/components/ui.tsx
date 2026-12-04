@@ -1,3 +1,4 @@
+import { KeyboardAvoidingView } from 'react-native';
 // UI 2.0 building blocks (the "Workout App" design system, 23 Nov 2026): the forest ground with
 // its adire pattern, cards, notes, pills, icons and the page frame. Colours always come from the
 // tokens in theme.ts.
@@ -90,10 +91,11 @@ export function Page({ children, gap = 14, padTop = 20, style, bg }: {
   children: React.ReactNode; gap?: number; padTop?: number; style?: StyleProp<ViewStyle>; bg?: string;
 }) {
   const scroll = (
-    <ScrollView style={{ flex: 1, backgroundColor: bg ?? 'transparent' }} keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: padTop, paddingBottom: 40, gap, width: '100%', maxWidth: 600, alignSelf: 'center' }, style]}>
-      {children}
-    </ScrollView>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}>
+      <ScrollView style={{ flex: 1, backgroundColor: bg ?? 'transparent' }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: padTop, paddingBottom: 80, gap, width: '100%', maxWidth: 600, alignSelf: 'center' }, style]}>
+        {children}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
   if (bg !== undefined) return scroll;
   return (

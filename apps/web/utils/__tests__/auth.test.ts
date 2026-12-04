@@ -154,4 +154,30 @@ describe('auth helpers', () => {
     await clearStoredAuth();
     expect(await getStoredAuth()).toBeNull();
   });
+
+  it('sends teen_consent on registration and preserves sync_allowed', async () => {
+    const teenUser = {
+      id: 'user_teen1',
+      email: 'teen@example.com',
+      nickname: 'Timi',
+      date_of_birth: '2011-06-15',
+      verified: false,
+      sync_allowed: false,
+      created_at: 1733130000,
+    };
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(jsonResponse(200, { status: 'verification_required', user: teenUser, dev_code: '223344' }));
+
+    const res = await registerAccount({
+      email: 'teen@example.com',
+      password: 'StrongPass123',
+      nickname: 'Timi',
+      date_of_birth: '2011-06-15',
+      teen_consent: { given: false, sync_allowed: false },
+    });
+    expect(res.user.sync_allowed).toBe(false);
+    const sentBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(sentBody.teen_consent).toEqual({ given: false, sync_allowed: false });
+  });
 });

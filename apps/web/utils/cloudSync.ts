@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from './planEngine';
 import { getData, onStorageWrite, saveData, STORAGE_KEYS } from './storage';
 
@@ -25,10 +26,13 @@ export const SYNC_KEYS: string[] = [
   STORAGE_KEYS.RUNS,
 ];
 
+const DIRTY_KEYS_STORAGE_KEY = '@workout_app_dirty_keys';
+const SYNC_OWNER_STORAGE_KEY = '@workout_app_sync_owner';
 const MAX_KEYS_PER_REQUEST = 100;
 const FLUSH_DELAY_MS = 800;
 
 let currentToken: string | null = null;
+let currentOwnerId: string | null = null;
 let dirtyKeys = new Set<string>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let suspended = false;
@@ -46,6 +50,62 @@ function hasValue(value: unknown): boolean {
   return value !== null && value !== undefined;
 }
 
+async function removeStorageKeys(keys: string[]): Promise<void> {
+  if (keys.length === 0) return;
+  if (typeof AsyncStorage.multiRemove === 'function') {
+    await AsyncStorage.multiRemove(keys);
+  } else {
+    await Promise.all(keys.map((key) => AsyncStorage.removeItem(key)));
+  }
+}
+
+async function loadPersistedDirtyKeys(): Promise<Set<string>> {
+  const combined = new Set<string>(dirtyKeys);
+  try {
+    const raw = await AsyncStorage.getItem(DIRTY_KEYS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const key of parsed) {
+          if (typeof key === 'string' && SYNC_KEYS.includes(key)) {
+            combined.add(key);
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore malformed dirty-key cache; in-memory keys still flush.
+  }
+  return combined;
+}
+
+async function savePersistedDirtyKeys(keys: Set<string>): Promise<void> {
+  try {
+    if (keys.size === 0) {
+      await AsyncStorage.removeItem(DIRTY_KEYS_STORAGE_KEY);
+    } else {
+      await AsyncStorage.setItem(DIRTY_KEYS_STORAGE_KEY, JSON.stringify(Array.from(keys)));
+    }
+  } catch {
+    // Best-effort persistence; in-memory tracking remains active.
+  }
+}
+
+async function hasActiveSessionOwner(): Promise<boolean> {
+  if (currentToken || currentOwnerId) return true;
+  try {
+    const storedOwner = await AsyncStorage.getItem(SYNC_OWNER_STORAGE_KEY);
+    if (storedOwner) {
+      currentOwnerId = storedOwner;
+      return true;
+    }
+    const storedAuth = await AsyncStorage.getItem(STORAGE_KEYS.AUTH);
+    return Boolean(storedAuth);
+  } catch {
+    return false;
+  }
+}
+
 // Under-18s can use the app without allowing their data on the server. That
 // answer lives in USER_ANSWERS.teen_consent.sync_allowed, so every upload
 // checks it again before sending anything.
@@ -60,14 +120,17 @@ async function teenConsentBlocksSync(): Promise<boolean> {
 
 async function flush(): Promise<void> {
   const token = currentToken;
+  const combined = await loadPersistedDirtyKeys();
+  combined.forEach((key) => dirtyKeys.add(key));
+
   if (!token || dirtyKeys.size === 0) return;
   if (await teenConsentBlocksSync()) {
     dirtyKeys.clear();
+    await savePersistedDirtyKeys(dirtyKeys);
     return;
   }
-  const keys = Array.from(dirtyKeys).slice(0, MAX_KEYS_PER_REQUEST);
-  keys.forEach((key) => dirtyKeys.delete(key));
 
+  const keys = Array.from(dirtyKeys).slice(0, MAX_KEYS_PER_REQUEST);
   const items: Record<string, unknown> = {};
   for (const key of keys) {
     try {
@@ -77,12 +140,20 @@ async function flush(): Promise<void> {
       // A read failure just means this key is retried on the next change.
     }
   }
-  if (Object.keys(items).length === 0) return;
+
+  if (Object.keys(items).length === 0) {
+    keys.forEach((key) => dirtyKeys.delete(key));
+    await savePersistedDirtyKeys(dirtyKeys);
+    return;
+  }
 
   try {
     await pushAccountKeys(token, items);
+    keys.forEach((key) => dirtyKeys.delete(key));
+    await savePersistedDirtyKeys(dirtyKeys);
   } catch {
     keys.forEach((key) => dirtyKeys.add(key));
+    await savePersistedDirtyKeys(dirtyKeys);
     scheduleFlush();
   }
 }
@@ -91,13 +162,23 @@ function startListener() {
   if (listenerStarted) return;
   listenerStarted = true;
   onStorageWrite((key, value) => {
-    if (suspended || !currentToken) return;
+    if (suspended) return;
     if (!SYNC_KEYS.includes(key)) return;
-    if (!hasValue(value)) return;
-    dirtyKeys.add(key);
-    scheduleFlush();
+    void (async () => {
+      if (!(await hasActiveSessionOwner())) return;
+      if (!hasValue(value)) {
+        dirtyKeys.delete(key);
+        await savePersistedDirtyKeys(dirtyKeys);
+        return;
+      }
+      dirtyKeys.add(key);
+      await savePersistedDirtyKeys(dirtyKeys);
+      if (currentToken) scheduleFlush();
+    })();
   });
 }
+
+startListener();
 
 export async function fetchAccountState(token: string): Promise<Record<string, unknown>> {
   const response = await fetch(`${API_BASE_URL}/v1/user/state`, {
@@ -141,18 +222,42 @@ async function readLocalKeys(): Promise<Record<string, unknown>> {
   return items;
 }
 
-// Runs on every login and app start with a saved session. First-time accounts
-// upload whatever is already on the device. A returning account pulls what the
-// server has, so a new phone or a reinstall is restored. Keys the server is
-// missing are pushed up so nothing is lost either way. Returns true when local
-// data changed and the app should re-read it.
-export async function syncAccountOnLogin(token: string): Promise<boolean> {
+async function ensureSyncOwner(userId?: string): Promise<void> {
+  if (!userId) return;
+  let previousOwner = currentOwnerId;
+  if (!previousOwner) {
+    try {
+      previousOwner = await AsyncStorage.getItem(SYNC_OWNER_STORAGE_KEY);
+    } catch {
+      previousOwner = null;
+    }
+  }
+  if (previousOwner && previousOwner !== userId) {
+    await clearLocalSyncState();
+  }
+  currentOwnerId = userId;
+  try {
+    await AsyncStorage.setItem(SYNC_OWNER_STORAGE_KEY, userId);
+  } catch {
+    // Ignore storage error; in-memory owner is still set.
+  }
+}
+
+// Runs on every login. If a different account previously used this device
+// without signing out cleanly, local SYNC_KEYS are wiped first so nothing
+// leaks across accounts. For the same returning account, keys modified
+// offline (recorded in @workout_app_dirty_keys) are preserved and pushed up
+// instead of overwritten by older server state.
+export async function syncAccountOnLogin(token: string, userId?: string): Promise<boolean> {
+  await ensureSyncOwner(userId);
   if (await teenConsentBlocksSync()) {
     stopAccountSync();
     return false;
   }
   setCloudSyncToken(token);
   startListener();
+
+  const persistedDirty = await loadPersistedDirtyKeys();
 
   let serverItems: Record<string, unknown>;
   try {
@@ -165,62 +270,105 @@ export async function syncAccountOnLogin(token: string): Promise<boolean> {
   if (Object.keys(serverItems).length === 0) {
     const local = await readLocalKeys();
     if (Object.keys(local).length > 0) {
-      await pushAccountKeys(token, local).catch(() => undefined);
+      try {
+        await pushAccountKeys(token, local);
+        dirtyKeys.clear();
+        await savePersistedDirtyKeys(dirtyKeys);
+      } catch {
+        Object.keys(local).forEach((key) => dirtyKeys.add(key));
+        await savePersistedDirtyKeys(dirtyKeys);
+        scheduleFlush();
+      }
     }
     return false;
   }
 
+  let appliedFromServer = false;
   suspended = true;
   try {
     for (const key of SYNC_KEYS) {
+      if (persistedDirty.has(key)) continue;
       if (Object.prototype.hasOwnProperty.call(serverItems, key)) {
         await saveData(key, serverItems[key]);
+        appliedFromServer = true;
       }
     }
   } finally {
     suspended = false;
   }
 
-  const missing: Record<string, unknown> = {};
+  const toPush: Record<string, unknown> = {};
   for (const key of SYNC_KEYS) {
-    if (!Object.prototype.hasOwnProperty.call(serverItems, key)) {
+    if (persistedDirty.has(key) || !Object.prototype.hasOwnProperty.call(serverItems, key)) {
       try {
         const value = await getData(key);
-        if (hasValue(value)) missing[key] = value;
+        if (hasValue(value)) toPush[key] = value;
       } catch {
         // Skip unreadable keys.
       }
     }
   }
-  if (Object.keys(missing).length > 0) {
-    await pushAccountKeys(token, missing).catch(() => undefined);
+  if (Object.keys(toPush).length > 0) {
+    try {
+      await pushAccountKeys(token, toPush);
+      Object.keys(toPush).forEach((key) => dirtyKeys.delete(key));
+      await savePersistedDirtyKeys(dirtyKeys);
+    } catch {
+      Object.keys(toPush).forEach((key) => dirtyKeys.add(key));
+      await savePersistedDirtyKeys(dirtyKeys);
+      scheduleFlush();
+    }
   }
 
-  return true;
+  return appliedFromServer;
 }
 
 // Runs on every app start that already has a saved session. It never pulls:
 // the device's own data is the newest thing it knows, and pulling here could
-// overwrite changes made offline. It pushes everything local once so a save
-// that failed just before the app closed still reaches the account. A true
-// sign-in uses syncAccountOnLogin instead, which does pull.
-export async function startAccountSync(token: string): Promise<void> {
+// overwrite changes made offline. It flushes only keys marked dirty so a save
+// that failed before the app closed still reaches the account without
+// re-uploading unchanged keys on every cold start.
+export async function startAccountSync(token: string, userId?: string): Promise<void> {
+  await ensureSyncOwner(userId);
   if (await teenConsentBlocksSync()) {
     stopAccountSync();
     return;
   }
   setCloudSyncToken(token);
   startListener();
-  const local = await readLocalKeys();
-  if (Object.keys(local).length > 0) {
-    await pushAccountKeys(token, local).catch(() => undefined);
+
+  const persistedDirty = await loadPersistedDirtyKeys();
+  if (persistedDirty.size === 0) return;
+
+  const items: Record<string, unknown> = {};
+  for (const key of persistedDirty) {
+    try {
+      const value = await getData(key);
+      if (hasValue(value)) items[key] = value;
+    } catch {
+      // Skip unreadable keys.
+    }
+  }
+  if (Object.keys(items).length === 0) {
+    dirtyKeys.clear();
+    await savePersistedDirtyKeys(dirtyKeys);
+    return;
+  }
+
+  try {
+    await pushAccountKeys(token, items);
+    Object.keys(items).forEach((key) => dirtyKeys.delete(key));
+    await savePersistedDirtyKeys(dirtyKeys);
+  } catch {
+    Object.keys(items).forEach((key) => dirtyKeys.add(key));
+    await savePersistedDirtyKeys(dirtyKeys);
+    scheduleFlush();
   }
 }
 
 export function setCloudSyncToken(token: string | null): void {
   currentToken = token;
   if (!token) {
-    dirtyKeys.clear();
     if (flushTimer) {
       clearTimeout(flushTimer);
       flushTimer = null;
@@ -230,4 +378,18 @@ export function setCloudSyncToken(token: string | null): void {
 
 export function stopAccountSync(): void {
   setCloudSyncToken(null);
+}
+
+// Clears all synced account data, dirty-key flags, and owner tracking on
+// explicit sign-out so the next user on the device starts from a clean slate.
+export async function clearLocalSyncState(): Promise<void> {
+  stopAccountSync();
+  dirtyKeys.clear();
+  currentOwnerId = null;
+  suspended = true;
+  try {
+    await removeStorageKeys([...SYNC_KEYS, DIRTY_KEYS_STORAGE_KEY, SYNC_OWNER_STORAGE_KEY]);
+  } finally {
+    suspended = false;
+  }
 }

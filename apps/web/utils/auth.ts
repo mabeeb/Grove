@@ -7,6 +7,7 @@ export interface AccountUser {
   nickname: string;
   date_of_birth: string;
   verified: boolean;
+  sync_allowed?: boolean;
   created_at: number;
 }
 
@@ -17,11 +18,20 @@ export interface StoredAuthSession {
   user?: AccountUser | null;
 }
 
+export interface RegisterTeenConsent {
+  given: boolean;
+  guardian_name?: string;
+  guardian_email?: string;
+  consent_date?: string;
+  sync_allowed: boolean;
+}
+
 export interface RegisterAccountInput {
   email: string;
   password: string;
   nickname: string;
   date_of_birth: string;
+  teen_consent?: RegisterTeenConsent | null;
 }
 
 export interface RegisterAccountResult {
@@ -100,6 +110,7 @@ export async function registerAccount(input: RegisterAccountInput): Promise<Regi
       password: input.password,
       nickname: input.nickname.trim(),
       date_of_birth: input.date_of_birth,
+      ...(input.teen_consent ? { teen_consent: input.teen_consent } : {}),
     }),
   });
   if (!response.ok) {

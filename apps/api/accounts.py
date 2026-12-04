@@ -58,6 +58,7 @@ def init_db(db_path: Optional[Path] = None) -> None:
                 nickname TEXT NOT NULL,
                 date_of_birth TEXT NOT NULL,
                 verified INTEGER NOT NULL DEFAULT 0,
+                sync_allowed INTEGER NOT NULL DEFAULT 1,
                 created_at INTEGER NOT NULL
             );
             CREATE TABLE IF NOT EXISTS email_codes (
@@ -82,6 +83,9 @@ def init_db(db_path: Optional[Path] = None) -> None:
             );
             """
         )
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+        if "sync_allowed" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN sync_allowed INTEGER NOT NULL DEFAULT 1")
 
 
 def normalize_email(email: str) -> str:
@@ -127,12 +131,14 @@ def age_on_date_of_birth(value: str, today: Optional[date] = None) -> int:
 
 
 def public_user(row: sqlite3.Row) -> Dict[str, Any]:
+    sync_val = row["sync_allowed"] if "sync_allowed" in row.keys() else 1
     return {
         "id": row["id"],
         "email": row["email"],
         "nickname": row["nickname"],
         "date_of_birth": row["date_of_birth"],
         "verified": bool(row["verified"]),
+        "sync_allowed": bool(sync_val),
         "created_at": row["created_at"],
     }
 
@@ -178,13 +184,16 @@ def register_user(
     password: str,
     nickname: str,
     date_of_birth: str,
+    sync_allowed: bool = True,
     db_path: Optional[Path] = None,
     now: Optional[datetime] = None,
 ) -> Tuple[Dict[str, Any], Optional[str]]:
     init_db(db_path)
     email = normalize_email(email)
-    if age_on_date_of_birth(date_of_birth, now.date() if now else None) < 13:
+    age = age_on_date_of_birth(date_of_birth, now.date() if now else None)
+    if age < 13:
         raise AccountError("too_young")
+    effective_sync = 1 if (age >= 18 or bool(sync_allowed)) else 0
     password_hash = hash_password(password)
     now_ts = int(now.timestamp()) if now else int(time.time())
     with closing(connect(db_path)) as conn, conn:
@@ -192,9 +201,9 @@ def register_user(
             raise AccountError("email_taken")
         user_id = secrets.token_hex(16)
         conn.execute(
-            """INSERT INTO users (id, email, password_hash, nickname, date_of_birth, verified, created_at)
-               VALUES (?, ?, ?, ?, ?, 0, ?)""",
-            (user_id, email, password_hash, (nickname or "").strip()[:60], date_of_birth, now_ts),
+            """INSERT INTO users (id, email, password_hash, nickname, date_of_birth, verified, sync_allowed, created_at)
+               VALUES (?, ?, ?, ?, ?, 0, ?, ?)""",
+            (user_id, email, password_hash, (nickname or "").strip()[:60], date_of_birth, effective_sync, now_ts),
         )
         code = _issue_code(conn, email, now_ts)
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()

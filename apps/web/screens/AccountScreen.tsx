@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { DatePicker } from '../components/DatePicker';
 import { Ayo } from '../components/Guide';
@@ -19,6 +19,17 @@ import { useUser } from '../utils/UserContext';
 
 type AuthMode = 'register' | 'login' | 'verify';
 
+function isTeenDob(dob: string): boolean {
+  const parts = dob.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
+  const [y, m, d] = parts;
+  const now = new Date();
+  let age = now.getFullYear() - y;
+  const monthDiff = now.getMonth() + 1 - m;
+  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < d)) age -= 1;
+  return age >= 13 && age < 18;
+}
+
 export default function AccountScreen({ navigation }: any) {
   const t = useTokens();
   const { answers, accessToken, accountUser, syncAllowed, loginUser, signOutAccount } = useUser();
@@ -27,20 +38,19 @@ export default function AccountScreen({ navigation }: any) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [nickname, setNickname] = useState(answers?.nickname?.trim() || '');
-  const [dob, setDob] = useState(answers?.date_of_birth || '');
+  const [nickname, setNickname] = useState('');
+  const [dob, setDob] = useState('');
+  const [guardianConsent, setGuardianConsent] = useState(false);
+  const [guardianName, setGuardianName] = useState('');
+  const [guardianEmail, setGuardianEmail] = useState('');
   const [code, setCode] = useState('');
   const [devCode, setDevCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!nickname && answers?.nickname) setNickname(answers.nickname.trim());
-    if (!dob && answers?.date_of_birth) setDob(answers.date_of_birth);
-  }, [answers?.nickname, answers?.date_of_birth]);
-
   const currentYear = new Date().getFullYear();
+  const isTeen = isTeenDob(dob);
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
@@ -65,6 +75,28 @@ export default function AccountScreen({ navigation }: any) {
       setError('Please enter your date of birth.');
       return;
     }
+    if (isTeen && guardianConsent) {
+      if (!guardianName.trim()) {
+        setError("Please enter your parent or guardian's full name.");
+        return;
+      }
+      if (!isValidEmail(guardianEmail)) {
+        setError('Please enter a valid parent or guardian email address.');
+        return;
+      }
+    }
+
+    const teenConsentPayload = isTeen
+      ? guardianConsent
+        ? {
+            given: true,
+            guardian_name: guardianName.trim(),
+            guardian_email: guardianEmail.trim().toLowerCase(),
+            consent_date: new Date().toISOString().split('T')[0],
+            sync_allowed: true,
+          }
+        : { given: false, sync_allowed: false }
+      : undefined;
 
     setBusy(true);
     try {
@@ -73,6 +105,7 @@ export default function AccountScreen({ navigation }: any) {
         password,
         nickname: nickname.trim() || answers?.nickname?.trim() || 'Member',
         date_of_birth: dob,
+        teen_consent: teenConsentPayload,
       });
       setEmail(res.user.email);
       setDevCode(res.dev_code ?? null);
@@ -97,7 +130,7 @@ export default function AccountScreen({ navigation }: any) {
     setBusy(true);
     try {
       const session = await verifyAccountEmail(email, cleanCode);
-      await loginUser(session.user.id, session.access_token, syncAllowed, session.user);
+      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user);
       setPassword('');
       setCode('');
       setDevCode(null);
@@ -141,7 +174,7 @@ export default function AccountScreen({ navigation }: any) {
     setBusy(true);
     try {
       const session = await loginAccount(cleanEmail, password);
-      await loginUser(session.user.id, session.access_token, syncAllowed, session.user);
+      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user);
       setPassword('');
       if (navigation?.canGoBack?.()) {
         navigation.goBack();
@@ -379,6 +412,43 @@ export default function AccountScreen({ navigation }: any) {
                     Accounts require age 13 or over. Progress photos require age 18 or over.
                   </Text>
                 </View>
+
+                {isTeen ? (
+                  <View style={{ gap: 10, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface }}>
+                    <Text style={[type.subheading, { color: t.text }]}>Parent or guardian consent (ages 13–17)</Text>
+                    <Text style={[type.note, { color: t.text2 }]}>
+                      Under Nigerian data protection law, a parent or guardian must give permission before we sync your workout data to our servers. Without guardian consent, your account stays offline on this device only.
+                    </Text>
+                    <Chip
+                      label={guardianConsent ? '✓ Guardian consents to cloud sync' : 'Tap if parent or guardian consents to sync'}
+                      selected={guardianConsent}
+                      onPress={() => setGuardianConsent((v) => !v)}
+                    />
+                    {guardianConsent ? (
+                      <>
+                        <TextInput
+                          value={guardianName}
+                          onChangeText={setGuardianName}
+                          placeholder="Guardian's full name"
+                          placeholderTextColor={t.text3}
+                          accessibilityLabel="Guardian full name"
+                          style={[styles.input, { borderColor: t.lineStrong, backgroundColor: t.surface, color: t.text }]}
+                        />
+                        <TextInput
+                          value={guardianEmail}
+                          onChangeText={setGuardianEmail}
+                          placeholder="Guardian's email"
+                          placeholderTextColor={t.text3}
+                          keyboardType="email-address"
+                          autoCapitalize="none"
+                          autoCorrect={false}
+                          accessibilityLabel="Guardian email"
+                          style={[styles.input, { borderColor: t.lineStrong, backgroundColor: t.surface, color: t.text }]}
+                        />
+                      </>
+                    ) : null}
+                  </View>
+                ) : null}
 
                 <Button
                   label={busy ? 'Creating account...' : 'Create account'}
