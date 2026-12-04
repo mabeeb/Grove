@@ -86,7 +86,7 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 
 - The owner: "the background of this second screen would be the back view of the first welcome page of the orchid tree".
 - The same old tree and garden, **seen from behind**, with the same pencil look, falling leaves and birds.
-- **NEEDS CONFIRMATION:** proposed as the scene seen from the other side: the tree now stands on the **right**, its roots in front, the garden beyond it.
+- **The tree stays on the left** (answered by the owner, 4 Dec 2026: "Keep it on the left"). It's the same tree seen from behind, still on the left side of the screen: the back of the trunk and crown, the far side of the roots, and the garden seen from the other side.
 - **Going from A to B:** proposed as a slow cross-fade of about 1 second, as if walking round the tree. **NEEDS CONFIRMATION.**
 
 ### 4.2 The form, from top to bottom
@@ -195,7 +195,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 1. ~~The name next to the coin: "Grove" or "Workout App"?~~ **Answered 4 Dec 2026: "Grove".**
 2. ~~Which bottom corner for the logo: right (proposed) or left?~~ **Answered 4 Dec 2026: bottom right.**
 3. ~~The coin: keep it in colour, or a pencil version?~~ **Answered 4 Dec 2026: keep it in colour.**
-4. The back view: the tree on the right (proposed)? And a slow cross-fade from screen A to screen B?
+4. ~~The back view: the tree on the right?~~ **Answered 4 Dec 2026: keep it on the left.** Still open: a slow cross-fade (about 1 second) from screen A to screen B?
 5. How is sign-in sent: the keyboard's "go" key, a small "Sign in" box under the password, or both?
 6. "Forgot password?" and "Sign in with Google": build them now, as part of this item, or hide them until item 5?
 7. The drawings: option A (artist or the owner), B (image generator, owner approves) or C (drawn in code)?
