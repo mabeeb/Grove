@@ -94,6 +94,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 4 Dec 2026 | Approved adding `react-native-svg` so icons show on the iPhone ("Yes, add it"). | stated by user |
 | 4 Dec 2026 | "Sync everything": health answers and check-ins sync to the account with no separate health-data tick (same as told to OpenCode on 2 Dec). Told of the NDPA risk. ~~The lawyer checks it before launch~~ (Claude's addition, removed: see the next entry). | stated by user |
 | 4 Dec 2026 | Keep "sync everything" with no separate tick, and "no need for lawyer check" on it. | stated by user |
+| 4 Dec 2026 | Approved removing the unused `user_id` field from check-in sync ("Yes, remove it") after a plain explanation (the letter and the sign-in stamp). | stated by user |
 | 4 Dec 2026 | Database: "SQLite for now"; PostgreSQL (chosen 11 Nov) comes before launch, with the hosting. Asked for a plain explanation first ("I don't understand the Postgre or SQLite"). | stated by user |
 | 4 Dec 2026 | Wants every AI to build in the order of the build doc: "add it to the build doc and rebuild the doc in a way to ask it to prioritise building according to the doc build". Wants the super admin, the admin site with a leaderboard overview, account, settings and FAQs in that plan. | stated by user |
 | 4 Dec 2026 | Asked for a full review: restore the build checkpoint, check the whole code, fix the build checks, build the screens that weren't added, and improve the app. | stated by user |

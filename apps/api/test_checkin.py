@@ -62,5 +62,37 @@ class TestCheckinEvaluate(unittest.TestCase):
         self.assertEqual(result["status"], "invalid_plan")
 
 
+
+
+def _sync_request() -> "Request":
+    from starlette.requests import Request
+    return Request({
+        "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST",
+        "scheme": "http", "path": "/v1/checkin/sync", "raw_path": b"/v1/checkin/sync",
+        "query_string": b"", "headers": [], "client": ("10.0.0.2", 50001), "server": ("127.0.0.1", 8000),
+    })
+
+
+class TestCheckinSync(unittest.TestCase):
+    """POST /v1/checkin/sync takes the user from the token, so the body has no user_id
+    (owner's OK, 4 Dec 2026). Before, user_id was required and every sync from the app got 422."""
+
+    def setUp(self):
+        self.plan_id = next(iter(api_main.PLANS_BY_ID))
+        self.checkin = {**BASE, "body": "fine", "energy": 4}
+
+    def test_accepts_a_check_in_without_user_id(self):
+        payload = api_main.CheckInRequest.model_validate({"plan_id": self.plan_id, "checkin": self.checkin})
+        result = api_main.sync_checkin(payload, _sync_request(), user={"sub": "user-one"})
+        self.assertEqual(result["status"], "synced")
+
+    def test_ignores_a_user_id_sent_by_an_older_app(self):
+        payload = api_main.CheckInRequest.model_validate(
+            {"user_id": "someone-else", "plan_id": self.plan_id, "checkin": self.checkin})
+        self.assertFalse(hasattr(payload, "user_id"))
+        result = api_main.sync_checkin(payload, _sync_request(), user={"sub": "user-one"})
+        self.assertEqual(result["status"], "synced")
+
+
 if __name__ == "__main__":
     unittest.main()

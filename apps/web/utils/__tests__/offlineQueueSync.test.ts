@@ -155,7 +155,7 @@ describe('offline queue sync', () => {
 });
 
 describe('check-in sync', () => {
-  it('sends the account id the API requires, so the sync is not rejected with 422', async () => {
+  it('sends the plan and check-in with the sign-in token, and no user id (the server reads the token)', async () => {
     await seedToken();
     mockStorage.set('@workout_app_checkin_queue', JSON.stringify([{
       id: 'c1',
@@ -174,7 +174,9 @@ describe('check-in sync', () => {
     const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/v1/checkin/sync'));
     expect(call).toBeTruthy();
     const body = JSON.parse((call![1] as any).body);
-    expect(body).toMatchObject({ user_id: 'u1', plan_id: 'std-3-moderate' });
+    expect(Object.keys(body).sort()).toEqual(['checkin', 'plan_id']);
+    expect(body.plan_id).toBe('std-3-moderate');
     expect(body.checkin.body).toBe('fine');
+    expect((call![1] as any).headers.Authorization).toBe('Bearer test-token');
   });
 });

@@ -275,7 +275,8 @@ class FocusRequest(BaseModel):
 
 
 class CheckInRequest(BaseModel):
-    user_id: str
+    # No user_id: the signed-in user comes from the token (owner's OK, 4 Dec 2026). An older app
+    # that still sends user_id is fine: unknown fields are ignored.
     plan_id: str
     checkin: Dict[str, Any]
 

@@ -96,9 +96,9 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   - the progression record moved from the anonymous file store (`apps/api/anon_store.py`) into the database, keyed by account;
   - separate test and live database settings (on SQLite for now: a different file for tests).
 - **Follow:** `Backend and database.md` sections 2, 3, 6 and 13.
-- **Ask the owner first:**
+- **Ask the owner first** (all answered by 4 Dec 2026: item 1 is ready to build):
   1. ~~PostgreSQL now, or keep SQLite until the hosting is chosen?~~ **Answered 4 Dec 2026, stated by user: "SQLite for now".** Build on SQLite (`apps/api/data/workout.sqlite3`), and write the migrations so the later move to PostgreSQL (item 9) is a planned step, not a rewrite: plain SQL that both understand where possible, nothing that only SQLite can do.
-  2. Make `user_id` optional on `/v1/checkin/sync`? The server already takes the user from the sign-in token.
+  2. ~~Make `user_id` optional on `/v1/checkin/sync`?~~ **Done 4 Dec 2026 (owner: "Yes, remove it"):** the field is gone from `CheckInRequest` in `apps/api/main.py`; the server takes the user from the sign-in token, and an older app that still sends `user_id` is ignored, not rejected (tests in `apps/api/test_checkin.py`).
   3. Hosting region (section 14, question 1). Not needed for item 1 now that it stays on SQLite; it's asked again in item 9.
   4. ~~A conflict to settle: a separate opt-in for health data, or sync everything?~~ **Answered 4 Dec 2026, stated by user: "sync everything".** Health answers and check-ins sync to the account like every other setting, with no separate health-data tick. This replaces the "separate tick for health-answer sync" in `Backend and database.md` sections 1, 3, 4 and 9. Owner, same day: keep it, "no need for lawyer check" on this.
 - **Done when:** an empty database is built by the migrations alone; a copy of the owner's database upgrades with every account and synced key intact; a check-in and a finished workout show up in the database under the signed-in account; every test in section 6.2 passes.
@@ -524,7 +524,7 @@ Then open `http://localhost:8081`. The app needs the API for making plans; witho
 | --- | --- |
 | From `Plan templates`: `../.venv314/bin/python -m unittest discover -p "test_*.py"` | `Ran 171 tests ... OK` |
 | From `Decision Model`: the same command | `Ran 89 tests ... OK` |
-| From the project folder: `.venv314/bin/python -W ignore::DeprecationWarning -m unittest apps.api.test_cors apps.api.test_checkin apps.api.test_anon_store apps.api.test_accounts apps.api.test_photos apps.api.test_user_state` | `Ran 29 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
+| From the project folder: `.venv314/bin/python -W ignore::DeprecationWarning -m unittest apps.api.test_cors apps.api.test_checkin apps.api.test_anon_store apps.api.test_accounts apps.api.test_photos apps.api.test_user_state` | `Ran 31 tests ... OK`. It must run from the project folder: from `apps/api` it fails with an import error. `test_checkin` starts its own API on a free port for a second |
 | From `apps/web`: `npx vitest run` | `Test Files 31 passed (31)`, `Tests 300 passed (300)` (4 Dec 2026) |
 | From `apps/web`: `npx tsc --noEmit -p .` | No output, 0 errors |
 
@@ -671,7 +671,7 @@ Every route in `main.py` on 4 Dec 2026 (VERIFIED by listing the `@app` routes), 
 ### 7.5 Known problems (fix only when the owner says, or when the build queue reaches them)
 
 - **Pregnancy route loop** (`HealthCheckScreen`): BROKEN by the owner's report on 28 Nov 2026, not reproduced; the fix needs the owner's exact taps (`docs/BUILD_STATE.md`).
-- `POST /v1/checkin/sync` needs a `user_id` in the body although the token already says who it is; the app sends it since 4 Dec 2026. Check-ins and workouts aren't stored yet (build queue item 1).
+- Check-ins and finished workouts aren't stored on the server yet: `POST /v1/checkin/sync` and `POST /v1/workouts/complete` only write an audit line (build queue item 1).
 - The weekly review shows the engine's reason code as text (for example "upshift waits until after week 4"); plain wording needs the owner.
 - Before launch (build queue item 9): set `WORKOUT_APP_ENV=production` and a strong `WORKOUT_APP_SECRET_KEY`; upgrade `python-jose` and `python-multipart`; `npx expo-doctor` lists 5 Expo packages with newer SDK 58 patches (`expo` 58.0.25 → ~58.1.1, `@expo/metro-runtime`, `expo-file-system`, `expo-location`, `expo-notifications`).
 

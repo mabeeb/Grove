@@ -60,18 +60,6 @@ async function getAuthToken(): Promise<string | null> {
   }
 }
 
-// The signed-in account's id. /v1/checkin/sync requires `user_id` in the body (CheckInRequest in
-// apps/api/main.py); without it every sync was rejected with 422. The server still takes the
-// user from the token, never from this field.
-async function getAuthUserId(): Promise<string | null> {
-  try {
-    const auth = await getData<{ userId?: string }>(STORAGE_KEYS.AUTH);
-    return auth?.userId || null;
-  } catch {
-    return null;
-  }
-}
-
 async function apiPost(endpoint: string, body: any): Promise<any> {
   const token = await getAuthToken();
   if (!token) {
@@ -341,8 +329,8 @@ async function runCheckInSync(): Promise<void> {
       const { evaluate } = await import('./planEngine');
       const localResult = evaluate(item.checkin, item.planItems, item.library, item.options);
 
+      // The server knows the user from the token (Authorization header), so no user id is sent.
       await apiPost('/v1/checkin/sync', {
-        user_id: (await getAuthUserId()) || '',
         plan_id: item.planId,
         checkin: item.checkin,
       });
