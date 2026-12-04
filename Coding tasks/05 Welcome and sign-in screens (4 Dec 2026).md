@@ -170,7 +170,7 @@ So Google sign-in works in the **real app** and on the **web**, but not inside E
 
 - **Every piece of writing** looks cut into old, weathered wood: the app's name, "Sign in", the box labels, "Forgot password?" and "Sign up?". ("Sign in with Google" is Google's own button and can't be carved: section 11.10.) Letters carved into the grain, darker inside the cuts, worn at the edges.
 - **What people type** in the email and password boxes stays plain, clear text. It must be readable and can't be a picture.
-- **Fonts:** VERIFIED 4 Dec 2026, the app bundles no fonts. Phones use the system font; the web loads Bricolage Grotesque and Inter from Google Fonts (`apps/web/utils/fonts.ts`); `expo-font` isn't installed. A carved-wood look needs a suitable font file and/or wood-texture images. **Adding a font, `expo-font` or texture images needs the owner's OK** (build guide section 4.2).
+- **Fonts:** VERIFIED 4 Dec 2026, the app bundles no fonts. Phones use the system font; the web loads Bricolage Grotesque and Inter from Google Fonts (`apps/web/utils/fonts.ts`); `expo-font` isn't installed. **Decided 4 Dec 2026 (owner):** add a carved-style font ("Yes, add them"), and **draw the wood grain in code, not as a picture** ("make it a coding not picture"). So: one open-licence font file and the `expo-font` package (installed with `npx expo install expo-font` when building), and no wood-texture image. Section 11.8 has the details.
 
 ### 6.3 How the drawings get made: an image generator (owner, 4 Dec 2026)
 
@@ -189,8 +189,9 @@ The art must come as **separate layers**, so the scene can move (the same idea a
 - weeds and flowers;
 - 3 or 4 single leaves;
 - the birds in each pose (pecking, looking around, flying, with 2 or 3 frames each);
-- the box and button frames;
-- a wood texture for the letters.
+- the box and button frames.
+
+(No wood-texture picture: the wood grain in the letters is drawn in code, owner, 4 Dec 2026; section 11.8.)
 
 The **front view** (screen A) and the **back view** (screen B) are both needed. Proposed places: `apps/web/assets/welcome/` for the images, and `Design source/tools/` for any script that makes them. **The owner approves a still preview of both screens before any animation is built.**
 
@@ -213,6 +214,7 @@ The **front view** (screen A) and the **back view** (screen B) are both needed. 
 - New: `apps/web/screens/WelcomeScreen.tsx` and `apps/web/screens/SignInScreen.tsx` (proposed names), the scene pieces in `apps/web/components/`, and the images in `apps/web/assets/welcome/`.
 - `apps/web/screens/AccountScreen.tsx`: reused for sign-up and the code step.
 - `apps/web/utils/auth.ts`: gains the password reset and Google sign-in calls (section 5).
+- `apps/web/assets/fonts/` (the carved font) and `apps/web/package.json` (`expo-font`, owner's OK 4 Dec 2026).
 - `apps/api/main.py` and `apps/api/accounts.py`: the password-reset and Google routes, with tests (`apps/api/test_accounts.py`).
 
 ---
@@ -241,7 +243,7 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 6. ~~"Forgot password?" and "Sign in with Google": now or later?~~ **Answered 4 Dec 2026: "Build them now"** (section 5): the password reset everywhere; Google sign-in on the web, and in the real phone apps with Google's native library; hidden only inside Expo Go, which can't run it.
 7. ~~The drawings: option A, B or C?~~ **Answered 4 Dec 2026: B, an image generator, with the owner approving every picture** (section 6.3).
 8. ~~Grey pencil only, or a little colour on the flowers?~~ **Answered 4 Dec 2026: colour on the flowers** (sections 6.1 and 11.13).
-9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
+9. ~~OK to add a font and wood-texture images?~~ **Answered 4 Dec 2026: add the font ("Yes, add them"), and draw the wood grain in code instead of a picture ("make it a coding not picture")** (section 11.8).
 10. Should sign-up and the 6-digit code step get the same look now, or later?
 11. ~~Move the form up on phones so everything fits?~~ **Answered 4 Dec 2026: "Yes, move it up", then "Tighter, near 70%"** (section 11.7: hints inside the fields, slightly smaller boxes and gaps, "Sign up?" on the Google button's line; the box sits at about 70% on a 375 × 812 iPhone and 74% on a 430 × 932 one).
 
@@ -375,9 +377,14 @@ These colours live in their own file for this screen (proposed `apps/web/compone
 
 - **How a carved word looks:** each letter is cut into weathered wood. The letter's face is filled with a fine wood-grain texture (Wood face, with Wood grain lines running sideways). The upper-left inner edge of each letter is the deepest shadow (Wood groove), and a thin light edge (Wood highlight) runs along the lower-right, as if light falls from the top left into the cut. The edges are very slightly rough, like a chisel cut.
 - **The letters:** a sturdy serif typeface with wedge-shaped serifs (the shape of carved signboards), medium to bold weight, letters slightly spaced.
-- **For now, with no new font (open: question 9):** the system serif (`Georgia` on iPhone and the web, `serif` on Android), with the carved effect drawn by layering: a light copy of the text 1 point down and right (Wood highlight), a dark copy 1 point up and left (Wood groove), then the text itself in Wood face. On the web, the wood texture can fill the letters (`background-clip: text`). On phones, the layered colours alone give the carved look.
-- **With the owner's OK (question 9):** a carved-style display font (an open-licence font file in `apps/web/assets/fonts/`, loaded with `expo-font`) and a wood-texture image, for a richer look on every platform.
-- **The word "Grove" in the logo** is the most important carving. It can be made once as a picture (from the chosen font and the wood texture), at 1x, 2x and 3x, so it looks exactly the same everywhere. Image generators are bad at spelling words, so don't ask one to draw "Grove".
+- **The font (owner, 4 Dec 2026: "Yes, add them"):** a carved-style display font with an open licence that allows use in a published app (for example, one from Google Fonts under the SIL Open Font Licence). Show the owner two or three samples of "Grove" and "Sign in" in the candidates before choosing. The file goes in `apps/web/assets/fonts/`, loaded with `expo-font` (installed with `npx expo install expo-font`). Until it loads, the system serif (`Georgia` on iPhone and the web, `serif` on Android) stands in, so the words never disappear.
+- **The wood grain is drawn in code, not a picture (owner, 4 Dec 2026: "make it a coding not picture"),** with `react-native-svg` (installed 4 Dec 2026). It looks the same on iPhone, Android and the web:
+  1. **The grain:** a pattern (`<Pattern>`) of 12 to 20 thin wavy lines running sideways in Wood grain on a Wood face background. Each line's waviness comes from a few gentle sine curves, and its spacing and thickness vary a little. Add two or three small oval knots, with the lines bending round them, and a few short dark cracks. Use a fixed random seed, so the grain looks exactly the same every time the screen opens.
+  2. **The letters:** each carved word is SVG `<Text>` in the carved font, **filled with that pattern**, so the grain runs through the letters.
+  3. **The carving:** under each word, two copies of the same text: one in Wood highlight, 1 point down and right (the edge that catches the light), and one in Wood groove, 1 point up and left (the deep cut). That makes the letters look sunk into the wood. Bigger words (the "Grove" logo) get 2 points instead of 1.
+  4. **The grain stays put:** it doesn't move or shimmer. It's a carving.
+  5. **Check this first, on the owner's iPhone in Expo Go:** `react-native-svg` has `Pattern` and `Text` (VERIFIED in the installed package, 4 Dec 2026), but whether pattern-filled text draws correctly on iPhone and Android hasn't been tried. Build one carved word first and show the owner. If the pattern doesn't fill the letters on a phone, fall back to a gentle sideways gradient of Wood face and Wood grain, with the carving copies, and tell the owner.
+- **The word "Grove" in the logo** is drawn the same way: SVG text in the carved font, wood grain from the code, and the carving copies. No picture. Image generators are bad at spelling words anyway, so never ask one to draw "Grove".
 - **Never carved:** what people type, the hints inside fields, error messages, and the Google button.
 
 ### 11.9 Screen B: the back view
@@ -437,7 +444,7 @@ So the Google button keeps the owner's "small curved edges box" (Google's **pill
 | 9 | Far garden, back view | The same old dying garden seen from the other side: the stone path leading back towards the viewer, old flower beds, clay pots, ferns; faint and far away; the left third mostly empty. Tall portrait format. | Paper |
 | 10 | The tree, back view | The same huge ancient dying orchid tree seen from behind: the back of the gnarled trunk with a long split in the bark and ivy climbing it, the crown from behind, half bare branches, the last leaves and drooping orchid blossoms. | See-through |
 | 11 | Roots, back view | The same enormous roots seen from the far side, spreading away from the viewer and sinking back into the ground, weeds and vines over them, a soft pool of shadow on the ground in the middle. Wide format. | See-through above the ground line |
-| 12 | Wood texture | Close-up of fifty-year-old weathered wood, silver-grey and brown, fine grain running sideways, small cracks, seamless and tileable. **(No style line: this one is a photo-like texture, used only with the owner's OK, question 9.)** | Full |
+| 12 | ~~Wood texture~~ | **Not needed:** the wood grain is drawn in code (owner, 4 Dec 2026: "make it a coding not picture"; section 11.8). | — |
 
 **Rules for the pictures:**
 - Generate the same bird and the same tree in every pose and view: give the generator the first approved picture as a reference for the next ones.
