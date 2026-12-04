@@ -93,6 +93,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 4 Dec 2026 | Points: no weekly cap, and points harder to get, "since there are a lot of ways to get points now" (same as the 28 Nov table). | stated by user |
 | 4 Dec 2026 | Approved adding `react-native-svg` so icons show on the iPhone ("Yes, add it"). | stated by user |
 | 4 Dec 2026 | "Sync everything": health answers and check-ins sync to the account with no separate health-data tick (same as told to OpenCode on 2 Dec). Told of the NDPA risk. ~~The lawyer checks it before launch~~ (Claude's addition, removed: see the next entry). | stated by user |
+| 4 Dec 2026 | Wants UI specs described vividly and in full detail, so an AI can build the screen directly from the description ("vividly describe everything for the UI so it can just do the screen directly"). | stated by user |
 | 4 Dec 2026 | The welcome drawings are made with an image generator, and the owner approves each picture ("Image generator"). | stated by user |
 | 4 Dec 2026 | "I'm building for production, it's no more a scaffold": plan for the real store apps, not just Expo Go testing. | stated by user |
 | 4 Dec 2026 | Pointed out that Google sign-in is free and it's Apple that needs paying; asked Claude to search online ("no its apple that needs that google allows free sign in ... search online"). | stated by user |

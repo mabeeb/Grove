@@ -30,6 +30,7 @@
 - **They replace what a signed-out person sees first today.** VERIFIED 4 Dec 2026: `apps/web/App.tsx` shows `AccountGate` while there's no `accessToken` (around line 833), and `AccountGate` shows `AccountScreen` (around line 782), which opens on the **sign-up** form (`mode` starts as `'register'` in `apps/web/screens/AccountScreen.tsx`).
 - **Signed-in people never see them.** The app stays account-first (owner, 2 Dec 2026): nothing else in the app shows until someone signs in.
 - **The feel (owner's words):** a solemn, old, large dying orchid tree in a lush, full garden that is dying too. **Everything is an exquisite pencil drawing; all writing is like an engraving on fifty-year-old wood.**
+- **Every detail, measured:** section 11 describes both screens exactly (layers, positions, sizes, colours, textures, timings, states, and the image-generator prompts), so they can be built directly from this file.
 - **Only these two screens get this look.** The rest of the app keeps the UI 2.0 look (`Coding tasks/04 UI map ...`, section 4) unless the owner says otherwise.
 
 ---
@@ -161,13 +162,13 @@ So Google sign-in works in the **real app** and on the **web**, but not inside E
 ### 6.1 An exquisite pencil drawing
 
 - **What's drawn in pencil:** the tree, roots, weeds, flowers, garden, birds, falling leaves, **and the boxes and buttons**.
-- **The one exception:** the coin beside "Grove" stays the existing coloured coin (owner, 4 Dec 2026).
+- **Two exceptions:** the coin beside "Grove" stays the existing coloured coin (owner, 4 Dec 2026), and the "Sign in with Google" button must be Google's own design (Google's rules, section 11.10).
 - **The style:** graphite on warm off-white paper; fine hatching and cross-hatching for shade; soft, smudged shadows; lines slightly uneven, like a careful hand; a faint paper grain over the whole screen.
 - **NEEDS CONFIRMATION:** grey pencil only, or a little coloured pencil (for example on the "beautiful flowers")?
 
 ### 6.2 Writing engraved in fifty-year-old wood
 
-- **Every piece of writing** looks cut into old, weathered wood: the app's name, "Sign in", the box labels, "Forgot password?", "Sign in with Google" and "Sign up?". Letters carved into the grain, darker inside the cuts, worn at the edges.
+- **Every piece of writing** looks cut into old, weathered wood: the app's name, "Sign in", the box labels, "Forgot password?" and "Sign up?". ("Sign in with Google" is Google's own button and can't be carved: section 11.10.) Letters carved into the grain, darker inside the cuts, worn at the edges.
 - **What people type** in the email and password boxes stays plain, clear text. It must be readable and can't be a picture.
 - **Fonts:** VERIFIED 4 Dec 2026, the app bundles no fonts. Phones use the system font; the web loads Bricolage Grotesque and Inter from Google Fonts (`apps/web/utils/fonts.ts`); `expo-font` isn't installed. A carved-wood look needs a suitable font file and/or wood-texture images. **Adding a font, `expo-font` or texture images needs the owner's OK** (build guide section 4.2).
 
@@ -242,3 +243,210 @@ Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users 
 8. Grey pencil only, or a little colour on the flowers?
 9. OK to add a font and wood-texture images for the engraved writing (and `expo-font`, if needed)?
 10. Should sign-up and the 6-digit code step get the same look now, or later?
+11. **New, from measuring (section 11.7):** on a standard iPhone, the box can't sit at 75% of the height and still fit "Forgot password?", the Google button and "Sign up?" under it. OK to move the whole form up just enough to fit (its centre at about 58% on a 375 × 812 iPhone, nearer 75% on taller screens)?
+
+---
+
+## 11. The full picture: every detail, for building the screens directly
+
+> Written by Claude on 4 Dec 2026 at the owner's request ("vividly describe everything for the UI so it can just do the screen directly"). Sections 1 to 10 hold the owner's decisions; this section turns them into exact measurements, colours, layers, timings and states. **Every number here is a design proposal for the owner to approve on the first preview, not an owner decision.** Where this section and sections 1 to 10 disagree, sections 1 to 10 win. Points still waiting for the owner are marked **(open: question N)**.
+
+### 11.1 The mood in one paragraph
+
+An old garden at the end of a long afternoon, drawn by a patient hand in graphite on warm paper. On the left stands a huge orchid tree that has lived far longer than anyone in the garden: its bark split and peeling, half its branches bare and brittle, the other half still holding leaves and a few sprays of drooping orchid blossoms. Its roots are enormous; they heave out of the earth, arch and sink back, and weeds and creeping vines have claimed them, with a few small, beautiful flowers growing through. The garden around it is still lush: ferns, hedges, tall grass, orchids in cracked clay pots. But it's fading too. Leaves let go of the tree one at a time and drift down. Little birds come and go: one pecks at the bark, one sits and looks about, one lifts off and is gone, and another arrives. Nothing hurries. It's solemn, quiet and beautiful, and it never stops. The words on the page don't look printed: they look cut into old, silver-grey wood that has weathered for fifty years.
+
+### 11.2 The canvas, colours and textures
+
+**Screen sizes.** The design is drawn for a phone held upright, **375 × 812 points** (an iPhone with a home bar: 47 points of safe area at the top, 34 at the bottom). It must also work from 320 × 568 (a small phone) up to a laptop window (section 11.9). Positions below are percentages of the screen's width (x, from the left) and height (y, from the top), so they scale.
+
+**The paper (the base of both screens).**
+- Warm off-white paper, `#F2ECE1`, with a fine, even paper grain (a tiling texture at about 6% strength) and a soft darkening towards the four edges (a vignette, about 12% darker at the corners). The darkening is a little stronger at the bottom, where the roots and the "shadows" are.
+
+**The pencil palette** (graphite shades; all drawings use only these, except the coloured coin, the Google button and the flowers if the owner chooses colour, question 8):
+
+| Name | Colour | Used for |
+| --- | --- | --- |
+| Graphite 900 | `#2A2826` | the darkest cracks in the bark, typed text, error text |
+| Graphite 700 | `#4A4642` | outlines of near things: trunk, roots, box edges |
+| Graphite 500 | `#77726B` | mid shading, placeholder text |
+| Graphite 300 | `#A9A39A` | far garden, light hatching, disabled things |
+| Graphite 150 | `#D3CDC2` | the faintest strokes: sky hatching, smudges |
+
+**The weathered wood palette** (for the writing only; fifty-year-old wood turns silvery grey-brown, which sits well with the pencil greys):
+
+| Name | Colour | Used for |
+| --- | --- | --- |
+| Wood face | `#8C8173` | the surface of the letters |
+| Wood grain | `#6E6457` | the grain lines running through the letters |
+| Wood groove | `#3B332B` | the deepest part of each cut (the letter's darkest edge) |
+| Wood highlight | `#C9BFB1` | a thin light edge where the cut catches the light |
+
+These colours live in their own file for this screen (proposed `apps/web/components/welcome/palette.ts`), because `apps/web/theme.ts` is a protected file (04 map, section 4).
+
+**Contrast.** Typed text (Graphite 900 on the paper) and the darkest part of every carved word (Wood groove on the paper) are both far above the 4.5 : 1 minimum for reading. Check the final colours with a contrast checker before finishing.
+
+### 11.3 Screen A, layer by layer (back to front)
+
+| # | Layer | What it shows | Where (x, y as % of the screen) | Moves? |
+| --- | --- | --- | --- | --- |
+| A0 | Paper | Section 11.2 | Fills the screen | No |
+| A1 | Far garden | Faint hedges, a trellis that has half fallen, tall grass, ferns, orchids in cracked clay pots, a mossy stone path winding away to the right; all in light pencil (Graphite 150 to 300), so it feels distant. The top 40% is mostly open paper (the sky) with two or three soft hatched clouds. | Fills the screen; the garden sits between y 35% and 80%, densest on the right half | No |
+| A2 | The tree | One huge, ancient orchid tree. The trunk is as wide as **30% of the screen** at its base, rising from about **x 22%, y 78%**, leaning slightly right as it rises, then bending back to the left. The bark has deep vertical cracks (Graphite 900), peeling strips and moss; there's a dark hollow knot about halfway up. The crown spreads from y 0% to about 45%, running off the top edge and the left edge. About half the branches are bare and brittle, one of them snapped and hanging; the other half carry the last leaves and four or five sprays of drooping orchid blossoms. | Trunk centre at x 22%; the whole tree covers roughly x −10% to 62%, y −5% to 80% | No (the leaves and birds move on their own layers) |
+| A3 | Roots and ground | The roots heave out of the base and spread **to the right and towards the viewer**, across the bottom of the screen: two or three huge roots arch above the earth and dive back in, the longest reaching about x 85%. The ground line is around y 80%; below it the earth is shaded darker. Weeds (thistle-like stems, long grass blades), creeping vines and ivy wind over the roots. | x 0% to 90%, y 72% to 100% | No |
+| A4 | Front weeds and flowers | A few weeds and **small, beautiful flowers** growing through the roots in the foreground, overlapping the root edges for depth: two or three small orchid blooms, a cluster of tiny wildflowers. Grey pencil, or a touch of colour **(open: question 8)**. | Mostly x 5% to 75%, y 82% to 100% | No |
+| A5 | Falling leaves | Section 11.5 | Under the crown, falling to the ground | Yes |
+| A6 | Birds | Section 11.6 | On the branches and trunk, flying off to the right | Yes |
+| A7 | "Sign in" button | Section 11.7 | Centred, at y 86% (see 11.4) | Fades in once |
+| A8 | The Grove logo | Section 11.4 | Pops in the middle, then settles bottom right | Once, on opening |
+
+### 11.4 Screen A: the name "Grove" and the coin
+
+**The logo at rest (bottom right).**
+- The coloured coin (`apps/web/assets/ayo-coin.png`), **40 × 40 points**, with the word **"Grove"** to its right, carved in wood (section 11.8), 26 points tall. 8 points between the coin and the word.
+- A soft pencil shadow under the coin (a small smudged oval, Graphite 300 at 40%).
+- The right edge of "Grove" sits **16 points from the right edge** of the screen. The bottom of the logo sits **16 points above the bottom safe area** (on a 375 × 812 phone: its bottom at y 812 − 34 − 16 = 762).
+
+**The entrance, every time screen A opens** (proposed timings; total about 2.6 seconds):
+
+| Time | What happens |
+| --- | --- |
+| 0.0 s | The paper and the far garden fade in (0.6 s). |
+| 0.2 s | The tree, roots and front flowers fade in (0.8 s). |
+| 0.8 s | The logo pops: it appears in the middle (centre at x 50%, y 42%), "Grove" about 70% of the screen wide. It grows from 0 to 115% and settles back to 100% (0.5 s, a springy ease). |
+| 1.3 s | It holds still (0.6 s). |
+| 1.9 s | It **drops** to the bottom right, shrinking to its resting size on the way (0.6 s, speeding up like something falling). |
+| 2.5 s | It **bounces** twice where it lands: up 18 points and down (0.18 s), then up 6 points and down (0.12 s). |
+| 2.0 s | The "Sign in" button fades in (0.6 s). |
+| 1.0 s onwards | Leaves start falling and birds start moving, and never stop while the screen is open. |
+
+### 11.5 The falling leaves (both screens)
+
+- **4 leaf drawings** (different shapes, each 14 to 26 points long), in pencil.
+- **6 to 8 on screen** at once. Each one starts at a random spot under the crown (x 5% to 60%, y 10% to 40%), at a random moment.
+- **The fall:** 6 to 10 seconds to reach the ground (y 80% to 92%). On the way it sways side to side (up to 20 points each way, two slow swings), and turns slowly (up to half a turn).
+- **On the ground:** it rests for 1 second, then fades out (1 second). A new leaf starts somewhere else.
+- Leaves pass **behind** the button, the logo and the form, never in front.
+
+### 11.6 The birds (both screens)
+
+- **Little songbirds**, about **22 points** long, in pencil, all the same kind.
+- **Perches** on screen A (x, y): P1 30%, 22% (a high branch) · P2 44%, 31% (the end of a bare branch) · P3 13%, 36% (a low branch on the left) · P4 27%, 52% (on the trunk, by the hollow knot). Screen B uses the same places, mirrored to its branches.
+- **Three behaviours, each with its own drawings:**
+  - **Pecking** (perched, 2 drawings: head up, head down): two or three quick pecks (0.15 s each), a pause of 1 to 3 seconds, and again.
+  - **Looking around** (perched, 3 drawings: looking left, straight, right): turns its head every 1.5 to 3 seconds; sometimes hops round to face the other way.
+  - **Flying** (2 drawings: wings up, wings down, flapped 8 times a second): flies away on a gentle curve, **up and to the right**, off the screen, in 2.5 to 4 seconds. Arriving birds use the same drawings, coming in from the right and gliding the last part onto a free perch.
+- **The cycle:** 3 or 4 birds at once. Every 8 to 15 seconds one bird flies away; 2 to 5 seconds later another arrives at a free perch and starts pecking or looking around. There's always at least one bird on the tree.
+
+### 11.7 Buttons, boxes and fields (the pencil-drawn parts)
+
+**How every box is drawn.** A hand-drawn rectangle: two slightly uneven strokes on top of each other (Graphite 700), the corners slightly overshooting so the lines cross, as a sketch does. Light diagonal hatching (Graphite 300) along the bottom and right edges, for a shadow. Inside: the paper colour at 88% opacity, so the drawing behind shows through faintly.
+
+**The "Sign in" button on screen A.**
+- **64% of the screen wide** (at most 280 points), **56 points tall**, centred left to right. Its centre at **y 86%**, but never lower than 100 points above the bottom safe area, so it never touches the logo.
+- The words **"Sign in"**, carved (section 11.8), 20 points.
+- **Pressed:** the hatching thickens and the box moves down 2 points. **Keyboard focus** (laptop): a dashed pencil line 3 points outside the box.
+- Tap target at least 48 × 48 points (it already is).
+
+**The sign-in form on screen B** (from top to bottom; widths are the form's width: 86% of the screen, at most 360 points, centred):
+
+| Element | Size | Detail |
+| --- | --- | --- |
+| "Email" label | 15 points, carved | Left-aligned, 6 points above the field (the same word as today's form, `AccountScreen.tsx`) |
+| Email field | full width, 52 points tall | A pencil box (above). The hint inside: "you@example.com" in Graphite 500 (today's hint). Typed text: Graphite 900, the plain system font, 17 points, never carved. |
+| Gap | 12 points | |
+| "Password" label | 15 points, carved | As above |
+| Password field | full width, 52 points tall | The same, with "Show" / "Hide" at the right edge in small carved letters (today's toggle) |
+| Gap | 16 points | |
+| **"Sign in" button** | full width, 52 points tall | As screen A's button, smaller words (18 points). While signing in, the words become three pencil dots that pulse, and the button can't be pressed again. |
+| Gap | 14 points | |
+| **"Forgot password?"** | 15 points, carved | Centred, with a faint hand-drawn underline. Tap area at least 44 points tall. |
+| Gap | 12 points | |
+| **"Sign in with Google"** | Google's own pill button | **Not pencil and not wood** (Google's rules, section 11.10): Google's official light "Sign in with Google" pill button, centred, about 220 × 44 points. On phones, hidden inside Expo Go only (section 5.2). |
+| **"Sign up?"** | 15 points, carved | **Bottom right corner**, 20 points from the right edge, 16 points above the bottom safe area, with a faint underline: the last thing on the page. Tap area at least 44 × 44. |
+
+**Where the form sits: the owner's 75%, and a phone's limit (open: question 11).** The owner wants the box "at 75vh", with "Forgot password?", the Google button and "Sign up?" under it. Measured on a 375 × 812 iPhone, using the sizes in the table above: the email and password box with its labels is 168 points tall; everything under it (the "Sign in" button, "Forgot password?" and the Google button, with their gaps) adds 158 points; "Sign up?" takes a 44-point tap area 16 points above the 34-point bottom safe area. With the box's centre at 75% (y 609), the Google button would end at about y 851, **below the bottom of the screen** (812). Proposed rule: aim the box's centre at 75% of the height, and if what's under it doesn't fit above "Sign up?", move the whole form up just enough to fit. On a 375 × 812 iPhone that puts the box's centre at about **58%** (y 468); on taller screens it gets closer to 75%.
+
+**Errors and messages** (today's wording, from `AccountScreen.tsx`): under the password field, in a small pencil-drawn note box with a hand-drawn "!" in a circle, the text in Graphite 900, 15 points, plain font (never carved, so it's easy to read). Screen readers announce it.
+
+**The keyboard.** When a field is tapped, the form slides up so the field being typed in stays above the keyboard (as `Page` does today in `apps/web/components/ui.tsx`); the background stays still.
+
+### 11.8 The carved-wood writing
+
+- **How a carved word looks:** each letter is cut into weathered wood. The letter's face is filled with a fine wood-grain texture (Wood face, with Wood grain lines running sideways). The upper-left inner edge of each letter is the deepest shadow (Wood groove), and a thin light edge (Wood highlight) runs along the lower-right, as if light falls from the top left into the cut. The edges are very slightly rough, like a chisel cut.
+- **The letters:** a sturdy serif typeface with wedge-shaped serifs (the shape of carved signboards), medium to bold weight, letters slightly spaced.
+- **For now, with no new font (open: question 9):** the system serif (`Georgia` on iPhone and the web, `serif` on Android), with the carved effect drawn by layering: a light copy of the text 1 point down and right (Wood highlight), a dark copy 1 point up and left (Wood groove), then the text itself in Wood face. On the web, the wood texture can fill the letters (`background-clip: text`). On phones, the layered colours alone give the carved look.
+- **With the owner's OK (question 9):** a carved-style display font (an open-licence font file in `apps/web/assets/fonts/`, loaded with `expo-font`) and a wood-texture image, for a richer look on every platform.
+- **The word "Grove" in the logo** is the most important carving. It can be made once as a picture (from the chosen font and the wood texture), at 1x, 2x and 3x, so it looks exactly the same everywhere. Image generators are bad at spelling words, so don't ask one to draw "Grove".
+- **Never carved:** what people type, the hints inside fields, error messages, and the Google button.
+
+### 11.9 Screen B: the back view
+
+- **The same tree, seen from behind, still on the left** (owner): the back of the trunk, with different marks from the front (a long split down the bark, ivy climbing it), the crown from behind, branches reaching back towards the viewer.
+- **The roots from the far side:** they spread away from the viewer, back into the ground, and the garden beyond is the side we couldn't see before: the stone path leading back towards where screen A was "drawn from", old flower beds, more pots.
+- **A little darker overall** (the paper vignette about 20% stronger), and a **pool of soft graphite shadow** in the lower middle, centred where the form appears, so the boxes really do come "from the shadows".
+- The same falling leaves and birds (sections 11.5 and 11.6), with perches on the back-view branches.
+- The logo isn't on screen B.
+
+**Going from A to B** (owner: a slow fade):
+1. The "Sign in" button on A fades out (0.2 s).
+2. Screen A fades out while screen B fades in (1.0 s, easing in and out).
+3. **The form rises from the shadows** (1.4 s): it starts invisible, 24 points lower than its final place and blurred (on the web: 6-point blur; on phones, just the fade and the rise). It drifts up into place as it sharpens and appears. The shadow pool behind it lightens a little as the form arrives.
+4. "Forgot password?" and the Google button fade in 0.2 s after the form, and "Sign up?" 0.2 s after them.
+
+**Going back** (the phone's back gesture, or the browser's back button): screen B fades back into screen A (0.6 s), without replaying the logo's pop.
+
+### 11.10 Google's rules for its button (VERIFIED 4 Dec 2026)
+
+From Google's "Sign in with Google Branding Guidelines" (developers.google.com/identity/branding-guidelines): an app "must follow these guidelines to complete the app verification process"; the button "must always include the standard color for the Google 'G'"; you "can't change the size or color of the Google 'G' logo", and it must "appear on a white background"; the shape may be "Rectangular" or "Pill"; the button text font is Google Sans Medium.
+
+So the Google button keeps the owner's "small curved edges box" (Google's **pill** shape), but it **can't** be pencil-drawn or carved. Use Google's own pre-approved light pill button from its download bundle. Like the coloured coin, it's one of the two things on the page that aren't pencil or wood.
+
+### 11.11 Laptops and wide screens
+
+- Up to 600 points wide: the phone layout above, scaled.
+- Wider (laptops): the drawing keeps its height and stays anchored to the left edge; the garden layer (A1) continues to the right so there are no empty sides; the tree never grows wider than 45% of the window. The logo stays bottom right of the window. The "Sign in" button and the form stay in the middle of the window at their phone sizes (the form at most 360 points wide).
+
+### 11.12 Calm mode (reduce motion) and accessibility
+
+- **Reduce motion on** (`useReduceMotion`, `apps/web/theme.ts`): no falling leaves (none shown), the birds sit still (two perched birds, one pecking pose and one looking), the logo is already in its corner, the screens switch with no fade, and the form simply appears.
+- **Screen readers:** the drawing is hidden from them (it's decoration). They read, in order: "Grove" (a heading), then "Sign in" (a button). On screen B: "Email" (text field), "Password" (text field), "Show password" (button), "Sign in" (button), "Forgot password?" (button), "Sign in with Google" (button), "Sign up?" (button).
+- **Bigger text:** the carved words and the fields grow with the phone's text-size setting, up to 1.5 times; the form moves up to make room.
+- **Battery and older phones:** at most 8 leaves and 4 birds; every animation uses the native driver; everything pauses when the screen isn't showing or the app is in the background.
+
+### 11.13 The pictures to make (with the prompts for the image generator)
+
+**Sizes.** Full-screen layers: **1290 × 2796** pixels (portrait, covers the largest current phones at 3x; scaled down for smaller screens). Small parts (leaves, birds): drawn at 4 times their on-screen size, with see-through backgrounds (PNG). Total for both screens: aim for under 4 MB.
+
+**The style line, added to the end of every prompt:**
+
+> Exquisite graphite pencil drawing on warm off-white textured paper, fine hatching and cross-hatching, soft smudged shading, delicate slightly uneven hand-drawn lines, monochrome grey graphite only, solemn and quiet mood, no text, no letters, no signature, no frame.
+
+(For question 8, if the owner wants colour on the flowers, change "monochrome grey graphite only" to "grey graphite, with soft coloured pencil only on the small flowers" in the flower prompts only.)
+
+| # | Picture | Prompt (plus the style line) | Background |
+| --- | --- | --- | --- |
+| 1 | Far garden, front view | A lush, overgrown old garden that is slowly dying, seen at eye level: hedges, ferns, tall grasses, a half-fallen wooden trellis, orchids wilting in cracked clay pots, a mossy stone path winding away to the right; everything faint and light as if far away; the left third and the top 40% of the picture mostly empty paper with two soft hatched clouds. Tall portrait format. | Paper |
+| 2 | The tree, front view | A single huge ancient orchid tree, dying: a massive gnarled trunk leaning slightly right then curving back left, deep vertical cracks in the bark, peeling bark and moss, a dark hollow knot halfway up; a wide crown where half the branches are bare and brittle and one branch has snapped and hangs down, the other half carrying the last leaves and a few sprays of drooping orchid blossoms; the whole tree from the top of the crown down to where the trunk meets its roots. | See-through |
+| 3 | Roots and ground, front view | Enormous ancient tree roots heaving out of the earth and spreading sideways and towards the viewer, some arching high above the ground and diving back in; weeds, thistles, long grass, creeping vines and ivy growing over the roots; dark shaded earth below. Wide format. | See-through above the ground line |
+| 4 | Front weeds and flowers | A few weeds and small beautiful flowers, two or three small orchid blooms and a cluster of tiny wildflowers, growing up through tree roots, seen close up. | See-through |
+| 5 | Falling leaves (4) | A single leaf from an old orchid tree, slightly curled, seen at an angle; make four different leaves. | See-through, one leaf per picture |
+| 6 | Bird: pecking (2) | A small songbird perched side-on on a branch, pecking at the bark; one picture with its head raised, one with its beak down at the bark. Same bird in both. | See-through |
+| 7 | Bird: looking around (3) | The same small songbird perched, head turned left / looking straight ahead / head turned right. | See-through |
+| 8 | Bird: flying (2) | The same small songbird in flight, side-on: wings raised; wings lowered. | See-through |
+| 9 | Far garden, back view | The same old dying garden seen from the other side: the stone path leading back towards the viewer, old flower beds, clay pots, ferns; faint and far away; the left third mostly empty. Tall portrait format. | Paper |
+| 10 | The tree, back view | The same huge ancient dying orchid tree seen from behind: the back of the gnarled trunk with a long split in the bark and ivy climbing it, the crown from behind, half bare branches, the last leaves and drooping orchid blossoms. | See-through |
+| 11 | Roots, back view | The same enormous roots seen from the far side, spreading away from the viewer and sinking back into the ground, weeds and vines over them, a soft pool of shadow on the ground in the middle. Wide format. | See-through above the ground line |
+| 12 | Wood texture | Close-up of fifty-year-old weathered wood, silver-grey and brown, fine grain running sideways, small cracks, seamless and tileable. **(No style line: this one is a photo-like texture, used only with the owner's OK, question 9.)** | Full |
+
+**Rules for the pictures:**
+- Generate the same bird and the same tree in every pose and view: give the generator the first approved picture as a reference for the next ones.
+- **The owner approves every picture** before it's used (section 6.3). Show both screens put together as still previews first.
+- Save the prompts and the generator's name in `Design source/welcome/prompts.md`, and the approved pictures in `apps/web/assets/welcome/`.
+
+### 11.14 How to build it (the pieces)
+
+- `apps/web/screens/WelcomeScreen.tsx` (screen A) and `apps/web/screens/SignInScreen.tsx` (screen B), shown by `AccountGate` in `apps/web/App.tsx` while nobody is signed in.
+- `apps/web/components/welcome/`: `GardenScene` (the layers, in order, sized as in 11.3), `FallingLeaves`, `Birds`, `CarvedText`, `PencilBox` (buttons and fields), `palette.ts`.
+- Animations with React Native's `Animated` and the native driver; a timer schedules leaves and birds; everything stops when the screen loses focus or the app goes to the background, and follows reduce motion (11.12).
+- Sign-up, the 6-digit code step and the password-reset screens follow the answer to question 10.
+- Build order: (1) a **still** preview of both screens with the approved pictures, for the owner's OK; (2) the logo's entrance and the A-to-B fade; (3) leaves and birds; (4) the form, sign-in, "Forgot password?" and Google; (5) calm mode, accessibility and laptop widths; tests and checks after each (build guide section 1.1).

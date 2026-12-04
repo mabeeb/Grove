@@ -79,7 +79,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 
 | # | Item | Status (4 Dec 2026) |
 | --- | --- | --- |
-| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (spec written; 3 questions for the owner) |
+| 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, pencil drawing, wood-engraved writing) | NOT STARTED (full spec with every detail written; 4 questions for the owner) |
 | 2 | Backend foundation: migrations, events, server copies of check-ins and workouts | NOT STARTED |
 | 3 | Staff sign-in, super admin and roles: the admin site shell | NOT STARTED |
 | 4 | Admin: content (exercises, media, lessons, tips) | NOT STARTED |
@@ -93,14 +93,14 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 #### Item 1. Welcome and sign-in screens (the owner's design)
 
 - **Why first:** the owner, 4 Dec 2026: "make the sign in screen be the first page to show", and "make it the first task it'd do in the build".
-- **The full spec, with the owner's words unchanged:** `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`. Build from that file; this entry is only a summary.
+- **The full spec, with the owner's words unchanged:** `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`. Build from that file; this entry is only a summary. **Its section 11 describes both screens exactly** (layers, positions, sizes, colours, textures, timings, states, and the image-generator prompts), so the screens can be built directly from it.
 - **Build:**
   - **screen A, Welcome:** the first page a signed-out person sees. A very large, old, dying orchid tree on the left, its huge roots in the ground with weeds and a few beautiful flowers, in a lush garden that's dying too; leaves falling and little birds pecking, looking around and flying away, for ever; the name "Grove" pops out very large, then bounces into the bottom right corner beside the Fola coin; a "Sign in" button at the bottom, over the roots;
   - **screen B, Sign in:** reached by a slow fade; the back view of the same tree, still on the left; the email and password boxes, with a "Sign in" button under them, rise slowly from the shadows, centred at about 75% of the screen's height; under them a small "Forgot password?", then a small rounded "Sign in with Google" box; "Sign up?" in the bottom right corner, the last thing on the page;
   - **the look:** everything an exquisite pencil drawing (the drawings, birds, falling leaves and the boxes); all writing like an engraving on fifty-year-old wood.
   - **"Forgot password?" and "Sign in with Google", built for real** (owner, 4 Dec 2026: "Build them now"; spec section 5): a password reset by emailed code on every platform; Google sign-in on the web and in the real phone apps (Google's native library; the owner is building for production). Expo Go, the testing app, can't run Google sign-in (Expo's docs), so only there the Google box is hidden (spec section 5.2).
 - **This item has its own look.** The 04 UI map's UI 2.0 rules (section 1.1, rule 9) don't apply to these two screens. They still apply to the rest of the app.
-- **Ask the owner first:** the 10 questions in section 10 of the spec (answered on 4 Dec 2026: the name "Grove", the bottom right corner, the coin kept in colour, the tree on the left in the back view, a slow fade between the pages, a "Sign in" button under the password, building "Forgot password?" and Google sign-in now, and an image generator for the drawings (the owner approves each one); still open: grey pencil or a little colour; adding a font and wood textures; and whether sign-up and the code step get the same look now).
+- **Ask the owner first:** the 10 questions in section 10 of the spec (answered on 4 Dec 2026: the name "Grove", the bottom right corner, the coin kept in colour, the tree on the left in the back view, a slow fade between the pages, a "Sign in" button under the password, building "Forgot password?" and Google sign-in now, and an image generator for the drawings (the owner approves each one); still open: grey pencil or a little colour; adding a font and wood textures; whether sign-up and the code step get the same look now; and moving the form up on phones so everything fits, question 11). Note: Google's rules require its own button design, so "Sign in with Google" can't be pencil or carved (spec section 11.10).
 - **Done when:** the checklist in section 9 of the spec is complete, including the owner's approval of the look on the iPhone.
 
 #### Item 2. Backend foundation
