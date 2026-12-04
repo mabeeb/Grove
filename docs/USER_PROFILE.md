@@ -91,6 +91,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 29 Nov 2026 | Update the docs so the re-planned UI is easy to follow. | stated by user |
 | 29 Nov 2026 | Remove whatever else isn't needed; no need to keep backup copies ("no need to save recovery"). | stated by user |
 | 4 Dec 2026 | Points: no weekly cap, and points harder to get, "since there are a lot of ways to get points now" (same as the 28 Nov table). | stated by user |
+| 4 Dec 2026 | Approved adding `react-native-svg` so icons show on the iPhone ("Yes, add it"). | stated by user |
 | 4 Dec 2026 | Asked for a full review: restore the build checkpoint, check the whole code, fix the build checks, build the screens that weren't added, and improve the app. | stated by user |
 
 ## Still to ask

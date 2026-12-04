@@ -83,8 +83,6 @@ See the build guide, section 4.4 (11 questions). Questions 2 and 3 are answered 
 
 ## Problems found
 
-- Check-in sync returns 401 "Not authenticated" (no real accounts yet).
-- Icons show only on the web until `react-native-svg` is added.
 - Owner noted a few Task 1 UI items to fix and will share a compiled list later.
 
 ## Ideas for later

@@ -1,17 +1,17 @@
-import { KeyboardAvoidingView } from 'react-native';
 // UI 2.0 building blocks (the "Workout App" design system, 23 Nov 2026): the forest ground with
 // its adire pattern, cards, notes, pills, icons and the page frame. Colours always come from the
 // tokens in theme.ts.
 import React from 'react';
-import { Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { radius, Tokens, type, useTokens } from '../theme';
 import { OrchidBoard } from './OrchidBoard';
 
 const WEB = Platform.OS === 'web';
 
 // ---------------------------------------------------------------- icons
-// Rounded line icons on a 24px grid. On the web they are inline SVG; on phones an empty box of
-// the same size stands in until react-native-svg is added (every icon sits beside words).
+// Rounded line icons on a 24px grid. On the web they are inline SVG; on phones the same paths are
+// drawn with react-native-svg (added 4 Dec 2026, owner's OK), so the icons match on both.
 const PATHS = {
   home: 'M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z',
   chart: 'M6 19v-6M12 19V7M18 19v-9',
@@ -44,8 +44,16 @@ export type IconName = keyof typeof PATHS;
 export function Icon({ name, size = 20, color, stroke = 2, filled }: {
   name: IconName; size?: number; color: string; stroke?: number; filled?: boolean;
 }) {
-  if (!WEB) return <View style={{ width: size, height: size }} />;
   const solid = filled ?? name === 'play';
+  if (!WEB) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0 }} pointerEvents="none"
+        accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Path d={PATHS[name]} fill={solid ? color : 'none'} stroke={solid ? 'none' : color} strokeWidth={stroke}
+          strokeLinecap="round" strokeLinejoin="round" />
+      </Svg>
+    );
+  }
   return React.createElement('svg', {
     width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false,
     fill: solid ? color : 'none', stroke: solid ? 'none' : color, strokeWidth: stroke,

@@ -106,7 +106,7 @@ If 1 or 3 fails, it's **parked** with the reason. If 2 fails, it's **folded** in
 | C2 Pregnancy and after-birth follow-ups | **Keep** | Built in `HealthCheckScreen`. |
 | C3 Waiting for clearance | **Keep, no change** | Today's built on-hold card already does this (Ayo, the reason, the emergency line on `see_doctor`, "My doctor has cleared me", "Update my answers", the Library link). An after-birth "I've been cleared" button needs the owner and the doctor. |
 | C4 Equipment | **Keep** | Built in `WhereAndWhenScreen`. |
-| C5 Body picture, C6 Strength check | **Park** | Already blocked: C5 needs `react-native-svg`, C6 is a proposal for the owner and trainer. |
+| C5 Body picture, C6 Strength check | **Park** | C5 waits for the owner's go-ahead (`react-native-svg` is installed since 4 Dec 2026); C6 is a proposal for the owner and trainer. |
 | C7 Making your plan | **Keep** | Built (`DailyHabitsScreen`, "making" step). |
 | C8 Reminders opt-in | **Fold** (Batch C) | A one-time card on Today after the commit (section 2). Not a sign-up screen. |
 | Merge stairs, floor and one leg into one screen | **Park** | The merged screen is a trainer draft, and the half-done attempt broke sign-up. Restored as three questions. |
@@ -214,7 +214,7 @@ import { radius, space, type, useTokens } from '../theme';
 | `Adire` | `style, children` | Forest with the pattern, at most one per screen. |
 | `Ayo` | `mood: 'idle' \| 'talk' \| 'nod' \| 'hop' \| 'think' \| 'care' \| 'cheer' \| 'serious'`, `size` | Never on a data or privacy-only screen; never `cheer` on a health answer. |
 | `Eyebrow` | `children, color?` | Upper-cases by itself: write "Beginner course". |
-| `Icon` names | `home chart play check shield clock swap calendar info alert back chevron heart book down search lock star close person redo` | Need another (bell, bookmark, camera)? Add a 24px path to `PATHS` in `ui.tsx`. Icons draw on the web only until `react-native-svg` (ask first). |
+| `Icon` names | `home chart play check shield clock swap calendar info alert back chevron heart book down search lock star close person redo` | Need another (bell, bookmark, camera)? Add a 24px path to `PATHS` in `ui.tsx`. Icons draw on the web and, since 4 Dec 2026, on phones too (`react-native-svg`). |
 | Colours and type | `const t = useTokens();` and `type.*` from `theme.ts` | Never type a hex colour. |
 
 **Navigation:** if a batch ever does need a screen, add it as a `Stack.Screen` in `App.tsx`; pushed screens cover the tab bar by themselves. Never add a `Tab.Screen`.

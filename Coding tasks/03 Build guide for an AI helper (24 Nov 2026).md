@@ -85,8 +85,7 @@ Chats get long and you can lose track. These rules stop that.
 - **Python:** always the 3.14 environment `.venv314` in the project folder (`.venv314/bin/python`, or `../.venv314/bin/python` from a subfolder). Don't use Python 3.15: it's too new. Section 6.0 says how to make it.
 - **The app:** Expo SDK 58, React Native 0.88, React 19.3, TypeScript, running mainly on the **web** (`apps/web`). Navigation is **React Navigation** with a native stack (in `App.tsx`). Keep React Navigation: don't switch to Expo Router, even though `apps/web/AGENTS.md` mentions it.
 - **The laptop had 8 GB of memory** and froze before (on Windows; whether that's the same computer on Linux is NEEDS CONFIRMATION). Don't suggest heavy tools. Never run `uvicorn --reload` over the whole project folder.
-- **New packages:** only after the owner agrees, and always with `npx expo install <package>` from `apps/web`, never `npm install`. Already installed: `@react-navigation/bottom-tabs` (Task 1, 25 Nov) and `@react-native-community/netinfo`. Packages you'll probably need later, so ask first:
-  - `react-native-svg` (icons and the body picture on phones);
+- **New packages:** only after the owner agrees, and always with `npx expo install <package>` from `apps/web`, never `npm install`. Already installed: `@react-navigation/bottom-tabs` (Task 1, 25 Nov), `@react-native-community/netinfo` and `react-native-svg` `15.16.0` (4 Dec 2026, owner's OK: phone icons; the body picture `C5` is still parked). Packages you'll probably need later, so ask first:
   - `expo-notifications` (reminders);
   - `expo-font` (bundled fonts).
 
@@ -477,7 +476,7 @@ Checked against the files on 27 Nov 2026 (commit `147db3b`). `docs/BUILD_STATE.m
 - `components/Guide.tsx`: `Ayo` (moods idle, talk, nod, hop, think, care, cheer, serious) and `Speech`. Since 29 Nov 2026 Ayo is seven picture layers in `apps/web/assets/ayo/`, drawn by `Design source/tools/ayo_parts.py` (run `python3 "Design source/tools/ayo_parts.py"` after changing his drawing, then copy its printed pivots into `PIVOT` in `Guide.tsx`).
 - `components/Avatar.tsx`, `components/StreakCard.tsx` and `components/AppTabBar.tsx`.
 - **Phone notifications:** `expo-notifications` (`~58.1.10`) is installed (29 Nov 2026, owner's request) but not used yet. On the web it can't schedule (`scheduleNotificationAsync` throws "unavailable"); phones get real notifications. Batch C of the 04 map uses it.
-- **Icons are web-only for now:** `Icon` draws SVG on the web and an empty box on phones, until `react-native-svg` is added (ask first).
+- **Icons:** `Icon` draws inline SVG on the web and the same paths with `react-native-svg` on phones (since 4 Dec 2026). The `Adire` forest pattern is still web-only: plain forest on phones.
 
 ### 7.3 Logic in the app (`apps/web/utils`)
 
@@ -685,7 +684,7 @@ See section 1. **Done when:**
 
 - **Plan (04 map, section 5):** `C1` parked; `C3` is Today's built on-hold card, unchanged; `C8` becomes a one-time reminders card on Today after the commit (Batch C); the starting-point and Where-and-when merges are parked.
 - **Note:** pregnancy and after-birth questions already exist in `HealthCheckScreen`: don't rebuild them.
-- **Ask first:** the body picture (`C5`) needs `react-native-svg`; the strength check (`C6`) is a proposal waiting for the owner and the trainer.
+- **Ask first:** the body picture (`C5`) is parked (`react-native-svg` is installed now, but the screen needs the owner's go-ahead); the strength check (`C6`) is a proposal waiting for the owner and the trainer.
 
 ### Later tasks (blocked: don't start until the owner says)
 
@@ -695,7 +694,7 @@ See section 1. **Done when:**
 - **Leaderboard and community** (`G7` to `G10`, `J1` to `J8`): need accounts, a database and moderation.
 - **Admin site** (`N1` to `N22`): a separate laptop app (Refine or React Admin), after the backend foundation.
 - **Trainer profiles** (`M1`): not specified; ask the owner's questions first.
-- **Dark mode, languages, phone icons (`react-native-svg`), bundled fonts:** when the owner schedules them.
+- **Dark mode, languages, bundled fonts:** when the owner schedules them. (Phone icons were done on 4 Dec 2026.)
 
 ---
 
