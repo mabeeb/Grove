@@ -140,6 +140,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 9 Dec 2026 | The wrong-sign-in message is "Email or password is incorrect." ("yes"). | stated by user |
 | 10 Dec 2026 | After testing the security pass: "yes it works i couldnt confirm two thou". Claude read the "yes" as OK for "Too many sign-in attempts. Please wait 15 minutes and try again."; the second message ("Too many tries. Please wait a minute and try again.") wasn't seen. | stated by user |
 | 10 Dec 2026 | Password rule: "password is 8 or more and there should be a alphabet, number and any sign like - . | addition as the password combination", and no 72-character limit ("72 characters? no"). | stated by user |
+| 10 Dec 2026 | Keep the pale paper mist behind the sign-up form ("it works and keep the paper mist"). | stated by user |
 
 ## Still to ask
 

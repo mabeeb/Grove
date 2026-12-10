@@ -1,15 +1,5 @@
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Keyboard,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
+import React, { memo, useEffect, useRef, useState } from 'react';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DatePicker } from '../DatePicker';
 import { AuthApiError, registerAccount } from '../../utils/auth';
 import { checkSignUp, isTeenDob, teenConsentFor } from '../../utils/signUp';
@@ -18,18 +8,14 @@ import type { AccountStart } from '../../screens/AccountScreen';
 import { CarvedLine } from './CarvedText';
 import { measureCinzel } from './cinzelMetrics';
 import { GRAPHITE } from './palette';
-import { PaperMist } from './PaperMist';
+import { MistPage, useKeepInView } from './MistPage';
 import { PaperTag } from './PaperTag';
 import { PencilField, type PencilFieldRef } from './PencilField';
 import { PencilNote } from './PencilNote';
 import { PencilTick } from './PencilTick';
 
 const LABEL_SIZE = 13;
-const HEADING_SIZE = 26;
 const LINK_SIZE = 15;
-// The paper mist starts this far above the heading and is fully there by the heading's middle.
-const MIST_ABOVE = 96;
-const MIST_FADE = 112;
 
 type Section =
   'email' | 'password' | 'nickname' | 'dob' | 'consent' | 'guardianName' | 'guardianEmail' | 'error' | 'button';
@@ -103,43 +89,8 @@ export const SignUpForm = memo(function SignUpForm({
   const isTeen = isTeenDob(dob);
 
   // Keep the box being typed in, or a new message, in view above the keyboard.
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const scrollY = useRef(0);
-  // Where each part sits: y inside its parent (the form, or the consent block for the guardian's boxes).
-  const formY = useRef(top);
-  const layouts = useRef<Partial<Record<Section, { y: number; h: number; inside?: Section }>>>({});
-  const focused = useRef<Section | null>(null);
-  const reveal = useCallback(
-    (section: Section | null) => {
-      const r = section ? layouts.current[section] : undefined;
-      if (!r) return;
-      const parent = r.inside ? layouts.current[r.inside] : undefined;
-      const y = formY.current + (parent?.y ?? 0) + r.y;
-      const fitBottom = y + r.h + 16 - visibleBottom;
-      if (fitBottom > scrollY.current) scrollRef.current?.scrollTo({ y: fitBottom, animated: true });
-      else if (y - 12 < scrollY.current) scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
-    },
-    [visibleBottom],
-  );
-  useEffect(() => {
-    const t = setTimeout(() => reveal(focused.current), 60);
-    return () => clearTimeout(t);
-  }, [visibleBottom, reveal]);
-  const place = (section: Section, inside?: Section) => (e: LayoutChangeEvent) => {
-    layouts.current[section] = {
-      y: e.nativeEvent.layout.y,
-      h: e.nativeEvent.layout.height,
-      inside,
-    };
-    if (section === 'error') setTimeout(() => reveal('error'), 30);
-  };
-  const focus = (section: Section) => () => {
-    focused.current = section;
-    reveal(section);
-  };
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    scrollY.current = e.nativeEvent.contentOffset.y;
-  };
+  const keep = useKeepInView(visibleBottom, top);
+  const { place, focus } = keep;
 
   const clearError = () => {
     if (error) setError(null);
@@ -191,265 +142,233 @@ export const SignUpForm = memo(function SignUpForm({
   };
 
   const cleanEmail = email.trim().toLowerCase();
-  const headingW = measureCinzel('Create your account', HEADING_SIZE, HEADING_SIZE * 0.04);
   const signInW = measureCinzel('Sign in?', LINK_SIZE, LINK_SIZE * 0.04);
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={[styles.scroll, { width: stageWidth, height: visibleBottom }]}
-      contentContainerStyle={{ paddingTop: top, paddingBottom: 18 }}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
+    <MistPage
+      keep={keep}
+      fontsLoaded={fontsLoaded}
+      stageWidth={stageWidth}
+      top={top}
+      visibleBottom={visibleBottom}
+      heading="Create your account"
+      left={left}
+      width={width}
+      after={
+        // "Sign in?" in the bottom right corner, the last thing on the page (mirrors "Sign up?").
+        <View style={{ alignItems: 'flex-end', marginTop: 14, paddingRight: Math.max(0, linkRight - 10) }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sign in?"
+            onPress={onSignIn}
+            disabled={busy}
+            style={[styles.link, { width: Math.ceil(signInW) + 20 }]}
+          >
+            <CarvedLine text="Sign in?" size={LINK_SIZE} tone="dark" fontLoaded={fontsLoaded} underline />
+          </Pressable>
+        </View>
+      }
     >
-      {/* The paper the form sits on: it scrolls with the form, while the scene behind stays still. */}
-      <View style={[styles.mist, { top: top - MIST_ABOVE }]} pointerEvents="none">
-        <PaperMist fade={MIST_FADE} />
-      </View>
-      {/* The heading is a little wider than the form at 26 points, so it's centred on the screen. */}
-      <View
-        style={{ alignItems: 'center' }}
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel="Create your account"
-      >
-        <View style={{ width: Math.ceil(headingW) }}>
-          <CarvedLine text="Create your account" size={HEADING_SIZE} tone="dark" fontLoaded={fontsLoaded} depth={2} />
-        </View>
-      </View>
-      <View style={{ marginLeft: left, width }} onLayout={(e) => (formY.current = e.nativeEvent.layout.y)}>
-        <Text style={styles.line}>Keep your progress photos privately on your account across phones.</Text>
+      <Text style={styles.line}>Keep your progress photos privately on your account across phones.</Text>
 
-        <View style={styles.section} onLayout={place('email')}>
-          <CarvedLine text="Email" size={LABEL_SIZE} tone="dark" fontLoaded={fontsLoaded} />
-          <PencilField
-            label="Email address"
-            hint="you@example.com"
-            width={width}
-            fontLoaded={fontsLoaded}
-            value={email}
-            onChangeText={(v) => {
-              setEmail(v);
-              clearError();
-            }}
-            onFocus={focus('email')}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            textContentType="emailAddress"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => passwordRef.current?.focus()}
-            editable={!busy}
-          />
-        </View>
-
-        <View style={styles.section} onLayout={place('password')}>
-          <CarvedLine text="Password" size={LABEL_SIZE} tone="dark" fontLoaded={fontsLoaded} />
-          <PencilField
-            ref={passwordRef}
-            label="Password"
-            hint="At least 8 characters"
-            width={width}
-            fontLoaded={fontsLoaded}
-            password
-            value={password}
-            onChangeText={(v) => {
-              setPassword(v);
-              clearError();
-            }}
-            onFocus={focus('password')}
-            autoCapitalize="none"
-            autoComplete="new-password"
-            textContentType="newPassword"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => nicknameRef.current?.focus()}
-            editable={!busy}
-          />
-          {/* The owner's rule (10 Dec 2026); draft wording. */}
-          <Text style={styles.note}>Use 8 or more characters, with a letter, a number and a symbol (like - . |).</Text>
-        </View>
-
-        <View style={styles.section} onLayout={place('nickname')}>
-          <CarvedLine text="Name or nickname" size={LABEL_SIZE} tone="dark" fontLoaded={fontsLoaded} />
-          <PencilField
-            ref={nicknameRef}
-            label="Name or nickname"
-            hint="What should Fola call you?"
-            width={width}
-            fontLoaded={fontsLoaded}
-            value={nickname}
-            onChangeText={(v) => {
-              setNickname(v);
-              clearError();
-            }}
-            onFocus={focus('nickname')}
-            maxLength={60}
-            autoComplete="nickname"
-            textContentType="nickname"
-            returnKeyType="done"
-            editable={!busy}
-          />
-        </View>
-
-        <View
-          style={styles.section}
-          onLayout={place('dob')}
-          onTouchStart={() => {
-            focused.current = 'dob';
+      <View style={styles.section} onLayout={place('email')}>
+        <CarvedLine text="Email" size={LABEL_SIZE} tone="dark" fontLoaded={fontsLoaded} />
+        <PencilField
+          label="Email address"
+          hint="you@example.com"
+          width={width}
+          fontLoaded={fontsLoaded}
+          value={email}
+          onChangeText={(v) => {
+            setEmail(v);
+            clearError();
           }}
-        >
-          <CarvedLine text="Date of birth" size={LABEL_SIZE} tone="dark" fontLoaded={fontsLoaded} />
-          <DatePicker
-            value={dob}
-            onChange={(v) => {
-              setDob(v);
+          onFocus={focus('email')}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          editable={!busy}
+        />
+      </View>
+
+      <View style={styles.section} onLayout={place('password')}>
+        <CarvedLine text="Password" size={LABEL_SIZE} tone="dark" fontLoaded={fontsLoaded} />
+        <PencilField
+          ref={passwordRef}
+          label="Password"
+          hint="At least 8 characters"
+          width={width}
+          fontLoaded={fontsLoaded}
+          password
+          value={password}
+          onChangeText={(v) => {
+            setPassword(v);
+            clearError();
+          }}
+          onFocus={focus('password')}
+          autoCapitalize="none"
+          autoComplete="new-password"
+          textContentType="newPassword"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => nicknameRef.current?.focus()}
+          editable={!busy}
+        />
+        {/* The owner's rule (10 Dec 2026); draft wording. */}
+        <Text style={styles.note}>Use 8 or more characters, with a letter, a number and a symbol (like - . |).</Text>
+      </View>
+
+      <View style={styles.section} onLayout={place('nickname')}>
+        <CarvedLine text="Name or nickname" size={LABEL_SIZE} tone="dark" fontLoaded={fontsLoaded} />
+        <PencilField
+          ref={nicknameRef}
+          label="Name or nickname"
+          hint="What should Fola call you?"
+          width={width}
+          fontLoaded={fontsLoaded}
+          value={nickname}
+          onChangeText={(v) => {
+            setNickname(v);
+            clearError();
+          }}
+          onFocus={focus('nickname')}
+          maxLength={60}
+          autoComplete="nickname"
+          textContentType="nickname"
+          returnKeyType="done"
+          editable={!busy}
+        />
+      </View>
+
+      <View style={styles.section} onLayout={place('dob')} onTouchStart={keep.remember('dob')}>
+        <CarvedLine text="Date of birth" size={LABEL_SIZE} tone="dark" fontLoaded={fontsLoaded} />
+        <DatePicker
+          value={dob}
+          onChange={(v) => {
+            setDob(v);
+            clearError();
+          }}
+          minYear={1920}
+          maxYear={currentYear}
+          label="Date of birth"
+          look="pencil"
+          fontLoaded={fontsLoaded}
+        />
+        <Text style={styles.note}>Accounts require age 13 or over. Progress photos require age 18 or over.</Text>
+      </View>
+
+      {isTeen ? (
+        <View style={styles.section} onLayout={place('consent')}>
+          <CarvedLine
+            text="Parent or guardian consent (ages 13–17)"
+            size={LABEL_SIZE}
+            tone="dark"
+            fontLoaded={fontsLoaded}
+          />
+          <Text style={styles.note}>
+            Under Nigerian data protection law, a parent or guardian must give permission before we sync your workout
+            data to our servers. Without guardian consent, your account stays offline on this device only.
+          </Text>
+          <PencilTick
+            label={guardianConsent ? '✓ Guardian consents to cloud sync' : 'Tap if parent or guardian consents to sync'}
+            accessibilityLabel="Parent or guardian consents to cloud sync"
+            checked={guardianConsent}
+            onToggle={() => {
+              setGuardianConsent((v) => !v);
               clearError();
             }}
-            minYear={1920}
-            maxYear={currentYear}
-            label="Date of birth"
-            look="pencil"
-            fontLoaded={fontsLoaded}
+            disabled={busy}
           />
-          <Text style={styles.note}>Accounts require age 13 or over. Progress photos require age 18 or over.</Text>
-        </View>
-
-        {isTeen ? (
-          <View style={styles.section} onLayout={place('consent')}>
-            <CarvedLine
-              text="Parent or guardian consent (ages 13–17)"
-              size={LABEL_SIZE}
-              tone="dark"
-              fontLoaded={fontsLoaded}
-            />
-            <Text style={styles.note}>
-              Under Nigerian data protection law, a parent or guardian must give permission before we sync your workout
-              data to our servers. Without guardian consent, your account stays offline on this device only.
-            </Text>
-            <PencilTick
-              label={
-                guardianConsent ? '✓ Guardian consents to cloud sync' : 'Tap if parent or guardian consents to sync'
-              }
-              accessibilityLabel="Parent or guardian consents to cloud sync"
-              checked={guardianConsent}
-              onToggle={() => {
-                setGuardianConsent((v) => !v);
-                clearError();
-              }}
-              disabled={busy}
-            />
-            {guardianConsent ? (
-              <>
-                <View onLayout={place('guardianName', 'consent')}>
-                  <PencilField
-                    label="Guardian full name"
-                    hint="Guardian's full name"
-                    width={width}
-                    fontLoaded={fontsLoaded}
-                    value={guardianName}
-                    onChangeText={(v) => {
-                      setGuardianName(v);
-                      clearError();
-                    }}
-                    onFocus={focus('guardianName')}
-                    autoComplete="off"
-                    returnKeyType="next"
-                    submitBehavior="submit"
-                    onSubmitEditing={() => guardianEmailRef.current?.focus()}
-                    editable={!busy}
-                  />
-                </View>
-                <View onLayout={place('guardianEmail', 'consent')}>
-                  <PencilField
-                    ref={guardianEmailRef}
-                    label="Guardian email"
-                    hint="Guardian's email"
-                    width={width}
-                    fontLoaded={fontsLoaded}
-                    value={guardianEmail}
-                    onChangeText={(v) => {
-                      setGuardianEmail(v);
-                      clearError();
-                    }}
-                    onFocus={focus('guardianEmail')}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoComplete="off"
-                    returnKeyType="done"
-                    editable={!busy}
-                  />
-                </View>
-              </>
-            ) : null}
-          </View>
-        ) : null}
-
-        {error ? (
-          <View style={styles.section} onLayout={place('error')}>
-            <PencilNote text={error} width={width} />
-            {/* Today's way to the code step (AccountScreen.tsx), shown only when it can help: the email
-                already has an account, perhaps one made earlier and not verified yet. */}
-            {errorCode === 'email_taken' ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Enter 6-digit verification code"
-                onPress={() => onNeedsCode?.({ mode: 'verify', email: cleanEmail })}
-                disabled={busy}
-                style={styles.smallLink}
-              >
-                <CarvedLine
-                  text="Enter 6-digit verification code"
-                  size={LABEL_SIZE}
-                  tone="dark"
+          {guardianConsent ? (
+            <>
+              <View onLayout={place('guardianName', 'consent')}>
+                <PencilField
+                  label="Guardian full name"
+                  hint="Guardian's full name"
+                  width={width}
                   fontLoaded={fontsLoaded}
-                  underline
+                  value={guardianName}
+                  onChangeText={(v) => {
+                    setGuardianName(v);
+                    clearError();
+                  }}
+                  onFocus={focus('guardianName')}
+                  autoComplete="off"
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  onSubmitEditing={() => guardianEmailRef.current?.focus()}
+                  editable={!busy}
                 />
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null}
-
-        <View style={{ marginTop: 16 }} onLayout={place('button')}>
-          <PaperTag
-            label="Create account"
-            variant="form"
-            width={width}
-            fontLoaded={fontsLoaded}
-            onPress={submit}
-            busy={busy}
-          />
+              </View>
+              <View onLayout={place('guardianEmail', 'consent')}>
+                <PencilField
+                  ref={guardianEmailRef}
+                  label="Guardian email"
+                  hint="Guardian's email"
+                  width={width}
+                  fontLoaded={fontsLoaded}
+                  value={guardianEmail}
+                  onChangeText={(v) => {
+                    setGuardianEmail(v);
+                    clearError();
+                  }}
+                  onFocus={focus('guardianEmail')}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  returnKeyType="done"
+                  editable={!busy}
+                />
+              </View>
+            </>
+          ) : null}
         </View>
-      </View>
+      ) : null}
 
-      {/* "Sign in?" in the bottom right corner, the last thing on the page (mirrors "Sign up?"). */}
-      <View
-        style={{
-          alignItems: 'flex-end',
-          marginTop: 14,
-          paddingRight: Math.max(0, linkRight - 10),
-        }}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Sign in?"
-          onPress={onSignIn}
-          disabled={busy}
-          style={[styles.link, { width: Math.ceil(signInW) + 20 }]}
-        >
-          <CarvedLine text="Sign in?" size={LINK_SIZE} tone="dark" fontLoaded={fontsLoaded} underline />
-        </Pressable>
+      {error ? (
+        <View style={styles.section} onLayout={place('error')}>
+          <PencilNote text={error} width={width} />
+          {/* Today's way to the code step (AccountScreen.tsx), shown only when it can help: the email
+                already has an account, perhaps one made earlier and not verified yet. */}
+          {errorCode === 'email_taken' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Enter 6-digit verification code"
+              onPress={() => onNeedsCode?.({ mode: 'verify', email: cleanEmail })}
+              disabled={busy}
+              style={styles.smallLink}
+            >
+              <CarvedLine
+                text="Enter 6-digit verification code"
+                size={LABEL_SIZE}
+                tone="dark"
+                fontLoaded={fontsLoaded}
+                underline
+              />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      <View style={{ marginTop: 16 }} onLayout={place('button')}>
+        <PaperTag
+          label="Create account"
+          variant="form"
+          width={width}
+          fontLoaded={fontsLoaded}
+          onPress={submit}
+          busy={busy}
+        />
       </View>
-    </ScrollView>
+    </MistPage>
   );
 });
 
 const styles = StyleSheet.create({
-  scroll: { position: 'absolute', left: 0, top: 0 },
-  mist: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   // Spec 11.15: plain Graphite 700, 15 points (a sentence reads better plain than carved).
   line: {
     marginTop: 6,

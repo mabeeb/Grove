@@ -29,7 +29,7 @@ import PhotoCaptureScreen from './screens/PhotoCaptureScreen';
 import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
-import AccountScreen, { type AccountStart } from './screens/AccountScreen';
+import AccountScreen from './screens/AccountScreen';
 import { WelcomePreview } from './screens/WelcomePreview';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
@@ -769,11 +769,8 @@ function MainTabs() {
 function AccountGate() {
   const t = useTokens();
   const { loading } = useUser();
-  // Build queue item 1: the welcome and sign-in screens show first, and signing in there opens the
-  // app; sign-up is there too (step 4b). Until the pencil-and-wood code step is built (step 4c), the
-  // code step (after sign-up, or for an email that isn't verified yet) is today's account screen.
-  const [showWelcomePreview, setShowWelcomePreview] = useState(true);
-  const [accountStart, setAccountStart] = useState<AccountStart | null>(null);
+  // Build queue item 1: the welcome and sign-in screens show first. Sign-in, sign-up and the 6-digit
+  // code step all happen there (steps 4a to 4c), and signing in opens the app.
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
@@ -783,22 +780,9 @@ function AccountGate() {
       </View>
     );
   }
-  if (showWelcomePreview) {
-    return (
-      <View style={{ flex: 1 }}>
-        <WelcomePreview
-          onNeedsCode={(next) => {
-            setAccountStart(next);
-            setShowWelcomePreview(false);
-          }}
-        />
-        <StatusBar style="dark" />
-      </View>
-    );
-  }
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <AccountScreen start={accountStart} />
+    <View style={{ flex: 1 }}>
+      <WelcomePreview />
       <StatusBar style="dark" />
     </View>
   );

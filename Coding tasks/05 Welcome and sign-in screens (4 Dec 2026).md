@@ -501,7 +501,7 @@ Everything below is drawn in code (owner, 4 Dec 2026; section 6.3) in the pencil
 | 10 | Back to sign in | **"Sign in?" (draft)**, bottom right corner, the last thing on the page | Mirrors "Sign up?" on the sign-in page: small, carved, faint underline |
 
 **Built 10 Dec 2026 (step 4b; `components/welcome/SignUpForm.tsx`):** as in the table, with these differences for the owner's OK:
-- **A pale paper mist behind the form** (`PaperMist.tsx`), fading in just above the heading, and the carved words in the dark tone: on the bare picture the plain sentence and notes couldn't be read. The tree's top and the birds still show; the scene shows faintly through the mist.
+- **A pale paper mist behind the form** (`PaperMist.tsx`), fading in just above the heading, and the carved words in the dark tone: on the bare picture the plain sentence and notes couldn't be read. The tree's top and the birds still show; the scene shows faintly through the mist. **Kept by the owner on 10 Dec 2026** ("keep the paper mist"); the code step and the password reset use it too.
 - The heading is centred on the screen: at 26 points it's 9 points wider than the form.
 - Today's "Enter 6-digit verification code" link (after an error) shows only when the email already has an account.
 - **New password rule (owner, 10 Dec 2026):** at least 8 characters, with at least one letter, one number and one symbol (like - . |), and **no maximum length**. Error: **"Password must be at least 8 characters, with a letter, a number and a symbol (like - . |)." (draft)**; a note under the password box: **"Use 8 or more characters, with a letter, a number and a symbol (like - . |)." (draft)**. Signing in doesn't check the rule, so older passwords still work. The password reset (step 4d) uses the same rule.
@@ -518,6 +518,11 @@ Everything below is drawn in code (owner, 4 Dec 2026; section 6.3) in the pencil
 | 5 | Button | "Verify email" | Pencil button, carved |
 | 6 | Small links | "Resend code" and "Use a different email" | Small carved links, side by side under the button |
 | — | Test code (development only, as today) | Today's "Local test code:" note | Plain note; never shown in the real app |
+
+**Built 10 Dec 2026 (step 4c; `components/welcome/CodeForm.tsx`, `CodeBoxes.tsx`):** as in the table, on the paper mist like sign-up, with these additions:
+- Today's news line ("We sent a 6-digit verification code to ...", "Your email isn't verified yet. We sent a fresh 6-digit code to ...", "A fresh 6-digit code was sent to ...") and the test code are shown in pencil notes with an "i".
+- Pasting a code with spaces or words around it still fills the six boxes; on an iPhone the keyboard can offer the code from an email.
+- "Use a different email" goes back to sign-up as it was left (after sign-up), or opens sign-up (after an unverified sign-in).
 
 #### The password reset ("Forgot password?"; section 5.1)
 

@@ -21,6 +21,7 @@ import { PaperTag } from '../components/welcome/PaperTag';
 import { PencilField, type PencilFieldRef } from '../components/welcome/PencilField';
 import { PencilNote } from '../components/welcome/PencilNote';
 import { SignUpForm } from '../components/welcome/SignUpForm';
+import { CodeForm } from '../components/welcome/CodeForm';
 import { measureCinzel } from '../components/welcome/cinzelMetrics';
 import { EASE, NATIVE, tween } from '../components/welcome/motion';
 import { AuthApiError, isValidEmail, loginAccount, resendVerificationCode } from '../utils/auth';
@@ -46,13 +47,16 @@ import type { AccountStart } from './AccountScreen';
  *
  * Step 4b (10 Dec 2026): "Sign up?" opens sign-up in the same look on screen B (spec 11.15): the
  * sign-in form sinks back into the shadows (0.6 s) and sign-up rises (1.0 s), while the background
- * keeps going; "Sign in?" or the back gesture goes back the same way. Until the pencil-and-wood code
- * step is built (4c), the code step hands over to today's account screen.
+ * keeps going; "Sign in?" or the back gesture goes back the same way.
+ *
+ * Step 4c (10 Dec 2026): the 6-digit code step is a page here too (after sign-up, or when a right
+ * password meets an email that isn't verified yet), with six boxes; a right code signs in and opens
+ * the app. Nothing hands over to today's account screen any more.
  */
 
 type Screen = 'A' | 'B';
 /** The pages on screen B's background. */
-type Page = 'signin' | 'signup';
+type Page = 'signin' | 'signup' | 'code';
 
 const FORM = { left: 26, top: 512, width: 322 };
 const FORM_H = 166; // the two fields, the gaps and the "Sign in" tag
@@ -81,12 +85,7 @@ const INTRO_DELAY = 800;
 const BUTTON_FADE_AT = 2200;
 const HEARTBEAT_AT = 3000;
 
-interface WelcomePreviewProps {
-  /** Opens today's account screen on the 6-digit code step: after sign-up, or for an email that isn't verified yet. */
-  onNeedsCode?: (start: AccountStart) => void;
-}
-
-export function WelcomePreview({ onNeedsCode }: WelcomePreviewProps) {
+export function WelcomePreview() {
   const scheme = useColorScheme();
   const [fontsLoaded] = useFonts({
     CinzelBold: require('../assets/fonts/Cinzel-Bold.ttf'),
@@ -97,7 +96,7 @@ export function WelcomePreview({ onNeedsCode }: WelcomePreviewProps) {
 
   return (
     <View style={[styles.page, { backgroundColor: pageBg }]}>
-      <Stage screen={screen} onScreen={setScreen} fontsLoaded={fontsLoaded} onNeedsCode={onNeedsCode} />
+      <Stage screen={screen} onScreen={setScreen} fontsLoaded={fontsLoaded} />
     </View>
   );
 }
@@ -106,14 +105,13 @@ interface StageProps {
   screen: Screen;
   onScreen: (s: Screen) => void;
   fontsLoaded: boolean;
-  onNeedsCode?: (start: AccountStart) => void;
 }
 
 /**
  * Both screens on the 375 × 812 stage, stacked, so one can fade into the other. memo: it renders
  * again only when its own props change, never while the heartbeat or birds move.
  */
-const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onNeedsCode }: StageProps) {
+const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: StageProps) {
   const { width: winW, height: winH } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const animate = !reduceMotion;
@@ -149,45 +147,51 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onNeeds
   const forgotOpacity = useRef(new Animated.Value(1)).current;
   const lastLineOpacity = useRef(new Animated.Value(1)).current;
 
-  // Screen B's pages: sign-in, then sign-up (and later the code step and the password reset). One
-  // page sinks back into the shadows, then the next rises; the background never changes (spec 11.15).
-  const [page, setPage] = useState<Page>('signin');
-  const pageRef = useRef<Page>('signin');
-  const [signUpMounted, setSignUpMounted] = useState(false);
+  // Screen B's pages: sign-in, sign-up and the 6-digit code step (later also the password reset),
+  // kept as a stack, so "back" always goes one page back. One page sinks back into the shadows, then
+  // the next rises; the background never changes (spec 11.15). Pages under the top one stay mounted
+  // but hidden (so "Use a different email" finds sign-up as it was left); a page taken off the stack
+  // is removed once it has sunk away, with whatever was typed into it.
+  const [stack, setStack] = useState<Page[]>(['signin']);
+  const stackRef = useRef<Page[]>(['signin']);
+  const [sinking, setSinking] = useState<Page | null>(null);
+  const [codeStart, setCodeStart] = useState<(AccountStart & { key: number }) | null>(null);
+  const page = stack[stack.length - 1];
+  const isMounted = (p: Page) => p === 'signin' || stack.includes(p) || sinking === p;
   const pages = useRef({
     signin: { opacity: new Animated.Value(1), y: new Animated.Value(0), blur: new Animated.Value(0) },
     signup: { opacity: new Animated.Value(0), y: new Animated.Value(24), blur: new Animated.Value(6) },
+    code: { opacity: new Animated.Value(0), y: new Animated.Value(24), blur: new Animated.Value(6) },
   }).current;
   const animateRef = useRef(animate);
   animateRef.current = animate;
   const switching = useRef<Animated.CompositeAnimation | null>(null);
-  const goToPage = useCallback(
-    (next: Page) => {
-      const prev = pageRef.current;
+  const showStack = useCallback(
+    (nextStack: Page[]) => {
+      const prev = stackRef.current[stackRef.current.length - 1];
+      const next = nextStack[nextStack.length - 1];
+      stackRef.current = nextStack;
+      setStack(nextStack);
       if (prev === next) return;
       Keyboard.dismiss();
-      pageRef.current = next;
-      setPage(next);
-      if (next === 'signup') setSignUpMounted(true);
       const from = pages[prev];
       const to = pages[next];
+      const leaving = !nextStack.includes(prev) && prev !== 'signin';
       switching.current?.stop();
-      const done = () => {
-        if (next === 'signin') setSignUpMounted(false); // nothing typed into sign-up is kept
-      };
       if (!animateRef.current) {
         from.opacity.setValue(0);
         to.opacity.setValue(1);
         to.y.setValue(0);
         to.blur.setValue(0);
-        done();
+        setSinking(null);
         return;
       }
+      setSinking(leaving ? prev : null);
       const sink = Animated.parallel([tween(from.opacity, 0, PAGE_SINK_MS, EASE.in), tween(from.y, 24, PAGE_SINK_MS, EASE.in)]);
       switching.current = sink;
       sink.start(({ finished }) => {
         if (!finished) return;
-        done();
+        if (leaving) setSinking(null);
         to.opacity.setValue(0);
         to.y.setValue(24);
         to.blur.setValue(6);
@@ -206,23 +210,45 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onNeeds
     [pages],
   );
   useEffect(() => () => switching.current?.stop(), []);
-  const openSignUp = useCallback(() => {
-    if (Platform.OS === 'web' && typeof window !== 'undefined') window.history.pushState({ grove: 'sign-up' }, '');
-    goToPage('signup');
-  }, [goToPage]);
-  // "Sign in?": on the web, step back through the browser's history so its back button stays in step.
-  const backToSignIn = useCallback(() => {
-    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.history.state?.grove === 'sign-up') {
-      window.history.back();
+  // On the web each page forward is a step in the browser's history, so its back button matches.
+  const webHistory = Platform.OS === 'web' && typeof window !== 'undefined';
+  const pushPage = useCallback(
+    (next: Page) => {
+      if (webHistory) window.history.pushState({ grove: next }, '');
+      showStack([...stackRef.current.filter((p) => p !== next), next]);
+    },
+    [showStack, webHistory],
+  );
+  // One page back: from the code step or sign-up to the page before, from sign-in to screen A.
+  const goBack = useCallback(() => {
+    if (stackRef.current.length > 1) showStack(stackRef.current.slice(0, -1));
+    else onScreen('A');
+  }, [showStack, onScreen]);
+  // A back link on the page ("Sign in?", "Use a different email"): through the browser's history on
+  // the web (its popstate then calls goBack), straight back on a phone.
+  const backOne = useCallback(() => {
+    if (webHistory && window.history.state?.grove && stackRef.current.length > 1) window.history.back();
+    else goBack();
+  }, [goBack, webHistory]);
+  const openSignUp = useCallback(() => pushPage('signup'), [pushPage]);
+  const openCode = useCallback(
+    (start: AccountStart) => {
+      setCodeStart({ ...start, key: Date.now() });
+      pushPage('code');
+    },
+    [pushPage],
+  );
+  // "Use a different email": back to sign-up as it was left, or, from the sign-in path, sign-up in
+  // place of the code step.
+  const differentEmail = useCallback(() => {
+    const st = stackRef.current;
+    if (st[st.length - 2] === 'signup') {
+      backOne();
       return;
     }
-    goToPage('signin');
-  }, [goToPage]);
-  // One page back: from sign-up to sign-in, from sign-in to screen A.
-  const goBack = useCallback(() => {
-    if (pageRef.current !== 'signin') goToPage('signin');
-    else onScreen('A');
-  }, [goToPage, onScreen]);
+    if (webHistory) window.history.replaceState({ grove: 'signup' }, '');
+    showStack([...st.slice(0, -1).filter((p) => p !== 'signup'), 'signup']);
+  }, [backOne, showStack, webHistory]);
 
   // Screen A's entrance, when the screen opens.
   useEffect(() => {
@@ -383,8 +409,10 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onNeeds
   // view inside a hidden screen or page must say "none" too, or its links catch taps meant for another.
   const onSignInPage = !hiddenB && page === 'signin';
   const onSignUpPage = !hiddenB && page === 'signup';
+  const onCodePage = !hiddenB && page === 'code';
   const touchSignIn = onSignInPage ? 'box-none' : 'none';
   const touchSignUp = onSignUpPage ? 'box-none' : 'none';
+  const touchCode = onCodePage ? 'box-none' : 'none';
 
   return (
     <View style={[styles.stage, { transform: [{ scale }] }]}>
@@ -454,7 +482,7 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onNeeds
               ]}
               pointerEvents={touchSignIn}
             >
-              <SignInForm fontsLoaded={fontsLoaded} onNeedsCode={onNeedsCode} />
+              <SignInForm fontsLoaded={fontsLoaded} onNeedsCode={openCode} />
             </Animated.View>
 
             <Animated.View style={[styles.lineRow, { top: FORGOT_TOP, opacity: forgotOpacity }]} pointerEvents={touchSignIn}>
@@ -481,8 +509,8 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onNeeds
           </View>
         </Animated.View>
 
-        {/* The sign-up page (step 4b), only while it's open or sinking away */}
-        {signUpMounted ? (
+        {/* The sign-up page (step 4b), while it's on the stack or sinking away */}
+        {isMounted('signup') ? (
           <Animated.View
             style={[
               StyleSheet.absoluteFill,
@@ -502,8 +530,37 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onNeeds
               top={TALL_FORM_TOP}
               visibleBottom={visibleBottom}
               linkRight={SIGN_UP_RIGHT}
-              onSignIn={backToSignIn}
-              onNeedsCode={onNeedsCode}
+              onSignIn={backOne}
+              onNeedsCode={openCode}
+            />
+          </Animated.View>
+        ) : null}
+
+        {/* The 6-digit code step (step 4c), while it's on the stack or sinking away */}
+        {isMounted('code') && codeStart?.email ? (
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              { opacity: pages.code.opacity, transform: [{ translateY: pages.code.y }] },
+              !NATIVE ? ({ filter: pages.code.blur.interpolate({ inputRange: [0, 6], outputRange: ['blur(0px)', 'blur(6px)'] }) } as object) : null,
+            ]}
+            pointerEvents={touchCode}
+            aria-hidden={!onCodePage}
+            accessibilityElementsHidden={!onCodePage}
+            importantForAccessibility={onCodePage ? 'auto' : 'no-hide-descendants'}
+          >
+            <CodeForm
+              key={codeStart.key}
+              fontsLoaded={fontsLoaded}
+              stageWidth={STAGE_W}
+              left={FORM.left}
+              width={FORM.width}
+              top={TALL_FORM_TOP}
+              visibleBottom={visibleBottom}
+              email={codeStart.email}
+              info={codeStart.info}
+              devCode={codeStart.devCode}
+              onDifferentEmail={differentEmail}
             />
           </Animated.View>
         ) : null}
