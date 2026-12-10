@@ -77,6 +77,8 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 
 ### 1.3 The queue
 
+> **Updated 10 Dec 2026 (owner's request): the working queue, with what's done and direct instructions for every remaining item, is now `Coding tasks/06 Finish plan with direct instructions (10 Dec 2026).md`.** It adds item 11, rebuilding every screen in the welcome look (`Coding tasks/07 Screen rebuild in the welcome look (10 Dec 2026).md`; image prompts in `08 UI image prompts per screen (10 Dec 2026).md`). The table and entries below are kept for history and detail; where they differ, 06 is current.
+
 | # | Item | Status (4 Dec 2026) |
 | --- | --- | --- |
 | 1 | **Welcome and sign-in screens** (the owner's design: the old orchid tree, all drawn in code and lifelike, wood-engraved writing; plus the same look for sign-up, the code step and the password reset) | NOT STARTED (spec complete; all 11 questions answered on 4 Dec 2026; ready to build) |
