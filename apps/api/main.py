@@ -589,7 +589,7 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
             detail={"code": code, "message": "Email or password is incorrect."},
         )
     if code == "too_many_attempts":
-        # Wording waiting for the owner's OK (asked 9 Dec 2026).
+        # Wording approved by the owner on 10 Dec 2026 ("yes it works").
         return HTTPException(
             status_code=429,
             detail={"code": code, "message": "Too many sign-in attempts. Please wait 15 minutes and try again."},
@@ -609,6 +609,8 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
     messages = {
         "invalid_email": "Please enter a valid email address.",
         "weak_password": "Password must be at least 8 characters.",
+        # Draft wording (10 Dec 2026), waiting for the owner's OK.
+        "password_too_long": "Password must be 72 characters or fewer.",
         "invalid_date_of_birth": "Please enter a valid date of birth.",
         "invalid_code": "That verification code is invalid or expired.",
         "unknown_email": "No account was found for that email address.",

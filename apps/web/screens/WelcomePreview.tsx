@@ -20,6 +20,7 @@ import { GroveLogo } from '../components/welcome/GroveLogo';
 import { PaperTag } from '../components/welcome/PaperTag';
 import { PencilField, type PencilFieldRef } from '../components/welcome/PencilField';
 import { PencilNote } from '../components/welcome/PencilNote';
+import { SignUpForm } from '../components/welcome/SignUpForm';
 import { measureCinzel } from '../components/welcome/cinzelMetrics';
 import { EASE, NATIVE, tween } from '../components/welcome/motion';
 import { AuthApiError, isValidEmail, loginAccount, resendVerificationCode } from '../utils/auth';
@@ -41,11 +42,17 @@ import type { AccountStart } from './AccountScreen';
  * Step 4a (9 Dec 2026): "Sign in" on screen B signs in for real (the Enter key too); a wrong email or
  * password shows the server's message in a pencil note; an email that isn't verified yet goes to the
  * 6-digit code step; swiping in from the left edge (or the Android or browser back button) returns to
- * screen A. Until the pencil-and-wood sign-up and code step are built (4b, 4c), "Sign up?" and the
- * code step hand over to today's account screen.
+ * screen A.
+ *
+ * Step 4b (10 Dec 2026): "Sign up?" opens sign-up in the same look on screen B (spec 11.15): the
+ * sign-in form sinks back into the shadows (0.6 s) and sign-up rises (1.0 s), while the background
+ * keeps going; "Sign in?" or the back gesture goes back the same way. Until the pencil-and-wood code
+ * step is built (4c), the code step hands over to today's account screen.
  */
 
 type Screen = 'A' | 'B';
+/** The pages on screen B's background. */
+type Page = 'signin' | 'signup';
 
 const FORM = { left: 26, top: 512, width: 322 };
 const FORM_H = 166; // the two fields, the gaps and the "Sign in" tag
@@ -53,6 +60,10 @@ const FORGOT_TOP = 675;
 const LAST_LINE_TOP = 718;
 const LINK_SIZE = 15;
 const SIGN_UP_RIGHT = 16; // the text's right edge, 16 points from the screen's edge (spec 11.7)
+// Sign-up and the other taller forms start about 35 % down the screen (spec 11.15).
+const TALL_FORM_TOP = Math.round(STAGE_H * 0.35);
+const PAGE_SINK_MS = 600;
+const PAGE_RISE_MS = 1000;
 
 // The resting logo (reference `#logo`): right 14, bottom 116; the coin, a 6-point gap, "Grove".
 const LOGO_W = 34 + 6 + Math.ceil(measureCinzel('Grove', 20, 20 * 0.04));
@@ -71,13 +82,11 @@ const BUTTON_FADE_AT = 2200;
 const HEARTBEAT_AT = 3000;
 
 interface WelcomePreviewProps {
-  /** Opens today's account screen on sign-up. */
-  onSignUp?: () => void;
-  /** Opens today's account screen on the 6-digit code step, for an email that isn't verified yet. */
+  /** Opens today's account screen on the 6-digit code step: after sign-up, or for an email that isn't verified yet. */
   onNeedsCode?: (start: AccountStart) => void;
 }
 
-export function WelcomePreview({ onSignUp, onNeedsCode }: WelcomePreviewProps) {
+export function WelcomePreview({ onNeedsCode }: WelcomePreviewProps) {
   const scheme = useColorScheme();
   const [fontsLoaded] = useFonts({
     CinzelBold: require('../assets/fonts/Cinzel-Bold.ttf'),
@@ -88,7 +97,7 @@ export function WelcomePreview({ onSignUp, onNeedsCode }: WelcomePreviewProps) {
 
   return (
     <View style={[styles.page, { backgroundColor: pageBg }]}>
-      <Stage screen={screen} onScreen={setScreen} fontsLoaded={fontsLoaded} onSignUp={onSignUp} onNeedsCode={onNeedsCode} />
+      <Stage screen={screen} onScreen={setScreen} fontsLoaded={fontsLoaded} onNeedsCode={onNeedsCode} />
     </View>
   );
 }
@@ -97,7 +106,6 @@ interface StageProps {
   screen: Screen;
   onScreen: (s: Screen) => void;
   fontsLoaded: boolean;
-  onSignUp?: () => void;
   onNeedsCode?: (start: AccountStart) => void;
 }
 
@@ -105,7 +113,7 @@ interface StageProps {
  * Both screens on the 375 × 812 stage, stacked, so one can fade into the other. memo: it renders
  * again only when its own props change, never while the heartbeat or birds move.
  */
-const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignUp, onNeedsCode }: StageProps) {
+const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onNeedsCode }: StageProps) {
   const { width: winW, height: winH } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const animate = !reduceMotion;
@@ -140,6 +148,81 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
   const form = useRef({ opacity: new Animated.Value(1), y: new Animated.Value(0), blur: new Animated.Value(0) }).current;
   const forgotOpacity = useRef(new Animated.Value(1)).current;
   const lastLineOpacity = useRef(new Animated.Value(1)).current;
+
+  // Screen B's pages: sign-in, then sign-up (and later the code step and the password reset). One
+  // page sinks back into the shadows, then the next rises; the background never changes (spec 11.15).
+  const [page, setPage] = useState<Page>('signin');
+  const pageRef = useRef<Page>('signin');
+  const [signUpMounted, setSignUpMounted] = useState(false);
+  const pages = useRef({
+    signin: { opacity: new Animated.Value(1), y: new Animated.Value(0), blur: new Animated.Value(0) },
+    signup: { opacity: new Animated.Value(0), y: new Animated.Value(24), blur: new Animated.Value(6) },
+  }).current;
+  const animateRef = useRef(animate);
+  animateRef.current = animate;
+  const switching = useRef<Animated.CompositeAnimation | null>(null);
+  const goToPage = useCallback(
+    (next: Page) => {
+      const prev = pageRef.current;
+      if (prev === next) return;
+      Keyboard.dismiss();
+      pageRef.current = next;
+      setPage(next);
+      if (next === 'signup') setSignUpMounted(true);
+      const from = pages[prev];
+      const to = pages[next];
+      switching.current?.stop();
+      const done = () => {
+        if (next === 'signin') setSignUpMounted(false); // nothing typed into sign-up is kept
+      };
+      if (!animateRef.current) {
+        from.opacity.setValue(0);
+        to.opacity.setValue(1);
+        to.y.setValue(0);
+        to.blur.setValue(0);
+        done();
+        return;
+      }
+      const sink = Animated.parallel([tween(from.opacity, 0, PAGE_SINK_MS, EASE.in), tween(from.y, 24, PAGE_SINK_MS, EASE.in)]);
+      switching.current = sink;
+      sink.start(({ finished }) => {
+        if (!finished) return;
+        done();
+        to.opacity.setValue(0);
+        to.y.setValue(24);
+        to.blur.setValue(6);
+        const rise: Animated.CompositeAnimation[] = [
+          tween(to.opacity, 1, PAGE_RISE_MS, EASE.out),
+          tween(to.y, 0, PAGE_RISE_MS, EASE.out),
+        ];
+        if (!NATIVE) {
+          rise.push(Animated.timing(to.blur, { toValue: 0, duration: PAGE_RISE_MS, easing: EASE.out, useNativeDriver: false }));
+        }
+        const all = Animated.parallel(rise);
+        switching.current = all;
+        all.start();
+      });
+    },
+    [pages],
+  );
+  useEffect(() => () => switching.current?.stop(), []);
+  const openSignUp = useCallback(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') window.history.pushState({ grove: 'sign-up' }, '');
+    goToPage('signup');
+  }, [goToPage]);
+  // "Sign in?": on the web, step back through the browser's history so its back button stays in step.
+  const backToSignIn = useCallback(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.history.state?.grove === 'sign-up') {
+      window.history.back();
+      return;
+    }
+    goToPage('signin');
+  }, [goToPage]);
+  // One page back: from sign-up to sign-in, from sign-in to screen A.
+  const goBack = useCallback(() => {
+    if (pageRef.current !== 'signin') goToPage('signin');
+    else onScreen('A');
+  }, [goToPage, onScreen]);
 
   // Screen A's entrance, when the screen opens.
   useEffect(() => {
@@ -258,7 +341,10 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
     };
   }, []);
   const passwordBottom = stageTop + (FORM.top + 106) * scale;
-  const lift = keyboardTop === null ? 0 : Math.max(0, passwordBottom + 12 - keyboardTop) / scale;
+  const lift = keyboardTop === null || page !== 'signin' ? 0 : Math.max(0, passwordBottom + 12 - keyboardTop) / scale;
+  // Taller forms scroll instead: their scroll area ends at the top of the keyboard.
+  const visibleBottom =
+    keyboardTop === null ? STAGE_H : Math.min(STAGE_H, Math.max(240, (keyboardTop - stageTop) / scale));
 
   const signUpW = measureCinzel('Sign up?', LINK_SIZE, LINK_SIZE * 0.04);
   // Back from B to A (spec 11.9, "Going back"): a swipe in from the left edge of the screen, the
@@ -266,27 +352,27 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
   useEffect(() => {
     if (screen !== 'B') return undefined;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      onScreen('A');
+      goBack();
       return true;
     });
     let onPop: (() => void) | null = null;
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       window.history.pushState({ grove: 'sign-in' }, '');
-      onPop = () => onScreen('A');
+      onPop = () => goBack();
       window.addEventListener('popstate', onPop);
     }
     return () => {
       sub.remove();
       if (onPop) window.removeEventListener('popstate', onPop);
     };
-  }, [screen, onScreen]);
-  const onScreenRef = useRef(onScreen);
-  onScreenRef.current = onScreen;
+  }, [screen, goBack]);
+  const goBackRef = useRef(goBack);
+  goBackRef.current = goBack;
   const edgeSwipe = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_e, g) => g.x0 < 28 && g.dx > 12 && Math.abs(g.dy) < Math.abs(g.dx),
       onPanResponderRelease: (_e, g) => {
-        if (g.dx > 70) onScreenRef.current('A');
+        if (g.dx > 70) goBackRef.current();
       },
     }),
   ).current;
@@ -294,8 +380,11 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
   const hiddenA = screen !== 'A';
   const hiddenB = screen !== 'B';
   // On the web a "box-none" view turns touches back on for its children, so every pass-through
-  // view inside the hidden screen must say "none" too, or its links catch taps meant for the other.
-  const touchB = hiddenB ? 'none' : 'box-none';
+  // view inside a hidden screen or page must say "none" too, or its links catch taps meant for another.
+  const onSignInPage = !hiddenB && page === 'signin';
+  const onSignUpPage = !hiddenB && page === 'signup';
+  const touchSignIn = onSignInPage ? 'box-none' : 'none';
+  const touchSignUp = onSignUpPage ? 'box-none' : 'none';
 
   return (
     <View style={[styles.stage, { transform: [{ scale }] }]}>
@@ -303,6 +392,7 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
       <Animated.View
         style={[StyleSheet.absoluteFill, { opacity: aOpacity, zIndex: hiddenA ? 0 : 1 }]}
         pointerEvents={hiddenA ? 'none' : 'box-none'}
+        aria-hidden={hiddenA}
         accessibilityElementsHidden={hiddenA}
         importantForAccessibility={hiddenA ? 'no-hide-descendants' : 'auto'}
       >
@@ -333,53 +423,90 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
       <Animated.View
         style={[StyleSheet.absoluteFill, { opacity: bOpacity, zIndex: hiddenB ? 0 : 1 }]}
         pointerEvents={hiddenB ? 'none' : 'box-none'}
+        aria-hidden={hiddenB}
         accessibilityElementsHidden={hiddenB}
         importantForAccessibility={hiddenB ? 'no-hide-descendants' : 'auto'}
         {...(hiddenB ? {} : edgeSwipe.panHandlers)}
       >
         <GardenScene view="B" animate={animate} live={liveB} />
-        <View style={{ position: 'absolute', left: 0, top: -lift, width: STAGE_W, height: STAGE_H }} pointerEvents={touchB}>
+        {/* The sign-in page */}
+        <Animated.View
+          style={[StyleSheet.absoluteFill, { opacity: pages.signin.opacity, transform: [{ translateY: pages.signin.y }] }]}
+          pointerEvents={touchSignIn}
+          aria-hidden={!onSignInPage}
+          accessibilityElementsHidden={!onSignInPage}
+          importantForAccessibility={onSignInPage ? 'auto' : 'no-hide-descendants'}
+        >
+          <View style={{ position: 'absolute', left: 0, top: -lift, width: STAGE_W, height: STAGE_H }} pointerEvents={touchSignIn}>
+            <Animated.View
+              style={[
+                styles.form,
+                {
+                  left: FORM.left,
+                  // Anchored at the bottom of the "Sign in" tag, so a message under the password
+                  // field moves the fields up instead of covering the links below.
+                  bottom: STAGE_H - (FORM.top + FORM_H),
+                  width: FORM.width,
+                  opacity: form.opacity,
+                  transform: [{ translateY: form.y }],
+                },
+                !NATIVE ? ({ filter: form.blur.interpolate({ inputRange: [0, 6], outputRange: ['blur(0px)', 'blur(6px)'] }) } as object) : null,
+              ]}
+              pointerEvents={touchSignIn}
+            >
+              <SignInForm fontsLoaded={fontsLoaded} onNeedsCode={onNeedsCode} />
+            </Animated.View>
+
+            <Animated.View style={[styles.lineRow, { top: FORGOT_TOP, opacity: forgotOpacity }]} pointerEvents={touchSignIn}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" style={styles.link}>
+                <CarvedLine text="Forgot password?" size={LINK_SIZE} tone="light" fontLoaded={fontsLoaded} underline />
+              </Pressable>
+            </Animated.View>
+
+            {/* The last line: "Sign in with Google" centred, carved like "Forgot password?" (owner,
+                9 Dec 2026), and "Sign up?" in the bottom right corner (reference `#alt`). */}
+            <Animated.View style={[styles.lastLine, { top: LAST_LINE_TOP, opacity: lastLineOpacity }]} pointerEvents={touchSignIn}>
+              <View style={styles.googleRow} pointerEvents={touchSignIn}>
+                <GoogleSignInLink fontLoaded={fontsLoaded} />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Sign up?"
+                onPress={openSignUp}
+                style={[styles.link, { position: 'absolute', left: STAGE_W - SIGN_UP_RIGHT - signUpW - 10, top: 0 }]}
+              >
+                <CarvedLine text="Sign up?" size={LINK_SIZE} tone="light" fontLoaded={fontsLoaded} underline />
+              </Pressable>
+            </Animated.View>
+          </View>
+        </Animated.View>
+
+        {/* The sign-up page (step 4b), only while it's open or sinking away */}
+        {signUpMounted ? (
           <Animated.View
             style={[
-              styles.form,
-              {
-                left: FORM.left,
-                // Anchored at the bottom of the "Sign in" tag, so a message under the password
-                // field moves the fields up instead of covering the links below.
-                bottom: STAGE_H - (FORM.top + FORM_H),
-                width: FORM.width,
-                opacity: form.opacity,
-                transform: [{ translateY: form.y }],
-              },
-              !NATIVE ? ({ filter: form.blur.interpolate({ inputRange: [0, 6], outputRange: ['blur(0px)', 'blur(6px)'] }) } as object) : null,
+              StyleSheet.absoluteFill,
+              { opacity: pages.signup.opacity, transform: [{ translateY: pages.signup.y }] },
+              !NATIVE ? ({ filter: pages.signup.blur.interpolate({ inputRange: [0, 6], outputRange: ['blur(0px)', 'blur(6px)'] }) } as object) : null,
             ]}
-            pointerEvents={touchB}
+            pointerEvents={touchSignUp}
+            aria-hidden={!onSignUpPage}
+            accessibilityElementsHidden={!onSignUpPage}
+            importantForAccessibility={onSignUpPage ? 'auto' : 'no-hide-descendants'}
           >
-            <SignInForm fontsLoaded={fontsLoaded} onNeedsCode={onNeedsCode} />
+            <SignUpForm
+              fontsLoaded={fontsLoaded}
+              stageWidth={STAGE_W}
+              left={FORM.left}
+              width={FORM.width}
+              top={TALL_FORM_TOP}
+              visibleBottom={visibleBottom}
+              linkRight={SIGN_UP_RIGHT}
+              onSignIn={backToSignIn}
+              onNeedsCode={onNeedsCode}
+            />
           </Animated.View>
-
-          <Animated.View style={[styles.lineRow, { top: FORGOT_TOP, opacity: forgotOpacity }]} pointerEvents={touchB}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" style={styles.link}>
-              <CarvedLine text="Forgot password?" size={LINK_SIZE} tone="light" fontLoaded={fontsLoaded} underline />
-            </Pressable>
-          </Animated.View>
-
-          {/* The last line: "Sign in with Google" centred, carved like "Forgot password?" (owner,
-              9 Dec 2026), and "Sign up?" in the bottom right corner (reference `#alt`). */}
-          <Animated.View style={[styles.lastLine, { top: LAST_LINE_TOP, opacity: lastLineOpacity }]} pointerEvents={touchB}>
-            <View style={styles.googleRow} pointerEvents={touchB}>
-              <GoogleSignInLink fontLoaded={fontsLoaded} />
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Sign up?"
-              onPress={onSignUp}
-              style={[styles.link, { position: 'absolute', left: STAGE_W - SIGN_UP_RIGHT - signUpW - 10, top: 0 }]}
-            >
-              <CarvedLine text="Sign up?" size={LINK_SIZE} tone="light" fontLoaded={fontsLoaded} underline />
-            </Pressable>
-          </Animated.View>
-        </View>
+        ) : null}
       </Animated.View>
     </View>
   );

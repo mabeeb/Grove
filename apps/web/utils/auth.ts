@@ -72,9 +72,26 @@ export function isValidEmail(email: string): boolean {
   return EMAIL_RE.test((email || '').trim().toLowerCase());
 }
 
+// The server keeps passwords with bcrypt, which reads only the first 72 bytes (accounts.py,
+// PASSWORD_MAX_BYTES). Most letters are 1 byte; letters outside plain English take 2 to 4.
+export const PASSWORD_MAX_BYTES = 72;
+
+export function utf8Length(text: string): number {
+  let bytes = 0;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) ?? 0;
+    bytes += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
 export function validatePassword(password: string): string | null {
   if (!password || password.length < PASSWORD_MIN_LENGTH) {
     return `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
+  }
+  if (utf8Length(password) > PASSWORD_MAX_BYTES) {
+    // Draft wording (10 Dec 2026), the same as the server's; waiting for the owner's OK.
+    return 'Password must be 72 characters or fewer.';
   }
   return null;
 }

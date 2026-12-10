@@ -12,9 +12,9 @@ import {
   normalizeVerificationCode,
   registerAccount,
   resendVerificationCode,
-  validatePassword,
   verifyAccountEmail,
 } from '../utils/auth';
+import { checkSignUp, isTeenDob, teenConsentFor } from '../utils/signUp';
 import { useUser } from '../utils/UserContext';
 
 export type AuthMode = 'register' | 'login' | 'verify';
@@ -29,17 +29,6 @@ export interface AccountStart {
   email?: string;
   info?: string | null;
   devCode?: string | null;
-}
-
-function isTeenDob(dob: string): boolean {
-  const parts = dob.split('-').map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
-  const [y, m, d] = parts;
-  const now = new Date();
-  let age = now.getFullYear() - y;
-  const monthDiff = now.getMonth() + 1 - m;
-  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < d)) age -= 1;
-  return age >= 13 && age < 18;
 }
 
 export default function AccountScreen({ navigation, start }: { navigation?: any; start?: AccountStart | null }) {
@@ -74,41 +63,13 @@ export default function AccountScreen({ navigation, start }: { navigation?: any;
     setError(null);
     setInfo(null);
     const cleanEmail = email.trim().toLowerCase();
-    if (!isValidEmail(cleanEmail)) {
-      setError('Please enter a valid email address.');
+    const fields = { email, password, dob, guardianConsent, guardianName, guardianEmail };
+    const problem = checkSignUp(fields);
+    if (problem) {
+      setError(problem);
       return;
     }
-    const pwErr = validatePassword(password);
-    if (pwErr) {
-      setError(pwErr);
-      return;
-    }
-    if (!dob) {
-      setError('Please enter your date of birth.');
-      return;
-    }
-    if (isTeen && guardianConsent) {
-      if (!guardianName.trim()) {
-        setError("Please enter your parent or guardian's full name.");
-        return;
-      }
-      if (!isValidEmail(guardianEmail)) {
-        setError('Please enter a valid parent or guardian email address.');
-        return;
-      }
-    }
-
-    const teenConsentPayload = isTeen
-      ? guardianConsent
-        ? {
-            given: true,
-            guardian_name: guardianName.trim(),
-            guardian_email: guardianEmail.trim().toLowerCase(),
-            consent_date: new Date().toISOString().split('T')[0],
-            sync_allowed: true,
-          }
-        : { given: false, sync_allowed: false }
-      : undefined;
+    const teenConsentPayload = teenConsentFor(fields);
 
     setBusy(true);
     try {

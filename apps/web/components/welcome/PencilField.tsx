@@ -6,8 +6,10 @@ import { PENCIL_FIELD } from './palette';
 const BOX_WIDE = require('../../assets/welcome/pencil-box-wide.png');
 
 interface PencilFieldProps extends Omit<TextInputProps, 'style' | 'secureTextEntry'> {
-  /** The hint inside the box; also the field's name for screen readers. */
+  /** The field's name for screen readers; also the hint inside the box unless `hint` is given. */
   label: string;
+  /** The hint inside the box, when a carved label sits above it instead (sign-up, spec 11.15). */
+  hint?: string;
   width: number;
   fontLoaded: boolean;
   /** A password field: hidden text with a carved "Show" / "Hide" at the right edge. */
@@ -22,7 +24,7 @@ interface PencilFieldProps extends Omit<TextInputProps, 'style' | 'secureTextEnt
 export type PencilFieldRef = React.ComponentRef<typeof TextInput>;
 
 export const PencilField = forwardRef<PencilFieldRef, PencilFieldProps>(function PencilField(
-  { label, width, fontLoaded, password = false, ...inputProps },
+  { label, hint, width, fontLoaded, password = false, ...inputProps },
   ref,
 ) {
   const [shown, setShown] = useState(false);
@@ -36,7 +38,7 @@ export const PencilField = forwardRef<PencilFieldRef, PencilFieldProps>(function
         // Never learn or suggest what's typed here (keyboards can keep a history of words).
         autoCorrect={false}
         spellCheck={false}
-        placeholder={label}
+        placeholder={hint ?? label}
         placeholderTextColor={PENCIL_FIELD.hint}
         secureTextEntry={password && !shown}
         style={[styles.input, { paddingRight: password ? 64 : 20 }]}
@@ -82,7 +84,8 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     fontSize: 17,
     color: PENCIL_FIELD.text,
-    ...(Platform.OS === 'web' ? { outlineWidth: 0 } : null),
+    // No browser focus ring around the pencil box (the box itself is the field).
+    ...(Platform.OS === 'web' ? ({ outlineWidth: 0, outlineStyle: 'none' } as object) : null),
   },
   eye: { position: 'absolute', right: 20, top: 12 },
 });

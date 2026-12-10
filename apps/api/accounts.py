@@ -25,6 +25,9 @@ MAX_LOGIN_FAILURES = 10
 LOGIN_FAILURE_WINDOW_SECONDS = 15 * 60
 LOGIN_LOCK_SECONDS = 15 * 60
 PASSWORD_MIN_LENGTH = 8
+# bcrypt only reads the first 72 bytes of a password, and bcrypt 5 refuses longer ones (found 9 Dec 2026:
+# a longer sign-up password made the server fail). Most letters are 1 byte, so this is 72 characters.
+PASSWORD_MAX_BYTES = 72
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -117,6 +120,8 @@ def normalize_email(email: str) -> str:
 def hash_password(password: str) -> str:
     if len(password or "") < PASSWORD_MIN_LENGTH:
         raise AccountError("weak_password")
+    if len(password.encode("utf-8")) > PASSWORD_MAX_BYTES:
+        raise AccountError("password_too_long")
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
 
 

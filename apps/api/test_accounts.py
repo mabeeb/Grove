@@ -136,6 +136,26 @@ class AccountsApiTests(unittest.TestCase):
         )
         self.assertIn("access_token", logged)
 
+    def test_passwords_over_72_bytes_get_a_clear_message(self):
+        # bcrypt reads only 72 bytes and bcrypt 5 refuses more: before 10 Dec 2026 this was a 500.
+        with self.assertRaises(HTTPException) as ctx:
+            register_user(
+                RegisterRequest(email="long@example.com", password="a" * 73, nickname="L", date_of_birth="1990-01-01"),
+                _req("/v1/auth/register", "10.0.8.1"),
+            )
+        self.assertEqual(ctx.exception.status_code, 400)
+        self.assertEqual(ctx.exception.detail["code"], "password_too_long")
+        self.assertEqual(ctx.exception.detail["message"], "Password must be 72 characters or fewer.")
+        # 72 bytes is fine; so is a 72-character password of plain letters.
+        register_user(
+            RegisterRequest(email="long@example.com", password="a" * 72, nickname="L", date_of_birth="1990-01-01"),
+            _req("/v1/auth/register", "10.0.8.1"),
+        )
+        # Letters outside plain English can take 2 to 4 bytes each.
+        with self.assertRaises(accounts.AccountError) as err:
+            accounts.hash_password("é" * 37)
+        self.assertEqual(err.exception.code, "password_too_long")
+
     def test_unknown_email_and_wrong_password_look_the_same(self):
         register_user(
             RegisterRequest(email="bo@example.com", password="Password123", nickname="Bo", date_of_birth="1990-01-01"),

@@ -138,6 +138,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 9 Dec 2026 | Approved adding `expo-secure-store`, so the sign-in token is kept in the iPhone's Keychain ("yes"). | stated by user |
 | 9 Dec 2026 | Do the security fixes (own secret key, Keychain token, a per-account limit on wrong passwords) before step 4b ("yes"). | stated by user |
 | 9 Dec 2026 | The wrong-sign-in message is "Email or password is incorrect." ("yes"). | stated by user |
+| 10 Dec 2026 | After testing the security pass: "yes it works i couldnt confirm two thou". Claude read the "yes" as OK for "Too many sign-in attempts. Please wait 15 minutes and try again."; the second message ("Too many tries. Please wait a minute and try again.") wasn't seen. | stated by user |
 
 ## Still to ask
 

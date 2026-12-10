@@ -108,7 +108,7 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
   - **Built 9 Dec 2026 (step 4a):** the server now says `email_not_verified` (403) only when the password is right but the email isn't verified, so only the account's owner learns it; a wrong email or a wrong password still get the same answer (401, `invalid_credentials`), now also in the same time (a dummy password check for unknown emails). The message is shown in a pencil note (section 11.7), in the plain font.
   - **Security pass, 9 Dec 2026 (owner: "yes, yes, yes, yes"):**
     - The wrong-sign-in message is now **"Email or password is incorrect."** (approved by the owner).
-    - **10 wrong passwords within 15 minutes** stop sign-in for that email for **15 minutes**, even with the right password. Emails without an account are treated the same, so the limit can't show who has an account. The 10th try already gets the message (429, `too_many_attempts`): **"Too many sign-in attempts. Please wait 15 minutes and try again."** (draft wording, waiting for the owner's OK). The counter keeps a hash of the email, not the email.
+    - **10 wrong passwords within 15 minutes** stop sign-in for that email for **15 minutes**, even with the right password. Emails without an account are treated the same, so the limit can't show who has an account. The 10th try already gets the message (429, `too_many_attempts`): **"Too many sign-in attempts. Please wait 15 minutes and try again."** (approved by the owner on 10 Dec 2026: "yes it works"). The counter keeps a hash of the email, not the email.
     - The server's limit of 15 sign-in tries a minute from one device or network (429 without our own message) shows **"Too many tries. Please wait a minute and try again."** (draft wording, waiting for the owner's OK). Before this, it wrongly showed "Email or password is incorrect."
     - Known trade-off: anyone who knows an email can lock it for 15 minutes by typing wrong passwords. The password reset (step 4d) should clear the lock, since it proves the email is yours.
     - On an iPhone or Android phone the sign-in is kept in the phone's Keychain or Keystore (`expo-secure-store`, approved by the owner), for this phone only; in a browser, in the browser's storage as before.
@@ -499,6 +499,13 @@ Everything below is drawn in code (owner, 4 Dec 2026; section 6.3) in the pencil
 | 8 | Guardian consent (only for ages 13 to 17, as today) | Heading "Parent or guardian consent (ages 13–17)"; the tick "Tap if parent or guardian consents to sync", which becomes "✓ Guardian consents to cloud sync" when ticked; hints "Guardian's full name" and "Guardian's email" | Carved heading; a hand-drawn pencil tick box (an empty pencil square, which gets a pencil tick when tapped); two pencil boxes. It still starts unticked and empty (decided 4 Dec 2026: no prefilled or pre-ticked boxes). |
 | 9 | Button | "Create account" | Pencil button, full width, 48 points, carved words; pencil dots while it works |
 | 10 | Back to sign in | **"Sign in?" (draft)**, bottom right corner, the last thing on the page | Mirrors "Sign up?" on the sign-in page: small, carved, faint underline |
+
+**Built 10 Dec 2026 (step 4b; `components/welcome/SignUpForm.tsx`):** as in the table, with these differences for the owner's OK:
+- **A pale paper mist behind the form** (`PaperMist.tsx`), fading in just above the heading, and the carved words in the dark tone: on the bare picture the plain sentence and notes couldn't be read. The tree's top and the birds still show; the scene shows faintly through the mist.
+- The heading is centred on the screen: at 26 points it's 9 points wider than the form.
+- Today's "Enter 6-digit verification code" link (after an error) shows only when the email already has an account.
+- New: a password over 72 bytes (bcrypt's limit) gets **"Password must be 72 characters or fewer." (draft)**, in the app and from the server.
+- Until step 4c, "Create account" opens today's code step.
 
 #### The 6-digit code step (after sign-up, or when an unverified account signs in)
 

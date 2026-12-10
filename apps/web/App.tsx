@@ -770,8 +770,8 @@ function AccountGate() {
   const t = useTokens();
   const { loading } = useUser();
   // Build queue item 1: the welcome and sign-in screens show first, and signing in there opens the
-  // app. Until the pencil-and-wood sign-up and code step are built (step 4b and 4c), "Sign up?" and an
-  // email that isn't verified yet hand over to today's account screen.
+  // app; sign-up is there too (step 4b). Until the pencil-and-wood code step is built (step 4c), the
+  // code step (after sign-up, or for an email that isn't verified yet) is today's account screen.
   const [showWelcomePreview, setShowWelcomePreview] = useState(true);
   const [accountStart, setAccountStart] = useState<AccountStart | null>(null);
   if (loading) {
@@ -787,10 +787,6 @@ function AccountGate() {
     return (
       <View style={{ flex: 1 }}>
         <WelcomePreview
-          onSignUp={() => {
-            setAccountStart({ mode: 'register' });
-            setShowWelcomePreview(false);
-          }}
           onNeedsCode={(next) => {
             setAccountStart(next);
             setShowWelcomePreview(false);

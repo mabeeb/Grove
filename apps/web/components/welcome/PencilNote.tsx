@@ -10,10 +10,10 @@ const BOX_SMALL = require('../../assets/welcome/pencil-box-small.png');
  * with a hand-drawn "!" in a circle, and the text in plain Graphite 900, 15 points, never carved,
  * so it's easy to read. Screen readers announce it as soon as it appears.
  */
-export function PencilNote({ text, width }: { text: string; width: number }) {
+export function PencilNote({ text, width }: { text: string; width?: number }) {
   return (
     <View
-      style={[styles.wrap, { width }]}
+      style={[styles.wrap, width !== undefined ? { width } : null]}
       accessible
       accessibilityRole="alert"
       accessibilityLiveRegion="assertive"
