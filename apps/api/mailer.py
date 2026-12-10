@@ -33,22 +33,15 @@ def _load_credentials() -> Credentials:
     return creds
 
 
-def send_verification_email(to_email: str, code: str) -> dict:
+def _send(to_email: str, subject: str, text: str, lead_html: str, footer_html: str, code: str) -> dict:
     creds = _load_credentials()
     service = build("gmail", "v1", credentials=creds, cache_discovery=False)
 
     msg = EmailMessage()
     msg["To"] = to_email
     msg["From"] = f"{SENDER_NAME} <{SENDER_EMAIL}>"
-    msg["Subject"] = f"{code} is your Grove verification code"
-
-    msg.set_content(
-        f"Welcome to Grove!\n\n"
-        f"Your 6-digit verification code is: {code}\n\n"
-        f"This code expires in 20 minutes. If you didn't request this, you can safely ignore this email.\n\n"
-        f"— Grove"
-    )
-
+    msg["Subject"] = subject
+    msg.set_content(text)
     msg.add_alternative(
         f"""\
 <!DOCTYPE html>
@@ -57,13 +50,13 @@ def send_verification_email(to_email: str, code: str) -> dict:
     <div style="max-width:460px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px;border:1px solid #dce8df;">
       <div style="font-size:20px;font-weight:700;color:#1f5c3a;margin-bottom:8px;">Grove</div>
       <p style="margin:0 0 18px;font-size:15px;line-height:1.5;color:#354f40;">
-        Enter this 6-digit code to verify your email and finish setting up your training space:
+        {lead_html}
       </p>
       <div style="background:#eef5f0;border:1px solid #cde0d3;border-radius:12px;padding:18px;text-align:center;margin:20px 0;">
         <span style="font-size:32px;font-weight:700;letter-spacing:8px;color:#16472c;">{code}</span>
       </div>
       <p style="margin:0;font-size:13px;line-height:1.5;color:#627a6c;">
-        This code expires in 20 minutes. If you didn’t create a Grove account, you can ignore this message.
+        {footer_html}
       </p>
     </div>
   </body>
@@ -74,3 +67,32 @@ def send_verification_email(to_email: str, code: str) -> dict:
 
     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii")
     return service.users().messages().send(userId="me", body={"raw": raw}).execute()
+
+
+def send_verification_email(to_email: str, code: str) -> dict:
+    return _send(
+        to_email,
+        f"{code} is your Grove verification code",
+        f"Welcome to Grove!\n\n"
+        f"Your 6-digit verification code is: {code}\n\n"
+        f"This code expires in 20 minutes. If you didn't request this, you can safely ignore this email.\n\n"
+        f"— Grove",
+        "Enter this 6-digit code to verify your email and finish setting up your training space:",
+        "This code expires in 20 minutes. If you didn’t create a Grove account, you can ignore this message.",
+        code,
+    )
+
+
+def send_password_reset_email(to_email: str, code: str) -> dict:
+    # Draft wording (10 Dec 2026), waiting for the owner's OK.
+    return _send(
+        to_email,
+        f"{code} is your Grove password reset code",
+        f"Someone asked to reset the password for your Grove account.\n\n"
+        f"Your 6-digit code is: {code}\n\n"
+        f"This code expires in 20 minutes. If this wasn't you, you can ignore this email: your password stays the same.\n\n"
+        f"— Grove",
+        "Someone asked to reset the password for your Grove account. Enter this 6-digit code in the app to choose a new one:",
+        "This code expires in 20 minutes. If this wasn’t you, you can ignore this message: your password stays the same.",
+        code,
+    )

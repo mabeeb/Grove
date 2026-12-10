@@ -132,6 +132,7 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 - ~~**Ask the owner while building:** after a reset, should other phones that are signed in to that account be signed out?~~ **Answered 9 Dec 2026 (owner): yes**, "sign them out". After a reset, every other phone or browser signed in to that account is signed out (this also matches `Backend and database.md`: "All other devices are signed out").
 - **VERIFIED 9 Dec 2026 (owner asked: "I think I worked on that already"):** not built yet. `apps/api/main.py` has only `/v1/auth/register`, `/verify-email`, `/resend-code`, `/login` and `/me`; there's no reset route in `main.py`, `accounts.py`, `utils/auth.ts` or `AccountScreen.tsx`. What does exist and is reused: the Gmail sender (`apps/api/mailer.py`, from coach.grove.ng@gmail.com), the 6-digit codes and their table (`email_codes`, with a `purpose` column), and the 20-minute expiry (`CODE_EXPIRY_SECONDS = 20 * 60` in `accounts.py`; the email says 20 minutes, not 15).
 - **Look:** the same as the answer to question 10 (sign-up and the code step).
+- **Built 10 Dec 2026 (step 4d):** both routes, as above, plus: the new password must meet the owner's rule of 10 Dec (8 or more characters with a letter, a number and a symbol); the email counts as verified and the wrong-password lock is cleared after a reset; other phones are signed out through a `token_version` on the account that every sign-in token carries. Over 5 codes an hour, "Send code" still answers the same and quietly sends nothing.
 
 ### 5.2 Sign in with Google
 
@@ -541,6 +542,8 @@ All of this wording is **draft**; the owner approves it.
 | 3 | After saving | Signed in straight away, into the app | The form sinks into the shadows, then the app opens |
 
 The same message for every email (section 5.1): after "Send code", the page always moves to step 2, so nobody can tell whether an email has an account.
+
+**Built 10 Dec 2026 (step 4d; `components/welcome/ResetForms.tsx`):** as in the table, on the paper mist, with: step 1's email box starts with the email typed on the sign-in page; step 2 keeps the heading "Reset your password", and has the password rule's note under "New password"; six digits move on to the password box. The reset email's words are new (draft): subject "123456 is your Grove password reset code"; "Someone asked to reset the password for your Grove account." and "If this wasn't you, you can ignore this email: your password stays the same."
 
 #### Google's first-time details (section 5.2)
 

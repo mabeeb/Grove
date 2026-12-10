@@ -4,8 +4,8 @@ import { DatePicker } from '../DatePicker';
 import { AuthApiError, registerAccount } from '../../utils/auth';
 import { checkSignUp, isTeenDob, teenConsentFor } from '../../utils/signUp';
 import { useUser } from '../../utils/UserContext';
-import type { AccountStart } from '../../screens/AccountScreen';
 import { CarvedLine } from './CarvedText';
+import type { CodeStart } from './CodeForm';
 import { measureCinzel } from './cinzelMetrics';
 import { GRAPHITE } from './palette';
 import { MistPage, useKeepInView } from './MistPage';
@@ -36,12 +36,13 @@ interface SignUpFormProps {
   /** Back to the sign-in form. */
   onSignIn: () => void;
   /** After sign-up (or "Enter 6-digit verification code"): the 6-digit code step. */
-  onNeedsCode?: (start: AccountStart) => void;
+  onNeedsCode?: (start: CodeStart) => void;
 }
 
 /**
  * Sign-up in the pencil-and-wood look, on screen B's background (spec 05, section 11.15; build
- * queue item 1, step 4b). It works exactly as today's sign-up in `AccountScreen.tsx`: the same fields,
+ * queue item 1, step 4b). It works exactly as the old plain sign-up in `AccountScreen.tsx` (removed
+ * 10 Dec 2026): the same fields,
  * checks, words and order (shared in `utils/signUp.ts`), the guardian consent for ages 13 to 17 (empty
  * and unticked to start), and the 6-digit code step afterwards (today's, until step 4c).
  *
@@ -126,9 +127,9 @@ export const SignUpForm = memo(function SignUpForm({
       });
       setPassword('');
       onNeedsCode?.({
-        mode: 'verify',
         email: res.user.email,
         devCode: res.dev_code ?? null,
+        emailSent: res.email_sent,
         info: `We sent a 6-digit verification code to ${res.user.email}.`,
       });
     } catch (err) {
@@ -332,13 +333,13 @@ export const SignUpForm = memo(function SignUpForm({
       {error ? (
         <View style={styles.section} onLayout={place('error')}>
           <PencilNote text={error} width={width} />
-          {/* Today's way to the code step (AccountScreen.tsx), shown only when it can help: the email
+          {/* The old sign-up's way to the code step, shown only when it can help: the email
                 already has an account, perhaps one made earlier and not verified yet. */}
           {errorCode === 'email_taken' ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Enter 6-digit verification code"
-              onPress={() => onNeedsCode?.({ mode: 'verify', email: cleanEmail })}
+              onPress={() => onNeedsCode?.({ email: cleanEmail })}
               disabled={busy}
               style={styles.smallLink}
             >

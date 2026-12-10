@@ -141,6 +141,9 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 10 Dec 2026 | After testing the security pass: "yes it works i couldnt confirm two thou". Claude read the "yes" as OK for "Too many sign-in attempts. Please wait 15 minutes and try again."; the second message ("Too many tries. Please wait a minute and try again.") wasn't seen. | stated by user |
 | 10 Dec 2026 | Password rule: "password is 8 or more and there should be a alphabet, number and any sign like - . | addition as the password combination", and no 72-character limit ("72 characters? no"). | stated by user |
 | 10 Dec 2026 | Keep the pale paper mist behind the sign-up form ("it works and keep the paper mist"). | stated by user |
+| 10 Dec 2026 | "delete the old code" (the old plain sign-up, sign-in and code screens in `AccountScreen.tsx`), and make "Forgot password?", "Sign in with Google" and the code sender work ("make forget password sign in with google and the code sender work back"). | stated by user |
+| 10 Dec 2026 | ~~The code emails are sent with a Gmail App Password for the sender account (plan B, "lets go"), because Google Cloud wouldn't let the project leave "Testing" (Publish app greyed out).~~ Replaced the same day (next entry). | stated by user |
+| 10 Dec 2026 | No Gmail App Password: "I think I remember saying this method is prone to hacking"; "first remove the unnecessary files that was created". The sender keeps Google's send-only permission (`gmail_authorize.py`, re-run about every 7 days while the project is in "Testing"). | stated by user |
 
 ## Still to ask
 

@@ -1,6 +1,6 @@
-// Sign-up checks shared by the pencil-and-wood sign-up on the welcome screens (WelcomePreview.tsx)
-// and today's account screen (AccountScreen.tsx), so both say the same things in the same order.
-// The wording is today's, from AccountScreen.tsx (spec 05, section 11.15: "kept exactly").
+// Sign-up checks for the pencil-and-wood sign-up on the welcome screens (SignUpForm.tsx). The wording
+// and order are those of the old plain sign-up in AccountScreen.tsx (removed 10 Dec 2026; spec 05,
+// section 11.15: "kept exactly"). Password reset uses the same password rule (auth.ts).
 import { isValidEmail, validatePassword, type RegisterTeenConsent } from './auth';
 
 export interface SignUpFields {

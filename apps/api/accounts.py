@@ -115,6 +115,10 @@ def init_db(db_path: Optional[Path] = None) -> None:
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
         if "sync_allowed" not in cols:
             conn.execute("ALTER TABLE users ADD COLUMN sync_allowed INTEGER NOT NULL DEFAULT 1")
+        # Every sign-in token carries the account's token_version; a password reset adds 1, so
+        # tokens on other phones and browsers stop working (owner, 9 Dec 2026: "sign them out").
+        if "token_version" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0")
 
 
 def normalize_email(email: str) -> str:
@@ -194,25 +198,37 @@ def public_user(row: sqlite3.Row) -> Dict[str, Any]:
 
 
 try:
-    from .mailer import can_send_email, send_verification_email
+    from .mailer import can_send_email, send_password_reset_email, send_verification_email
 except ImportError:
-    from mailer import can_send_email, send_verification_email
+    from mailer import can_send_email, send_password_reset_email, send_verification_email
 
 
-def _deliver_code(email: str, code: str) -> None:
+def deliver_code(email: str, code: str, purpose: str = "verify_email") -> bool:
     """Best-effort email delivery: a mail failure must not fail registration.
 
     The account and the code are already saved, so the user can still ask for a
-    new code with "resend". The error is logged for the server operator.
+    new code with "resend". The error is logged for the server operator. Returns
+    whether the email went out, so the app can say so when it didn't (10 Dec 2026:
+    the Gmail sender's permission had expired and codes silently stopped).
+    It is called after the database is saved, never while holding it.
     """
     try:
-        if can_send_email():
+        if not can_send_email():
+            logger.info("Email sending is off or not set up (apps/api/token.json); no email to %s", email)
+            return False
+        if purpose == "reset_password":
+            send_password_reset_email(email, code)
+        else:
             send_verification_email(email, code)
+        return True
     except Exception:  # noqa: BLE001 - any mail or network error is non-fatal here
-        logger.exception("Could not send the verification email to %s", email)
+        logger.exception("Could not send the %s email to %s", purpose, email)
+        return False
 
 
-def _issue_code(conn: sqlite3.Connection, email: str, now_ts: int) -> str:
+def _issue_code(conn: sqlite3.Connection, email: str, now_ts: int, purpose: str = "verify_email") -> str:
+    """Save a new 6-digit code (only its hash) and cancel older ones of the same kind.
+    The caller emails it once the database is saved."""
     recent = conn.execute(
         "SELECT COUNT(*) FROM email_codes WHERE email = ? AND created_at >= ?",
         (email, now_ts - 3600),
@@ -220,16 +236,15 @@ def _issue_code(conn: sqlite3.Connection, email: str, now_ts: int) -> str:
     if recent >= MAX_CODES_PER_HOUR:
         raise AccountError("too_many_codes")
     conn.execute(
-        "UPDATE email_codes SET consumed = 1 WHERE email = ? AND purpose = 'verify_email' AND consumed = 0",
-        (email,),
+        "UPDATE email_codes SET consumed = 1 WHERE email = ? AND purpose = ? AND consumed = 0",
+        (email, purpose),
     )
     code = f"{secrets.randbelow(1000000):06d}"
     conn.execute(
         """INSERT INTO email_codes (id, email, purpose, code_hash, created_at, expires_at, attempts, consumed)
-           VALUES (?, ?, 'verify_email', ?, ?, ?, 0, 0)""",
-        (secrets.token_hex(12), email, hash_code(email, code), now_ts, now_ts + CODE_EXPIRY_SECONDS),
+           VALUES (?, ?, ?, ?, ?, ?, 0, 0)""",
+        (secrets.token_hex(12), email, purpose, hash_code(email, code), now_ts, now_ts + CODE_EXPIRY_SECONDS),
     )
-    _deliver_code(email, code)
     return code
 
 
@@ -242,6 +257,23 @@ def register_user(
     db_path: Optional[Path] = None,
     now: Optional[datetime] = None,
 ) -> Tuple[Dict[str, Any], Optional[str]]:
+    user, dev_code, _sent = register_user_and_send(
+        email, password, nickname, date_of_birth, sync_allowed=sync_allowed, db_path=db_path, now=now
+    )
+    return user, dev_code
+
+
+def register_user_and_send(
+    email: str,
+    password: str,
+    nickname: str,
+    date_of_birth: str,
+    sync_allowed: bool = True,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Tuple[Dict[str, Any], Optional[str], bool]:
+    """Make the account, save a code and email it. Returns the user, the code when test codes
+    are on (never in production), and whether the email went out."""
     init_db(db_path)
     email = normalize_email(email)
     age = age_on_date_of_birth(date_of_birth, now.date() if now else None)
@@ -261,10 +293,19 @@ def register_user(
         )
         code = _issue_code(conn, email, now_ts)
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
-    return public_user(row), (code if dev_codes_enabled() else None)
+    sent = deliver_code(email, code)
+    return public_user(row), (code if dev_codes_enabled() else None), sent
 
 
 def resend_code(email: str, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Optional[str]:
+    dev_code, _sent = resend_code_and_send(email, db_path=db_path, now=now)
+    return dev_code
+
+
+def resend_code_and_send(
+    email: str, db_path: Optional[Path] = None, now: Optional[datetime] = None
+) -> Tuple[Optional[str], bool]:
+    """A fresh sign-up code for an account that isn't verified yet: (test code or None, email sent)."""
     init_db(db_path)
     email = normalize_email(email)
     now_ts = int(now.timestamp()) if now else int(time.time())
@@ -275,7 +316,8 @@ def resend_code(email: str, db_path: Optional[Path] = None, now: Optional[dateti
         if row["verified"]:
             raise AccountError("already_verified")
         code = _issue_code(conn, email, now_ts)
-    return code if dev_codes_enabled() else None
+    sent = deliver_code(email, code)
+    return (code if dev_codes_enabled() else None), sent
 
 
 def verify_email(
@@ -309,6 +351,82 @@ def verify_email(
         for row in rows:
             conn.execute("UPDATE email_codes SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
     raise AccountError("invalid_code")
+
+
+def request_password_reset(
+    email: str, db_path: Optional[Path] = None, now: Optional[datetime] = None
+) -> Optional[str]:
+    """"Forgot password?": save a reset code for the email if it has an account.
+
+    Returns the code to email (the caller sends it after answering, so the answer takes the same
+    time either way), or None when there's no account or it has had too many codes this hour.
+    The app always says the same thing, so nobody can find out who has an account (spec 5.1).
+    """
+    init_db(db_path)
+    email = normalize_email(email)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    try:
+        with closing(connect(db_path)) as conn, conn:
+            if not conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+                return None
+            return _issue_code(conn, email, now_ts, purpose="reset_password")
+    except AccountError as err:
+        if err.code == "too_many_codes":
+            logger.info("Password reset code not sent to %s: too many codes this hour", email)
+            return None
+        raise
+
+
+def reset_password(
+    email: str,
+    code: str,
+    new_password: str,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Set a new password with a reset code. Also: the email counts as verified (the code proves
+    it), the wrong-password lock is cleared, and token_version goes up by 1, which signs the
+    account out everywhere else (owner, 9 Dec 2026). A wrong code counts as one of its 5 tries."""
+    init_db(db_path)
+    email = normalize_email(email)
+    if not password_meets_rule(new_password):
+        raise AccountError("weak_password")  # checked first, so a typo here doesn't use up a try
+    password_hash = hash_password(new_password)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    key = _login_key(email)
+    # Errors are raised after the block: "with conn" would undo a counted wrong try otherwise.
+    with closing(connect(db_path)) as conn, conn:
+        rows = conn.execute(
+            """SELECT * FROM email_codes
+               WHERE email = ? AND purpose = 'reset_password' AND consumed = 0 AND attempts < ? AND expires_at > ?
+               ORDER BY created_at DESC""",
+            (email, MAX_CODE_ATTEMPTS, now_ts),
+        ).fetchall()
+        for row in rows:
+            if check_code(email, code or "", row["code_hash"]):
+                conn.execute(
+                    "UPDATE email_codes SET consumed = 1 WHERE email = ? AND purpose = 'reset_password'", (email,)
+                )
+                conn.execute(
+                    """UPDATE users SET password_hash = ?, verified = 1, token_version = token_version + 1
+                       WHERE email = ?""",
+                    (password_hash, email),
+                )
+                conn.execute("DELETE FROM login_failures WHERE email_key = ?", (key,))
+                conn.execute("DELETE FROM login_locks WHERE email_key = ?", (key,))
+                user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+                return public_user(user)
+        for row in rows:
+            conn.execute("UPDATE email_codes SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
+    raise AccountError("invalid_code")
+
+
+def token_version(user_id: str, db_path: Optional[Path] = None) -> Optional[int]:
+    """The account's current token_version, or None when there's no such account."""
+    init_db(db_path)
+    with closing(connect(db_path)) as conn:
+        row = conn.execute("SELECT token_version FROM users WHERE id = ?", (user_id,)).fetchone()
+    return int(row["token_version"]) if row else None
 
 
 # A fixed bcrypt hash to check against when an email has no account, so a sign-in takes the same

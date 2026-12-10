@@ -38,6 +38,8 @@ export interface RegisterAccountResult {
   status: 'verification_required';
   user: AccountUser;
   dev_code?: string;
+  /** False when the server couldn't email the code (10 Dec 2026); missing from older servers. */
+  email_sent?: boolean;
 }
 
 export interface AuthSessionResult {
@@ -50,6 +52,13 @@ export interface AuthSessionResult {
 
 export interface ResendCodeResult {
   status: 'code_sent';
+  dev_code?: string;
+  email_sent?: boolean;
+}
+
+/** The same answer for every email, so nobody can tell whether an account exists (spec 5.1). */
+export interface ForgotPasswordResult {
+  status: 'code_sent_if_account';
   dev_code?: string;
 }
 
@@ -163,6 +172,39 @@ export async function resendVerificationCode(email: string): Promise<ResendCodeR
   });
   if (!response.ok) {
     throw await parseErrorResponse(response, 'Could not send a new verification code.');
+  }
+  return response.json();
+}
+
+/** "Forgot password?": asks the server to email a 6-digit reset code (if the email has an account). */
+export async function requestPasswordReset(email: string): Promise<ForgotPasswordResult> {
+  const response = await fetch(`${API_BASE_URL}/v1/auth/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email.trim().toLowerCase() }),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Could not send a reset code.');
+  }
+  return response.json();
+}
+
+/**
+ * Sets a new password with the reset code. The server signs the account out on every other phone
+ * and browser, and signs in here (the answer is a normal sign-in).
+ */
+export async function resetPassword(email: string, code: string, newPassword: string): Promise<AuthSessionResult> {
+  const response = await fetch(`${API_BASE_URL}/v1/auth/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: email.trim().toLowerCase(),
+      code: normalizeVerificationCode(code),
+      new_password: newPassword,
+    }),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'That verification code is invalid or expired.');
   }
   return response.json();
 }

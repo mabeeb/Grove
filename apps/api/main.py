@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
@@ -220,9 +220,16 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 def verify_token(token: str) -> Optional[dict]:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        return payload
     except JWTError:
         return None
+    # A password reset raises the account's token_version, so tokens given out before it (on other
+    # phones and browsers) stop working. Tokens from before 10 Dec 2026 carry no "tv": they count as 0.
+    sub = payload.get("sub")
+    if sub and sub != "anonymous":
+        current = accounts.token_version(str(sub))
+        if current is not None and int(payload.get("tv", 0)) != current:
+            return None
+    return payload
 
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
@@ -379,6 +386,16 @@ class VerifyEmailRequest(BaseModel):
 
 class ResendCodeRequest(BaseModel):
     email: str
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    email: str
+    code: str
+    new_password: str
 
 
 class LoginRequest(BaseModel):
@@ -623,7 +640,9 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
 
 def _auth_token_response(user: Dict[str, Any]) -> Dict[str, Any]:
     age = accounts.age_on_date_of_birth(user["date_of_birth"])
-    access_token = create_access_token({"sub": user["id"], "age": age})
+    access_token = create_access_token(
+        {"sub": user["id"], "age": age, "tv": accounts.token_version(user["id"]) or 0}
+    )
     return {
         "status": "authenticated",
         "access_token": access_token,
@@ -660,7 +679,7 @@ def register_user(payload: RegisterRequest, request: Request):
     """Create an email + password account and issue a 6-digit verification code."""
     try:
         sync_allowed = _resolve_registration_sync(payload.date_of_birth, payload.teen_consent)
-        user, dev_code = accounts.register_user(
+        user, dev_code, email_sent = accounts.register_user_and_send(
             email=payload.email,
             password=payload.password,
             nickname=payload.nickname,
@@ -675,6 +694,7 @@ def register_user(payload: RegisterRequest, request: Request):
     resp: Dict[str, Any] = {
         "status": "verification_required",
         "user": user,
+        "email_sent": email_sent,
     }
     if dev_code is not None:
         resp["dev_code"] = dev_code
@@ -699,14 +719,47 @@ def verify_user_email(payload: VerifyEmailRequest, request: Request):
 def resend_verification_code(payload: ResendCodeRequest, request: Request):
     """Issue a fresh 6-digit verification code for an unverified account."""
     try:
-        dev_code = accounts.resend_code(email=payload.email)
+        dev_code, email_sent = accounts.resend_code_and_send(email=payload.email)
     except accounts.AccountError as err:
         raise _account_http_error(err)
 
-    resp: Dict[str, Any] = {"status": "code_sent"}
+    resp: Dict[str, Any] = {"status": "code_sent", "email_sent": email_sent}
     if dev_code is not None:
         resp["dev_code"] = dev_code
     return resp
+
+
+@app.post("/v1/auth/forgot-password")
+@limiter.limit("5/minute")
+def forgot_password(payload: ForgotPasswordRequest, request: Request, background: BackgroundTasks):
+    """"Forgot password?": email a 6-digit reset code if the email has an account.
+
+    The answer is the same for every email (spec 05, section 5.1), and the email is sent after
+    answering, so neither the words nor the timing show whether an account exists.
+    """
+    try:
+        code = accounts.request_password_reset(email=payload.email)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)  # only a badly written email gets here
+    resp: Dict[str, Any] = {"status": "code_sent_if_account"}
+    if code is not None:
+        background.add_task(accounts.deliver_code, accounts.normalize_email(payload.email), code, "reset_password")
+        if accounts.dev_codes_enabled():
+            resp["dev_code"] = code  # laptop testing only, never in production
+    _audit_log("password_reset_requested", "unknown", {}, request)
+    return resp
+
+
+@app.post("/v1/auth/reset-password")
+@limiter.limit("10/minute")
+def reset_password(payload: ResetPasswordRequest, request: Request):
+    """Set a new password with the reset code, sign out every other phone, and sign in here."""
+    try:
+        user = accounts.reset_password(email=payload.email, code=payload.code, new_password=payload.new_password)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    _audit_log("password_reset", user["id"], {}, request)
+    return _auth_token_response(user)
 
 
 @app.post("/v1/auth/login")

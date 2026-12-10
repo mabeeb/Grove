@@ -16,17 +16,18 @@ import { useReduceMotion } from '../theme';
 import { CarvedLine } from '../components/welcome/CarvedText';
 import { GardenScene, STAGE_H, STAGE_W } from '../components/welcome/GardenScene';
 import { GoogleSignInLink } from '../components/welcome/GoogleButton';
+import { googleSignInAvailable } from '../utils/googleSignIn';
 import { GroveLogo } from '../components/welcome/GroveLogo';
 import { PaperTag } from '../components/welcome/PaperTag';
 import { PencilField, type PencilFieldRef } from '../components/welcome/PencilField';
 import { PencilNote } from '../components/welcome/PencilNote';
 import { SignUpForm } from '../components/welcome/SignUpForm';
-import { CodeForm } from '../components/welcome/CodeForm';
+import { CodeForm, type CodeStart } from '../components/welcome/CodeForm';
+import { ResetCodeForm, ResetRequestForm, type ResetStart } from '../components/welcome/ResetForms';
 import { measureCinzel } from '../components/welcome/cinzelMetrics';
 import { EASE, NATIVE, tween } from '../components/welcome/motion';
 import { AuthApiError, isValidEmail, loginAccount, resendVerificationCode } from '../utils/auth';
 import { useUser } from '../utils/UserContext';
-import type { AccountStart } from './AccountScreen';
 
 /**
  * Build queue item 1: the welcome screen (A) and the sign-in screen (B), shown first while nobody is
@@ -51,12 +52,12 @@ import type { AccountStart } from './AccountScreen';
  *
  * Step 4c (10 Dec 2026): the 6-digit code step is a page here too (after sign-up, or when a right
  * password meets an email that isn't verified yet), with six boxes; a right code signs in and opens
- * the app. Nothing hands over to today's account screen any more.
+ * the app. The old plain screens in `AccountScreen.tsx` were removed (owner, 10 Dec 2026).
  */
 
 type Screen = 'A' | 'B';
 /** The pages on screen B's background. */
-type Page = 'signin' | 'signup' | 'code';
+type Page = 'signin' | 'signup' | 'code' | 'reset' | 'resetcode';
 
 const FORM = { left: 26, top: 512, width: 322 };
 const FORM_H = 166; // the two fields, the gaps and the "Sign in" tag
@@ -155,13 +156,19 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
   const [stack, setStack] = useState<Page[]>(['signin']);
   const stackRef = useRef<Page[]>(['signin']);
   const [sinking, setSinking] = useState<Page | null>(null);
-  const [codeStart, setCodeStart] = useState<(AccountStart & { key: number }) | null>(null);
+  const [codeStart, setCodeStart] = useState<(CodeStart & { key: number }) | null>(null);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetStart, setResetStart] = useState<(ResetStart & { key: number }) | null>(null);
+  // What's typed in the sign-in form's email box, so "Forgot password?" can start with it.
+  const signInEmail = useRef('');
   const page = stack[stack.length - 1];
   const isMounted = (p: Page) => p === 'signin' || stack.includes(p) || sinking === p;
   const pages = useRef({
     signin: { opacity: new Animated.Value(1), y: new Animated.Value(0), blur: new Animated.Value(0) },
     signup: { opacity: new Animated.Value(0), y: new Animated.Value(24), blur: new Animated.Value(6) },
     code: { opacity: new Animated.Value(0), y: new Animated.Value(24), blur: new Animated.Value(6) },
+    reset: { opacity: new Animated.Value(0), y: new Animated.Value(24), blur: new Animated.Value(6) },
+    resetcode: { opacity: new Animated.Value(0), y: new Animated.Value(24), blur: new Animated.Value(6) },
   }).current;
   const animateRef = useRef(animate);
   animateRef.current = animate;
@@ -232,12 +239,35 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
   }, [goBack, webHistory]);
   const openSignUp = useCallback(() => pushPage('signup'), [pushPage]);
   const openCode = useCallback(
-    (start: AccountStart) => {
+    (start: CodeStart) => {
       setCodeStart({ ...start, key: Date.now() });
       pushPage('code');
     },
     [pushPage],
   );
+  // "Forgot password?": step 1 starts with the email typed on the sign-in page, if any.
+  const openReset = useCallback(() => {
+    setResetEmail(signInEmail.current.trim());
+    pushPage('reset');
+  }, [pushPage]);
+  const onResetSent = useCallback(
+    (start: ResetStart) => {
+      setResetStart({ ...start, key: Date.now() });
+      pushPage('resetcode');
+    },
+    [pushPage],
+  );
+  // After a new password is saved: the page sinks into the shadows, then the app opens (spec 11.15).
+  const sinkAway = useCallback(async () => {
+    if (!animateRef.current) return;
+    const current = pages[stackRef.current[stackRef.current.length - 1]];
+    switching.current?.stop();
+    await new Promise<void>((resolve) =>
+      Animated.parallel([tween(current.opacity, 0, PAGE_SINK_MS, EASE.in), tween(current.y, 24, PAGE_SINK_MS, EASE.in)]).start(() =>
+        resolve(),
+      ),
+    );
+  }, [pages]);
   // "Use a different email": back to sign-up as it was left, or, from the sign-in path, sign-up in
   // place of the code step.
   const differentEmail = useCallback(() => {
@@ -410,9 +440,17 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
   const onSignInPage = !hiddenB && page === 'signin';
   const onSignUpPage = !hiddenB && page === 'signup';
   const onCodePage = !hiddenB && page === 'code';
+  const onResetPage = !hiddenB && page === 'reset';
+  const onResetCodePage = !hiddenB && page === 'resetcode';
   const touchSignIn = onSignInPage ? 'box-none' : 'none';
-  const touchSignUp = onSignUpPage ? 'box-none' : 'none';
-  const touchCode = onCodePage ? 'box-none' : 'none';
+  const tallPage = {
+    fontsLoaded,
+    stageWidth: STAGE_W,
+    left: FORM.left,
+    width: FORM.width,
+    top: TALL_FORM_TOP,
+    visibleBottom,
+  };
 
   return (
     <View style={[styles.stage, { transform: [{ scale }] }]}>
@@ -482,11 +520,11 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
               ]}
               pointerEvents={touchSignIn}
             >
-              <SignInForm fontsLoaded={fontsLoaded} onNeedsCode={openCode} />
+              <SignInForm fontsLoaded={fontsLoaded} onNeedsCode={openCode} emailRef={signInEmail} />
             </Animated.View>
 
             <Animated.View style={[styles.lineRow, { top: FORGOT_TOP, opacity: forgotOpacity }]} pointerEvents={touchSignIn}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" style={styles.link}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" onPress={openReset} style={styles.link}>
                 <CarvedLine text="Forgot password?" size={LINK_SIZE} tone="light" fontLoaded={fontsLoaded} underline />
               </Pressable>
             </Animated.View>
@@ -494,9 +532,11 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
             {/* The last line: "Sign in with Google" centred, carved like "Forgot password?" (owner,
                 9 Dec 2026), and "Sign up?" in the bottom right corner (reference `#alt`). */}
             <Animated.View style={[styles.lastLine, { top: LAST_LINE_TOP, opacity: lastLineOpacity }]} pointerEvents={touchSignIn}>
-              <View style={styles.googleRow} pointerEvents={touchSignIn}>
-                <GoogleSignInLink fontLoaded={fontsLoaded} />
-              </View>
+              {googleSignInAvailable ? (
+                <View style={styles.googleRow} pointerEvents={touchSignIn}>
+                  <GoogleSignInLink fontLoaded={fontsLoaded} />
+                </View>
+              ) : null}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Sign up?"
@@ -511,17 +551,7 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
 
         {/* The sign-up page (step 4b), while it's on the stack or sinking away */}
         {isMounted('signup') ? (
-          <Animated.View
-            style={[
-              StyleSheet.absoluteFill,
-              { opacity: pages.signup.opacity, transform: [{ translateY: pages.signup.y }] },
-              !NATIVE ? ({ filter: pages.signup.blur.interpolate({ inputRange: [0, 6], outputRange: ['blur(0px)', 'blur(6px)'] }) } as object) : null,
-            ]}
-            pointerEvents={touchSignUp}
-            aria-hidden={!onSignUpPage}
-            accessibilityElementsHidden={!onSignUpPage}
-            importantForAccessibility={onSignUpPage ? 'auto' : 'no-hide-descendants'}
-          >
+          <PageLayer fx={pages.signup} active={onSignUpPage}>
             <SignUpForm
               fontsLoaded={fontsLoaded}
               stageWidth={STAGE_W}
@@ -533,22 +563,12 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
               onSignIn={backOne}
               onNeedsCode={openCode}
             />
-          </Animated.View>
+          </PageLayer>
         ) : null}
 
         {/* The 6-digit code step (step 4c), while it's on the stack or sinking away */}
         {isMounted('code') && codeStart?.email ? (
-          <Animated.View
-            style={[
-              StyleSheet.absoluteFill,
-              { opacity: pages.code.opacity, transform: [{ translateY: pages.code.y }] },
-              !NATIVE ? ({ filter: pages.code.blur.interpolate({ inputRange: [0, 6], outputRange: ['blur(0px)', 'blur(6px)'] }) } as object) : null,
-            ]}
-            pointerEvents={touchCode}
-            aria-hidden={!onCodePage}
-            accessibilityElementsHidden={!onCodePage}
-            importantForAccessibility={onCodePage ? 'auto' : 'no-hide-descendants'}
-          >
+          <PageLayer fx={pages.code} active={onCodePage}>
             <CodeForm
               key={codeStart.key}
               fontsLoaded={fontsLoaded}
@@ -560,14 +580,63 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
               email={codeStart.email}
               info={codeStart.info}
               devCode={codeStart.devCode}
+              emailSent={codeStart.emailSent}
               onDifferentEmail={differentEmail}
             />
-          </Animated.View>
+          </PageLayer>
+        ) : null}
+
+        {/* "Forgot password?" (step 4d): the email, then the code and the new password */}
+        {isMounted('reset') ? (
+          <PageLayer fx={pages.reset} active={onResetPage}>
+            <ResetRequestForm {...tallPage} initialEmail={resetEmail} onSent={onResetSent} />
+          </PageLayer>
+        ) : null}
+        {isMounted('resetcode') && resetStart ? (
+          <PageLayer fx={pages.resetcode} active={onResetCodePage}>
+            <ResetCodeForm
+              key={resetStart.key}
+              {...tallPage}
+              email={resetStart.email}
+              devCode={resetStart.devCode}
+              onSinkAway={sinkAway}
+            />
+          </PageLayer>
         ) : null}
       </Animated.View>
     </View>
   );
 });
+
+/**
+ * One page on screen B's background: it fades, moves and (on the web) blurs with its own values,
+ * and is hidden from touches and screen readers while it isn't the page on show.
+ */
+function PageLayer({
+  fx,
+  active,
+  children,
+}: {
+  fx: { opacity: Animated.Value; y: Animated.Value; blur: Animated.Value };
+  active: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Animated.View
+      style={[
+        StyleSheet.absoluteFill,
+        { opacity: fx.opacity, transform: [{ translateY: fx.y }] },
+        !NATIVE ? ({ filter: fx.blur.interpolate({ inputRange: [0, 6], outputRange: ['blur(0px)', 'blur(6px)'] }) } as object) : null,
+      ]}
+      pointerEvents={active ? 'box-none' : 'none'}
+      aria-hidden={!active}
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
+    >
+      {children}
+    </Animated.View>
+  );
+}
 
 /**
  * The sign-in form on screen B (spec 4.2 and 11.7). Its own component, so typing or a message
@@ -582,9 +651,12 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded }: Stage
 const SignInForm = memo(function SignInForm({
   fontsLoaded,
   onNeedsCode,
+  emailRef,
 }: {
   fontsLoaded: boolean;
-  onNeedsCode?: (start: AccountStart) => void;
+  onNeedsCode?: (start: CodeStart) => void;
+  /** Kept up to date with the email box, for "Forgot password?". */
+  emailRef?: React.MutableRefObject<string>;
 }) {
   const { loginUser, syncAllowed } = useUser();
   const [email, setEmail] = useState('');
@@ -604,7 +676,7 @@ const SignInForm = memo(function SignInForm({
     if (busy) return;
     setError(null);
     const cleanEmail = email.trim().toLowerCase();
-    // Today's messages, from AccountScreen.tsx.
+    // The messages of the old plain sign-in screen (removed 10 Dec 2026), kept word for word.
     if (!isValidEmail(cleanEmail)) {
       setError('Please enter a valid email address.');
       return;
@@ -623,18 +695,17 @@ const SignInForm = memo(function SignInForm({
     } catch (err) {
       if (err instanceof AuthApiError && err.code === 'email_not_verified') {
         setPassword('');
-        let start: AccountStart;
+        let start: CodeStart;
         try {
           const resent = await resendVerificationCode(cleanEmail);
           start = {
-            mode: 'verify',
             email: cleanEmail,
             devCode: resent.dev_code ?? null,
+            emailSent: resent.email_sent,
             info: `Your email isn't verified yet. We sent a fresh 6-digit code to ${cleanEmail}.`,
           };
         } catch {
           start = {
-            mode: 'verify',
             email: cleanEmail,
             info: `Your email isn't verified yet. Enter the 6-digit code sent to ${cleanEmail}, or tap Resend code.`,
           };
@@ -657,6 +728,7 @@ const SignInForm = memo(function SignInForm({
         value={email}
         onChangeText={(v) => {
           setEmail(v);
+          if (emailRef) emailRef.current = v;
           if (error) setError(null);
         }}
         keyboardType="email-address"

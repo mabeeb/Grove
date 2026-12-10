@@ -11,6 +11,20 @@ import { PencilNote } from './PencilNote';
 
 const LINK_SIZE = 14;
 
+/** What the code step needs: where the code went, and why the person is here. */
+export interface CodeStart {
+  email: string;
+  /** Today's news line ("We sent a 6-digit verification code to ..."). */
+  info?: string | null;
+  /** The code itself, only when the laptop server runs with test codes on. */
+  devCode?: string | null;
+  /** False when the server couldn't email the code. */
+  emailSent?: boolean;
+}
+
+// Draft wording (10 Dec 2026), waiting for the owner's OK.
+export const EMAIL_NOT_SENT = "We couldn't send the email just now. Please tap Resend code in a minute.";
+
 interface CodeFormProps {
   fontsLoaded: boolean;
   stageWidth: number;
@@ -24,6 +38,8 @@ interface CodeFormProps {
   info?: string | null;
   /** The code itself, only when the laptop server runs with test codes on (never in the real app). */
   devCode?: string | null;
+  /** False when the server couldn't email the code (then the news line isn't shown: it would be wrong). */
+  emailSent?: boolean;
   /** "Use a different email": back to sign-up. */
   onDifferentEmail: () => void;
 }
@@ -31,7 +47,7 @@ interface CodeFormProps {
 /**
  * The 6-digit code step in the pencil-and-wood look, on screen B's background with the paper mist
  * (spec 05, section 11.15; build queue item 1, step 4c). It works exactly as today's code step in
- * `AccountScreen.tsx`: the same words, "Verify email", "Resend code" and "Use a different email",
+ * `AccountScreen.tsx` (removed 10 Dec 2026): the same words, "Verify email", "Resend code" and "Use a different email",
  * and a right code signs the person in and opens the app. New (draft design approved 9 Dec 2026):
  * six boxes, one digit each, filled by typing or by pasting the whole code.
  *
@@ -48,12 +64,15 @@ export const CodeForm = memo(function CodeForm({
   email,
   info: firstInfo,
   devCode: firstDevCode,
+  emailSent: firstEmailSent,
   onDifferentEmail,
 }: CodeFormProps) {
   const { loginUser, syncAllowed } = useUser();
   const [code, setCode] = useState('');
   const [devCode, setDevCode] = useState<string | null>(firstDevCode ?? null);
-  const [info, setInfo] = useState<string | null>(firstInfo ?? null);
+  const firstFailed = firstEmailSent === false && !firstDevCode;
+  const [mailFailed, setMailFailed] = useState(firstFailed);
+  const [info, setInfo] = useState<string | null>(firstFailed ? null : (firstInfo ?? null));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const alive = useRef(true);
@@ -93,12 +112,15 @@ export const CodeForm = memo(function CodeForm({
     if (busy) return;
     setError(null);
     setInfo(null);
+    setMailFailed(false);
     setBusy(true);
     try {
       const res = await resendVerificationCode(email);
       setDevCode(res.dev_code ?? null);
       setCode('');
-      setInfo(`A fresh 6-digit code was sent to ${email.trim().toLowerCase()}.`);
+      const failed = res.email_sent === false && !res.dev_code;
+      setMailFailed(failed);
+      if (!failed) setInfo(`A fresh 6-digit code was sent to ${email.trim().toLowerCase()}.`);
     } catch (err) {
       if (alive.current) setError(err instanceof Error ? err.message : 'Could not resend the verification code.');
     } finally {
@@ -123,6 +145,11 @@ export const CodeForm = memo(function CodeForm({
       {info ? (
         <View style={styles.section}>
           <PencilNote kind="info" text={info} width={width} />
+        </View>
+      ) : null}
+      {mailFailed ? (
+        <View style={styles.section}>
+          <PencilNote text={EMAIL_NOT_SENT} width={width} />
         </View>
       ) : null}
       {devCode ? (
