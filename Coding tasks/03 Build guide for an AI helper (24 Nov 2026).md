@@ -884,3 +884,8 @@ See section 1. **Done when:**
 - [ ] `docs/BUILD_STATE.md` and the progress log are updated and committed, with the next task named.
 
 Then say: "Task N is complete. The next task is Task N+1: <name>. Shall I start?" and wait.
+
+
+### Standing Terminal & Log Rule
+- **Environment:** The owner runs commands directly in Ubuntu bash in `~/Documents/workout-app`.
+- **Full output log (`~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt`):** Every bash command given by an AI helper must append its full output (with a timestamp header) to `~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt` so the owner can paste or upload full files and command logs without terminal truncation.

@@ -122,7 +122,8 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 3. **Type the code and a new password** (at least 8 characters, the same rule as sign-up: `PASSWORD_MIN_LENGTH` in `apps/api/accounts.py`). Then you're signed in.
 
 - **Server:** two new routes, proposed `POST /v1/auth/forgot-password` and `POST /v1/auth/reset-password`. Use the existing `email_codes` table with a new `purpose` value, `reset_password` (VERIFIED: the table has a `purpose` column; today only `verify_email` uses it), and the same limits as sign-up codes: 20-minute expiry, 5 tries, 5 codes an hour, and a new code cancels the older ones.
-- **Ask the owner while building:** after a reset, should other phones that are signed in to that account be signed out?
+- ~~**Ask the owner while building:** after a reset, should other phones that are signed in to that account be signed out?~~ **Answered 9 Dec 2026 (owner): yes**, "sign them out". After a reset, every other phone or browser signed in to that account is signed out (this also matches `Backend and database.md`: "All other devices are signed out").
+- **VERIFIED 9 Dec 2026 (owner asked: "I think I worked on that already"):** not built yet. `apps/api/main.py` has only `/v1/auth/register`, `/verify-email`, `/resend-code`, `/login` and `/me`; there's no reset route in `main.py`, `accounts.py`, `utils/auth.ts` or `AccountScreen.tsx`. What does exist and is reused: the Gmail sender (`apps/api/mailer.py`, from coach.grove.ng@gmail.com), the 6-digit codes and their table (`email_codes`, with a `purpose` column), and the 20-minute expiry (`CODE_EXPIRY_SECONDS = 20 * 60` in `accounts.py`; the email says 20 minutes, not 15).
 - **Look:** the same as the answer to question 10 (sign-up and the code step).
 
 ### 5.2 Sign in with Google
@@ -150,6 +151,7 @@ So Google sign-in works in the **real app** and on the **web**, but not inside E
 - now: a **Web** client ID in Google Cloud Console, with the app's web address as an allowed origin;
 - once the app has its iPhone and Android names (build queue item 10): an **iOS** and an **Android** client ID.
 - The verification emails already come from a Google project (`apps/api/credentials.json`, not in git), so the same project can probably hold these too (NEEDS CONFIRMATION). The owner never pastes passwords or secret keys into the chat.
+- **Owner, 9 Dec 2026:** "I have a google api something that lets me send users codes ... that was what I wanted to use for sign in with google". VERIFIED by reading `apps/api/mailer.py`: that is the **Gmail API**, allowed only to send email (`gmail.send`) from the app's Gmail address; it sends the sign-up codes. It can't sign people in with their Google accounts. Sign in with Google needs one more free item in the **same Google project**: a "Web" OAuth client ID (above). The owner wants to use that Google setup for this, so the Web client ID goes in the same project.
 
 **Testing on a phone before launch:** it needs a development build. On the iPhone, that needs the Apple Developer membership. That membership is also needed to put Grove on the App Store at all, so it comes with launch (build queue item 10). Until then, test Google sign-in on the web.
 
@@ -173,6 +175,8 @@ So Google sign-in works in the **real app** and on the **web**, but not inside E
 - **Fonts:** VERIFIED 4 Dec 2026, the app bundles no fonts. Phones use the system font; the web loads Bricolage Grotesque and Inter from Google Fonts (`apps/web/utils/fonts.ts`); `expo-font` isn't installed. **Decided 4 Dec 2026 (owner):** add a carved-style font ("Yes, add them"), and **draw the wood grain in code, not as a picture** ("make it a coding not picture"). So: one open-licence font file and the `expo-font` package (installed with `npx expo install expo-font` when building), and no wood-texture image. Section 11.8 has the details.
 
 ### 6.3 How the drawings get made: all in code, lifelike (owner, 4 Dec 2026)
+
+> **Changed 9 Dec 2026 (owner: "update", answering whether the generated pictures replace "everything drawn in code").** The scenes, birds, leaves, petals, field frames and paper tags are now **pictures**: the set in `apps/web/assets/welcome/` (made with an image generator on 9 Dec 2026, originals in `raw/`; `manifest.json` lists every piece and its size; `index.html` is the reference design every position comes from). The screens show the "-toned" files, which already carry the green grade and paper grain. The **coin** stays the existing coloured coin, and the **carved writing** is still drawn in code (SVG text with a grain fill and carved edges, `components/welcome/CarvedText.tsx`, `CarvedLine`), in Cinzel Bold (approved 9 Dec 2026). The rest of section 6.3 and section 11.13 describe the earlier all-in-code plan and are kept only as history.
 
 **The owner chose: "Code them too, everything to be lifelike"** (after "make it a coding not picture"). This replaces the image generator chosen earlier the same day. **Everything is drawn by code:** the garden, the tree, the roots, the weeds, the flowers, the birds, the leaves, the boxes and the carved writing. No image generator, no artist's pictures, no photos. The only picture used is the existing coin (`apps/web/assets/ayo-coin.png`), which the owner chose to keep in colour, plus Google's own button, which Google's rules require.
 
@@ -227,6 +231,8 @@ The drawing is built as **separate layers**, so parts can move (the same idea as
 ## 10. Questions to ask the owner first (one batch)
 
 **All 11 answered by the owner on 4 Dec 2026.** Still to approve on the previews: the still drawing, the draft wording in section 11.15, and the font samples (section 11.8). Still to ask while building: whether a password reset signs other phones out (section 5.1), and which Google project to use (section 5.2).
+
+**Answered 9 Dec 2026 (owner):** the draft wording in section 11.15 is approved (sign-up's "Sign in?", the six code boxes, the password reset's words, Google's "A few details first" and "Continue"); the font is **Cinzel Bold**; a password reset **signs other phones out**; Google sign-in uses the **same Google project** as the Gmail sender; the pictures replace the all-in-code drawings (section 6.3). The look and motion were tested on the owner's iPhone in seven rounds (`docs/BUILD_STATE.md`, "Stopped at", 9 Dec 2026).
 
 Also decided on 4 Dec 2026: the mascot's name is **Fola** (it was "Ayo"). Users only see "Fola"; the code and file names keep "ayo".
 
@@ -405,6 +411,8 @@ From Google's "Sign in with Google Branding Guidelines" (developers.google.com/i
 
 So the Google button keeps the owner's "small curved edges box" (Google's **pill** shape), but it **can't** be pencil-drawn or carved. Use Google's own pre-approved light pill button from its download bundle. Like the coloured coin, it's one of the two things on the page that aren't pencil or wood.
 
+**Owner's decision, 9 Dec 2026:** "the sign in with google should be written same way forgot password is written". After being told about these guidelines, the owner chose a carved link like "Forgot password?" (as in the reference design `apps/web/assets/welcome/index.html`). Risk to keep in mind: Google may ask for its own button when the app's Google sign-in is reviewed (`docs/USER_PROFILE.md`, 9 Dec 2026).
+
 ### 11.11 Laptops and wide screens
 
 - Up to 600 points wide: the phone layout above, scaled.
@@ -418,6 +426,8 @@ So the Google button keeps the owner's "small curved edges box" (Google's **pill
 - **Battery and older phones:** at most 8 leaves and 4 birds; every animation uses the native driver; everything pauses when the screen isn't showing or the app is in the background.
 
 ### 11.13 What the code draws, piece by piece (lifelike)
+
+> **History since 9 Dec 2026:** the drawings are pictures now (section 6.3, owner's decision). This section is kept for reference only.
 
 Everything below is drawn in code (owner, 4 Dec 2026; section 6.3) in the pencil palette, with the light from the top left. Darker means more hatching lines crossing, not a flat grey. Sizes are on the 375 × 812 screen.
 
@@ -464,7 +474,7 @@ Everything below is drawn in code (owner, 4 Dec 2026; section 6.3) in the pencil
 
 **Moving between these pages:** the current form sinks back into the shadows (0.6 s, fading and moving 24 points down), then the next one rises (1.0 s). The background never changes or restarts. The phone's back gesture goes back one page the same way.
 
-**Wording:** today's words in `apps/web/screens/AccountScreen.tsx` are kept exactly. Words marked **(draft)** are new; the owner approves them on the preview (build guide: never write wording yourself without the owner).
+**Wording:** today's words in `apps/web/screens/AccountScreen.tsx` are kept exactly. Words marked **(draft)** are new; the owner approves them on the preview (build guide: never write wording yourself without the owner). **Approved by the owner on 9 Dec 2026** ("yes approved", "password reset yes", "google yes").
 
 **Where these forms sit:** they're taller than the sign-in form, so they start higher, with the top of the form at about **35%** of the screen's height, and they scroll if they don't fit (the background stays still while the form scrolls). The same widths as section 11.7: 86% of the screen, at most 360 points, centred.
 

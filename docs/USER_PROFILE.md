@@ -100,7 +100,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 4 Dec 2026 | Wants UI specs described vividly and in full detail, so an AI can build the screen directly from the description ("vividly describe everything for the UI so it can just do the screen directly"). | stated by user |
 | ~~4 Dec 2026~~ | ~~The welcome drawings are made with an image generator, and the owner approves each picture ("Image generator").~~ Replaced the same day: see the next entry. | stated by user |
 | 4 Dec 2026 | Sign-up, the code step and the password reset get the same pencil-and-wood look as the welcome screens, now ("Same look now"). | stated by user |
-| 4 Dec 2026 | Everything on the welcome screens is drawn in code, and lifelike: "Code them too, everything to be lifelike". | stated by user |
+| ~~4 Dec 2026~~ | ~~Everything on the welcome screens is drawn in code, and lifelike: "Code them too, everything to be lifelike".~~ Replaced on 9 Dec 2026 by the generated pictures (see 9 Dec). | stated by user |
 | 4 Dec 2026 | "I'm building for production, it's no more a scaffold": plan for the real store apps, not just Expo Go testing. | stated by user |
 | 4 Dec 2026 | Pointed out that Google sign-in is free and it's Apple that needs paying; asked Claude to search online ("no its apple that needs that google allows free sign in ... search online"). | stated by user |
 | 4 Dec 2026 | Build "Forgot password?" and "Sign in with Google" now, as part of the welcome task ("Build them now"). | stated by user |
@@ -116,7 +116,28 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 4 Dec 2026 | Database: "SQLite for now"; PostgreSQL (chosen 11 Nov) comes before launch, with the hosting. Asked for a plain explanation first ("I don't understand the Postgre or SQLite"). | stated by user |
 | 4 Dec 2026 | Wants every AI to build in the order of the build doc: "add it to the build doc and rebuild the doc in a way to ask it to prioritise building according to the doc build". Wants the super admin, the admin site with a leaderboard overview, account, settings and FAQs in that plan. | stated by user |
 | 4 Dec 2026 | Asked for a full review: restore the build checkpoint, check the whole code, fix the build checks, build the screens that weren't added, and improve the app. | stated by user |
+| 9 Dec 2026 | Finish one task, then stop and let me test it before going on to the next: "once you finish one task let me test before going to the next". | stated by user |
+| 9 Dec 2026 | "Sign in with Google" is carved like "Forgot password?" ("the sign in with google should be written same way forgot password is written"), after being told Google's branding guidelines ask for Google's own button. | stated by user |
+| 9 Dec 2026 | The welcome preview needs the leaves falling off the tree, the birds and the "Sign in" heartbeat; chosen on a question card: "Leaves falling" (not the tree drawing itself in, not the swaying), plus "Grove pop and bounce", "Slow fade A to B" and "Form rising from shadows". | stated by user |
+| 9 Dec 2026 | Birds live on the tree "like home": they perch, fly away naturally after a while, and some come back later; Claude decides the timings. Screen A: two birds "just chilling" on the top branch, then three more where Claude decides, some eating. Screen B: four birds, one on the "entrance door frame" (the garden gate). | stated by user |
+| 9 Dec 2026 | Falling leaves start "at random position", in runs such as 3 within a second, then 1, then 2, and fall "naturally like a leaf falling of a tree". | stated by user |
+| 9 Dec 2026 | No bird in the flower bed on the welcome screen (marked on an iPhone screenshot: "the place i marked there shouldnt be a bird there"). Birds and leaves must not flicker ("glitching"), especially on the sign-in screen. | stated by user |
+| 9 Dec 2026 | After the flicker fix: "the leaves are still glitching". | stated by user |
+| 9 Dec 2026 | Only leaves that are on the tree may fall, never leaves that "appear from thin air". | stated by user |
+| 9 Dec 2026 | A fallen leaf's place on the tree slowly grows a new leaf, so leaves keep falling: "it should slowly grow back". | stated by user |
+| 9 Dec 2026 | Remove the preview buttons from the welcome screens ("remove all the preview button screen b and co button"). | stated by user |
+| 9 Dec 2026 | A password reset signs the account out on every other phone or browser ("yes sign them out"). | stated by user |
+| 9 Dec 2026 | Wants "Sign in with Google" to use the Google setup the app already has (the one that emails the sign-up codes). Told it's the Gmail API, which only sends email, and that Google sign-in needs a "Web" client ID in the same Google project. | stated by user |
+| 9 Dec 2026 | Approved the draft wording of welcome spec section 11.15 (sign-up's "Sign in?", the six code boxes, the password reset's words, Google's "A few details first" and "Continue"). | stated by user |
+| 9 Dec 2026 | The carved font is Cinzel Bold ("4 yes"). | stated by user |
+| 9 Dec 2026 | The welcome screens use the generated pictures; update the spec, which said everything is drawn in code ("5 update"). Replaces "Code them too, everything to be lifelike" (4 Dec) for the drawings; the carved writing stays code. | stated by user |
+| 9 Dec 2026 | Delete the unused `CarvedWood.tsx` and `StepZeroPreview.tsx` ("6 yes"). | stated by user |
 
 ## Still to ask
 
 - Preferred tone (explanation depth is answered above). Not asked yet.
+
+
+### Standing Terminal & Log Rule
+- **Environment:** The owner runs commands directly in Ubuntu bash in `~/Documents/workout-app`.
+- **Full output log (`~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt`):** Every bash command given by an AI helper must append its full output (with a timestamp header) to `~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt` so the owner can paste or upload full files and command logs without terminal truncation.

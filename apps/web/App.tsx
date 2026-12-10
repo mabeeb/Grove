@@ -30,6 +30,7 @@ import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import AccountScreen from './screens/AccountScreen';
+import { WelcomePreview } from './screens/WelcomePreview';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
@@ -768,11 +769,22 @@ function MainTabs() {
 function AccountGate() {
   const t = useTokens();
   const { loading } = useUser();
+  // Build queue item 1: the welcome and sign-in screens show first. Until signing in from them is
+  // built (step 4), "Sign up?" opens today's account screen, which also offers "Sign in".
+  const [showWelcomePreview, setShowWelcomePreview] = useState(true);
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
         <Ayo mood="idle" size={96} />
         <Text style={[type.bodySmall, { color: t.text3 }]}>Loading your account…</Text>
+        <StatusBar style="dark" />
+      </View>
+    );
+  }
+  if (showWelcomePreview) {
+    return (
+      <View style={{ flex: 1 }}>
+        <WelcomePreview onSignUp={() => setShowWelcomePreview(false)} />
         <StatusBar style="dark" />
       </View>
     );
