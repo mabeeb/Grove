@@ -269,6 +269,8 @@ export const SignUpForm = memo(function SignUpForm({
             onSubmitEditing={() => nicknameRef.current?.focus()}
             editable={!busy}
           />
+          {/* The owner's rule (10 Dec 2026); draft wording. */}
+          <Text style={styles.note}>Use 8 or more characters, with a letter, a number and a symbol (like - . |).</Text>
         </View>
 
         <View style={styles.section} onLayout={place('nickname')}>

@@ -608,9 +608,8 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
         )
     messages = {
         "invalid_email": "Please enter a valid email address.",
-        "weak_password": "Password must be at least 8 characters.",
-        # Draft wording (10 Dec 2026), waiting for the owner's OK.
-        "password_too_long": "Password must be 72 characters or fewer.",
+        # The owner's rule (10 Dec 2026); the wording is a draft waiting for the owner's OK.
+        "weak_password": "Password must be at least 8 characters, with a letter, a number and a symbol (like - . |).",
         "invalid_date_of_birth": "Please enter a valid date of birth.",
         "invalid_code": "That verification code is invalid or expired.",
         "unknown_email": "No account was found for that email address.",

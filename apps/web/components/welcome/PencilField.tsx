@@ -41,7 +41,7 @@ export const PencilField = forwardRef<PencilFieldRef, PencilFieldProps>(function
         placeholder={hint ?? label}
         placeholderTextColor={PENCIL_FIELD.hint}
         secureTextEntry={password && !shown}
-        style={[styles.input, { paddingRight: password ? 64 : 20 }]}
+        style={[styles.input, { paddingRight: password ? 74 : 20 }]}
         {...inputProps}
       />
       {password ? (

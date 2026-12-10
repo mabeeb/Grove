@@ -1,4 +1,6 @@
 import asyncio
+
+import bcrypt
 import os
 from contextlib import closing
 import tempfile
@@ -74,7 +76,7 @@ class AccountsApiTests(unittest.TestCase):
         body = register_user(
             RegisterRequest(
                 email="Ada@Example.com ",
-                password="Password123",
+                password="Password-123",
                 nickname="Ada",
                 date_of_birth="1996-05-10",
             ),
@@ -89,7 +91,7 @@ class AccountsApiTests(unittest.TestCase):
         # Cannot log in before verifying email: the right password is told to verify first
         with self.assertRaises(HTTPException) as early_ctx:
             login_user(
-                LoginRequest(email="ada@example.com", password="Password123"),
+                LoginRequest(email="ada@example.com", password="Password-123"),
                 _req("/v1/auth/login", "10.0.1.2"),
             )
         self.assertEqual(early_ctx.exception.status_code, 403)
@@ -131,39 +133,61 @@ class AccountsApiTests(unittest.TestCase):
 
         # Login succeeds after verification
         logged = login_user(
-            LoginRequest(email="ada@example.com", password="Password123"),
+            LoginRequest(email="ada@example.com", password="Password-123"),
             _req("/v1/auth/login", "10.0.1.5"),
         )
         self.assertIn("access_token", logged)
 
-    def test_passwords_over_72_bytes_get_a_clear_message(self):
-        # bcrypt reads only 72 bytes and bcrypt 5 refuses more: before 10 Dec 2026 this was a 500.
-        with self.assertRaises(HTTPException) as ctx:
-            register_user(
-                RegisterRequest(email="long@example.com", password="a" * 73, nickname="L", date_of_birth="1990-01-01"),
-                _req("/v1/auth/register", "10.0.8.1"),
+    def test_new_passwords_need_8_characters_a_letter_a_number_and_a_symbol(self):
+        message = "Password must be at least 8 characters, with a letter, a number and a symbol (like - . |)."
+        for weak in ["Short-1", "Password123", "password-pass", "12345678-9", "Pass word 12"]:
+            with self.assertRaises(HTTPException, msg=weak) as ctx:
+                register_user(
+                    RegisterRequest(email="rule@example.com", password=weak, nickname="R", date_of_birth="1990-01-01"),
+                    _req("/v1/auth/register", "10.0.8.1"),
+                )
+            self.assertEqual(ctx.exception.status_code, 400)
+            self.assertEqual(ctx.exception.detail, {"code": "weak_password", "message": message})
+        for good in ["Pass-word1", "abc.1234", "x|y|z|1|2", "Ōkè-2024"]:
+            self.assertTrue(accounts.password_meets_rule(good), good)
+
+    def test_long_passwords_work_with_no_maximum(self):
+        # bcrypt reads only 72 bytes and bcrypt 5 refuses more: before 10 Dec 2026 a long password was a 500.
+        long_password = "Grove-" + "x9" * 150 + "é" * 40
+        now = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+        _, code = accounts.register_user("long@example.com", long_password, "L", "1990-01-01", db_path=self.db_path, now=now)
+        accounts.verify_email("long@example.com", code, db_path=self.db_path, now=now)
+        self.assertEqual(accounts.login("long@example.com", long_password, db_path=self.db_path, now=now)["email"], "long@example.com")
+        # The first 72 bytes alone are not enough (plain bcrypt would have accepted them).
+        with self.assertRaises(accounts.AccountError):
+            accounts.login("long@example.com", long_password[:72], db_path=self.db_path, now=now + timedelta(seconds=1))
+
+    def test_passwords_made_before_the_rule_still_sign_in(self):
+        now = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+        legacy_hash = bcrypt.hashpw(b"Password123", bcrypt.gensalt()).decode("ascii")  # how hashes looked before
+        accounts.init_db(self.db_path)
+        with closing(accounts.connect(self.db_path)) as conn, conn:
+            conn.execute(
+                """INSERT INTO users (id, email, password_hash, nickname, date_of_birth, verified, sync_allowed, created_at)
+                   VALUES ('old1', 'old@example.com', ?, 'Old', '1990-01-01', 1, 1, ?)""",
+                (legacy_hash, int(now.timestamp())),
             )
-        self.assertEqual(ctx.exception.status_code, 400)
-        self.assertEqual(ctx.exception.detail["code"], "password_too_long")
-        self.assertEqual(ctx.exception.detail["message"], "Password must be 72 characters or fewer.")
-        # 72 bytes is fine; so is a 72-character password of plain letters.
-        register_user(
-            RegisterRequest(email="long@example.com", password="a" * 72, nickname="L", date_of_birth="1990-01-01"),
-            _req("/v1/auth/register", "10.0.8.1"),
-        )
-        # Letters outside plain English can take 2 to 4 bytes each.
-        with self.assertRaises(accounts.AccountError) as err:
-            accounts.hash_password("é" * 37)
-        self.assertEqual(err.exception.code, "password_too_long")
+        self.assertEqual(accounts.login("old@example.com", "Password123", db_path=self.db_path, now=now)["id"], "old1")
+        with self.assertRaises(accounts.AccountError):
+            accounts.login("old@example.com", "Password124", db_path=self.db_path, now=now)
+        new_hash = accounts.hash_password("Password-123")
+        self.assertTrue(new_hash.startswith(accounts.PREHASH_PREFIX))
+        self.assertTrue(accounts.check_password("Password-123", new_hash))
+        self.assertFalse(accounts.check_password("Password-124", new_hash))
 
     def test_unknown_email_and_wrong_password_look_the_same(self):
         register_user(
-            RegisterRequest(email="bo@example.com", password="Password123", nickname="Bo", date_of_birth="1990-01-01"),
+            RegisterRequest(email="bo@example.com", password="Password-123", nickname="Bo", date_of_birth="1990-01-01"),
             _req("/v1/auth/register", "10.0.2.1"),
         )
         answers = []
         for email, password, ip in [
-            ("nobody@example.com", "Password123", "10.0.2.2"),
+            ("nobody@example.com", "Password-123", "10.0.2.2"),
             ("bo@example.com", "NotThePassword", "10.0.2.3"),
         ]:
             with self.assertRaises(HTTPException) as ctx:
@@ -174,7 +198,7 @@ class AccountsApiTests(unittest.TestCase):
         self.assertEqual(answers[0][1]["message"], "Email or password is incorrect.")
 
     def _verified_user(self, email: str, now: datetime) -> None:
-        _, code = accounts.register_user(email, "Password123", "Lock", "1990-01-01", db_path=self.db_path, now=now)
+        _, code = accounts.register_user(email, "Password-123", "Lock", "1990-01-01", db_path=self.db_path, now=now)
         accounts.verify_email(email, code, db_path=self.db_path, now=now)
 
     def _login_code(self, email: str, password: str, now: datetime) -> str:
@@ -191,17 +215,17 @@ class AccountsApiTests(unittest.TestCase):
         self.assertEqual(codes, ["invalid_credentials"] * 9 + ["too_many_attempts"])
         tenth = start + timedelta(seconds=9)
         # Locked even with the right password, until 15 minutes after the 10th wrong one.
-        self.assertEqual(self._login_code("lock@example.com", "Password123", tenth + timedelta(minutes=1)), "too_many_attempts")
+        self.assertEqual(self._login_code("lock@example.com", "Password-123", tenth + timedelta(minutes=1)), "too_many_attempts")
         self.assertEqual(
-            self._login_code("lock@example.com", "Password123", tenth + timedelta(minutes=15, seconds=-1)),
+            self._login_code("lock@example.com", "Password-123", tenth + timedelta(minutes=15, seconds=-1)),
             "too_many_attempts",
         )
-        self.assertEqual(self._login_code("lock@example.com", "Password123", tenth + timedelta(minutes=15)), "ok")
+        self.assertEqual(self._login_code("lock@example.com", "Password-123", tenth + timedelta(minutes=15)), "ok")
         # A good sign-in starts the count again.
         later = tenth + timedelta(minutes=16)
         codes = [self._login_code("lock@example.com", "Wrong-guess", later + timedelta(seconds=i)) for i in range(9)]
         self.assertEqual(codes, ["invalid_credentials"] * 9)
-        self.assertEqual(self._login_code("lock@example.com", "Password123", later + timedelta(seconds=10)), "ok")
+        self.assertEqual(self._login_code("lock@example.com", "Password-123", later + timedelta(seconds=10)), "ok")
         self.assertEqual(self._login_code("lock@example.com", "Wrong-guess", later + timedelta(seconds=11)), "invalid_credentials")
 
     def test_wrong_passwords_more_than_15_minutes_apart_dont_add_up(self):
@@ -211,7 +235,7 @@ class AccountsApiTests(unittest.TestCase):
             self.assertEqual(self._login_code("slow@example.com", "Wrong", start + timedelta(seconds=i)), "invalid_credentials")
         later = start + timedelta(minutes=15, seconds=9)
         self.assertEqual(self._login_code("slow@example.com", "Wrong", later), "invalid_credentials")
-        self.assertEqual(self._login_code("slow@example.com", "Password123", later + timedelta(seconds=1)), "ok")
+        self.assertEqual(self._login_code("slow@example.com", "Password-123", later + timedelta(seconds=1)), "ok")
 
     def test_emails_without_an_account_lock_the_same_way_and_arent_stored(self):
         start = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
@@ -242,7 +266,7 @@ class AccountsApiTests(unittest.TestCase):
 
     def test_wrong_code_tries_are_counted(self):
         now = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
-        _, code = accounts.register_user("tries@example.com", "Password123", "T", "1990-01-01", db_path=self.db_path, now=now)
+        _, code = accounts.register_user("tries@example.com", "Password-123", "T", "1990-01-01", db_path=self.db_path, now=now)
         wrong = "000000" if code != "000000" else "111111"
         for _ in range(accounts.MAX_CODE_ATTEMPTS):
             with self.assertRaises(accounts.AccountError):
@@ -263,7 +287,7 @@ class AccountsApiTests(unittest.TestCase):
             register_user(
                 RegisterRequest(
                     email="kid@example.com",
-                    password="Password123",
+                    password="Password-123",
                     nickname="Kid",
                     date_of_birth="2018-01-01",
                 ),
@@ -288,7 +312,7 @@ class AccountsApiTests(unittest.TestCase):
         first = register_user(
             RegisterRequest(
                 email="dup@example.com",
-                password="Password123",
+                password="Password-123",
                 nickname="One",
                 date_of_birth="1995-01-01",
             ),
@@ -300,7 +324,7 @@ class AccountsApiTests(unittest.TestCase):
             register_user(
                 RegisterRequest(
                     email="DUP@example.com",
-                    password="Password123",
+                    password="Password-123",
                     nickname="Two",
                     date_of_birth="1995-01-01",
                 ),
@@ -313,7 +337,7 @@ class AccountsApiTests(unittest.TestCase):
         reg = register_user(
             RegisterRequest(
                 email="prod@example.com",
-                password="Password123",
+                password="Password-123",
                 nickname="Prod",
                 date_of_birth="1990-02-02",
             ),
@@ -323,7 +347,7 @@ class AccountsApiTests(unittest.TestCase):
 
         now = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
         _, code = accounts.register_user(
-            "limit@example.com", "Password123", "Lim", "1990-02-02", db_path=self.db_path, now=now
+            "limit@example.com", "Password-123", "Lim", "1990-02-02", db_path=self.db_path, now=now
         )
         self.assertIsNone(code)
         for minute in (1, 2, 3, 4):
@@ -344,7 +368,7 @@ class AccountsApiTests(unittest.TestCase):
             with self.assertLogs("apps.api.accounts", level="ERROR"):
                 user, code = accounts.register_user(
                     "mailfail@example.com",
-                    "Password123",
+                    "Password-123",
                     "Mail",
                     "1990-02-02",
                     db_path=self.db_path,
@@ -360,7 +384,7 @@ class AccountsApiTests(unittest.TestCase):
         no_sync = register_user(
             RegisterRequest(
                 email="teennosync@example.com",
-                password="Password123",
+                password="Password-123",
                 nickname="TeenNoSync",
                 date_of_birth=teen_dob,
                 teen_consent=TeenConsent(given=False, sync_allowed=False),
@@ -389,7 +413,7 @@ class AccountsApiTests(unittest.TestCase):
             register_user(
                 RegisterRequest(
                     email="teenbad@example.com",
-                    password="Password123",
+                    password="Password-123",
                     nickname="TeenBad",
                     date_of_birth=teen_dob,
                     teen_consent=TeenConsent(given=True, guardian_name="Jane Doe", sync_allowed=True),
@@ -402,7 +426,7 @@ class AccountsApiTests(unittest.TestCase):
         with_sync = register_user(
             RegisterRequest(
                 email="teenyes@example.com",
-                password="Password123",
+                password="Password-123",
                 nickname="TeenYes",
                 date_of_birth=teen_dob,
                 teen_consent=TeenConsent(
@@ -420,7 +444,7 @@ class AccountsApiTests(unittest.TestCase):
 
     def test_resend_invalidates_previous_code_and_wal_enabled(self):
         _, first_code = accounts.register_user(
-            "rotate@example.com", "Password123", "Rot", "1990-02-02", db_path=self.db_path
+            "rotate@example.com", "Password-123", "Rot", "1990-02-02", db_path=self.db_path
         )
         second_code = accounts.resend_code("rotate@example.com", db_path=self.db_path)
         self.assertNotEqual(first_code, second_code)

@@ -47,7 +47,8 @@ describe('auth helpers', () => {
     expect(isValidEmail('ada@example.com')).toBe(true);
     expect(isValidEmail('not-an-email')).toBe(false);
     expect(validatePassword('short')).toContain('8');
-    expect(validatePassword('StrongPass123')).toBeNull();
+    expect(validatePassword('Strong-Pass123')).toBeNull();
+    expect(validatePassword('StrongPass123')).toContain('a symbol');
     expect(normalizeVerificationCode('12-34 5678')).toBe('123456');
   });
 

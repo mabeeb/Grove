@@ -504,7 +504,7 @@ Everything below is drawn in code (owner, 4 Dec 2026; section 6.3) in the pencil
 - **A pale paper mist behind the form** (`PaperMist.tsx`), fading in just above the heading, and the carved words in the dark tone: on the bare picture the plain sentence and notes couldn't be read. The tree's top and the birds still show; the scene shows faintly through the mist.
 - The heading is centred on the screen: at 26 points it's 9 points wider than the form.
 - Today's "Enter 6-digit verification code" link (after an error) shows only when the email already has an account.
-- New: a password over 72 bytes (bcrypt's limit) gets **"Password must be 72 characters or fewer." (draft)**, in the app and from the server.
+- **New password rule (owner, 10 Dec 2026):** at least 8 characters, with at least one letter, one number and one symbol (like - . |), and **no maximum length**. Error: **"Password must be at least 8 characters, with a letter, a number and a symbol (like - . |)." (draft)**; a note under the password box: **"Use 8 or more characters, with a letter, a number and a symbol (like - . |)." (draft)**. Signing in doesn't check the rule, so older passwords still work. The password reset (step 4d) uses the same rule.
 - Until step 4c, "Create account" opens today's code step.
 
 #### The 6-digit code step (after sign-up, or when an unverified account signs in)

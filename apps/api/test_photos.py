@@ -56,11 +56,11 @@ class PrivatePhotosApiTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def _create_verified_user(self, email: str, dob: str, nickname: str = "User") -> dict:
-        user, _ = accounts.register_user(email, "StrongPass123", nickname, dob, db_path=self.db_path)
+        user, _ = accounts.register_user(email, "Strong-Pass123", nickname, dob, db_path=self.db_path)
         with accounts.connect(self.db_path) as conn:
             conn.execute("UPDATE users SET verified = 1 WHERE id = ?", (user["id"],))
             conn.commit()
-        logged = accounts.login(email, "StrongPass123", db_path=self.db_path)
+        logged = accounts.login(email, "Strong-Pass123", db_path=self.db_path)
         auth = api_main._auth_token_response(logged)
         payload = api_main.verify_token(auth["access_token"])
         self.assertIsNotNone(payload)

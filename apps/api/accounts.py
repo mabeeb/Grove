@@ -1,3 +1,4 @@
+import base64
 import bcrypt
 from contextlib import closing
 import hashlib
@@ -25,9 +26,15 @@ MAX_LOGIN_FAILURES = 10
 LOGIN_FAILURE_WINDOW_SECONDS = 15 * 60
 LOGIN_LOCK_SECONDS = 15 * 60
 PASSWORD_MIN_LENGTH = 8
-# bcrypt only reads the first 72 bytes of a password, and bcrypt 5 refuses longer ones (found 9 Dec 2026:
-# a longer sign-up password made the server fail). Most letters are 1 byte, so this is 72 characters.
-PASSWORD_MAX_BYTES = 72
+# Password rule for new passwords (owner, 10 Dec 2026): at least 8 characters, with at least one letter,
+# one number and one symbol "like - . |" (anything that isn't a letter, a number or a space). Signing in
+# doesn't check it, so passwords made before the rule still work.
+#
+# bcrypt only reads 72 bytes and bcrypt 5 refuses longer passwords (found 9 Dec 2026: a long sign-up
+# password made the server fail). The owner wants no maximum, so new passwords are first turned into a
+# fixed 44-character SHA-256 digest (base64) and that is bcrypt-hashed; the stored hash starts with
+# PREHASH_PREFIX. Hashes made before 10 Dec 2026 are plain bcrypt and are still checked as before.
+PREHASH_PREFIX = "$bcrypt-sha256$"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -117,17 +124,36 @@ def normalize_email(email: str) -> str:
     return value
 
 
+def password_meets_rule(password: str) -> bool:
+    """At least 8 characters, with a letter, a number and a symbol (not a letter, number or space)."""
+    password = password or ""
+    return (
+        len(password) >= PASSWORD_MIN_LENGTH
+        and any(ch.isalpha() for ch in password)
+        and any(ch.isdecimal() for ch in password)
+        # The app checks the same way (utils/auth.ts: \p{L}, \p{Nd}, \s).
+        and any(not ch.isalpha() and not ch.isdecimal() and not ch.isspace() for ch in password)
+    )
+
+
+def _prehash(password: str) -> bytes:
+    # 44 ASCII bytes whatever the password's length, well under bcrypt's 72.
+    return base64.b64encode(hashlib.sha256(password.encode("utf-8")).digest())
+
+
 def hash_password(password: str) -> str:
-    if len(password or "") < PASSWORD_MIN_LENGTH:
+    if not password_meets_rule(password):
         raise AccountError("weak_password")
-    if len(password.encode("utf-8")) > PASSWORD_MAX_BYTES:
-        raise AccountError("password_too_long")
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
+    return PREHASH_PREFIX + bcrypt.hashpw(_prehash(password), bcrypt.gensalt()).decode("ascii")
 
 
 def check_password(password: str, password_hash: str) -> bool:
     try:
-        return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("ascii"))
+        if password_hash.startswith(PREHASH_PREFIX):
+            stored = password_hash[len(PREHASH_PREFIX):].encode("ascii")
+            return bcrypt.checkpw(_prehash(password or ""), stored)
+        # A hash made before 10 Dec 2026: plain bcrypt of the password.
+        return bcrypt.checkpw((password or "").encode("utf-8"), password_hash.encode("ascii"))
     except (ValueError, TypeError):
         return False
 
@@ -287,7 +313,7 @@ def verify_email(
 
 # A fixed bcrypt hash to check against when an email has no account, so a sign-in takes the same
 # time whether or not the account exists (no one can use the timing to learn who has an account).
-_DUMMY_PASSWORD_HASH = bcrypt.hashpw(b"no-account-here", bcrypt.gensalt()).decode("ascii")
+_DUMMY_PASSWORD_HASH = PREHASH_PREFIX + bcrypt.hashpw(_prehash("no-account-here"), bcrypt.gensalt()).decode("ascii")
 
 
 def _login_key(email: str) -> str:

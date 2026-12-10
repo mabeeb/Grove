@@ -72,28 +72,26 @@ export function isValidEmail(email: string): boolean {
   return EMAIL_RE.test((email || '').trim().toLowerCase());
 }
 
-// The server keeps passwords with bcrypt, which reads only the first 72 bytes (accounts.py,
-// PASSWORD_MAX_BYTES). Most letters are 1 byte; letters outside plain English take 2 to 4.
-export const PASSWORD_MAX_BYTES = 72;
+// The password rule for new passwords (owner, 10 Dec 2026): at least 8 characters, with at least one
+// letter, one number and one symbol "like - . |" (anything that isn't a letter, a number or a space).
+// There's no maximum. The server checks the same way (accounts.py, password_meets_rule). Signing in
+// doesn't check it, so passwords made before the rule still work.
+export const PASSWORD_RULE_MESSAGE =
+  'Password must be at least 8 characters, with a letter, a number and a symbol (like - . |).';
 
-export function utf8Length(text: string): number {
-  let bytes = 0;
-  for (const ch of text) {
-    const cp = ch.codePointAt(0) ?? 0;
-    bytes += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
-  }
-  return bytes;
+export function passwordMeetsRule(password: string): boolean {
+  const pw = password || '';
+  return (
+    [...pw].length >= PASSWORD_MIN_LENGTH &&
+    /\p{L}/u.test(pw) &&
+    /\p{Nd}/u.test(pw) &&
+    /[^\p{L}\p{Nd}\s]/u.test(pw)
+  );
 }
 
 export function validatePassword(password: string): string | null {
-  if (!password || password.length < PASSWORD_MIN_LENGTH) {
-    return `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
-  }
-  if (utf8Length(password) > PASSWORD_MAX_BYTES) {
-    // Draft wording (10 Dec 2026), the same as the server's; waiting for the owner's OK.
-    return 'Password must be 72 characters or fewer.';
-  }
-  return null;
+  // Draft wording (10 Dec 2026), the same as the server's; waiting for the owner's OK.
+  return passwordMeetsRule(password) ? null : PASSWORD_RULE_MESSAGE;
 }
 
 export function normalizeVerificationCode(raw: string): string {
