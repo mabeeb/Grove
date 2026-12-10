@@ -1,5 +1,6 @@
 import bcrypt
 from contextlib import closing
+import hashlib
 import json
 import logging
 import os
@@ -17,6 +18,12 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 CODE_EXPIRY_SECONDS = 20 * 60
 MAX_CODE_ATTEMPTS = 5
 MAX_CODES_PER_HOUR = 5
+# Wrong-password limit for each email (welcome spec 11.15): 10 wrong passwords within 15 minutes stop
+# sign-in for that email for 15 minutes, even with the right password. It works the same for emails
+# with and without an account, so it can't be used to find out who has one.
+MAX_LOGIN_FAILURES = 10
+LOGIN_FAILURE_WINDOW_SECONDS = 15 * 60
+LOGIN_LOCK_SECONDS = 15 * 60
 PASSWORD_MIN_LENGTH = 8
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -76,6 +83,15 @@ def init_db(db_path: Optional[Path] = None) -> None:
                 FOREIGN KEY(email) REFERENCES users(email)
             );
             CREATE INDEX IF NOT EXISTS email_codes_email_idx ON email_codes(email, purpose, consumed);
+            CREATE TABLE IF NOT EXISTS login_failures (
+                email_key TEXT NOT NULL,
+                failed_at INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS login_failures_key_idx ON login_failures(email_key, failed_at);
+            CREATE TABLE IF NOT EXISTS login_locks (
+                email_key TEXT PRIMARY KEY,
+                locked_until INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS user_state (
                 user_id TEXT NOT NULL,
                 key TEXT NOT NULL,
@@ -240,16 +256,19 @@ def verify_email(
     init_db(db_path)
     email = normalize_email(email)
     now_ts = int(now.timestamp()) if now else int(time.time())
+    # "with conn" undoes every change when an error is raised inside it, so the wrong try is saved
+    # first and the error raised after the block (before 9 Dec 2026 the 5-try limit never counted).
     with closing(connect(db_path)) as conn, conn:
         user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if not user or user["verified"]:
-            raise AccountError("invalid_code")
-        rows = conn.execute(
-            """SELECT * FROM email_codes
-               WHERE email = ? AND purpose = 'verify_email' AND consumed = 0 AND attempts < ? AND expires_at > ?
-               ORDER BY created_at DESC""",
-            (email, MAX_CODE_ATTEMPTS, now_ts),
-        ).fetchall()
+            rows = []
+        else:
+            rows = conn.execute(
+                """SELECT * FROM email_codes
+                   WHERE email = ? AND purpose = 'verify_email' AND consumed = 0 AND attempts < ? AND expires_at > ?
+                   ORDER BY created_at DESC""",
+                (email, MAX_CODE_ATTEMPTS, now_ts),
+            ).fetchall()
         for row in rows:
             if check_code(email, code or "", row["code_hash"]):
                 conn.execute("UPDATE email_codes SET consumed = 1 WHERE id = ?", (row["id"],))
@@ -258,17 +277,71 @@ def verify_email(
                 return public_user(verified)
         for row in rows:
             conn.execute("UPDATE email_codes SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
-        raise AccountError("invalid_code")
+    raise AccountError("invalid_code")
 
 
-def login(email: str, password: str, db_path: Optional[Path] = None) -> Dict[str, Any]:
+# A fixed bcrypt hash to check against when an email has no account, so a sign-in takes the same
+# time whether or not the account exists (no one can use the timing to learn who has an account).
+_DUMMY_PASSWORD_HASH = bcrypt.hashpw(b"no-account-here", bcrypt.gensalt()).decode("ascii")
+
+
+def _login_key(email: str) -> str:
+    """The wrong-password counter is keyed by a hash, so typed emails of strangers aren't stored."""
+    return hashlib.sha256(f"login-limit:{email}".encode("utf-8")).hexdigest()
+
+
+def login(
+    email: str,
+    password: str,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Check an email and password.
+
+    A wrong email or a wrong password gives the same answer, so nobody can find out who has an
+    account. Only someone with the right password learns that the email isn't verified yet
+    ("email_not_verified"), so the app can take them to the 6-digit code step (welcome spec 4.2).
+    After MAX_LOGIN_FAILURES wrong passwords the email is locked ("too_many_attempts").
+    """
     init_db(db_path)
     email = normalize_email(email)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    key = _login_key(email)
+    # Errors are raised outside the "with conn" blocks, which would undo a saved wrong try. The slow
+    # password check runs between the two short blocks so other sign-ins don't wait on it.
     with closing(connect(db_path)) as conn, conn:
-        row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
-        if not row or not row["verified"] or not check_password(password or "", row["password_hash"]):
-            raise AccountError("invalid_credentials")
-        return public_user(row)
+        conn.execute("DELETE FROM login_failures WHERE failed_at <= ?", (now_ts - LOGIN_FAILURE_WINDOW_SECONDS,))
+        conn.execute("DELETE FROM login_locks WHERE locked_until <= ?", (now_ts,))
+        locked = conn.execute("SELECT 1 FROM login_locks WHERE email_key = ?", (key,)).fetchone() is not None
+        row = None if locked else conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if locked:
+        raise AccountError("too_many_attempts")  # no password check while locked, right or wrong
+
+    if row:
+        password_ok = check_password(password or "", row["password_hash"])
+    else:
+        check_password(password or "", _DUMMY_PASSWORD_HASH)
+        password_ok = False
+
+    with closing(connect(db_path)) as conn, conn:
+        if password_ok:
+            conn.execute("DELETE FROM login_failures WHERE email_key = ?", (key,))
+            outcome = None if row["verified"] else "email_not_verified"
+        else:
+            conn.execute("INSERT INTO login_failures (email_key, failed_at) VALUES (?, ?)", (key, now_ts))
+            failures = conn.execute("SELECT COUNT(*) FROM login_failures WHERE email_key = ?", (key,)).fetchone()[0]
+            if failures >= MAX_LOGIN_FAILURES:
+                conn.execute(
+                    "INSERT OR REPLACE INTO login_locks (email_key, locked_until) VALUES (?, ?)",
+                    (key, now_ts + LOGIN_LOCK_SECONDS),
+                )
+                conn.execute("DELETE FROM login_failures WHERE email_key = ?", (key,))
+                outcome = "too_many_attempts"  # said on the 10th, so nobody keeps typing
+            else:
+                outcome = "invalid_credentials"
+    if outcome:
+        raise AccountError(outcome)
+    return public_user(row)
 
 
 def get_user(user_id: str, db_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:

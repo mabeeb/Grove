@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { CheckIn, DailyAdjustmentResult } from './planEngine';
 import { API_BASE_URL } from './planEngine';
-import { getData, STORAGE_KEYS } from './storage';
+import { getStoredAuth } from './auth';
 
 // ============================================================
 // Types
@@ -53,7 +53,7 @@ class ApiError extends Error {
 // Sync endpoints need an account token; until the user signs in, records stay on this phone.
 async function getAuthToken(): Promise<string | null> {
   try {
-    const auth = await getData<{ accessToken?: string }>(STORAGE_KEYS.AUTH);
+    const auth = await getStoredAuth();
     return auth?.accessToken || null;
   } catch {
     return null;

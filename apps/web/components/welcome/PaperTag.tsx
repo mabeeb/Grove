@@ -1,9 +1,10 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 import { Animated, Platform, Pressable, StyleSheet } from 'react-native';
-import Svg, { G, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { CINZEL_FAMILY } from './CarvedText';
 import { CINZEL_ASCENT, CINZEL_LINE_HEIGHT, measureCinzel } from './cinzelMetrics';
 import { PAPER_TAG } from './palette';
+import { EASE, NATIVE } from './motion';
 
 const PETAL = require('../../assets/welcome/petal-1.png');
 const LEAF = require('../../assets/welcome/leaf-sheet-6.png');
@@ -51,6 +52,8 @@ interface PaperTagProps {
    * up to 5 %, its green glow brightens, and the petal and leaf lift a little with each beat.
    */
   beat?: Animated.Value;
+  /** While working (signing in): the words become three pencil dots that pulse, and it can't be pressed (spec 11.7). */
+  busy?: boolean;
 }
 
 /**
@@ -59,7 +62,17 @@ interface PaperTagProps {
  * leaf on its corners.
  */
 // memo: the button is never rendered again while its heartbeat runs, so the beat never skips a frame.
-export const PaperTag = memo(function PaperTag({ label, variant, width, fontLoaded, onPress, disabled, beat }: PaperTagProps) {
+export const PaperTag = memo(function PaperTag({ label, variant, width, fontLoaded, onPress, disabled, beat, busy = false }: PaperTagProps) {
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!busy) return undefined;
+    const loop = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 900, easing: EASE.linear, useNativeDriver: NATIVE }));
+    loop.start();
+    return () => {
+      loop.stop();
+      pulse.setValue(0);
+    };
+  }, [busy, pulse]);
   const shape = SHAPES[variant];
   const w = width ?? shape.w;
   const h = shape.h;
@@ -106,8 +119,8 @@ export const PaperTag = memo(function PaperTag({ label, variant, width, fontLoad
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: !!disabled || busy, busy }}
+      disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => [{ width: w, height: h }, pressed && { transform: [{ translateY: 1 }] }]}
     >
@@ -128,7 +141,7 @@ export const PaperTag = memo(function PaperTag({ label, variant, width, fontLoad
           <Path d={shape.outline} fill={PAPER_TAG.paper} stroke={PAPER_TAG.edge} strokeWidth={1.5} />
           <Path d={shape.stitch} fill="none" stroke={PAPER_TAG.stitch} strokeWidth={0.8} strokeDasharray={[4, 2]} />
         </G>
-        <G transform={`translate(${glow}, ${glow})`}>
+        <G transform={`translate(${glow}, ${glow})`} opacity={busy ? 0 : 1}>
           <Rect x={x0} y={ruleY} width={ruleW} height={1} fill={PAPER_TAG.dash} />
           <Rect x={x0 + ruleW + gap + textW + gap} y={ruleY} width={ruleW} height={1} fill={PAPER_TAG.dash} />
           {/* light edge under the letters, then the letters */}
@@ -157,6 +170,26 @@ export const PaperTag = memo(function PaperTag({ label, variant, width, fontLoad
           </SvgText>
         </G>
       </Svg>
+      {busy ? (
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dots]}>
+          {[0, 1, 2].map((k) => (
+            <Animated.View
+              key={k}
+              style={{
+                opacity: pulse.interpolate({
+                  inputRange: [0, (k + 0.5) / 3.5, (k + 1.5) / 3.5, 1],
+                  outputRange: [0.25, 1, 0.25, 0.25],
+                  extrapolate: 'clamp',
+                }),
+              }}
+            >
+              <Svg width={9} height={9}>
+                <Circle cx={4.5} cy={4.5} r={3.4} fill={PAPER_TAG.ink} />
+              </Svg>
+            </Animated.View>
+          ))}
+        </Animated.View>
+      ) : null}
       <Animated.Image
         source={PETAL}
         accessible={false}
@@ -192,4 +225,5 @@ export const PaperTag = memo(function PaperTag({ label, variant, width, fontLoad
 
 const styles = StyleSheet.create({
   decor: { position: 'absolute' },
+  dots: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
 });

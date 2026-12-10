@@ -4,11 +4,11 @@ import {
   AuthApiError,
   clearStoredAuth,
   fetchCurrentAccount,
+  getStoredAuth,
   saveStoredAuth,
-  StoredAuthSession,
 } from './auth';
 import { withoutRetiredAnswers } from './retiredAnswers';
-import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
+import { getData, saveData, STORAGE_KEYS } from './storage';
 import { fetchPlan, PlanResult, UserAnswers, PlanMetadata } from './planEngine';
 import { ensureProgressionState, saveLocalProgressionState } from './progressionSync';
 import {
@@ -22,8 +22,6 @@ import { ProgressionState } from './weeklyProgression';
 // ============================================================
 // Types
 // ============================================================
-
-type StoredAuth = StoredAuthSession;
 
 export interface TeenConsent {
   given: boolean;
@@ -218,7 +216,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       try {
         const [loadedAnswers, savedAuth] = await Promise.all([
           getData<UserAnswersWithConsent>(STORAGE_KEYS.USER_ANSWERS),
-          getData<StoredAuth>(STORAGE_KEYS.AUTH),
+          getStoredAuth(),
         ]);
         let savedAnswers = loadedAnswers;
         if (savedAnswers) {
@@ -347,7 +345,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         getData<UserAnswersWithConsent>(STORAGE_KEYS.USER_ANSWERS),
         getData<PlanResult>(STORAGE_KEYS.CURRENT_PLAN),
         getData<PlanMetadata>(STORAGE_KEYS.PLAN_METADATA),
-        getData<StoredAuth>(STORAGE_KEYS.AUTH),
+        getStoredAuth(),
       ]);
 
       if (savedAnswers) {
@@ -487,7 +485,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   const logoutUser = async () => {
     await clearLocalSyncState();
-    await removeData(STORAGE_KEYS.AUTH);
+    await clearStoredAuth();
     dispatch({ type: 'CLEAR_AUTH' });
   };
 

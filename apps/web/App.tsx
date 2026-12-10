@@ -29,7 +29,7 @@ import PhotoCaptureScreen from './screens/PhotoCaptureScreen';
 import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
-import AccountScreen from './screens/AccountScreen';
+import AccountScreen, { type AccountStart } from './screens/AccountScreen';
 import { WelcomePreview } from './screens/WelcomePreview';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
@@ -769,9 +769,11 @@ function MainTabs() {
 function AccountGate() {
   const t = useTokens();
   const { loading } = useUser();
-  // Build queue item 1: the welcome and sign-in screens show first. Until signing in from them is
-  // built (step 4), "Sign up?" opens today's account screen, which also offers "Sign in".
+  // Build queue item 1: the welcome and sign-in screens show first, and signing in there opens the
+  // app. Until the pencil-and-wood sign-up and code step are built (step 4b and 4c), "Sign up?" and an
+  // email that isn't verified yet hand over to today's account screen.
   const [showWelcomePreview, setShowWelcomePreview] = useState(true);
+  const [accountStart, setAccountStart] = useState<AccountStart | null>(null);
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
@@ -784,14 +786,23 @@ function AccountGate() {
   if (showWelcomePreview) {
     return (
       <View style={{ flex: 1 }}>
-        <WelcomePreview onSignUp={() => setShowWelcomePreview(false)} />
+        <WelcomePreview
+          onSignUp={() => {
+            setAccountStart({ mode: 'register' });
+            setShowWelcomePreview(false);
+          }}
+          onNeedsCode={(next) => {
+            setAccountStart(next);
+            setShowWelcomePreview(false);
+          }}
+        />
         <StatusBar style="dark" />
       </View>
     );
   }
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <AccountScreen />
+      <AccountScreen start={accountStart} />
       <StatusBar style="dark" />
     </View>
   );

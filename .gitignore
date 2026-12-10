@@ -26,6 +26,8 @@ build/
 .env.*
 *.key
 *.pem
+# The laptop server's own sign-in key (made by apps/api/main.py; "*.key" covers it too)
+apps/api/secret.key
 
 # Windows, Mac and editors
 Thumbs.db

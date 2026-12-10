@@ -17,7 +17,19 @@ import {
 } from '../utils/auth';
 import { useUser } from '../utils/UserContext';
 
-type AuthMode = 'register' | 'login' | 'verify';
+export type AuthMode = 'register' | 'login' | 'verify';
+
+/**
+ * Where the account screen starts when the welcome screens hand over to it (build queue item 1,
+ * until the pencil-and-wood sign-up and code step are built): sign-up from "Sign up?", or the
+ * code step when a sign-in finds the email isn't verified yet.
+ */
+export interface AccountStart {
+  mode: AuthMode;
+  email?: string;
+  info?: string | null;
+  devCode?: string | null;
+}
 
 function isTeenDob(dob: string): boolean {
   const parts = dob.split('-').map(Number);
@@ -30,12 +42,12 @@ function isTeenDob(dob: string): boolean {
   return age >= 13 && age < 18;
 }
 
-export default function AccountScreen({ navigation }: any) {
+export default function AccountScreen({ navigation, start }: { navigation?: any; start?: AccountStart | null }) {
   const t = useTokens();
   const { answers, accessToken, accountUser, syncAllowed, loginUser, signOutAccount } = useUser();
 
-  const [mode, setMode] = useState<AuthMode>('register');
-  const [email, setEmail] = useState('');
+  const [mode, setMode] = useState<AuthMode>(start?.mode ?? 'register');
+  const [email, setEmail] = useState(start?.email ?? '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [nickname, setNickname] = useState('');
@@ -44,10 +56,10 @@ export default function AccountScreen({ navigation }: any) {
   const [guardianName, setGuardianName] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
   const [code, setCode] = useState('');
-  const [devCode, setDevCode] = useState<string | null>(null);
+  const [devCode, setDevCode] = useState<string | null>(start?.devCode ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(start?.info ?? null);
 
   const currentYear = new Date().getFullYear();
   const isTeen = isTeenDob(dob);
@@ -181,9 +193,11 @@ export default function AccountScreen({ navigation }: any) {
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Could not sign in.';
+      // Only the server's own code says the email isn't verified (it only says so to someone with the
+      // right password). Matching the words of the wrong-password message used to send a new code
+      // to any email typed with a wrong password (fixed 9 Dec 2026).
       const isUnverified =
-        (err instanceof AuthApiError && (err.code === 'email_not_verified' || err.code === 'unverified')) ||
-        /not verified|verify your email/i.test(msg);
+        err instanceof AuthApiError && (err.code === 'email_not_verified' || err.code === 'unverified');
       if (isUnverified) {
         setEmail(cleanEmail);
         setMode('verify');

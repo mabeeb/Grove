@@ -132,6 +132,34 @@ describe('auth helpers', () => {
     });
   });
 
+  it('gives clear sign-in messages for wrong details and too many tries', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('', { status: 401 }))
+      .mockResolvedValueOnce(
+        jsonResponse(429, {
+          detail: {
+            code: 'too_many_attempts',
+            message: 'Too many sign-in attempts. Please wait 15 minutes and try again.',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(jsonResponse(429, { error: 'Rate limit exceeded: 15 per 1 minute' }));
+
+    await expect(loginAccount('ada@example.com', 'Wrong')).rejects.toMatchObject({
+      code: 'http_401',
+      message: 'Email or password is incorrect.',
+    });
+    await expect(loginAccount('ada@example.com', 'Wrong')).rejects.toMatchObject({
+      code: 'too_many_attempts',
+      status: 429,
+      message: 'Too many sign-in attempts. Please wait 15 minutes and try again.',
+    });
+    await expect(loginAccount('ada@example.com', 'Wrong')).rejects.toMatchObject({
+      code: 'http_429',
+      message: 'Too many tries. Please wait a minute and try again.',
+    });
+  });
+
   it('persists and clears stored auth sessions', async () => {
     expect(await getStoredAuth()).toBeNull();
     await saveStoredAuth({

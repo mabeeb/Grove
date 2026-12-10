@@ -1,5 +1,6 @@
 import asyncio
 import os
+from contextlib import closing
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -85,13 +86,23 @@ class AccountsApiTests(unittest.TestCase):
         code = body.get("dev_code")
         self.assertEqual(len(code), 6)
 
-        # Cannot log in before verifying email
+        # Cannot log in before verifying email: the right password is told to verify first
         with self.assertRaises(HTTPException) as early_ctx:
             login_user(
                 LoginRequest(email="ada@example.com", password="Password123"),
                 _req("/v1/auth/login", "10.0.1.2"),
             )
-        self.assertEqual(early_ctx.exception.status_code, 401)
+        self.assertEqual(early_ctx.exception.status_code, 403)
+        self.assertEqual(early_ctx.exception.detail["code"], "email_not_verified")
+
+        # ...but a wrong password on the unverified account says nothing about the account
+        with self.assertRaises(HTTPException) as wrong_ctx:
+            login_user(
+                LoginRequest(email="ada@example.com", password="WrongPassword1"),
+                _req("/v1/auth/login", "10.0.1.6"),
+            )
+        self.assertEqual(wrong_ctx.exception.status_code, 401)
+        self.assertEqual(wrong_ctx.exception.detail["code"], "invalid_credentials")
 
         # Wrong code fails
         wrong_code = "000000" if code != "000000" else "111111"
@@ -124,6 +135,107 @@ class AccountsApiTests(unittest.TestCase):
             _req("/v1/auth/login", "10.0.1.5"),
         )
         self.assertIn("access_token", logged)
+
+    def test_unknown_email_and_wrong_password_look_the_same(self):
+        register_user(
+            RegisterRequest(email="bo@example.com", password="Password123", nickname="Bo", date_of_birth="1990-01-01"),
+            _req("/v1/auth/register", "10.0.2.1"),
+        )
+        answers = []
+        for email, password, ip in [
+            ("nobody@example.com", "Password123", "10.0.2.2"),
+            ("bo@example.com", "NotThePassword", "10.0.2.3"),
+        ]:
+            with self.assertRaises(HTTPException) as ctx:
+                login_user(LoginRequest(email=email, password=password), _req("/v1/auth/login", ip))
+            answers.append((ctx.exception.status_code, ctx.exception.detail))
+        self.assertEqual(answers[0], answers[1])
+        self.assertEqual(answers[0][0], 401)
+        self.assertEqual(answers[0][1]["message"], "Email or password is incorrect.")
+
+    def _verified_user(self, email: str, now: datetime) -> None:
+        _, code = accounts.register_user(email, "Password123", "Lock", "1990-01-01", db_path=self.db_path, now=now)
+        accounts.verify_email(email, code, db_path=self.db_path, now=now)
+
+    def _login_code(self, email: str, password: str, now: datetime) -> str:
+        try:
+            accounts.login(email, password, db_path=self.db_path, now=now)
+        except accounts.AccountError as err:
+            return err.code
+        return "ok"
+
+    def test_ten_wrong_passwords_lock_the_email_for_15_minutes(self):
+        start = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+        self._verified_user("lock@example.com", start)
+        codes = [self._login_code("lock@example.com", "Wrong-guess", start + timedelta(seconds=i)) for i in range(10)]
+        self.assertEqual(codes, ["invalid_credentials"] * 9 + ["too_many_attempts"])
+        tenth = start + timedelta(seconds=9)
+        # Locked even with the right password, until 15 minutes after the 10th wrong one.
+        self.assertEqual(self._login_code("lock@example.com", "Password123", tenth + timedelta(minutes=1)), "too_many_attempts")
+        self.assertEqual(
+            self._login_code("lock@example.com", "Password123", tenth + timedelta(minutes=15, seconds=-1)),
+            "too_many_attempts",
+        )
+        self.assertEqual(self._login_code("lock@example.com", "Password123", tenth + timedelta(minutes=15)), "ok")
+        # A good sign-in starts the count again.
+        later = tenth + timedelta(minutes=16)
+        codes = [self._login_code("lock@example.com", "Wrong-guess", later + timedelta(seconds=i)) for i in range(9)]
+        self.assertEqual(codes, ["invalid_credentials"] * 9)
+        self.assertEqual(self._login_code("lock@example.com", "Password123", later + timedelta(seconds=10)), "ok")
+        self.assertEqual(self._login_code("lock@example.com", "Wrong-guess", later + timedelta(seconds=11)), "invalid_credentials")
+
+    def test_wrong_passwords_more_than_15_minutes_apart_dont_add_up(self):
+        start = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+        self._verified_user("slow@example.com", start)
+        for i in range(9):
+            self.assertEqual(self._login_code("slow@example.com", "Wrong", start + timedelta(seconds=i)), "invalid_credentials")
+        later = start + timedelta(minutes=15, seconds=9)
+        self.assertEqual(self._login_code("slow@example.com", "Wrong", later), "invalid_credentials")
+        self.assertEqual(self._login_code("slow@example.com", "Password123", later + timedelta(seconds=1)), "ok")
+
+    def test_emails_without_an_account_lock_the_same_way_and_arent_stored(self):
+        start = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+        codes = [self._login_code("Nobody@Example.com", "Guess", start + timedelta(seconds=i)) for i in range(10)]
+        self.assertEqual(codes, ["invalid_credentials"] * 9 + ["too_many_attempts"])
+        self.assertEqual(self._login_code("nobody@example.com", "Guess", start + timedelta(minutes=5)), "too_many_attempts")
+        # Another email isn't affected.
+        self.assertEqual(self._login_code("someone@example.com", "Guess", start + timedelta(minutes=5)), "invalid_credentials")
+        with closing(accounts.connect(self.db_path)) as conn:
+            saved = [tuple(r) for r in conn.execute("SELECT * FROM login_failures UNION ALL SELECT * FROM login_locks")]
+        self.assertTrue(saved)
+        self.assertFalse(any("example.com" in str(value) for row in saved for value in row))
+
+    def test_lock_answer_over_http(self):
+        self._verified_user("http-lock@example.com", datetime.now(timezone.utc))
+        for _ in range(9):
+            with self.assertRaises(HTTPException) as ctx:
+                login_user(LoginRequest(email="http-lock@example.com", password="Wrong"), _req("/v1/auth/login", "10.0.9.1"))
+            self.assertEqual(ctx.exception.status_code, 401)
+        with self.assertRaises(HTTPException) as ctx:
+            login_user(LoginRequest(email="http-lock@example.com", password="Wrong"), _req("/v1/auth/login", "10.0.9.1"))
+        self.assertEqual(ctx.exception.status_code, 429)
+        self.assertEqual(ctx.exception.detail["code"], "too_many_attempts")
+        self.assertEqual(
+            ctx.exception.detail["message"], "Too many sign-in attempts. Please wait 15 minutes and try again."
+        )
+        self.assertEqual(ctx.exception.headers, {"Retry-After": "900"})
+
+    def test_wrong_code_tries_are_counted(self):
+        now = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+        _, code = accounts.register_user("tries@example.com", "Password123", "T", "1990-01-01", db_path=self.db_path, now=now)
+        wrong = "000000" if code != "000000" else "111111"
+        for _ in range(accounts.MAX_CODE_ATTEMPTS):
+            with self.assertRaises(accounts.AccountError):
+                accounts.verify_email("tries@example.com", wrong, db_path=self.db_path, now=now)
+        with closing(accounts.connect(self.db_path)) as conn:
+            attempts = conn.execute("SELECT attempts FROM email_codes WHERE email = ?", ("tries@example.com",)).fetchone()[0]
+        self.assertEqual(attempts, accounts.MAX_CODE_ATTEMPTS)
+        # After 5 wrong tries even the right code is refused; a new code is needed.
+        with self.assertRaises(accounts.AccountError) as ctx:
+            accounts.verify_email("tries@example.com", code, db_path=self.db_path, now=now)
+        self.assertEqual(ctx.exception.code, "invalid_code")
+        new_code = accounts.resend_code("tries@example.com", db_path=self.db_path, now=now)
+        self.assertTrue(accounts.verify_email("tries@example.com", new_code, db_path=self.db_path, now=now)["verified"])
 
     def test_validation_and_duplicate_checks(self):
         # Under 13 blocked

@@ -1,5 +1,5 @@
 import { API_BASE_URL } from './planEngine';
-import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
+import { deleteAuthRecord, readAuthRecord, writeAuthRecord } from './tokenVault';
 
 export interface AccountUser {
   id: string;
@@ -83,7 +83,11 @@ export function normalizeVerificationCode(raw: string): string {
   return (raw || '').replace(/\D/g, '').slice(0, 6);
 }
 
+// The server's own per-device limit (slowapi) answers 429 without a message of ours.
+const TOO_MANY_TRIES_MESSAGE = 'Too many tries. Please wait a minute and try again.';
+
 async function parseErrorResponse(response: Response, fallbackMessage: string): Promise<AuthApiError> {
+  if (response.status === 429) fallbackMessage = TOO_MANY_TRIES_MESSAGE;
   try {
     const body = await response.json();
     const detail = body?.detail;
@@ -158,7 +162,7 @@ export async function loginAccount(email: string, password: string): Promise<Aut
     }),
   });
   if (!response.ok) {
-    throw await parseErrorResponse(response, 'Email or password is incorrect, or your email is not verified yet.');
+    throw await parseErrorResponse(response, 'Email or password is incorrect.');
   }
   return response.json();
 }
@@ -177,8 +181,10 @@ export async function fetchCurrentAccount(accessToken: string): Promise<AccountU
   return body.user as AccountUser;
 }
 
+// The sign-in lives in the phone's Keychain (tokenVault.native.ts) or the browser's storage
+// (tokenVault.ts). Everything that needs the token reads it through getStoredAuth.
 export async function getStoredAuth(): Promise<StoredAuthSession | null> {
-  const saved = await getData<StoredAuthSession>(STORAGE_KEYS.AUTH).catch(() => null);
+  const saved = await readAuthRecord<StoredAuthSession>().catch(() => null);
   if (!saved || typeof saved.accessToken !== 'string' || !saved.accessToken) return null;
   return {
     userId: saved.userId,
@@ -189,9 +195,9 @@ export async function getStoredAuth(): Promise<StoredAuthSession | null> {
 }
 
 export async function saveStoredAuth(session: StoredAuthSession): Promise<void> {
-  await saveData(STORAGE_KEYS.AUTH, session);
+  await writeAuthRecord(session);
 }
 
 export async function clearStoredAuth(): Promise<void> {
-  await removeData(STORAGE_KEYS.AUTH);
+  await deleteAuthRecord();
 }

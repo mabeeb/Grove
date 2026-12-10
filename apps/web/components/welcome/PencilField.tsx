@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { forwardRef, useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { CarvedLine } from './CarvedText';
 import { PENCIL_FIELD } from './palette';
@@ -19,14 +19,23 @@ interface PencilFieldProps extends Omit<TextInputProps, 'style' | 'secureTextEnt
  * (`assets/welcome/pencil-box-wide.png`, stretched), pale paper inside it, and the typed text in
  * the plain system font (never carved, so it stays readable).
  */
-export function PencilField({ label, width, fontLoaded, password = false, ...inputProps }: PencilFieldProps) {
+export type PencilFieldRef = React.ComponentRef<typeof TextInput>;
+
+export const PencilField = forwardRef<PencilFieldRef, PencilFieldProps>(function PencilField(
+  { label, width, fontLoaded, password = false, ...inputProps },
+  ref,
+) {
   const [shown, setShown] = useState(false);
   return (
     <View style={[styles.wrap, { width }]}>
       <Image source={BOX_WIDE} style={styles.frame} resizeMode="stretch" accessible={false} />
       <View style={styles.paper} pointerEvents="none" />
       <TextInput
+        ref={ref}
         accessibilityLabel={label}
+        // Never learn or suggest what's typed here (keyboards can keep a history of words).
+        autoCorrect={false}
+        spellCheck={false}
         placeholder={label}
         placeholderTextColor={PENCIL_FIELD.hint}
         secureTextEntry={password && !shown}
@@ -46,7 +55,7 @@ export function PencilField({ label, width, fontLoaded, password = false, ...inp
       ) : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrap: { height: 48, justifyContent: 'center' },

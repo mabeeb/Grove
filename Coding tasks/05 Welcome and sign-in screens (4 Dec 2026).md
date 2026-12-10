@@ -105,6 +105,13 @@ The owner: "the workout app pop out very large and bounce to the bottom corner o
 - **Existing behaviour stays:**
   - a wrong email or password shows the same messages `AccountScreen.tsx` shows today, in the engraved style;
   - an account that isn't verified yet goes to the existing 6-digit code step;
+  - **Built 9 Dec 2026 (step 4a):** the server now says `email_not_verified` (403) only when the password is right but the email isn't verified, so only the account's owner learns it; a wrong email or a wrong password still get the same answer (401, `invalid_credentials`), now also in the same time (a dummy password check for unknown emails). The message is shown in a pencil note (section 11.7), in the plain font.
+  - **Security pass, 9 Dec 2026 (owner: "yes, yes, yes, yes"):**
+    - The wrong-sign-in message is now **"Email or password is incorrect."** (approved by the owner).
+    - **10 wrong passwords within 15 minutes** stop sign-in for that email for **15 minutes**, even with the right password. Emails without an account are treated the same, so the limit can't show who has an account. The 10th try already gets the message (429, `too_many_attempts`): **"Too many sign-in attempts. Please wait 15 minutes and try again."** (draft wording, waiting for the owner's OK). The counter keeps a hash of the email, not the email.
+    - The server's limit of 15 sign-in tries a minute from one device or network (429 without our own message) shows **"Too many tries. Please wait a minute and try again."** (draft wording, waiting for the owner's OK). Before this, it wrongly showed "Email or password is incorrect."
+    - Known trade-off: anyone who knows an email can lock it for 15 minutes by typing wrong passwords. The password reset (step 4d) should clear the lock, since it proves the email is yours.
+    - On an iPhone or Android phone the sign-in is kept in the phone's Keychain or Keystore (`expo-secure-store`, approved by the owner), for this phone only; in a browser, in the browser's storage as before.
   - once signed in, the app opens exactly as it does today.
 - **"Sign up?"** opens sign-up, which works exactly as today (`AccountScreen.tsx`, `mode` `'register'`, including the teen guardian consent), in the pencil-and-wood look (owner, 4 Dec 2026: "Same look now"; section 11.15).
 - **The keyboard** must never cover the boxes. Use the same approach as `Page` in `apps/web/components/ui.tsx` (`KeyboardAvoidingView`).

@@ -132,6 +132,12 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 9 Dec 2026 | The carved font is Cinzel Bold ("4 yes"). | stated by user |
 | 9 Dec 2026 | The welcome screens use the generated pictures; update the spec, which said everything is drawn in code ("5 update"). Replaces "Code them too, everything to be lifelike" (4 Dec) for the drawings; the carved writing stays code. | stated by user |
 | 9 Dec 2026 | Delete the unused `CarvedWood.tsx` and `StepZeroPreview.tsx` ("6 yes"). | stated by user |
+| 9 Dec 2026 | Remove the `masked-view` package too ("delete that too"). | stated by user |
+| 9 Dec 2026 | Security comes first: "I don't want my data or app or files or password being compromised", so every part must be built securely, and the AI must know how it keeps things safe. | stated by user |
+| 9 Dec 2026 | The GitHub repository is private ("yes"). | stated by user |
+| 9 Dec 2026 | Approved adding `expo-secure-store`, so the sign-in token is kept in the iPhone's Keychain ("yes"). | stated by user |
+| 9 Dec 2026 | Do the security fixes (own secret key, Keychain token, a per-account limit on wrong passwords) before step 4b ("yes"). | stated by user |
+| 9 Dec 2026 | The wrong-sign-in message is "Email or password is incorrect." ("yes"). | stated by user |
 
 ## Still to ask
 

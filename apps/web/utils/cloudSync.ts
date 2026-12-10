@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getStoredAuth } from './auth';
 import { API_BASE_URL } from './planEngine';
 import { getData, onStorageWrite, saveData, STORAGE_KEYS } from './storage';
 
@@ -100,8 +101,7 @@ async function hasActiveSessionOwner(): Promise<boolean> {
       currentOwnerId = storedOwner;
       return true;
     }
-    const storedAuth = await AsyncStorage.getItem(STORAGE_KEYS.AUTH);
-    return Boolean(storedAuth);
+    return Boolean(await getStoredAuth());
   } catch {
     return false;
   }

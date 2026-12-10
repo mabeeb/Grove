@@ -2,6 +2,7 @@ import importlib.util
 import json
 import logging
 import os
+import secrets
 import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -26,11 +27,78 @@ LIB_DIR = ROOT_DIR / "Exercise library"
 TEMPLATES_DIR = ROOT_DIR / "Plan templates"
 
 # Security config
-SECRET_KEY = os.environ.get("WORKOUT_APP_SECRET_KEY", "dev-secret-change-in-production")
-# A real server must set WORKOUT_APP_SECRET_KEY: with the default, anyone could make valid tokens.
+# The secret key signs every sign-in token: anyone who knows it could make a token for any account.
+# A real server sets WORKOUT_APP_SECRET_KEY. On a laptop without it, the server makes its own random
+# key once and keeps it in apps/api/secret.key (git-ignored by "*.key", readable only by you).
+APP_ENV = os.environ.get("WORKOUT_APP_ENV", "development").strip().lower()
+SECRET_KEY_FILE = Path(os.environ.get("WORKOUT_APP_SECRET_KEY_FILE") or Path(__file__).resolve().parent / "secret.key")
+MIN_SECRET_KEY_LENGTH = 32
+
+
+def _key_file_is_private(key_file: Path) -> None:
+    """Make the key file readable by its owner only (Linux and Mac; Windows ignores this)."""
+    if os.name != "posix":
+        return
+    try:
+        if key_file.stat().st_mode & 0o077:
+            os.chmod(key_file, 0o600)
+    except OSError:
+        pass
+
+
+def _read_key_file(key_file: Path) -> str:
+    try:
+        return key_file.read_text(encoding="ascii").strip()
+    except (FileNotFoundError, UnicodeDecodeError):
+        return ""
+
+
+def load_secret_key(app_env: str, from_env: Optional[str], key_file: Path) -> str:
+    """Pick the key that signs sign-in tokens.
+
+    1. WORKOUT_APP_SECRET_KEY, when set, always wins.
+    2. In production nothing else is used: an empty answer stops the server below.
+    3. Otherwise the key in key_file, made once with secrets.token_hex(32) if it's missing or too short.
+       A new key signs everyone out once, because old tokens no longer check out.
+    """
+    value = (from_env or "").strip()
+    if value or app_env == "production":
+        return value
+    existing = _read_key_file(key_file)
+    if len(existing) >= MIN_SECRET_KEY_LENGTH:
+        _key_file_is_private(key_file)
+        return existing
+
+    key_file.parent.mkdir(parents=True, exist_ok=True)
+    new_key = secrets.token_hex(32)
+    tmp = key_file.with_name(f"{key_file.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp.key")  # "*.key": git-ignored
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="ascii") as fh:
+        fh.write(new_key + "\n")
+    try:
+        if existing:
+            os.replace(tmp, key_file)  # a broken or too-short key file: swap in the new one
+        else:
+            try:
+                os.link(tmp, key_file)  # only if still missing, so two starting servers share one key
+            except FileExistsError:
+                other = _read_key_file(key_file)
+                if len(other) >= MIN_SECRET_KEY_LENGTH:
+                    _key_file_is_private(key_file)
+                    return other
+                os.replace(tmp, key_file)
+            except OSError:
+                os.replace(tmp, key_file)  # a drive without hard links
+    finally:
+        tmp.unlink(missing_ok=True)
+    _key_file_is_private(key_file)
+    return new_key
+
+
+SECRET_KEY = load_secret_key(APP_ENV, os.environ.get("WORKOUT_APP_SECRET_KEY"), SECRET_KEY_FILE)
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
-# Passwords aren't used yet. For password sign-in later, hash with the bcrypt package directly:
+# Passwords are hashed with the bcrypt package directly (accounts.py):
 # passlib 1.7.4 is unmaintained and fails with bcrypt 5 (removed 21 Nov 2026).
 security = HTTPBearer(auto_error=False)
 
@@ -55,12 +123,11 @@ structlog.configure(
     cache_logger_on_first_use=True,
 )
 audit_logger = structlog.get_logger("audit")
-APP_ENV = os.environ.get("WORKOUT_APP_ENV", "development").strip().lower()
-if APP_ENV == "production" and (not SECRET_KEY or SECRET_KEY == "dev-secret-change-in-production" or len(SECRET_KEY) < 32):
+if APP_ENV == "production" and (len(SECRET_KEY) < MIN_SECRET_KEY_LENGTH or SECRET_KEY == "dev-secret-change-in-production"):
     raise RuntimeError("WORKOUT_APP_SECRET_KEY must be set to a strong (>=32 char) secret in production.")
-if SECRET_KEY == "dev-secret-change-in-production":
-    audit_logger.warning("dev_secret_key_in_use",
-                         detail="WORKOUT_APP_SECRET_KEY isn't set: fine for local testing, never for a real server")
+if len(SECRET_KEY) < MIN_SECRET_KEY_LENGTH or SECRET_KEY == "dev-secret-change-in-production":
+    audit_logger.warning("weak_secret_key",
+                         detail="WORKOUT_APP_SECRET_KEY is too short or a known example: unset it to use apps/api/secret.key")
 
 # Dynamically load the tested Python reference modules without altering them
 def _load_module(name: str, file_path: Path):
@@ -519,7 +586,20 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
     if code == "invalid_credentials":
         return HTTPException(
             status_code=401,
-            detail={"code": code, "message": "Email or password is incorrect, or your email is not verified yet."},
+            detail={"code": code, "message": "Email or password is incorrect."},
+        )
+    if code == "too_many_attempts":
+        # Wording waiting for the owner's OK (asked 9 Dec 2026).
+        return HTTPException(
+            status_code=429,
+            detail={"code": code, "message": "Too many sign-in attempts. Please wait 15 minutes and try again."},
+            headers={"Retry-After": str(accounts.LOGIN_LOCK_SECONDS)},
+        )
+    if code == "email_not_verified":
+        # Only reached with the right password (accounts.login); wording from AccountScreen.tsx.
+        return HTTPException(
+            status_code=403,
+            detail={"code": code, "message": "Your email isn't verified yet."},
         )
     if code == "too_many_codes":
         return HTTPException(

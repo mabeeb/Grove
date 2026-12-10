@@ -1,7 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  BackHandler,
   Keyboard,
+  PanResponder,
   Platform,
   Pressable,
   StyleSheet,
@@ -16,9 +18,13 @@ import { GardenScene, STAGE_H, STAGE_W } from '../components/welcome/GardenScene
 import { GoogleSignInLink } from '../components/welcome/GoogleButton';
 import { GroveLogo } from '../components/welcome/GroveLogo';
 import { PaperTag } from '../components/welcome/PaperTag';
-import { PencilField } from '../components/welcome/PencilField';
+import { PencilField, type PencilFieldRef } from '../components/welcome/PencilField';
+import { PencilNote } from '../components/welcome/PencilNote';
 import { measureCinzel } from '../components/welcome/cinzelMetrics';
 import { EASE, NATIVE, tween } from '../components/welcome/motion';
+import { AuthApiError, isValidEmail, loginAccount, resendVerificationCode } from '../utils/auth';
+import { useUser } from '../utils/UserContext';
+import type { AccountStart } from './AccountScreen';
 
 /**
  * Build queue item 1: the welcome screen (A) and the sign-in screen (B), shown first while nobody is
@@ -30,14 +36,19 @@ import { EASE, NATIVE, tween } from '../components/welcome/motion';
  * bouncing into its corner, the slow fade from A to B, and the form rising from the shadows. Calm mode
  * (reduce motion) keeps it all still.
  *
- * The preview buttons were removed (owner, 9 Dec 2026: "remove all the preview button"). Signing in
- * from screen B is build step 4; until then "Sign up?" opens today's account screen (spec 4.2), where
- * people can also sign in.
+ * The preview buttons were removed (owner, 9 Dec 2026: "remove all the preview button").
+ *
+ * Step 4a (9 Dec 2026): "Sign in" on screen B signs in for real (the Enter key too); a wrong email or
+ * password shows the server's message in a pencil note; an email that isn't verified yet goes to the
+ * 6-digit code step; swiping in from the left edge (or the Android or browser back button) returns to
+ * screen A. Until the pencil-and-wood sign-up and code step are built (4b, 4c), "Sign up?" and the
+ * code step hand over to today's account screen.
  */
 
 type Screen = 'A' | 'B';
 
 const FORM = { left: 26, top: 512, width: 322 };
+const FORM_H = 166; // the two fields, the gaps and the "Sign in" tag
 const FORGOT_TOP = 675;
 const LAST_LINE_TOP = 718;
 const LINK_SIZE = 15;
@@ -60,11 +71,13 @@ const BUTTON_FADE_AT = 2200;
 const HEARTBEAT_AT = 3000;
 
 interface WelcomePreviewProps {
-  /** Opens today's account screen (sign-up, with its "Sign in" option). */
+  /** Opens today's account screen on sign-up. */
   onSignUp?: () => void;
+  /** Opens today's account screen on the 6-digit code step, for an email that isn't verified yet. */
+  onNeedsCode?: (start: AccountStart) => void;
 }
 
-export function WelcomePreview({ onSignUp }: WelcomePreviewProps) {
+export function WelcomePreview({ onSignUp, onNeedsCode }: WelcomePreviewProps) {
   const scheme = useColorScheme();
   const [fontsLoaded] = useFonts({
     CinzelBold: require('../assets/fonts/Cinzel-Bold.ttf'),
@@ -75,7 +88,7 @@ export function WelcomePreview({ onSignUp }: WelcomePreviewProps) {
 
   return (
     <View style={[styles.page, { backgroundColor: pageBg }]}>
-      <Stage screen={screen} onScreen={setScreen} fontsLoaded={fontsLoaded} onSignUp={onSignUp} />
+      <Stage screen={screen} onScreen={setScreen} fontsLoaded={fontsLoaded} onSignUp={onSignUp} onNeedsCode={onNeedsCode} />
     </View>
   );
 }
@@ -85,18 +98,17 @@ interface StageProps {
   onScreen: (s: Screen) => void;
   fontsLoaded: boolean;
   onSignUp?: () => void;
+  onNeedsCode?: (start: AccountStart) => void;
 }
 
 /**
  * Both screens on the 375 × 812 stage, stacked, so one can fade into the other. memo: it renders
  * again only when its own props change, never while the heartbeat or birds move.
  */
-const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignUp }: StageProps) {
+const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignUp, onNeedsCode }: StageProps) {
   const { width: winW, height: winH } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const animate = !reduceMotion;
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   // Only the screen on show runs its birds and leaves; the other one stops once the fade is over.
   const [liveA, setLiveA] = useState(screen === 'A');
   const [liveB, setLiveB] = useState(screen === 'B');
@@ -249,6 +261,36 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
   const lift = keyboardTop === null ? 0 : Math.max(0, passwordBottom + 12 - keyboardTop) / scale;
 
   const signUpW = measureCinzel('Sign up?', LINK_SIZE, LINK_SIZE * 0.04);
+  // Back from B to A (spec 11.9, "Going back"): a swipe in from the left edge of the screen, the
+  // Android back button, or the browser's back button.
+  useEffect(() => {
+    if (screen !== 'B') return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onScreen('A');
+      return true;
+    });
+    let onPop: (() => void) | null = null;
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.history.pushState({ grove: 'sign-in' }, '');
+      onPop = () => onScreen('A');
+      window.addEventListener('popstate', onPop);
+    }
+    return () => {
+      sub.remove();
+      if (onPop) window.removeEventListener('popstate', onPop);
+    };
+  }, [screen, onScreen]);
+  const onScreenRef = useRef(onScreen);
+  onScreenRef.current = onScreen;
+  const edgeSwipe = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, g) => g.x0 < 28 && g.dx > 12 && Math.abs(g.dy) < Math.abs(g.dx),
+      onPanResponderRelease: (_e, g) => {
+        if (g.dx > 70) onScreenRef.current('A');
+      },
+    }),
+  ).current;
+
   const hiddenA = screen !== 'A';
   const hiddenB = screen !== 'B';
   // On the web a "box-none" view turns touches back on for its children, so every pass-through
@@ -293,6 +335,7 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
         pointerEvents={hiddenB ? 'none' : 'box-none'}
         accessibilityElementsHidden={hiddenB}
         importantForAccessibility={hiddenB ? 'no-hide-descendants' : 'auto'}
+        {...(hiddenB ? {} : edgeSwipe.panHandlers)}
       >
         <GardenScene view="B" animate={animate} live={liveB} />
         <View style={{ position: 'absolute', left: 0, top: -lift, width: STAGE_W, height: STAGE_H }} pointerEvents={touchB}>
@@ -301,39 +344,18 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
               styles.form,
               {
                 left: FORM.left,
-                top: FORM.top,
+                // Anchored at the bottom of the "Sign in" tag, so a message under the password
+                // field moves the fields up instead of covering the links below.
+                bottom: STAGE_H - (FORM.top + FORM_H),
                 width: FORM.width,
                 opacity: form.opacity,
                 transform: [{ translateY: form.y }],
               },
               !NATIVE ? ({ filter: form.blur.interpolate({ inputRange: [0, 6], outputRange: ['blur(0px)', 'blur(6px)'] }) } as object) : null,
             ]}
+            pointerEvents={touchB}
           >
-            <PencilField
-              label="Email"
-              width={FORM.width}
-              fontLoaded={fontsLoaded}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              textContentType="emailAddress"
-            />
-            <View style={{ height: 10 }} />
-            <PencilField
-              label="Password"
-              width={FORM.width}
-              fontLoaded={fontsLoaded}
-              password
-              value={password}
-              onChangeText={setPassword}
-              autoCapitalize="none"
-              autoComplete="current-password"
-              textContentType="password"
-            />
-            <View style={{ height: 12 }} />
-            <PaperTag label="Sign in" variant="form" width={FORM.width} fontLoaded={fontsLoaded} />
+            <SignInForm fontsLoaded={fontsLoaded} onNeedsCode={onNeedsCode} />
           </Animated.View>
 
           <Animated.View style={[styles.lineRow, { top: FORGOT_TOP, opacity: forgotOpacity }]} pointerEvents={touchB}>
@@ -359,6 +381,135 @@ const Stage = React.memo(function Stage({ screen, onScreen, fontsLoaded, onSignU
           </Animated.View>
         </View>
       </Animated.View>
+    </View>
+  );
+});
+
+/**
+ * The sign-in form on screen B (spec 4.2 and 11.7). Its own component, so typing or a message
+ * renders only the form, never the moving scene.
+ *
+ * Kept safe: the password is sent only to Grove's server (`loginAccount`, `POST /v1/auth/login`, where
+ * it's checked against a bcrypt hash), is never stored or logged by the app, is cleared from memory
+ * as soon as the sign-in succeeds or the email needs verifying, and the keyboard is told not to learn
+ * or suggest it. A wrong email and a wrong password get the same message, so nobody can find out who
+ * has an account.
+ */
+const SignInForm = memo(function SignInForm({
+  fontsLoaded,
+  onNeedsCode,
+}: {
+  fontsLoaded: boolean;
+  onNeedsCode?: (start: AccountStart) => void;
+}) {
+  const { loginUser, syncAllowed } = useUser();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const passwordRef = useRef<PencilFieldRef>(null);
+  const alive = useRef(true);
+  useEffect(
+    () => () => {
+      alive.current = false;
+    },
+    [],
+  );
+
+  const submit = async () => {
+    if (busy) return;
+    setError(null);
+    const cleanEmail = email.trim().toLowerCase();
+    // Today's messages, from AccountScreen.tsx.
+    if (!isValidEmail(cleanEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!password) {
+      setError('Please enter your password.');
+      return;
+    }
+    Keyboard.dismiss();
+    setBusy(true);
+    try {
+      const session = await loginAccount(cleanEmail, password);
+      setPassword('');
+      // Signed in: the account gate closes and the app opens.
+      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user);
+    } catch (err) {
+      if (err instanceof AuthApiError && err.code === 'email_not_verified') {
+        setPassword('');
+        let start: AccountStart;
+        try {
+          const resent = await resendVerificationCode(cleanEmail);
+          start = {
+            mode: 'verify',
+            email: cleanEmail,
+            devCode: resent.dev_code ?? null,
+            info: `Your email isn't verified yet. We sent a fresh 6-digit code to ${cleanEmail}.`,
+          };
+        } catch {
+          start = {
+            mode: 'verify',
+            email: cleanEmail,
+            info: `Your email isn't verified yet. Enter the 6-digit code sent to ${cleanEmail}, or tap Resend code.`,
+          };
+        }
+        onNeedsCode?.(start);
+        return;
+      }
+      if (alive.current) setError(err instanceof Error ? err.message : 'Could not sign in.');
+    } finally {
+      if (alive.current) setBusy(false);
+    }
+  };
+
+  return (
+    <View>
+      <PencilField
+        label="Email"
+        width={FORM.width}
+        fontLoaded={fontsLoaded}
+        value={email}
+        onChangeText={(v) => {
+          setEmail(v);
+          if (error) setError(null);
+        }}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        textContentType="emailAddress"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        editable={!busy}
+      />
+      <View style={{ height: 10 }} />
+      <PencilField
+        ref={passwordRef}
+        label="Password"
+        width={FORM.width}
+        fontLoaded={fontsLoaded}
+        password
+        value={password}
+        onChangeText={(v) => {
+          setPassword(v);
+          if (error) setError(null);
+        }}
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={submit}
+        editable={!busy}
+      />
+      {error ? (
+        <View style={{ marginTop: 10 }}>
+          <PencilNote text={error} width={FORM.width} />
+        </View>
+      ) : null}
+      <View style={{ height: 12 }} />
+      <PaperTag label="Sign in" variant="form" width={FORM.width} fontLoaded={fontsLoaded} onPress={submit} busy={busy} />
     </View>
   );
 });
