@@ -1,5 +1,7 @@
 # UI map for the remaining screens (29 Nov 2026, revised the same day)
 
+> **Out of date on the look (11 Dec 2026):** the owner routed every screen to the mint and teal look and the UI 2.0 prototype was deleted. For how screens look, use `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md` and `12 UI image prompts, mint and teal look (11 Dec 2026).md`. This file still describes what each screen holds.
+
 > **For any AI helper doing UI work** (OpenCode, Claude, Gemini or any other). This is the plan for every screen and feature that isn't built yet, fitted into the screens that **are** built. Read `docs/AI_RULES.md` first: it wins over this file. If this file and the code disagree, trust the code and tell the owner.
 >
 > **4 Dec 2026: Batches A to F are built. What to build next is the build queue in `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 1.** This map still decides *where* app work goes (protected files, which built screen, the building blocks in section 7).

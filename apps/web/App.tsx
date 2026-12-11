@@ -30,7 +30,7 @@ import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import AccountScreen from './screens/AccountScreen';
-import { WelcomePreview } from './screens/WelcomePreview';
+import { AuthScreen } from './screens/AuthScreen';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
@@ -769,8 +769,9 @@ function MainTabs() {
 function AccountGate() {
   const t = useTokens();
   const { loading } = useUser();
-  // Build queue item 1: the welcome and sign-in screens show first. Sign-in, sign-up and the 6-digit
-  // code step all happen there (steps 4a to 4c), and signing in opens the app.
+  // The signed-out pages show first (owner, 11 Dec 2026: "sign up or sign in first always"): welcome,
+  // sign-in, sign-up, the 6-digit code step and "Forgot password?" all happen there, and signing in
+  // opens the app (the questionnaire first when it isn't done yet).
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
@@ -782,7 +783,7 @@ function AccountGate() {
   }
   return (
     <View style={{ flex: 1 }}>
-      <WelcomePreview />
+      <AuthScreen />
       <StatusBar style="dark" />
     </View>
   );
@@ -790,9 +791,14 @@ function AccountGate() {
 
 function MainApp() {
   const t = useTokens();
+  const { answers } = useUser();
+  // Straight after signing up or signing in: the questionnaire first when this account hasn't
+  // answered it yet, otherwise Today (owner, 11 Dec 2026). The answers are already loaded here:
+  // loginUser restores them from the account before the app opens.
+  const [firstRoute] = useState(answers ? 'Home' : 'Onboarding');
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home" screenOptions={{
+      <Stack.Navigator initialRouteName={firstRoute} screenOptions={{
         headerStyle: { backgroundColor: t.bg },
         headerShadowVisible: false,
         headerTintColor: t.text,

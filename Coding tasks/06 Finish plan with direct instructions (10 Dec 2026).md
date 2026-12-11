@@ -5,8 +5,8 @@
 This file **replaces the table in section 1.3** of `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md` as the working queue. Section 1 of the 03 guide stays for history; every other section of 03 (rules, how to work, where things are) still applies.
 
 Companion files:
-- `Coding tasks/07 Screen rebuild in the welcome look (10 Dec 2026).md`: the last task, every screen described.
-- `Coding tasks/08 UI image prompts per screen (10 Dec 2026).md`: one image-generator prompt per screen, for the owner.
+- `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md`: the last task, every screen described.
+- `Coding tasks/12 UI image prompts, mint and teal look (11 Dec 2026).md`: one image-generator prompt per screen, for the owner.
 
 ---
 
@@ -76,7 +76,7 @@ Companion files:
 
 ### Item 1, step 4e: "Sign in with Google" on the web
 
-**Why it isn't showing (VERIFIED):** the link is hidden on purpose until it can work: `apps/web/utils/googleSignIn.ts` shows it only on the web and only when `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` is set. It can never work inside Expo Go (spec 05, section 5.2).
+**Why it isn't showing (VERIFIED):** the link is hidden on purpose until it can work: `apps/web/utils/googleSignIn.ts` shows it only on the web and only when `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` is set. It can never work inside Expo Go (Google's rule; phones need a real app build).
 
 **Owner first (Claude/Gemini walks them through it):** Google Cloud console, project `grove-516518`, signed in with the project's account → Google Auth Platform → Clients → Create client → "Web application", name "Grove web" → Authorized JavaScript origins `http://localhost:8081`, Authorized redirect URIs `http://localhost:8081` → Create → the owner sends the **Client ID** only (ends `.apps.googleusercontent.com`; not secret). Never the client secret. Google refuses raw IP addresses like `http://172.20.10.x:8081`, so test on the laptop at `localhost`.
 
@@ -91,16 +91,16 @@ Companion files:
 3. **App, `apps/web/utils/googleSignIn.ts`:**
    - `startGoogleSignIn()`: make a random nonce (`crypto.getRandomValues`), keep it in `sessionStorage`, then `window.location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + params)` with `client_id`, `redirect_uri = window.location.origin`, `response_type = id_token`, `scope = openid email profile`, `nonce`, `prompt = select_account`.
    - `readGoogleReturn()`: on load, if `window.location.hash` has `id_token`, take it and the nonce, clear the hash with `history.replaceState`, and return them.
-4. **App, screens:** in `screens/WelcomePreview.tsx` pass `onPress={startGoogleSignIn}` to `GoogleSignInLink`; on mount (web only) call `readGoogleReturn()`; if there's a token, open screen B and call the server. Signed in → `loginUser(...)`. `details_needed` → push a new page `googledetails` on the page stack (same `PageLayer` and `MistPage` pattern as `ResetForms.tsx`).
-5. **"A few details first" page** (spec 05, section 11.15, "Google's first-time details"; draft wording already approved 9 Dec 2026): heading "A few details first", then today's sign-up rows 5 to 8 (Name or nickname, Date of birth with `DatePicker look="pencil"`, the age note, guardian consent for 13 to 17 with `PencilTick`), button "Continue". **Don't copy code from `SignUpForm.tsx`:** move those rows into a shared component `components/welcome/DetailsFields.tsx` and use it in both.
+4. **App, screens:** in `components/auth/AuthForms.tsx` `SignInForm` give the "Sign in with Google" glass `LiquidButton` `onPress={startGoogleSignIn}` (it shows only when `googleSignInAvailable`). In `screens/AuthScreen.tsx`, on mount (web only) call `readGoogleReturn()`; if there's a token, call the server. Signed in → `loginUser(...)` (the questionnaire opens first when it isn't done). `details_needed` → push a new page `googledetails` on the page stack (same `Layer` pattern as the other pages).
+5. **"A few details first" page** (draft wording approved 9 Dec 2026): an `AuthPage` with the title "A few details first", then the sign-up rows after the password: Name or nickname, Date of birth (`DatePicker` with `tint={DATE_TINT}`), the age note, and guardian consent for 13 to 17 with `Tick` and the two guardian `Field`s; the main button "Continue". **Don't copy code from `SignUpForm`:** move those rows into a shared `DetailsFields` component in `components/auth/` and use it in both.
 6. **Done when:** at `http://localhost:8081` a Google account with no Grove account goes through "A few details first" into the app; a Google account whose email already has a Grove account goes straight in; the link is hidden on phones; all tests pass; the owner approves.
 
 ### Item 1, step 5: calm mode, screen readers, laptop widths (then item 1 is finished)
 
-1. **Calm mode** (the phone's Reduce Motion, or `prefers-reduced-motion` on the web; `useReduceMotion()` in `theme.ts`): nothing moves: no birds flying, no falling leaves, no heartbeat, no pop; pages switch at once. Check every page: A, B, sign-up, code, reset 1 and 2, Google details.
-2. **Screen readers:** every control has a label (already on most); headings say they're headings; errors are announced (`PencilNote` is an alert); hidden pages are hidden (`aria-hidden`, already done); the focus order is top to bottom. Test with VoiceOver on the iPhone and with Chrome's accessibility tree.
-3. **Laptop widths:** the 375 × 812 stage scales to the window's height; check 1280 × 800, 1440 × 900 and 1920 × 1080; the paper colour fills the sides; Tab moves through fields and Enter submits on the web.
-4. **Done when:** the checklist in spec 05, section 9, is ticked and the owner approves on the iPhone and the laptop.
+1. **Calm mode** (the phone's Reduce Motion, or `prefers-reduced-motion` on the web; `useReduceMotion()` in `theme.ts`): no button ripples or squish, and pages switch at once (built into `LiquidButton` and `AuthScreen`'s `Layer`, 11 Dec 2026; check it). Check every page: welcome, sign in, sign up, code, reset 1 and 2, Google details.
+2. **Screen readers:** every control has a label (already on most); headings say they're headings; errors are announced (`Note` is an alert); hidden pages are hidden (`aria-hidden`, already done); the focus order is top to bottom. Test with VoiceOver on the iPhone and with Chrome's accessibility tree.
+3. **Laptop widths:** the pages keep a 440-wide centred column on the mint background; check 1280 × 800, 1440 × 900 and 1920 × 1080; Tab moves through fields and Enter submits on the web.
+4. **Done when:** every check above passes and the owner approves on the iPhone and the laptop. (The old welcome spec, file 05, was deleted with the garden look on 11 Dec 2026.)
 
 ---
 
@@ -170,11 +170,13 @@ As 03 item 10: NDPA checks, security review, backup restore test, content sign-o
 
 ---
 
-### Item 11 (last). Rebuild every screen in the welcome look
+### Item 11 (last). Rebuild every screen in the mint and teal look
+
+**REPLACED (11 Dec 2026): build it from `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md`,** with the reference pictures made from `Coding tasks/12 UI image prompts, mint and teal look (11 Dec 2026).md`. The owner chose a new look (pale mint `#ECF5EF`, teal `#0D9488`, white cards, glass only on buttons and small things) and approved the rebuilt signed-out pages ("yes and let's implement this"). The garden-look files (05, 07, 08, 10) and code were deleted on 11 Dec 2026.
 
 **Owner, 10 Dec 2026:** "rebuild the screens to fit the welcome screen ... using the welcome pages as the blueprint ... matching screens of the whole app, screens done and yet to be done ... the colour specification, everything it needs ... we can finish all tasks before rebuilding the screens."
 
 - **Do it after items 1 to 10**, so each screen is rebuilt once, with its final features.
-- **The full instructions are in `Coding tasks/07 Screen rebuild in the welcome look (10 Dec 2026).md`**: the design system (colours, fonts, every shared piece, motion, layout), then every screen one by one (what's on it, top to bottom, its states, which file), the order to rebuild them in, and the checks.
-- **Reference pictures:** the owner generates them with `Coding tasks/08 UI image prompts per screen (10 Dec 2026).md`. A picture is a guide for the look; the written spec in 07 decides the content and wording.
+- **The full instructions are in `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md`**: the design system (colours, fonts, every shared piece, motion, layout), then every screen one by one (what's on it, top to bottom, its states, which file), the order to rebuild them in, and the checks.
+- **Reference pictures:** the owner generates them with `Coding tasks/12 UI image prompts, mint and teal look (11 Dec 2026).md`. A picture is a guide for the look; the written spec in 11 decides the content and wording.
 - **Never change what a screen does** while rebuilding its look: same logic files, same wording, same tests passing.

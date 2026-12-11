@@ -70,6 +70,94 @@
 
 ## Stopped at
 
+**11 Dec 2026, 12:10 (Claude): every screen has a picture prompt, the old UI 2.0 prototype goes, the health-answers line fixed.**
+- **Owner:** "no they stay on the account memory, I've synced that in the new version ... and delete the old ui, we gon route everything to the new ui. The admin screens are incomplete, where's the rest of the screens".
+- **File 12 rewritten:** 96 app prompts (1–96, every screen in `Design source/screens`, by area) and all 23 admin pages (A1–A23) with their own admin style line and template line, for a separate Stitch project. Today is now prompt 28.
+- **Health answers:** VERIFIED they sync (`utils/cloudSync.ts`, `SYNC_KEYS` has `USER_ANSWERS`; not for teens without a parent's OK). The two wrong lines now read "Your health answers are saved to your account." (`OnboardingScreen.tsx`) and "These answers are saved to your account." (`HealthCheckScreen.tsx`): DRAFT wording, NEEDS CONFIRMATION.
+- **Old UI:** `Design source/ui-2.0-prototype` deleted by the owner's command. File 11 says everything routes to the new look; notes added to 03 (section 8) and 04 (top).
+- **Checks (Claude's copy):** tsc 0 errors; vitest 312 passed.
+
+**11 Dec 2026, 10:00 (Claude): the old garden look deleted, and the code checked.**
+- **Owner:** "first delete all the old ui screens and prompts and codes and check the code".
+- **Deleted** (in Claude's copy; on the laptop by the owner's command, so git records it):
+  - code: `apps/web/screens/WelcomePreview.tsx`, `apps/web/components/welcome/` (19 files), `apps/web/assets/welcome/` (59 pictures, about 13 MB), the Cinzel fonts (`apps/web/assets/fonts/`);
+  - in `components/DatePicker.tsx`, the pencil look (only the app look and the new `tint` remain);
+  - docs: `Coding tasks/05 Welcome and sign-in screens`, `07 Screen rebuild in the welcome look`, `08 UI image prompts per screen`, `10 The two UI designs compared`;
+  - pictures: A1–A3, B1, B2, C1 in `Coding tasks/UI compare pictures/` (D1 and D2 kept).
+- **Kept:** the painted Grove coin, moved to `apps/web/assets/brand/coin.png`.
+- **Updated:**
+  - file 06 (steps 4e and 5 now point to `AuthScreen.tsx` and `components/auth/`, and item 11 to files 11 and 12);
+  - file 03 (a note at item 1); file 09 (sources, 6.1); file 11 (step 1 marked done);
+  - the comment in `screens/AccountScreen.tsx`.
+- **Code check fixes:** `Glow` and `LiquidButton` now give each drawing its own gradient id (`useId`). On the web, every page's and button's drawing shares one document, so the shared ids "glow0" and "sheen" could show one button's sheen on another.
+- **Checks (VERIFIED 11 Dec 2026, in Claude's workspace copy):**
+  - nothing imports the deleted files;
+  - `tsc` 0 errors; `vitest` 33 files, 312 tests; API `Ran 54 tests ... OK`;
+  - the web bundle builds, and the iPhone bundle compiles to Hermes bytecode;
+  - end to end in headless Chrome against a private test API: all 13 checks of the sign-in pages passed again (welcome; weak password refused; code page; wrong code refused; the questionnaire after sign-up; wrong-password message; the questionnaire after sign-in; reset carried the email, step 2, reset signs in; back to welcome), with no page errors.
+- **Seen during the check, not changed (wording is the owner's):** the questionnaire's first page says "Your health answers stay on your phone", but since 4 Dec 2026 they sync to the account ("sync everything"). NEEDS CONFIRMATION of new wording.
+
+**11 Dec 2026, 09:50 (Claude): the plan for rebuilding every screen in the new look, for Gemini.**
+- **Owner:** "yes and let's implement this ... you doing it would take a lot of tokens, so rebuild [the] build doc so I can have Gemini do that, but write a prompt so I can generate and see what they all look like."
+- **New:** `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md`, which contains:
+  - the colours, type, shape and spacing (copied from `components/auth/look.ts`);
+  - where glass may go;
+  - the built pieces to reuse and 13 pieces to build;
+  - the frame and the order of work;
+  - every screen with its states, and the admin site.
+- **Also new:** `Coding tasks/12 UI image prompts, mint and teal look (11 Dec 2026).md`: the Stitch steps, the style block, the template line, and 54 prompts including the admin pages.
+- **Reference pictures:** `Coding tasks/UI compare pictures/D1 New look sign-in pages.png` and `D2 New look Today (prototype).png`.
+- **Replaced:** file 06 item 11 now points to 11 and 12; files 07 and 08 are marked no longer used.
+- **No app code changed.**
+
+**11 Dec 2026, 09:40 (Claude): the signed-out pages rebuilt in the new look, and the questionnaire straight after sign-in. Stopped here for the owner to test.**
+- **Owner:** "rebuild the sign in welcome sign up forget password everything then link to questionnaire so sign up or sign in first always". The look follows the prototype the owner chose: pale mint `#ECF5EF`, accent `#0D9488`, soft teal glows, solid white cards, and glass only on buttons ("don't make the water glass the app's whole identity"). The buttons ripple like water when tapped (none in calm mode).
+- **New files:**
+  - `apps/web/screens/AuthScreen.tsx`: the page stack (welcome, sign in, sign up, code, forgot password steps 1 and 2), with the browser's back button working on the web;
+  - `apps/web/components/auth/`: `look.ts` (colours), `Glow.tsx` (glows and rings), `LiquidButton.tsx` (glass button with the ripple), `Field.tsx` (box with an eye button for passwords), `Bits.tsx` (card, note, link, tick box, 6-digit boxes, live password rule), `AuthForms.tsx` (the five forms).
+- **Behaviour kept:** the forms are ported from `components/welcome/*` with the same checks, words, server calls and security (same error messages, the lock, codes, reset signing out other phones).
+- **Changed files:**
+  - `App.tsx`: the account gate shows `AuthScreen`. After signing in, the app opens on the questionnaire (Onboarding) when the account has no answers yet, otherwise on Today.
+  - `utils/UserContext.tsx` `loginUser`: it now restores the account's data before the app opens (a short "Loading your account" in between), so the first page is right.
+  - `components/DatePicker.tsx`: a `tint` option, used for the teal date boxes.
+- **New, draft wording (NEEDS CONFIRMATION):** "Stronger at home.", "Workouts planned for you, in 10 to 45 minutes. No gym needed.", the facts row (74 home moves, 10–45 minutes, 0 gym gear), and the four rule words under the password (8+ characters, a letter, a number, a symbol).
+- **Old files left in place, unused:** `screens/WelcomePreview.tsx` and `components/welcome/*`. Delete them once the owner approves the new pages.
+- **Checks (VERIFIED 11 Dec 2026, in Claude's workspace copy):**
+  - `tsc` 0 errors; `vitest` 33 files, 312 tests;
+  - the web bundle builds, and the iPhone bundle compiles to Hermes bytecode;
+  - end to end in headless Chrome against a private test API: welcome showed; a weak password was refused; sign-up showed the code page with a test code; a wrong code was refused; the right code opened the questionnaire ("Hi! I'm Fola ..."); a wrong password gave "Email or password is incorrect."; the right password opened the questionnaire; "Forgot password?" carried the email over, and the code plus a new password signed in; the back buttons returned to welcome; the ripple showed while pressing; no page errors.
+- **NEEDS CONFIRMATION:** the test on the owner's iPhone. API tests not re-run (no server change).
+
+**11 Dec 2026, 09:00 (Claude): new signed-out pages chosen (mockup only, no app code changed).**
+- **Owner:** "let's work on the previous existing screens, ditch the forest screens too ... find a better welcome and sign up screens, switch up colors, add glass effect, and don't make the bird the whole concept, it's just a mascot". Then, from six colour schemes: "NUMBER 5" (light peach).
+- **The look** (picture `Coding tasks/UI compare pictures/C1 Light peach welcome sign in sign up.png`):
+  - page `#FBF4EF` with soft coral `#FF6B4A` and peach `#FFC6A8` glows, faint grain and running-track rings;
+  - frosted white glass panels;
+  - buttons and links `#E04A28` (white text, 5:1 contrast), dark text `#24140F`;
+  - big bold left-aligned titles; a word logo "Grove." with no bird.
+- **NEEDS CONFIRMATION:**
+  - the placeholder wording "Stronger at home." and "Workouts planned for you, in 10 to 45 minutes. No gym needed.";
+  - the facts row (74 home moves, 10–45 minutes, 0 gym gear);
+  - whether the in-app screens take the same colours;
+  - keep the name Grove (a name clash with Grove Collaborative was found);
+  - keep or drop Fola.
+
+**11 Dec 2026, 07:40 (Claude): the garden rebuild put on hold; an app description and a design comparison written for another AI.**
+- **Feedback:** a friend of the owner said the pencil-garden look "doesn't give workout vibes".
+- **Mockups made (pictures only, no app code changed):** the signed-out pages and the Today screen in the existing UI 2.0 look with a "medal" upgrade: the Grove coin hung on a ribbon, gold main buttons, grain, big left-aligned type.
+- **The owner's decision:** "I'd choose the existing screens though, they look better than the garden". File 06 item 11 and file 07 are marked ON HOLD.
+- **New files:**
+  - `Coding tasks/09 Grove app description for a UI designer (11 Dec 2026).md`: the whole app, flow, screens, rules and admin, for asking another AI for a new UI;
+  - `Coding tasks/10 The two UI designs compared (11 Dec 2026).md`: designs A and B, a comparison table and the decision so far;
+  - `Coding tasks/UI compare pictures/` (5 pictures).
+- **NEEDS CONFIRMATION:** whether the medal upgrade goes across the app, and whether the signed-out pages move to UI 2.0.
+
+**10 Dec 2026, 10:30 (Claude): the screen-rebuild plan and the picture prompts now follow the approved Today screen.** In Google Stitch (project "Botanical Graphite Mobile UI") the Today screen went through three rounds: colours, layout, then type and alignment. The owner accepted it: "is manageable for now, now update for the remaining screens down to the admin side, everything".
+- **File 07:** new section 2.8 (the approved pattern: 24-point margins, spacing in steps of 8, the type scale, and the pieces: top bar, title block, hanging plaque, leaf vine, hanging tags, path, wooden tab bar); new section 5.0 (a table of what every screen and state puts on its plaque, vine and tags); section 5.3 Today rewritten; the tab bar and side menu (3.1) and the page header (3.2) updated; the admin site in the pattern (section 6); new pieces in 2.4. Two questions added to section 1: the title-line font (EB Garamond) and the draft label "TODAY'S SESSION".
+- **File 08:** an easy Stitch way (select the approved Today screen, paste one template line, then the screen's prompt); a pattern block for other tools; all 60 prompts rewritten in the pattern, including the admin pages.
+- **Decisions:** the round number disc on Today is dropped (unclear without a label); Stitch's top-left menu button is left out (no dead buttons); the light comes from the top-left, as on the welcome screens.
+- **Not done:** no app code changed. The words in the Stitch pictures are not wording (file 07, rule 3).
+
 **10 Dec 2026, 09:45 (Claude): the plan to finish the app written (owner's request, low on weekly tokens).** The owner: "look at the whole app ... update task already done and then update the pending task with more context and direct instructions ... down to the admin ... add as the last task that it should rebuild the screens to fit the welcome screen ... generate a prompt for each screen in a separate document". Written: `Coding tasks/06 Finish plan with direct instructions (10 Dec 2026).md` (what's done with commits, the security rules never to undo, items 1 (4e Google, step 5) to 10 with direct steps, and new item 11), `Coding tasks/07 Screen rebuild in the welcome look (10 Dec 2026).md` (colours, fonts, shared pieces to build, motion, sizes, every screen and the admin site, order of work, better ways), `Coding tasks/08 UI image prompts per screen (10 Dec 2026).md` (a style block and 39 prompts). `03 Build guide` section 1.3 now points to 06. **"Sign in with Google" isn't showing on the web on purpose:** it waits for the owner's Web client ID (06, item 1, step 4e).
 
 **10 Dec 2026, 09:20 (Claude): plan B taken back out; the sender is reconnected the safer way.** The owner: "I think I remember saying this method is prone to hacking", then "first remove the unnecessary files that was created". No earlier note of that was found in the docs or the command log (VERIFIED by search), but Google's own help agrees: "App passwords aren't recommended and are unnecessary in most cases" (support.google.com/accounts/answer/185833). An App Password opens the whole account; the current Google permission can only send. Removed: `apps/api/gmail_app_password.py`, `apps/api/test_mailer.py` (both never committed; deleted on the laptop by the owner's commit command), the SMTP part of `mailer.py` (back to the step 4d version) and the `.gitignore` line. No App Password was made. The owner ran `apps/api/gmail_authorize.py` at 09:02: "Done: wrote .../apps/api/token.json" (VERIFIED in `BASH_OUTPUT_NOTE.txt`; the file is dated 09:03). While the project stays in "Testing" this lasts 7 days (to about 17 Dec 2026); run the same script again then. Lasting fix later: a sending service with a send-only key, once Grove has its own web address. API `Ran 54 tests ... OK` after the removal.

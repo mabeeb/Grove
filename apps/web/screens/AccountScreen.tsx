@@ -8,10 +8,9 @@ import { useUser } from '../utils/UserContext';
 /**
  * Me › Account: the signed-in account, what's saved to it, and "Sign out".
  *
- * Signing up, signing in and the 6-digit code step all happen on the welcome screens now
- * (`screens/WelcomePreview.tsx`, build queue item 1, steps 4a to 4c). The old plain versions that
- * lived here were removed on 10 Dec 2026 (owner: "delete the old code"). The app only shows this
- * screen to someone who is signed in; signing out returns to the welcome screens.
+ * Signing up, signing in, the 6-digit code step and "Forgot password?" all happen on the signed-out
+ * pages (`screens/AuthScreen.tsx`, rebuilt 11 Dec 2026). The app only shows this screen to someone
+ * who is signed in; signing out returns to the welcome page.
  */
 export default function AccountScreen() {
   const t = useTokens();

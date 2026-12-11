@@ -303,7 +303,8 @@ export default function HealthCheckScreen({ navigation }: any) {
               </Text>
             </View>
           )}
-          {done && <Hint>These answers stay on your phone unless you choose to sync them.</Hint>}
+          {/* DRAFT wording 11 Dec 2026 (USER_ANSWERS syncs, utils/cloudSync.ts): NEEDS the owner's OK. */}
+          {done && <Hint>These answers are saved to your account.</Hint>}
         </GuidedScreen>
       );
     }

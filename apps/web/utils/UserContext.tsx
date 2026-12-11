@@ -461,20 +461,27 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   const loginUser = async (userId: string, accessToken: string, syncAllowed: boolean, user?: AccountUser | null) => {
     const accountUser = user ?? null;
-    dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed, accountUser } });
     await saveStoredAuth({ userId, accessToken, syncAllowed, user: accountUser });
-    // A real sign-in: upload this device's data to a brand-new account, or
-    // restore the account's data on a new phone or after a reinstall.
     if (!syncAllowed) {
       stopAccountSync();
+      dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed, accountUser } });
       return;
     }
+    // A real sign-in: upload this device's data to a brand-new account, or
+    // restore the account's data on a new phone or after a reinstall. This
+    // happens before the app opens (a short "Loading your account" in
+    // between), so it opens on the right page: the questionnaire when the
+    // account has no answers yet, Today when it has (owner, 11 Dec 2026:
+    // "sign up or sign in first always", then the questionnaire).
+    dispatch({ type: 'SET_LOADING', payload: true });
     try {
       const pulledFromServer = await syncAccountOnLogin(accessToken, userId);
       if (pulledFromServer) await loadUserData();
     } catch (e) {
       console.error('Account sync failed:', e);
     }
+    dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed, accountUser } });
+    dispatch({ type: 'SET_LOADING', payload: false });
   };
 
   const signOutAccount = async () => {

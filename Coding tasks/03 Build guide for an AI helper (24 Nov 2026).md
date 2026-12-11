@@ -4,7 +4,7 @@
 
 Written 24 Nov 2026 from the code on branch `dev` at commit `f044350`, the tests run that day, and the UI 2.0 prototype (round 3). **Updated 28 Nov 2026**: every path, command and result in sections 3, 6 and 7 was checked against the code and re-run (Linux, Python 3.13, Node 22). The owner moved from Windows to Linux on 27 Nov 2026, so section 6 is now Linux-first; the owner's own computer hasn't run the commands yet (NEEDS CONFIRMATION). It replaces nothing: `02 Handoff brief for an AI helper (17 Nov 2026).md` still holds the engine rules and the patch-script template, and this guide repeats the parts you need.
 
-**Rebuilt 4 Dec 2026 (owner's request):** section 1 is now the **build queue** (first item: the owner's welcome and sign-in screens, spec in `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`), the one ordered list of what to build next, and every AI builds in that order. Sections 7 and 10 were brought up to date with the code on `dev` that day.
+**Rebuilt 4 Dec 2026 (owner's request):** section 1 is now the **build queue** (first item: the owner's welcome and sign-in screens, spec in the since-deleted `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`), the one ordered list of what to build next, and every AI builds in that order. Sections 7 and 10 were brought up to date with the code on `dev` that day.
 
 **Read all of it before you write any code.** Then send the first reply described in section 0.3, and nothing else.
 
@@ -93,6 +93,8 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
 | 10 | Before launch | NOT STARTED |
 
 #### Item 1. Welcome and sign-in screens (the owner's design)
+
+> **11 Dec 2026:** the pencil-garden look below was dropped. Its spec (file 05) and code were deleted, and the signed-out pages were rebuilt in the mint and teal look (`screens/AuthScreen.tsx`). Follow file 06 (steps 4e and 5) and file 11, not this entry.
 
 - **Why first:** the owner, 4 Dec 2026: "make the sign in screen be the first page to show", and "make it the first task it'd do in the build".
 - **The full spec, with the owner's words unchanged:** `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md`. Build from that file; this entry is only a summary. **Its section 11 describes both screens exactly** (layers, positions, sizes, colours, textures, timings, states, and the image-generator prompts), so the screens can be built directly from it.
@@ -699,6 +701,8 @@ Every route in `main.py` on 4 Dec 2026 (VERIFIED by listing the `@app` routes), 
 ---
 
 ## 8. The UI 2.0 design
+
+> **Replaced 11 Dec 2026:** the UI 2.0 look and its prototype (`Design source/ui-2.0-prototype`, deleted at the owner's request) are replaced by the mint and teal look. Use `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md` and `12 UI image prompts ...` for every screen.
 
 - **Look:** "Fresh green, evolved":
   - paper background, white cards with thin borders, one green action colour;

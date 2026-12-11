@@ -44,3 +44,7 @@ apps/api/data/
 logs/
 apps/api/credentials.json
 apps/api/token.json
+
+# Never commit: code copies for other AIs, and the raw welcome pictures
+grove-code-*.txt
+apps/web/assets/welcome/raw/
