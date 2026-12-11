@@ -25,7 +25,7 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
 | 6 | `Questionnaire.md` | Every onboarding question, with its saved key and effect |
 | 7 | `Plan engine.md` | How plans are built and change: the main file to code from |
 | 8 | `Flowcharts.md` | How people move through the app (12 charts, including accounts, privacy, points and admin) |
-| 8b | `Look and feel.md` | Colours (light and dark), type, basics, and CSS to copy |
+| 8b | `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md` | The look (mint and teal, 11 Dec 2026): colours, type, pieces, every screen. Replaces `Look and feel.md` |
 | 9 | `Backend and database.md` | Your server: accounts, sign-in and recovery, roles and admin rights, database tables, API, agreed points rules, privacy |
 | 9b | `Community (12 Nov 2026).md` | The members' community: who can join, posts and progress cards, the rules, reports and blocks, moderation, how long things are kept, its tables, API and tests |
 | 10 | `Exercise library/` | `Library fields.md` (the tags and write-up fields), `exercises.json` (74 exercises), the content outline, the lessons outline (33 lessons), and the writing brief for the other chat. The fields, brief and lessons were updated on 9 Nov 2026 for home equipment, variations, form, overdoing it, equipment pages and animation notes |
@@ -40,9 +40,9 @@ See "Open questions" below. The newest decisions are in `Decisions and pre-build
 
 ## Design: done
 
-Every screen is on the [design canvas](https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE) (194 boards: 169 screens, 21 dark versions and 4 look boards) and in `Design source/screens`; the newer UI 2.0 prototype is in `Design source/ui-2.0-prototype/`.
+Every screen is on the [design canvas](https://claude.ai/artifact/BkirfqvbbQT1Uc3ANU76CE) (194 boards: 169 screens, 21 dark versions and 4 look boards) and in `Design source/screens` (the old look: use them for what each screen holds). **The look now is mint and teal** (11 Dec 2026): `Coding tasks/11` and the pictures from `Coding tasks/12`. The UI 2.0 prototype was deleted.
 
-- **The specs:** `Flowcharts.md` (every flowchart step has a screen), `Look and feel.md` (Direction A, Fresh green, light and dark; the colour tokens, type and CSS to code from), `Design references.md`, `Community (12 Nov 2026).md`.
+- **The specs:** `Flowcharts.md` (every flowchart step has a screen), `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md` (the look, and in section 2.7 the rules kept from the deleted `Look and feel.md`, `Design references.md` and Gemini UI brief), `Community (12 Nov 2026).md`.
 - **Points:** `Backend and database.md`, section 8: 60 workout points for a completed planned week, no completion bonus, and a 117-point weekly cap (with the daily sign-in point). **Changed 28 Nov 2026:** no fixed cap, streak points, no sign-in point; the approved table is in `Backend and database.md`, section 8.
 - **Still to design:** the app name and icon, an illustration style, and the trainer profiles.
 - **Offline copy of the screens:** run `"Design source/tools/refresh_download.sh"`: it writes `Workout App UI UX (date).zip` (open its `index.html`) and a PDF to the project folder. Git ignores both.

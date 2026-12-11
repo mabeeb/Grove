@@ -143,6 +143,39 @@ Every new piece: memo, a screen-reader label, 44 × 44 tap targets, calm mode, a
 - **Calm mode:** nothing moves; pages switch at once.
 - **Speed:** use the native driver, never animate layout, memo the moving parts.
 
+### 2.7 Rules carried over from the deleted old-look docs (11 Dec 2026)
+
+`Look and feel.md`, `Design references.md` and `Gemini UI brief - new features (28 Nov 2026).md` were deleted (owner: "if the function is needed and implemented in the new UI, yes delete"). What they held that still applies is here.
+
+**Readable and easy to use** (from `Look and feel.md`):
+- Contrast (WCAG 2.2 AA): small text at least 4.5:1 on its background; large text (24, or 19 bold), icons and box borders at least 3:1. Check every new colour pair.
+- Tap targets at least 44 × 44; main buttons 56 tall.
+- A visible focus ring on everything you can tab to on a laptop.
+- Typing boxes use 16-point text, so iPhones don't zoom in.
+- Red only for stops, warnings and delete, always with an icon and words, never colour alone.
+- Colours come from tokens (`look.ts`), never a hex typed inside a screen.
+- The rest timer never flashes.
+
+**Asks and prompts** (from `Design references.md`):
+- Never ask for notification permission on arrival: show the app's own explanation first, and the phone's prompt only after "yes". After "Not now", don't ask again; the option stays in Me › Reminders.
+- Offer "Add to home screen" after a meaningful step (the plan is ready), not on first load; on laptops, an "Install app" entry in the menu.
+- The rest state: a big countdown, −15 s and +15 s on either side of "Skip rest", and what's next underneath; Pause, Skip rest and End workout clearly apart.
+- Long sign-up questions feel lighter: a one-line "Why we ask", answers saved as they go, and the short "Building your plan" moment.
+- Dark mode, if it comes back (question 3): follow the phone by default, with Light and Dark in settings; dark backgrounds are tinted greys, never pure black.
+
+**Product rules every screen keeps** (from the Gemini brief, section 2):
+- Never invent exercises, numbers, rules or features; examples are labelled "example".
+- Safety screens are calm and give one next step; emergency lines give the number ("Call emergency services (112 in Nigeria)"). Never celebrate a health answer.
+- Health answers are saved to the account (owner, 11 Dec 2026), except for teens without a parent's OK, whose answers stay on the phone.
+- Community and leaderboard show the nickname only: never age, location, level, plan, health answers, photos, email or real name.
+- Progress photos and run routes stay on the phone: never uploaded, shared, or on a share card.
+- The avatar is never a photo and never changes body shape. Mock-ups use made-up names and grey placeholder figures.
+- Teens (13 to 17): no leaderboard, no community, no progress photos; the food scanner shows information only. Hidden, not locked.
+- Pregnancy and after birth: no progress-photo reminders, never "eat less", easy-pace running cues only; the warning signs always come first.
+- 65+ and Gentle: walking cues unless the plan says jog.
+- No guilt or fear ("You'll lose your streak!", "No excuses"); never push after pain, a safety stop, or a rest day from the check-in. No "good food"/"bad food", no body-shape talk, no supplements.
+- The new features of the brief (points, tips, morning pop-up, photos, food scanner, run) are already built; their new-look pictures are prompts 37, 50, 61 to 65, 75 and 76 in file 12. The AI coach (version 2) is in `New features plan (28 Nov 2026).md`, section 3.
+
 ---
 
 ## 3. The frame
@@ -156,9 +189,11 @@ Every new piece: memo, a screen-reader label, 44 × 44 tap targets, calm mode, a
 ## 4. Order of work
 
 1. ~~Delete the old pencil-garden files.~~ **Done 11 Dec 2026** (owner: "first delete all the old UI screens and prompts and codes"): `screens/WelcomePreview.tsx`, `components/welcome/*`, `assets/welcome/*`, the Cinzel fonts and the date picker's pencil look are gone. The painted coin is kept as `assets/brand/coin.png`.
-2. Build the pieces of section 2.5, with a test page that shows each one. Remove the test page after the owner's OK.
-3. The frame (section 3).
-4. Then the screens of section 5, in this order:
+**Owner, 11 Dec 2026 (asked: rebuild first, or finish the tasks first?):** "yes" to: the pieces first, then the remaining tasks built with them, then the restyle. In file 06 that's queue item 1b, then items 2 to 10, then item 11.
+
+2. **Now (queue item 1b):** build the pieces of section 2.5, with a test page that shows each one. Remove the test page after the owner's OK.
+3. **During queue items 2 to 10:** every new screen (section 5.11 and the admin site, section 6) is built with these pieces, in the new look.
+4. **Last (queue item 11):** the frame (section 3), then the existing screens of section 5, in this order:
    - Today; Check-in; the workout player and Run;
    - Progress (with photos); Library (with lessons, focus, food);
    - Weekly review and Welcome back; Me (with Account and the planned Me items);

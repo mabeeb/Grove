@@ -1,4 +1,5 @@
-// Colour tokens from `Look and feel.md` (Direction A, Fresh green, chosen 8 Nov 2026).
+// Colour tokens, first from `Look and feel.md` (Direction A, Fresh green, 8 Nov 2026; deleted 11 Dec 2026).
+// Being replaced screen by screen by the mint and teal look: `Coding tasks/11 Screen rebuild ...` and `components/auth/look.ts`.
 // Use these everywhere instead of typing a colour into a component.
 // Dark values are kept for when the whole app gets dark mode; until the other screens are
 // restyled, useTokens() always returns the light set, so screens don't mix light and dark.

@@ -1,5 +1,5 @@
 // Points (04 UI map, Batch D). The owner's approved table, 28 Nov 2026 (`Backend and database.md`
-// section 8; Gemini brief area P), confirmed again on 4 Dec 2026 ("removing the mark cap and making
+// section 8), confirmed again on 4 Dec 2026 ("removing the mark cap and making
 // it harder to get points"): there is NO fixed weekly maximum, every action keeps its own limit, and
 // only the week streak bonus grows. A perfect first week with 3 planned days is 96 points; after a
 // year of full weeks it is 111 (both checked in points.test.ts).

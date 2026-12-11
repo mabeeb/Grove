@@ -70,6 +70,13 @@
 
 ## Stopped at
 
+**11 Dec 2026, 13:20 (Claude): new order of work, and the last old-look docs go.**
+- **Owner:** "1 yes" (build the new-look pieces first, then the remaining tasks with them, then restyle the old screens) and "2 well if the function is needed and implemented in the new ui yes delete".
+- **Cleanup committed by the owner:** `fb6493d` (old UI removed; tests: 312 app, 54 API, all passed). The first try stopped (git refused 07/08 with unsaved edits; the API test command ran 0 tests); the second command fixed both.
+- **Order:** file 06 has a new queue item **1b** (the 13 new-look pieces), and item 11 is now "restyle the existing screens". From item 2 on, every new screen is built in the new look. File 11, section 4 says the same.
+- **Deleted by the owner's next command:** `Look and feel.md`, `Design references.md`, `Gemini UI brief - new features (28 Nov 2026).md`. What still applies moved first: file 11 section 2.7 (contrast and tap rules, the permission and install asks, the product rules, with the health-answers rule corrected) and `New features plan` section 3.6 (the AI coach screens). References fixed in 03, 06, `Start here.md`, `APP OVERVIEW`, `Design source/README.md` and five code comments.
+- **Kept:** `Design source/screens` and `tools`: 03 and 06 still use them for screens not built yet (admin pages, recovery, community). Delete them once those are built in the new look.
+
 **11 Dec 2026, 12:10 (Claude): every screen has a picture prompt, the old UI 2.0 prototype goes, the health-answers line fixed.**
 - **Owner:** "no they stay on the account memory, I've synced that in the new version ... and delete the old ui, we gon route everything to the new ui. The admin screens are incomplete, where's the rest of the screens".
 - **File 12 rewritten:** 96 app prompts (1–96, every screen in `Design source/screens`, by area) and all 23 admin pages (A1–A23) with their own admin style line and template line, for a separate Stitch project. Today is now prompt 28.

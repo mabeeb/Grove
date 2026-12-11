@@ -1,4 +1,4 @@
-// Progress › Points (04 UI map, Batch D; Gemini brief area P1). Live: everything here comes from
+// Progress › Points (04 UI map, Batch D). Live: everything here comes from
 // the points ledger (utils/points.ts) and the last streak answer. It replaces the old static
 // "60 base · 117 max" card: the owner removed the weekly cap and made points harder to get
 // (28 Nov 2026, again on 4 Dec 2026). Only actions the app can really record are listed.

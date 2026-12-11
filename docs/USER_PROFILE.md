@@ -152,6 +152,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 11 Dec 2026 | Picked the colours in the colour picker: background #ECF5EF, accent #0D9488 ("THIS FIRST"). Wants buttons with "glass effect that feels like touching water when you tap it", but glass only as a design detail: "don't make the water glass the app whole identity, it's to be used as design ... buttons, pop[-ups], small small things". Then: "rebuild the sign in welcome sign up forget password everything then link to questionnaire so sign up or sign in first always". | stated by user |
 | 11 Dec 2026 | Approved the new signed-out pages ("yes"). Wants Gemini to rebuild the rest of the app in the new look to save tokens, with a build doc and picture prompts to see every screen first. | stated by user |
 | 11 Dec 2026 | "first delete all the old ui screens and prompts and codes and check the code". | stated by user |
+| 11 Dec 2026 | Order of work: build the new-look pieces first, then finish the remaining tasks with them, then restyle the old screens ("1 yes"). Delete old docs only "if the function is needed and implemented in the new ui". | stated by user |
 | 11 Dec 2026 | Health answers are stored on the account and synced ("they stay on the account ... I've synced that in the new version"). Delete the old UI and "route everything to the new ui". Wants a picture prompt for every screen, admin included ("where's the rest of the screens"). | stated by user |
 
 ## Still to ask

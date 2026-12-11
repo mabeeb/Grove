@@ -58,7 +58,7 @@ function todayWeekday(): string {
   return WEEKDAYS[(new Date().getDay() + 6) % 7];
 }
 
-/** "+20 workout · +1 streak bonus" (Gemini brief P2), plus the full-week bonus when it lands today. */
+/** "+20 workout · +1 streak bonus" (`Backend and database.md` section 8), plus the full-week bonus when it lands today. */
 function pointsLine(earned: { session: number; streak: number; week: number }): string {
   const parts = [`+${earned.session} workout`];
   if (earned.streak > 0) parts.push(`+${earned.streak} streak bonus`);

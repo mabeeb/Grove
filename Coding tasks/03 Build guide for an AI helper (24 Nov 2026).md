@@ -168,7 +168,7 @@ Evidence for each part is in `docs/BUILD_STATE.md`. In short, on `dev` on 4 Dec 
   - a row shows the nickname, initials badge, country, points and a small streak flame with the streak length (owner, 28 Nov 2026). Never age, gender, health answers or location;
   - joining the leaderboard, and reporting a nickname;
   - **teens (13 to 17): no leaderboard** until the legal review; they still see their own points.
-- **Follow:** `Backend and database.md` section 8; `Gemini UI brief - new features (28 Nov 2026).md`, area P; wireframes `JoinLeaderboard.dc.html`, `Leaderboard.dc.html`, `LeaderboardState.dc.html`.
+- **Follow:** `Backend and database.md` section 8; the look in file 11 (section 5.11) and file 12 (prompts 87 to 89); wireframes `JoinLeaderboard.dc.html`, `Leaderboard.dc.html`, `LeaderboardState.dc.html`.
 - **Ask the owner first:**
   1. Leaderboard in the Progress tab or in Me (section 4.4, question 10)?
   2. When a plan starts mid-week, should that first, partial week earn the full-week bonus? (It does today, following the streak rules.)
@@ -427,7 +427,7 @@ If a task needs one of these, ask the owner:
 - **The specs,** for reference; the owner pastes them if a task needs them:
   - `APP OVERVIEW (for new agents).md`, `Questionnaire.md`, `Plan engine.md`, `Backend and database.md`;
   - `Community (12 Nov 2026).md`, `Upgrades from Simple and Liftoff (23 Nov 2026).md`, `Workout styles (23 Nov 2026).md`;
-  - `Look and feel.md`.
+  - the look: `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md` (`Look and feel.md` was deleted on 11 Dec 2026).
 
 ---
 
@@ -491,7 +491,7 @@ npm ci
 | `Plan templates/` | The plan engine (`plan_picker.py`, `template_tools.py`, `today_session.py`, `focus_workouts.py`), `templates.json`, `goal_variants.json`, `focus_workouts.json`, `test_users.json`, tests |
 | `Decision Model/` | `daily_adjustments.py` (check-in), `weekly_progression.py` (steps, reviews, breaks), `streaks.py`, `model_test_report.py`, `goal_effect_report.py`, tests, `Reports/` |
 | `Exercise library/` | `exercises.json` (74 exercises), `library_tools.py` |
-| `Design source/` | The old 194 design screens (`screens/*.dc.html`) and their scripts (`tools/`), and the UI 2.0 prototype (`ui-2.0-prototype/`: 14 HTML files and `HANDOFF.md`) |
+| `Design source/` | The old 194 design screens (`screens/*.dc.html`, the old look; use them for what a screen holds, not how it looks) and their scripts (`tools/`). The UI 2.0 prototype was deleted on 11 Dec 2026 |
 | `Coding tasks/` | The helper briefs, this guide, and `PROGRESS LOG.md` |
 | `docs/` | `AI_RULES.md` (the owner's standing rules), `BUILD_STATE.md` (status), `USER_PROFILE.md` |
 | Project root | `start-workout-app.sh` (the launcher), `CLAUDE.md` and `AGENTS.md` (they point every AI to `docs/AI_RULES.md`), the specs |

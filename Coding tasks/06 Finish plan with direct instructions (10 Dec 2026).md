@@ -61,6 +61,7 @@ Companion files:
 | # | Item | Status (10 Dec 2026) |
 | --- | --- | --- |
 | 1 | Welcome and sign-in screens | **4e and 5 left** (Google sign-in on the web; calm mode, screen readers, laptop widths) |
+| **1b** | **The new-look pieces** (file 11, step 2: the 13 pieces in `components/ui2/`, with a test page). Owner, 11 Dec 2026: build these first, then finish the queue with them, then restyle the old screens | NOT STARTED |
 | 2 | Backend foundation | NOT STARTED |
 | 3 | Admin site shell: staff sign-in, super admin, roles | NOT STARTED |
 | 4 | Admin: content | NOT STARTED |
@@ -70,7 +71,9 @@ Companion files:
 | 8 | Community, admin settings, system health | NOT STARTED |
 | 9 | Privacy tools; Me: account, settings, help | PARTIAL (reminders, account page) |
 | 10 | Before launch | NOT STARTED |
-| **11** | **Rebuild every screen in the welcome look** (new, last; owner 10 Dec 2026) | NOT STARTED: spec in file 07 |
+| **11** | **Restyle the existing screens in the mint and teal look** (last; owner 11 Dec 2026) | NOT STARTED: spec in file 11, pictures from files 12 and 13 |
+
+**From item 2 on, every new screen is built in the new look** (owner, 11 Dec 2026: pieces first, then the remaining tasks, then the rebuild): use the item 1b pieces, the screen's part of file 11 (sections 5.11 and 6) and its picture (file 12, admin A1–A23). No new screen in the old forest look.
 
 ---
 
@@ -128,7 +131,7 @@ Companion files:
 4. **Every admin route checks the permission on the server** (a FastAPI dependency `require_permission("...")`); hiding a button is not security. Ask for the password again before granting roles, changing settings or deleting, if the last sign-in was over 15 minutes ago.
 5. **Pages:** Team, Roles, Edit role, My admin profile, Audit log (wireframes in `Design source/screens/Admin*.dc.html`). Every staff action goes in the audit log.
 6. **No role can read health answers or progress photos** (owner, 30 Nov 2026).
-7. **Look:** the welcome look, adapted for dense staff pages (file 07, section 6).
+7. **Look:** the mint and teal look for staff pages (file 11, section 6; pictures A1–A23 in file 12).
 8. **Tests:** a request without the permission is refused (403) for every admin route; the last super admin can't be removed; audit rows appear.
 9. **Done when:** as in 03 item 3.
 

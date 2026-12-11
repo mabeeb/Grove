@@ -175,7 +175,7 @@ The spec is `Community (12 Nov 2026).md`.
 | `apps/api/` | FastAPI backend using the Python plan engine and exercise library |
 | `apps/web/` | The Expo React Native app |
 | `Coding tasks/` | The build guide (`03`), the 17 Nov engine brief (`02`, its Tasks 5 to 7 aren't built) and the progress log |
-| The specs | `Questionnaire.md`, `Plan engine.md`, `Backend and database.md` (tables, API, roles, points), `Flowcharts.md`, `Look and feel.md`, `Community (12 Nov 2026).md` |
+| The specs | `Questionnaire.md`, `Plan engine.md`, `Backend and database.md` (tables, API, roles, points), `Flowcharts.md`, `Community (12 Nov 2026).md`; the look: `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md` |
 
 ## 5. What's done
 

@@ -38,7 +38,7 @@ These answers **change three decisions of 23 Nov 2026** (`Upgrades from Simple a
 | # | Question | Owner's answer (28 Nov 2026, stated by user) |
 | --- | --- | --- |
 | 1 | Approve the points table (section 5.1)? | **Yes.** The numbers in section 5.1 are now decided |
-| 2 | Which features are in V1? | **All of them:** streak points, daily tips, daily pop-ups, progress photos, food scanner and run tracking. (The AI coach stays V2.) There is no UI for them yet, so **write a detailed UI description for Gemini to design the screens**: `Gemini UI brief - new features (28 Nov 2026).md` |
+| 2 | Which features are in V1? | **All of them:** streak points, daily tips, daily pop-ups, progress photos, food scanner and run tracking. (The AI coach stays V2.) There is no UI for them yet, so **write a detailed UI description for Gemini to design the screens**: the Gemini UI brief (deleted 11 Dec 2026; its rules are in `Coding tasks/11 ...`, section 2.7, its AI coach screens in section 3.6 below) |
 | 3 | How are tips made? | **An extensive, large enough tip library, approved by AI.** See section 8 for the clash with an earlier rule |
 | 4 | Pop-ups: notifications, in-app, or both? Time? | **Both. Always in the morning, by 8:00 am, in every time zone** (8:00 in the person's own local time) |
 | 5 | Who reviews the food advice? Barcodes first? | **A chef will look at it.** The owner didn't know what barcode scanning means, so it was explained; then chose **barcodes first** on a decision card |
@@ -145,6 +145,15 @@ Sizes: **S** is about a day of work, **M** a few days, **L** one to three weeks,
 3. **Coach v1 (L):** rep counting, 3 to 5 trainer-approved form checks, fixed spoken lines, and the "slowing down" tiredness hint, inside the existing workout player.
 4. **"Follow me" (M to L):** once the move animations are made and approved.
 5. **Later, only if wanted:** heart rate from a watch or strap (L). Heart rate from the camera is DRAFT, to be decided (section 3.3).
+
+### 3.6 The coach's screens (moved from the Gemini UI brief, area V, on 11 Dec 2026)
+
+1. **Set up the camera:** where to put the phone (about 2 m away, whole body in view), a live check ("We can see you", example), and that the video stays on the phone and isn't saved.
+2. **Coaching in the player:** the existing player with a small camera view, a rep count from the camera, one short form tip at a time ("Knees out a little", example), and encouragement.
+3. **Follow me:** a move animation next to the camera view.
+4. **"Getting tired?" hint:** when reps slow down, "Take a longer rest?" with "Rest 30 sec more" and "I'm fine" (examples).
+5. **Heart rate (draft, to be decided):** a space for a reading from a watch or the camera, marked "draft".
+6. **Rules:** camera off by default; a guide, not a trainer; no form tips for pregnancy plans until reviewed. Built in the mint and teal look (`Coding tasks/11`).
 
 ## 4. Run tracking with audio guidance (idea 2)
 
