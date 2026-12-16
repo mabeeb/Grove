@@ -31,6 +31,8 @@ import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import AccountScreen from './screens/AccountScreen';
 import { AuthScreen } from './screens/AuthScreen';
+import { Ui2PreviewScreen } from './screens/Ui2PreviewScreen';
+import { Pressable } from 'react-native';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
@@ -836,11 +838,52 @@ function MainApp() {
 
 function Root() {
   const { accessToken, loading } = useUser();
+  const [previewUi2, setPreviewUi2] = useState(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('ui2') === '1';
+    }
+    return false;
+  });
+
+  if (previewUi2) {
+    return (
+      <View style={{ flex: 1 }}>
+        <Ui2PreviewScreen onBack={() => setPreviewUi2(false)} />
+        <StatusBar style="dark" />
+      </View>
+    );
+  }
+
   // Account first: until someone signs in and verifies their email, the app
   // shows only the account screen. Everything the app saves then belongs to
   // that account and follows it to a new phone or a reinstall.
-  if (loading || !accessToken) return <AccountGate />;
-  return <MainApp />;
+  return (
+    <View style={{ flex: 1 }}>
+      {loading || !accessToken ? <AccountGate /> : <MainApp />}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="DRAFT: Open UI2 components preview"
+        onPress={() => setPreviewUi2(true)}
+        style={{
+          position: 'absolute',
+          right: 14,
+          bottom: 92,
+          minHeight: 44,
+          minWidth: 44,
+          paddingHorizontal: 12,
+          borderRadius: 999,
+          backgroundColor: 'rgba(255,255,255,0.88)',
+          borderWidth: 1,
+          borderColor: 'rgba(13,148,136,0.45)',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 50,
+        }}
+      >
+        <Text style={{ fontSize: 11, fontWeight: '700', color: '#0B7C72' }}>DRAFT · UI2</Text>
+      </Pressable>
+    </View>
+  );
 }
 
 export default function App() {
