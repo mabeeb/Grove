@@ -13,6 +13,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
+from apps.api import anon_store, migrate
+
 logger = logging.getLogger(__name__)
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -69,56 +71,7 @@ def connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
 
 def init_db(db_path: Optional[Path] = None) -> None:
     with closing(connect(db_path)) as conn, conn:
-        conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id TEXT PRIMARY KEY,
-                email TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL,
-                nickname TEXT NOT NULL,
-                date_of_birth TEXT NOT NULL,
-                verified INTEGER NOT NULL DEFAULT 0,
-                sync_allowed INTEGER NOT NULL DEFAULT 1,
-                created_at INTEGER NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS email_codes (
-                id TEXT PRIMARY KEY,
-                email TEXT NOT NULL,
-                purpose TEXT NOT NULL,
-                code_hash TEXT NOT NULL,
-                created_at INTEGER NOT NULL,
-                expires_at INTEGER NOT NULL,
-                attempts INTEGER NOT NULL DEFAULT 0,
-                consumed INTEGER NOT NULL DEFAULT 0,
-                FOREIGN KEY(email) REFERENCES users(email)
-            );
-            CREATE INDEX IF NOT EXISTS email_codes_email_idx ON email_codes(email, purpose, consumed);
-            CREATE TABLE IF NOT EXISTS login_failures (
-                email_key TEXT NOT NULL,
-                failed_at INTEGER NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS login_failures_key_idx ON login_failures(email_key, failed_at);
-            CREATE TABLE IF NOT EXISTS login_locks (
-                email_key TEXT PRIMARY KEY,
-                locked_until INTEGER NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS user_state (
-                user_id TEXT NOT NULL,
-                key TEXT NOT NULL,
-                value TEXT NOT NULL,
-                updated_at INTEGER NOT NULL,
-                PRIMARY KEY (user_id, key),
-                FOREIGN KEY(user_id) REFERENCES users(id)
-            );
-            """
-        )
-        cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
-        if "sync_allowed" not in cols:
-            conn.execute("ALTER TABLE users ADD COLUMN sync_allowed INTEGER NOT NULL DEFAULT 1")
-        # Every sign-in token carries the account's token_version; a password reset adds 1, so
-        # tokens on other phones and browsers stop working (owner, 9 Dec 2026: "sign them out").
-        if "token_version" not in cols:
-            conn.execute("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0")
+        migrate.run_migrations(conn)
 
 
 def normalize_email(email: str) -> str:
@@ -546,3 +499,197 @@ def put_user_state(
             )
             saved += 1
     return saved
+
+
+def get_user_by_email(email: str, db_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+    init_db(db_path)
+    norm = normalize_email(email)
+    with closing(connect(db_path)) as conn:
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (norm,)).fetchone()
+        return public_user(row) if row else None
+
+
+def mark_email_verified(email: str, db_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+    init_db(db_path)
+    norm = normalize_email(email)
+    with closing(connect(db_path)) as conn, conn:
+        conn.execute("UPDATE users SET verified = 1 WHERE email = ?", (norm,))
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (norm,)).fetchone()
+        return public_user(row) if row else None
+
+
+def create_google_user(
+    email: str,
+    nickname: str,
+    date_of_birth: str,
+    sync_allowed: bool = True,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Create a verified account signed in via Google with an unusable password hash (!google)."""
+    init_db(db_path)
+    norm = normalize_email(email)
+    age = age_on_date_of_birth(date_of_birth, now.date() if now else None)
+    if age < 13:
+        raise AccountError("too_young")
+    effective_sync = 1 if (age >= 18 or bool(sync_allowed)) else 0
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        if conn.execute("SELECT 1 FROM users WHERE email = ?", (norm,)).fetchone():
+            raise AccountError("email_taken")
+        user_id = secrets.token_hex(16)
+        conn.execute(
+            """INSERT INTO users (id, email, password_hash, nickname, date_of_birth, verified, sync_allowed, created_at)
+               VALUES (?, ?, '!google', ?, ?, 1, ?, ?)""",
+            (user_id, norm, (nickname or "").strip()[:60], date_of_birth, effective_sync, now_ts),
+        )
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    return public_user(row)
+
+
+ALLOWED_EVENT_KINDS = {"checkin", "workout_done", "points"}
+
+
+def record_event(
+    user_id: str,
+    kind: str,
+    payload: Dict[str, Any],
+    *,
+    event_id: Optional[str] = None,
+    local_date: Optional[str] = None,
+    occurred_at: Optional[int] = None,
+    db_path: Optional[Path] = None,
+) -> Tuple[str, bool]:
+    """Persist an activity event idempotently. Returns (event_id, inserted)."""
+    if kind not in ALLOWED_EVENT_KINDS:
+        raise ValueError(f"Unsupported event kind: {kind}")
+    now = int(time.time())
+    occ = int(occurred_at) if occurred_at is not None else now
+    if event_id and event_id.strip():
+        eid = event_id.strip()[:128]
+    else:
+        eid = f"evt_{secrets.token_hex(16)}"
+    serialized = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+    init_db(db_path)
+    with closing(connect(db_path)) as conn, conn:
+        cur = conn.execute(
+            """
+            INSERT OR IGNORE INTO events (id, user_id, kind, local_date, occurred_at, payload, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (eid, user_id, kind, local_date, occ, serialized, now),
+        )
+        return eid, cur.rowcount > 0
+
+
+def list_user_events(
+    user_id: str,
+    kind: Optional[str] = None,
+    db_path: Optional[Path] = None,
+) -> list[Dict[str, Any]]:
+    init_db(db_path)
+    with closing(connect(db_path)) as conn:
+        if kind:
+            rows = conn.execute(
+                "SELECT id, user_id, kind, local_date, occurred_at, payload, created_at FROM events WHERE user_id = ? AND kind = ? ORDER BY occurred_at ASC, created_at ASC",
+                (user_id, kind),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT id, user_id, kind, local_date, occurred_at, payload, created_at FROM events WHERE user_id = ? ORDER BY occurred_at ASC, created_at ASC",
+                (user_id,),
+            ).fetchall()
+    out: list[Dict[str, Any]] = []
+    for r in rows:
+        out.append({
+            "id": r["id"],
+            "user_id": r["user_id"],
+            "kind": r["kind"],
+            "local_date": r["local_date"],
+            "occurred_at": r["occurred_at"],
+            "payload": json.loads(r["payload"]),
+            "created_at": r["created_at"],
+        })
+    return out
+
+
+def _import_legacy_anon_progression(conn: sqlite3.Connection) -> None:
+    """One-time copy of legacy anon_store.json client progression into SQLite."""
+    legacy_path = anon_store.default_store_path()
+    if not legacy_path.exists():
+        return
+    try:
+        data = anon_store.load_store(legacy_path)
+    except ValueError:
+        return
+    now = int(time.time())
+    for cid, rec in data.get("clients", {}).items():
+        if not isinstance(rec, dict):
+            continue
+        state = rec.get("progression_state")
+        if not isinstance(state, dict):
+            continue
+        conn.execute(
+            "INSERT OR IGNORE INTO client_progression (client_id, state, updated_at) VALUES (?, ?, ?)",
+            (cid, json.dumps(state, separators=(",", ":"), sort_keys=True), now),
+        )
+
+
+def get_progression_record(
+    *,
+    user_id: Optional[str] = None,
+    client_id: Optional[str] = None,
+    db_path: Optional[Path] = None,
+) -> Optional[Dict[str, Any]]:
+    init_db(db_path)
+    with closing(connect(db_path)) as conn, conn:
+        _import_legacy_anon_progression(conn)
+        if user_id:
+            row = conn.execute(
+                "SELECT state FROM user_progression WHERE user_id = ?",
+                (user_id,),
+            ).fetchone()
+            if row:
+                return json.loads(row["state"])
+        if client_id:
+            row = conn.execute(
+                "SELECT state FROM client_progression WHERE client_id = ?",
+                (client_id,),
+            ).fetchone()
+            if row:
+                return json.loads(row["state"])
+    return None
+
+
+def put_progression_record(
+    state: Dict[str, Any],
+    *,
+    user_id: Optional[str] = None,
+    client_id: Optional[str] = None,
+    db_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    init_db(db_path)
+    now = int(time.time())
+    serialized = json.dumps(state, separators=(",", ":"), sort_keys=True)
+    with closing(connect(db_path)) as conn, conn:
+        if user_id:
+            exists = conn.execute("SELECT 1 FROM users WHERE id = ?", (user_id,)).fetchone()
+            if exists:
+                conn.execute(
+                    """
+                    INSERT INTO user_progression (user_id, state, updated_at)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(user_id) DO UPDATE SET state = excluded.state, updated_at = excluded.updated_at
+                    """,
+                    (user_id, serialized, now),
+                )
+        if client_id:
+            conn.execute(
+                """
+                INSERT INTO client_progression (client_id, state, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(client_id) DO UPDATE SET state = excluded.state, updated_at = excluded.updated_at
+                """,
+                (client_id, serialized, now),
+            )
+    return state

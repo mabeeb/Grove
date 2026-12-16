@@ -20,6 +20,7 @@ import {
   recordWorkoutDone,
   StreakResult,
 } from '../utils/streaks';
+import { queueWorkout } from '../utils/offlineQueue';
 import {
   applyOverrideToSchedule,
   clearTodayOverride,
@@ -221,6 +222,11 @@ export default function WorkoutScreen({ navigation }: any) {
         went_lighter: wentLighter,
       }).catch(() => {});
       await recordWorkoutDone(todayIso).catch(() => {});
+      void queueWorkout(
+        'plan',
+        sessionTitle || todayWeekday(),
+        player.moves.map((m) => ({ id: String(m.id), dose: String(m.dose || ''), completed: true })),
+      ).catch(() => {});
       // Points: once a day, 60 a week shared by the planned days (works offline; the streak
       // bonuses follow when the streak answer comes back from the server).
       await awardSession(todayIso, trainingDays.length).catch(() => null);

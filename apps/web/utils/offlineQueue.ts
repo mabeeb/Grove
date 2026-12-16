@@ -396,6 +396,7 @@ async function runWorkoutSync(): Promise<void> {
         day_name: item.dayName,
         completed_items: item.completedItems,
         completed_at: new Date(item.timestamp).toISOString(),
+        client_event_id: item.id,
       });
 
       await updateWorkoutQueueItem(item.id, { status: 'synced' });

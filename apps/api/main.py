@@ -2,6 +2,7 @@ import importlib.util
 import json
 import logging
 import os
+import re
 import secrets
 import time
 import uuid
@@ -12,6 +13,8 @@ from typing import Any, Dict, Optional
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token as google_id_token
 from jose import JWTError, jwt
 from pydantic import BaseModel
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -353,6 +356,7 @@ class CheckInRequest(BaseModel):
     # that still sends user_id is fine: unknown fields are ignored.
     plan_id: str
     checkin: Dict[str, Any]
+    client_event_id: str | None = None
 
 
 class CheckInEvaluateRequest(BaseModel):
@@ -775,6 +779,143 @@ def login_user(payload: LoginRequest, request: Request):
     return _auth_token_response(user)
 
 
+
+
+GOOGLE_CLIENT_ID = os.environ.get("WORKOUT_APP_GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_SIGNUP_EXPIRE_MINUTES = 10
+
+
+class GoogleAuthRequest(BaseModel):
+    id_token: str
+    nonce: str
+
+
+class GoogleCompleteRequest(BaseModel):
+    signup_token: str
+    nickname: str = ""
+    date_of_birth: str
+    teen_consent: TeenConsent | None = None
+
+
+def _verify_google_id_token(token: str, expected_nonce: str) -> Dict[str, Any]:
+    client_id = os.environ.get("WORKOUT_APP_GOOGLE_CLIENT_ID", GOOGLE_CLIENT_ID).strip()
+    if not client_id:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "google_not_configured", "message": "Google sign-in is not configured on this server."},
+        )
+    if not token or not expected_nonce or not expected_nonce.strip():
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "invalid_google_token", "message": "Missing Google token or nonce."},
+        )
+    try:
+        claims = google_id_token.verify_oauth2_token(
+            token,
+            google_requests.Request(),
+            audience=client_id,
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "invalid_google_token", "message": "Google sign-in could not be verified."},
+        )
+    if claims.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "invalid_google_token", "message": "Invalid Google token issuer."},
+        )
+    if claims.get("email_verified") is not True:
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "email_not_verified", "message": "Your Google email address is not verified."},
+        )
+    token_nonce = str(claims.get("nonce") or "")
+    if not token_nonce or not secrets.compare_digest(token_nonce, expected_nonce.strip()):
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "invalid_nonce", "message": "Google sign-in session did not match. Please try again."},
+        )
+    return claims
+
+
+def _extract_suggested_dob(claims: Dict[str, Any]) -> Optional[str]:
+    raw = str(claims.get("birthdate") or "").strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", raw):
+        return raw
+    return None
+
+
+@app.post("/v1/auth/google")
+@limiter.limit("10/minute")
+def google_sign_in(payload: GoogleAuthRequest, request: Request):
+    """Verify a Google ID token and either sign in an existing account or ask for first-time details."""
+    claims = _verify_google_id_token(payload.id_token, payload.nonce)
+    try:
+        email = accounts.normalize_email(str(claims.get("email") or ""))
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+
+    existing = accounts.get_user_by_email(email)
+    if existing:
+        verified_user = accounts.mark_email_verified(email) or existing
+        _audit_log("user_google_logged_in", verified_user["id"], {}, request)
+        return _auth_token_response(verified_user)
+
+    suggested_nickname = str(claims.get("given_name") or claims.get("name") or "").strip()[:60]
+    suggested_dob = _extract_suggested_dob(claims)
+    signup_token = create_access_token(
+        {
+            "purpose": "google_signup",
+            "email": email,
+            "google_sub": str(claims.get("sub") or ""),
+        },
+        expires_delta=timedelta(minutes=GOOGLE_SIGNUP_EXPIRE_MINUTES),
+    )
+    _audit_log("user_google_details_needed", "pending", {}, request)
+    return {
+        "status": "details_needed",
+        "email": email,
+        "suggested_nickname": suggested_nickname,
+        "suggested_dob": suggested_dob,
+        "signup_token": signup_token,
+    }
+
+
+@app.post("/v1/auth/google/complete")
+@limiter.limit("10/minute")
+def google_sign_in_complete(payload: GoogleCompleteRequest, request: Request):
+    """Complete first-time Google sign-up after the user confirms their name, DOB, and teen consent."""
+    try:
+        claims = jwt.decode(payload.signup_token, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "invalid_signup_token", "message": "Your Google sign-up session expired. Please try again."},
+        )
+    if claims.get("purpose") != "google_signup" or not claims.get("email"):
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "invalid_signup_token", "message": "Invalid Google sign-up token."},
+        )
+
+    email = str(claims["email"])
+    try:
+        sync_allowed = _resolve_registration_sync(payload.date_of_birth, payload.teen_consent)
+        user = accounts.create_google_user(
+            email=email,
+            nickname=payload.nickname,
+            date_of_birth=payload.date_of_birth,
+            sync_allowed=sync_allowed,
+        )
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+
+    age = accounts.age_on_date_of_birth(user["date_of_birth"])
+    _audit_log("user_google_registered", user["id"], {"age": age, "sync_allowed": sync_allowed}, request)
+    return _auth_token_response(user)
+
+
 @app.get("/v1/auth/me")
 def read_current_user(user: dict = Depends(get_current_user)):
     """Return the signed-in user's public account profile."""
@@ -981,30 +1122,47 @@ def evaluate_checkin(payload: CheckInEvaluateRequest, request: Request, user: di
 @app.post("/v1/checkin/sync")
 @limiter.limit("20/minute")
 def sync_checkin(payload: CheckInRequest, request: Request, user: dict = Depends(get_current_user)):
-    """Syncs a completed check-in to the server.
-    
-    This is called when the client comes back online after being offline.
-    The check-in has already been evaluated locally; this just records it server-side.
-    """
-    # Verify the plan exists
+    """Syncs a completed check-in to the server under the signed-in user."""
     if payload.plan_id not in PLANS_BY_ID:
         raise HTTPException(status_code=404, detail="Plan not found")
-    
-    # In a real implementation, this would store to a database
-    # For now, just acknowledge and log
-    _audit_log(
-        "checkin_synced",
-        user.get("sub", "unknown"),
+
+    user_id = user.get("sub")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    checkin_date = payload.checkin.get("date") if isinstance(payload.checkin.get("date"), str) else None
+    dedupe_id = (
+        payload.client_event_id.strip()
+        if isinstance(payload.client_event_id, str) and payload.client_event_id.strip()
+        else (f"checkin:{user_id}:{payload.plan_id}:{checkin_date}" if checkin_date else None)
+    )
+    event_id, inserted = accounts.record_event(
+        user_id,
+        "checkin",
         {
             "plan_id": payload.plan_id,
-            "checkin_date": payload.checkin.get("date"),
+            "checkin": payload.checkin,
+        },
+        event_id=dedupe_id,
+        local_date=checkin_date,
+    )
+
+    _audit_log(
+        "checkin_synced",
+        user_id,
+        {
+            "plan_id": payload.plan_id,
+            "checkin_date": checkin_date,
+            "duplicate": not inserted,
             # No health answers (body, energy, pain areas) in logs (21 Nov 2026).
         },
         request,
     )
-    
+
     return {
         "status": "synced",
+        "event_id": event_id,
+        "duplicate": not inserted,
         "message": "Check-in recorded successfully",
         "synced_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -1036,10 +1194,17 @@ def _client_id(payload: Any, request: Request) -> str | None:
     return _client_id_from(getattr(payload, "client_id", None) or request.headers.get("x-client-id"), request)
 
 
-def _resolve_progression_state(payload: Any, client_id: str | None) -> Dict[str, Any]:
+def _signed_in_user_id(user: dict) -> str | None:
+    sub = user.get("sub") if isinstance(user, dict) else None
+    if not sub or sub == "anonymous":
+        return None
+    return str(sub)
+
+
+def _resolve_progression_state(payload: Any, client_id: str | None, user_id: str | None = None) -> Dict[str, Any]:
     state = payload.state
-    if state is None and client_id:
-        state = anon_store.get_progression_state(client_id)
+    if state is None and (user_id or client_id):
+        state = accounts.get_progression_record(user_id=user_id, client_id=client_id)
     if state is None:
         raise HTTPException(status_code=400, detail="state is required when client_id has no saved progression")
     return _progression_or_400(state)
@@ -1047,9 +1212,12 @@ def _resolve_progression_state(payload: Any, client_id: str | None) -> Dict[str,
 
 @app.get("/v1/progression/state")
 @limiter.limit("30/minute")
-def progression_state_get(client_id: str, request: Request, user: dict = Depends(get_optional_user)):
-    key = _client_id_from(client_id, request)
-    state = anon_store.get_progression_state(key)
+def progression_state_get(client_id: str | None = None, request: Request = None, user: dict = Depends(get_optional_user)):
+    key = _client_id_from(client_id, request) if client_id is not None else None
+    user_id = _signed_in_user_id(user)
+    if not key and not user_id:
+        raise HTTPException(status_code=400, detail="client_id is required when signed out")
+    state = accounts.get_progression_record(user_id=user_id, client_id=key)
     return {"status": "ok" if state is not None else "none", "state": state}
 
 
@@ -1063,8 +1231,9 @@ def progression_start(payload: ProgressionStartRequest, request: Request, user: 
                                                                           "fit_minutes", "fit_days")})
     state = wp.initial_state(result["level"])
     client_id = _client_id(payload, request)
-    if client_id:
-        anon_store.put_progression_state(client_id, state)
+    user_id = _signed_in_user_id(user)
+    if user_id or client_id:
+        accounts.put_progression_record(state, user_id=user_id, client_id=client_id)
     return {"status": "ok", "state": state, "level": result["level"]}
 
 
@@ -1077,7 +1246,8 @@ def progression_close_week(payload: CloseWeekRequest, request: Request, user: di
     answers = _answers(payload.answers)
     today = _user_today(payload.local_date)
     client_id = _client_id(payload, request)
-    state = _resolve_progression_state(payload, client_id)
+    user_id = _signed_in_user_id(user)
+    state = _resolve_progression_state(payload, client_id, user_id)
     check = _pick(answers, today, progression=state)
     if check.get("status") != "plan":
         return _to_json_safe({k: v for k, v in check.items() if k in ("status", "message", "missing", "invalid")})
@@ -1102,8 +1272,8 @@ def progression_close_week(payload: CloseWeekRequest, request: Request, user: di
     out["region_changes"] = region_changes
     out["limits"] = {"max_sets": max_sets, "next_level_max_sets": next_max, "max_level": cap_level}
     out["next_week"] = {"progression": out["state"], "easier_week": out["next_week_type"] == "easier"}
-    if client_id:
-        anon_store.put_progression_state(client_id, out["state"])
+    if user_id or client_id:
+        accounts.put_progression_record(out["state"], user_id=user_id, client_id=client_id)
     _audit_log("progression_week_closed", user.get("sub", "unknown"),
                {"change": out["change"], "change_kind": out["change_kind"], "level": out["state"]["level"]}, request)
     return _to_json_safe(out)
@@ -1115,7 +1285,8 @@ def progression_move_feedback(payload: MoveFeedbackRequest, request: Request, us
     """One move rated after a workout: that move alone gets a set more or fewer (or reps) from next time."""
     answers = _answers(payload.answers)
     client_id = _client_id(payload, request)
-    state = _resolve_progression_state(payload, client_id)
+    user_id = _signed_in_user_id(user)
+    state = _resolve_progression_state(payload, client_id, user_id)
     week = _pick(answers, _user_today(payload.local_date), progression=state)
     if week.get("status") != "plan":
         return _to_json_safe({k: v for k, v in week.items() if k in ("status", "message", "missing", "invalid")})
@@ -1125,8 +1296,8 @@ def progression_move_feedback(payload: MoveFeedbackRequest, request: Request, us
     out = wp.move_feedback(state, payload.exercise_id, payload.rating, dose)
     if out["status"] != "ok":
         raise HTTPException(status_code=400, detail=out["error"])
-    if client_id:
-        anon_store.put_progression_state(client_id, out["state"])
+    if user_id or client_id:
+        accounts.put_progression_record(out["state"], user_id=user_id, client_id=client_id)
     return _to_json_safe(out)
 
 
@@ -1135,7 +1306,8 @@ def progression_move_feedback(payload: MoveFeedbackRequest, request: Request, us
 def progression_return(payload: ReturnAfterBreakRequest, request: Request, user: dict = Depends(get_optional_user)):
     """Coming back after a break: two or more weeks off steps the person back a little."""
     client_id = _client_id(payload, request)
-    state = _resolve_progression_state(payload, client_id)
+    user_id = _signed_in_user_id(user)
+    state = _resolve_progression_state(payload, client_id, user_id)
     today = _user_today(payload.local_date)
     try:
         last = date.fromisoformat(payload.last_workout_date)
@@ -1146,8 +1318,8 @@ def progression_return(payload: ReturnAfterBreakRequest, request: Request, user:
     out = wp.after_break(state, (today - last).days // 7)
     if out["status"] != "ok":
         raise HTTPException(status_code=400, detail=out["error"])
-    if client_id:
-        anon_store.put_progression_state(client_id, out["state"])
+    if user_id or client_id:
+        accounts.put_progression_record(out["state"], user_id=user_id, client_id=client_id)
     return _to_json_safe(out)
 
 
@@ -1203,30 +1375,57 @@ class WorkoutCompleteRequest(BaseModel):
     day_name: str
     completed_items: list[dict]
     completed_at: str
+    client_event_id: str | None = None
+    local_date: str | None = None
 
 
 @app.post("/v1/workouts/complete")
 @limiter.limit("20/minute")
 def complete_workout(payload: WorkoutCompleteRequest, request: Request, user: dict = Depends(get_current_user)):
-    """Records a completed workout session to the server."""
-    # Verify the plan exists
+    """Records a completed workout session to the server under the signed-in user."""
     if payload.plan_id not in PLANS_BY_ID:
         raise HTTPException(status_code=404, detail="Plan not found")
-    
+
+    user_id = user.get("sub")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    local_dt = payload.local_date or (payload.completed_at[:10] if len(payload.completed_at) >= 10 else None)
+    dedupe_id = (
+        payload.client_event_id.strip()
+        if isinstance(payload.client_event_id, str) and payload.client_event_id.strip()
+        else f"workout:{user_id}:{payload.plan_id}:{payload.day_name}:{payload.completed_at}"
+    )
+    event_id, inserted = accounts.record_event(
+        user_id,
+        "workout_done",
+        {
+            "plan_id": payload.plan_id,
+            "day_name": payload.day_name,
+            "completed_items": payload.completed_items,
+            "completed_at": payload.completed_at,
+        },
+        event_id=dedupe_id,
+        local_date=local_dt,
+    )
+
     _audit_log(
         "workout_completed",
-        user.get("sub", "unknown"),
+        user_id,
         {
             "plan_id": payload.plan_id,
             "day_name": payload.day_name,
             "items_completed": len(payload.completed_items),
             "completed_at": payload.completed_at,
+            "duplicate": not inserted,
         },
         request,
     )
-    
+
     return {
         "status": "recorded",
+        "event_id": event_id,
+        "duplicate": not inserted,
         "message": "Workout completion recorded successfully",
         "recorded_at": datetime.now(timezone.utc).isoformat(),
     }
