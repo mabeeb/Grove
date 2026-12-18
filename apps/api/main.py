@@ -10,7 +10,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, status
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.auth.transport import requests as google_requests
@@ -22,7 +23,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, anon_store, photos_store
+from apps.api import accounts, admin, anon_store, content_store, photos_store
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -178,6 +179,8 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 DEFAULT_ALLOWED_ORIGINS = [
     "http://localhost:8081",
     "http://127.0.0.1:8081",
+    "http://localhost:8082",
+    "http://127.0.0.1:8082",
     "http://localhost:19006",
     "exp://localhost:19000",
 ]
@@ -411,8 +414,12 @@ class LoginRequest(BaseModel):
 # Helpers
 # ============================================================
 
+def _live_lib_by_id() -> dict:
+    return content_store.get_live_exercises_by_id(include_drafts=True)
+
+
 def _visible_exercises() -> list:
-    return [e for e in LIBRARY_DATA["exercises"] if e.get("review") == "approved" or SHOW_DRAFTS]
+    return content_store.get_all_exercises_for_engine(include_drafts=SHOW_DRAFTS)
 
 
 def _answers(raw: Dict[str, Any]) -> Dict[str, Any]:
@@ -423,7 +430,7 @@ def _answers(raw: Dict[str, Any]) -> Dict[str, Any]:
     return answers
 
 
-def _format_week(result: dict) -> list:
+def _format_week(result: dict, lib_by_id: dict) -> list:
     """Session items with names and readable doses for the app, in weekday order."""
     plan_q = result["q"]
     formatted_days = []
@@ -431,7 +438,7 @@ def _format_week(result: dict) -> list:
                              key=lambda x: tt.DAY_ORDER.index(x[1])):
         items_detail = []
         for item in d["items"]:
-            ex = LIB_BY_ID[item["id"]]
+            ex = lib_by_id[item["id"]]
             items_detail.append({
                 "id": item["id"],
                 "name": ex["name"],
@@ -443,7 +450,7 @@ def _format_week(result: dict) -> list:
             "weekday": weekday,
             "name": d["name"],
             "circuit": bool(d.get("circuit")),
-            "minutes": tt.session_minutes(plan_q, d, LIB_BY_ID, TIMING_DATA),
+            "minutes": tt.session_minutes(plan_q, d, lib_by_id, TIMING_DATA),
             "chosen_minutes": (result.get("day_minutes") or {}).get(weekday, result.get("chosen_minutes")),
             "extra_minutes": (result.get("extra_minutes") or {}).get(weekday, 0),
             "items": items_detail,
@@ -451,8 +458,9 @@ def _format_week(result: dict) -> list:
     return formatted_days
 
 
-def _pick(answers: dict, today: date, **kw) -> dict:
-    return pp.pick(answers, TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA,
+def _pick(answers: dict, today: date, lib_by_id: dict | None = None, **kw) -> dict:
+    active_lib = lib_by_id if lib_by_id is not None else _live_lib_by_id()
+    return pp.pick(answers, TEMPLATES_DATA, PLANS_BY_ID, active_lib, TIMING_DATA,
                    release_mode=not SHOW_DRAFTS, today=today, **kw)
 
 
@@ -494,11 +502,12 @@ def _audit_log(event: str, user_id: str, details: dict, request: Request):
 
 @app.get("/")
 def read_root(request: Request):
+    bundle = content_store.get_content_bundle(include_drafts=SHOW_DRAFTS)
     return {
         "status": "online",
         "message": "Grove API is running.",
-        "library_version": LIBRARY_DATA.get("version"),
-        "exercises_loaded": len(LIB_BY_ID),
+        "library_version": bundle.get("version"),
+        "exercises_loaded": bundle.get("exercises_count", 0),
         "templates_loaded": len(PLANS_BY_ID),
     }
 
@@ -506,17 +515,9 @@ def read_root(request: Request):
 @app.get("/v1/content/bundle")
 @limiter.limit("30/minute")
 def get_content_bundle(request: Request, user: dict = Depends(get_optional_user)):
-    """Serves the approved exercise library and review metadata to the client app."""
+    """Serves the approved exercise library, lessons/quizzes, and daily tips directly from the database."""
     _audit_log("content_bundle_requested", user.get("sub", "unknown"), {}, request)
-    return {
-        "version": LIBRARY_DATA.get("version", "0.1-approved"),
-        "updated": LIBRARY_DATA.get("updated"),
-        "review_record": LIBRARY_DATA.get("review_record"),
-        # Unreviewed moves are visible only on a local test server (WORKOUT_APP_DRAFTS=1).
-        "exercises_count": len(_visible_exercises()),
-        "exercises": _visible_exercises(),
-        "lessons": LESSONS_DATA,
-    }
+    return content_store.get_content_bundle(include_drafts=SHOW_DRAFTS)
 
 
 @app.get("/v1/focus-workouts")
@@ -542,7 +543,7 @@ def build_focus_workout(workout_id: str, payload: FocusRequest, request: Request
         fa = answers["focus_area"].strip()
         answers["focus_area"] = [fa] if fa else []
     result = fw.build(
-        answers, workout_id, payload.minutes, TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA, FOCUS_DATA,
+        answers, workout_id, payload.minutes, TEMPLATES_DATA, PLANS_BY_ID, _live_lib_by_id(), TIMING_DATA, FOCUS_DATA,
         today=_user_today(payload.local_date), release_mode=not SHOW_DRAFTS,
         rest_day=payload.rest_day, pain_areas=payload.pain_areas, level=payload.level,
     )
@@ -566,14 +567,15 @@ def pick_user_plan(payload: PlanRequest, request: Request, user: dict = Depends(
 
     start = time.perf_counter()
     # Drafts only on a local test server (release_mode is off only with WORKOUT_APP_DRAFTS=1).
-    result = _pick(answers, user_today, progression=payload.progression, easier_week=payload.easier_week)
+    live_lib = _live_lib_by_id()
+    result = _pick(answers, user_today, lib_by_id=live_lib, progression=payload.progression, easier_week=payload.easier_week)
     if payload.moved_sessions:
-        result = pp.move_sessions(result, payload.moved_sessions, LIB_BY_ID, today=user_today)
+        result = pp.move_sessions(result, payload.moved_sessions, live_lib, today=user_today)
     elapsed_ms = int((time.perf_counter() - start) * 1000)
 
     # Enrich session items with human-readable names and formatted doses for the UI
     if result.get("status") == "plan" and "q" in result:
-        result["formatted_schedule"] = _format_week(result)
+        result["formatted_schedule"] = _format_week(result, live_lib)
 
     _audit_log(
         "plan_generated",
@@ -635,6 +637,9 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
         "invalid_code": "That verification code is invalid or expired.",
         "unknown_email": "No account was found for that email address.",
         "already_verified": "This email address is already verified.",
+        "backup_same_as_primary": "Choose a backup email that is different from your main email.",
+        "same_recovery_email": "Enter a different email address where we can reach you.",
+        "invalid_recovery_details": "Please enter your nickname and roughly when you joined or last worked out.",
     }
     return HTTPException(
         status_code=400,
@@ -642,14 +647,16 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
     )
 
 
-def _auth_token_response(user: Dict[str, Any]) -> Dict[str, Any]:
+def _auth_token_response(user: Dict[str, Any], device_name: str = "This device", refresh_token: Optional[str] = None) -> Dict[str, Any]:
     age = accounts.age_on_date_of_birth(user["date_of_birth"])
     access_token = create_access_token(
         {"sub": user["id"], "age": age, "tv": accounts.token_version(user["id"]) or 0}
     )
+    rt = refresh_token if refresh_token is not None else accounts.issue_refresh_token(user["id"], device_name=device_name)
     return {
         "status": "authenticated",
         "access_token": access_token,
+        "refresh_token": rt,
         "token_type": "bearer",
         "expires_in": ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         "user": user,
@@ -929,6 +936,168 @@ def read_current_user(user: dict = Depends(get_current_user)):
     return {"user": record}
 
 
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
+    device_name: Optional[str] = None
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: Optional[str] = None
+
+
+class BackupEmailRequest(BaseModel):
+    backup_email: str
+
+
+class VerifyBackupEmailRequest(BaseModel):
+    code: str
+
+
+class BackupRecoveryRequest(BaseModel):
+    account_email: str
+
+
+class BackupRecoveryCompleteRequest(BaseModel):
+    account_email: str
+    code: str
+    new_password: str
+    switch_to_backup_email: bool = False
+
+
+class AccountRecoveryRequest(BaseModel):
+    old_email: str
+    new_email: str
+    nickname: str
+    details: str
+
+
+@app.post("/v1/auth/refresh")
+@limiter.limit("30/minute")
+def refresh_auth_token(payload: RefreshTokenRequest, request: Request):
+    """Renew an expired 7-day access token seamlessly using a valid 60-day refresh token."""
+    try:
+        user, new_rt = accounts.rotate_refresh_token(payload.refresh_token, device_name=payload.device_name)
+    except accounts.AccountError:
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "invalid_refresh_token", "message": "Your session ended. Please sign in again."},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return _auth_token_response(user, device_name=payload.device_name or "This device", refresh_token=new_rt)
+
+
+@app.post("/v1/auth/logout")
+def logout_current_device(payload: LogoutRequest, request: Request):
+    if payload.refresh_token:
+        accounts.revoke_refresh_token(payload.refresh_token)
+    return {"status": "signed_out"}
+
+
+@app.post("/v1/auth/logout-all")
+def logout_all_devices(request: Request, user: dict = Depends(get_current_user)):
+    """Sign out on all devices by rotating token_version and revoking every refresh token."""
+    uid = str(user.get("sub", ""))
+    try:
+        updated = accounts.revoke_all_sessions(uid)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    _audit_log("user_logout_all", uid, {}, request)
+    return {"status": "signed_out_all", "user": updated}
+
+
+@app.get("/v1/auth/devices")
+def list_user_devices(user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    return {"devices": accounts.list_active_devices(uid)}
+
+
+@app.post("/v1/auth/backup-email")
+@limiter.limit("5/minute")
+def set_backup_email(payload: BackupEmailRequest, request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        dev_code, email_sent = accounts.request_backup_email(uid, payload.backup_email)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    _audit_log("backup_email_requested", uid, {}, request)
+    resp: Dict[str, Any] = {"status": "code_sent", "email_sent": email_sent}
+    if dev_code is not None:
+        resp["dev_code"] = dev_code
+    return resp
+
+
+@app.post("/v1/auth/backup-email/verify")
+@limiter.limit("10/minute")
+def confirm_backup_email(payload: VerifyBackupEmailRequest, request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        updated = accounts.verify_backup_email(uid, payload.code)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    _audit_log("backup_email_verified", uid, {}, request)
+    return {"status": "verified", "user": updated}
+
+
+@app.post("/v1/auth/backup-recovery/request")
+@limiter.limit("5/minute")
+def request_backup_email_recovery(payload: BackupRecoveryRequest, request: Request, background: BackgroundTasks):
+    """Email a 6-digit recovery code to the verified backup email if one exists.
+
+    Like "Forgot password?", the answer is the same for every email and the code is sent after
+    answering, so neither the words nor the timing show whether an account exists."""
+    try:
+        code, backup = accounts.request_backup_recovery(payload.account_email)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    resp: Dict[str, Any] = {
+        "status": "code_sent_if_backup",
+        "message": "If a verified backup email is set on that account, we sent a 6-digit code there.",
+    }
+    if code is not None and backup is not None:
+        background.add_task(accounts.deliver_code, backup, code, "reset_password")
+        if accounts.dev_codes_enabled():
+            resp["dev_code"] = code  # laptop testing only, never in production
+    return resp
+
+
+@app.post("/v1/auth/backup-recovery/complete")
+@limiter.limit("10/minute")
+def complete_backup_email_recovery(payload: BackupRecoveryCompleteRequest, request: Request):
+    try:
+        updated = accounts.complete_backup_recovery(
+            payload.account_email,
+            payload.code,
+            payload.new_password,
+            switch_to_backup_email=payload.switch_to_backup_email,
+        )
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    _audit_log("account_recovered_via_backup", updated["id"], {}, request)
+    return _auth_token_response(updated)
+
+
+@app.post("/v1/auth/recovery-request")
+@limiter.limit("5/minute")
+def submit_account_recovery_request(payload: AccountRecoveryRequest, request: Request, background: BackgroundTasks):
+    """Manual recovery request when a user lost access to their email and has no backup email."""
+    try:
+        created = accounts.create_recovery_request(
+            old_email=payload.old_email,
+            new_email=payload.new_email,
+            nickname=payload.nickname,
+            details=payload.details,
+        )
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    background.add_task(accounts.send_recovery_notice, created["old_email"], created["new_email"])
+    _audit_log("account_recovery_requested", "unknown", {"request_id": created["id"]}, request)
+    return {
+        "status": "received",
+        "request_id": created["id"],
+        "message": "We received your request. A person on our team checks it, usually within 2 working days.",
+    }
+
+
 MAX_USER_STATE_BYTES = 2_000_000
 MAX_USER_STATE_KEYS = 100
 
@@ -1104,7 +1273,7 @@ def evaluate_checkin(payload: CheckInEvaluateRequest, request: Request, user: di
     result = da.evaluate(
         payload.checkin,
         payload.plan_items,
-        LIB_BY_ID,
+        _live_lib_by_id(),
         returning_areas=payload.returning_areas or [],
         goal_areas=payload.goal_areas or [],
         require_approved=True,
@@ -1255,10 +1424,11 @@ def progression_close_week(payload: CloseWeekRequest, request: Request, user: di
     state = dict(state, level=check["progression"]["level"], sets=check["progression"]["sets"])
     cap_level, _ = pp.starting_level(dict(answers, start_intensity="challenging"), check["age"])
     level = state["level"]
-    max_sets = pp.max_sets_that_fit(answers, TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA, level,
+    live_lib = _live_lib_by_id()
+    max_sets = pp.max_sets_that_fit(answers, TEMPLATES_DATA, PLANS_BY_ID, live_lib, TIMING_DATA, level,
                                     release_mode=not SHOW_DRAFTS, today=today)
     nxt = pp.ORDER[pp.ORDER.index(level) + 1] if pp.ORDER.index(level) < pp.ORDER.index(cap_level) else None
-    next_max = (pp.max_sets_that_fit(answers, TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA, nxt,
+    next_max = (pp.max_sets_that_fit(answers, TEMPLATES_DATA, PLANS_BY_ID, live_lib, TIMING_DATA, nxt,
                                      release_mode=not SHOW_DRAFTS, today=today) if nxt else None)
     out = wp.close_week(state, payload.rating, max_sets=max_sets, next_level_max_sets=next_max, max_level=cap_level)
     if out["status"] != "ok":
@@ -1329,7 +1499,7 @@ def today_session(payload: TodayRequest, request: Request, user: dict = Depends(
     """Today's session with today-only changes: shorter, today's conditions, swaps, feeling strong,
     or split in two. The weekly plan and the progression don't change."""
     result = ts.build(
-        _answers(payload.answers), TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA,
+        _answers(payload.answers), TEMPLATES_DATA, PLANS_BY_ID, _live_lib_by_id(), TIMING_DATA,
         today=_user_today(payload.local_date), weekday=payload.weekday, release_mode=not SHOW_DRAFTS,
         progression=payload.progression, easier_week=payload.easier_week, moved_sessions=payload.moved_sessions,
         minutes=payload.minutes, conditions=payload.conditions, swaps=payload.swaps,
@@ -1345,7 +1515,7 @@ def today_session(payload: TodayRequest, request: Request, user: dict = Depends(
 def today_swap_options(payload: SwapOptionsRequest, request: Request, user: dict = Depends(get_optional_user)):
     """Safe alternatives for one move in today's session: same muscles, same difficulty."""
     result = ts.swap_options(
-        _answers(payload.answers), TEMPLATES_DATA, PLANS_BY_ID, LIB_BY_ID, TIMING_DATA,
+        _answers(payload.answers), TEMPLATES_DATA, PLANS_BY_ID, _live_lib_by_id(), TIMING_DATA,
         today=_user_today(payload.local_date), exercise_id=payload.exercise_id, weekday=payload.weekday,
         release_mode=not SHOW_DRAFTS, progression=payload.progression, easier_week=payload.easier_week,
         moved_sessions=payload.moved_sessions, conditions=payload.conditions,
@@ -1436,3 +1606,690 @@ def complete_workout(payload: WorkoutCompleteRequest, request: Request, user: di
 @limiter.limit("60/minute")
 def health_check(request: Request):
     return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
+
+
+# ============================================================
+# Admin site shell (Item 3: separate staff accounts, 2-step email code, roles, audit log)
+# ============================================================
+
+ADMIN_TOKEN_EXPIRE_MINUTES = 60 * 8
+
+
+def _admin_http_error(err: admin.AdminError) -> HTTPException:
+    return HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
+
+
+def _create_staff_token(staff_id: str, auth_at: Optional[int] = None) -> str:
+    now = int(time.time())
+    return create_access_token(
+        {"sub": staff_id, "typ": "staff", "auth_at": auth_at or now},
+        expires_delta=timedelta(minutes=ADMIN_TOKEN_EXPIRE_MINUTES),
+    )
+
+
+async def get_current_staff(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict[str, Any]:
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Staff authentication required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired staff token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if payload.get("typ") != "staff" or not payload.get("sub"):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid staff token")
+    profile = admin.get_staff_profile(str(payload["sub"]))
+    if not profile or profile["status"] != "active":
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Staff account inactive")
+    profile["_auth_at"] = int(payload.get("auth_at") or 0)
+    return profile
+
+
+def require_permission(permission_key: str):
+    async def _dep(staff: Dict[str, Any] = Depends(get_current_staff)) -> Dict[str, Any]:
+        if permission_key not in set(staff.get("permissions", [])):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={"code": "forbidden", "message": f"Missing permission: {permission_key}"},
+            )
+        return staff
+
+    return _dep
+
+
+def _require_recent_password(staff: Dict[str, Any], request: Request, confirm_password: Optional[str] = None) -> None:
+    now = int(time.time())
+    if now - int(staff.get("_auth_at") or 0) <= admin.REAUTH_WINDOW_SECONDS:
+        return
+    supplied = confirm_password or request.headers.get("x-admin-password") or ""
+    if not admin.verify_staff_password(staff["id"], supplied):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "reauth_required",
+                "message": "Please enter your password again to confirm this sensitive action.",
+            },
+        )
+
+
+class AdminBootstrapRequest(BaseModel):
+    email: str
+    name: str = ""
+    password: str
+
+
+class AdminLoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class AdminVerifyCodeRequest(BaseModel):
+    email: str
+    code: str
+
+
+class AdminReauthRequest(BaseModel):
+    password: str
+
+
+class AdminInviteRequest(BaseModel):
+    email: str
+    name: str = ""
+    role_ids: list[str]
+    confirm_password: str | None = None
+
+
+class AdminAcceptInviteRequest(BaseModel):
+    token: str
+    password: str
+    name: str = ""
+
+
+class AdminSetRolesRequest(BaseModel):
+    role_ids: list[str]
+    confirm_password: str | None = None
+
+
+class AdminSetStatusRequest(BaseModel):
+    status: str
+    confirm_password: str | None = None
+
+
+class AdminRoleSaveRequest(BaseModel):
+    name: str
+    description: str = ""
+    permissions: list[str]
+    confirm_password: str | None = None
+
+
+@app.get("/v1/admin/auth/status")
+@limiter.limit("30/minute")
+def admin_auth_status(request: Request):
+    return {"needs_bootstrap": admin.active_super_admin_count() == 0}
+
+
+@app.post("/v1/admin/auth/bootstrap")
+@limiter.limit("5/minute")
+def admin_auth_bootstrap(payload: AdminBootstrapRequest, request: Request):
+    ip = get_remote_address(request)
+    try:
+        profile = admin.bootstrap_super_admin(payload.email, payload.name, payload.password, ip=ip)
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {
+        "status": "authenticated",
+        "access_token": _create_staff_token(profile["id"]),
+        "staff": profile,
+    }
+
+
+@app.post("/v1/admin/auth/login")
+@limiter.limit("10/minute")
+def admin_auth_login(payload: AdminLoginRequest, request: Request):
+    ip = get_remote_address(request)
+    try:
+        staff_info, dev_code, email_sent = admin.start_staff_login(payload.email, payload.password, ip=ip)
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {
+        "status": "code_required",
+        "email": staff_info["email"],
+        "email_sent": email_sent,
+        **({"dev_code": dev_code} if dev_code else {}),
+    }
+
+
+@app.post("/v1/admin/auth/verify")
+@limiter.limit("10/minute")
+def admin_auth_verify(payload: AdminVerifyCodeRequest, request: Request):
+    ip = get_remote_address(request)
+    try:
+        profile = admin.verify_staff_login_code(payload.email, payload.code, ip=ip)
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {
+        "status": "authenticated",
+        "access_token": _create_staff_token(profile["id"]),
+        "staff": profile,
+    }
+
+
+@app.post("/v1/admin/auth/reauth")
+@limiter.limit("10/minute")
+def admin_auth_reauth(payload: AdminReauthRequest, request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    if not admin.verify_staff_password(staff["id"], payload.password):
+        raise HTTPException(status_code=401, detail={"code": "invalid_password", "message": "Password is incorrect."})
+    return {
+        "status": "reauthenticated",
+        "access_token": _create_staff_token(staff["id"]),
+    }
+
+
+@app.get("/v1/admin/me")
+@limiter.limit("60/minute")
+def admin_me(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    return {
+        "staff": {k: v for k, v in staff.items() if not k.startswith("_")},
+        "all_permissions": admin.ALL_PERMISSIONS,
+    }
+
+
+@app.get("/v1/admin/team")
+@limiter.limit("60/minute")
+def admin_team_list(request: Request, staff: Dict[str, Any] = Depends(require_permission("staff.invite"))):
+    return admin.list_team()
+
+
+@app.post("/v1/admin/team/invite")
+@limiter.limit("20/minute")
+def admin_team_invite(payload: AdminInviteRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("staff.invite"))):
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        invite = admin.invite_staff(
+            email=payload.email,
+            name=payload.name,
+            role_ids=payload.role_ids,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {"status": "invited", "invite": invite}
+
+
+@app.post("/v1/admin/team/accept-invite")
+@limiter.limit("10/minute")
+def admin_team_accept_invite(payload: AdminAcceptInviteRequest, request: Request):
+    try:
+        profile = admin.accept_staff_invite(
+            token=payload.token,
+            password=payload.password,
+            name=payload.name,
+            ip=get_remote_address(request),
+        )
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {
+        "status": "authenticated",
+        "access_token": _create_staff_token(profile["id"]),
+        "staff": profile,
+    }
+
+
+@app.put("/v1/admin/team/{staff_id}/roles")
+@limiter.limit("20/minute")
+def admin_team_set_roles(
+    staff_id: str,
+    payload: AdminSetRolesRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("roles.grant")),
+):
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        updated = admin.set_staff_roles(
+            target_staff_id=staff_id,
+            role_ids=payload.role_ids,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {"status": "updated", "member": updated}
+
+
+@app.put("/v1/admin/team/{staff_id}/status")
+@limiter.limit("20/minute")
+def admin_team_set_status(
+    staff_id: str,
+    payload: AdminSetStatusRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("roles.grant")),
+):
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        updated = admin.set_staff_status(
+            target_staff_id=staff_id,
+            status=payload.status,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {"status": "updated", "member": updated}
+
+
+@app.get("/v1/admin/roles")
+@limiter.limit("60/minute")
+def admin_roles_list(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    perms = set(staff.get("permissions", []))
+    if not (perms & {"roles.grant", "roles.create", "staff.invite"}):
+        raise HTTPException(status_code=403, detail={"code": "forbidden", "message": "Missing role view permission"})
+    return {"roles": admin.list_roles(), "all_permissions": admin.ALL_PERMISSIONS}
+
+
+@app.post("/v1/admin/roles")
+@limiter.limit("20/minute")
+def admin_roles_create(payload: AdminRoleSaveRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("roles.create"))):
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        role = admin.save_custom_role(
+            role_id=None,
+            name=payload.name,
+            description=payload.description,
+            permissions=payload.permissions,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {"status": "created", "role": role}
+
+
+@app.put("/v1/admin/roles/{role_id}")
+@limiter.limit("20/minute")
+def admin_roles_update(
+    role_id: str,
+    payload: AdminRoleSaveRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("roles.create")),
+):
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        role = admin.save_custom_role(
+            role_id=role_id,
+            name=payload.name,
+            description=payload.description,
+            permissions=payload.permissions,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except admin.AdminError as err:
+        raise _admin_http_error(err)
+    return {"status": "updated", "role": role}
+
+
+@app.get("/v1/admin/audit")
+@limiter.limit("60/minute")
+def admin_audit_list(limit: int = 100, request: Request = None, staff: Dict[str, Any] = Depends(require_permission("audit.view"))):
+    return {"entries": admin.list_audit_log(limit=limit)}
+
+
+# ============================================================
+# Admin Content Management (Item 4: Exercises, Media, Lessons & Quizzes, Daily Tips)
+# ============================================================
+
+def _content_http_error(err: content_store.ContentError) -> HTTPException:
+    return HTTPException(
+        status_code=err.status,
+        detail={"code": err.code, "message": err.message, "problems": err.problems},
+    )
+
+
+def require_super_admin_for_publish():
+    async def _dep(staff: Dict[str, Any] = Depends(get_current_staff)) -> Dict[str, Any]:
+        role_ids = {r["id"] for r in staff.get("roles", [])}
+        if "super_admin" not in role_ids:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "super_admin_required",
+                    "message": "Only a Super admin can approve and publish content right now.",
+                },
+            )
+        return staff
+
+    return _dep
+
+
+def require_any_content_perm():
+    async def _dep(staff: Dict[str, Any] = Depends(get_current_staff)) -> Dict[str, Any]:
+        perms = set(staff.get("permissions", []))
+        if not (perms & {"content.edit", "content.publish", "content.pause", "media.upload"}):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={"code": "forbidden", "message": "Missing content permission."},
+            )
+        return staff
+
+    return _dep
+
+
+class AdminExerciseSaveRequest(BaseModel):
+    data: Dict[str, Any]
+    submit_for_review: bool = False
+
+
+class AdminContentReviewRequest(BaseModel):
+    decision: str  # approve | reject | pause | retire
+    note: str = ""
+
+
+class AdminSafetyPauseRequest(BaseModel):
+    reason: str
+
+
+class AdminLessonSaveRequest(BaseModel):
+    data: Dict[str, Any]
+    submit_for_review: bool = False
+
+
+class AdminTipSaveRequest(BaseModel):
+    data: Dict[str, Any]
+    submit_for_review: bool = False
+
+
+@app.get("/v1/content/media/{media_id}")
+def get_public_media(media_id: str):
+    try:
+        path, mime_type = content_store.get_media_file_path(media_id)
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return FileResponse(path, media_type=mime_type)
+
+
+@app.get("/v1/admin/content/exercises")
+@limiter.limit("60/minute")
+def admin_exercises_list(
+    status_filter: str = "all",
+    q: str = "",
+    request: Request = None,
+    staff: Dict[str, Any] = Depends(require_any_content_perm()),
+):
+    return {"exercises": content_store.list_admin_exercises(status_filter=status_filter, q=q)}
+
+
+@app.get("/v1/admin/content/exercises/{exercise_id}")
+@limiter.limit("60/minute")
+def admin_exercise_get(
+    exercise_id: str,
+    request: Request = None,
+    staff: Dict[str, Any] = Depends(require_any_content_perm()),
+):
+    try:
+        return {"exercise": content_store.get_admin_exercise(exercise_id)}
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+
+
+@app.post("/v1/admin/content/exercises")
+@limiter.limit("30/minute")
+def admin_exercise_create(
+    payload: AdminExerciseSaveRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("content.edit")),
+):
+    try:
+        ex = content_store.save_admin_exercise(
+            exercise_id=None,
+            payload=payload.data,
+            submit_for_review=payload.submit_for_review,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "saved", "exercise": ex}
+
+
+@app.put("/v1/admin/content/exercises/{exercise_id}")
+@limiter.limit("30/minute")
+def admin_exercise_update(
+    exercise_id: str,
+    payload: AdminExerciseSaveRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("content.edit")),
+):
+    try:
+        ex = content_store.save_admin_exercise(
+            exercise_id=exercise_id,
+            payload=payload.data,
+            submit_for_review=payload.submit_for_review,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "saved", "exercise": ex}
+
+
+@app.post("/v1/admin/content/exercises/{exercise_id}/review")
+@limiter.limit("30/minute")
+def admin_exercise_review(
+    exercise_id: str,
+    payload: AdminContentReviewRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_super_admin_for_publish()),
+):
+    try:
+        ex = content_store.review_admin_exercise(
+            exercise_id=exercise_id,
+            decision=payload.decision,
+            note=payload.note,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "reviewed", "exercise": ex}
+
+
+@app.post("/v1/admin/content/exercises/{exercise_id}/pause")
+@limiter.limit("30/minute")
+def admin_exercise_pause(
+    exercise_id: str,
+    payload: AdminSafetyPauseRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("content.pause")),
+):
+    try:
+        ex = content_store.safety_pause_exercise(
+            exercise_id=exercise_id,
+            reason=payload.reason,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "paused", "exercise": ex}
+
+
+@app.get("/v1/admin/content/lessons")
+@limiter.limit("60/minute")
+def admin_lessons_list(request: Request = None, staff: Dict[str, Any] = Depends(require_any_content_perm())):
+    return {"lessons": content_store.list_admin_lessons()}
+
+
+@app.get("/v1/admin/content/lessons/{lesson_id}")
+@limiter.limit("60/minute")
+def admin_lesson_get(lesson_id: str, request: Request = None, staff: Dict[str, Any] = Depends(require_any_content_perm())):
+    try:
+        return {"lesson": content_store.get_admin_lesson(lesson_id)}
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+
+
+@app.post("/v1/admin/content/lessons")
+@limiter.limit("30/minute")
+def admin_lesson_create(
+    payload: AdminLessonSaveRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("content.edit")),
+):
+    try:
+        les = content_store.save_admin_lesson(
+            lesson_id=None,
+            payload=payload.data,
+            submit_for_review=payload.submit_for_review,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "saved", "lesson": les}
+
+
+@app.put("/v1/admin/content/lessons/{lesson_id}")
+@limiter.limit("30/minute")
+def admin_lesson_update(
+    lesson_id: str,
+    payload: AdminLessonSaveRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("content.edit")),
+):
+    try:
+        les = content_store.save_admin_lesson(
+            lesson_id=lesson_id,
+            payload=payload.data,
+            submit_for_review=payload.submit_for_review,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "saved", "lesson": les}
+
+
+@app.post("/v1/admin/content/lessons/{lesson_id}/review")
+@limiter.limit("30/minute")
+def admin_lesson_review(
+    lesson_id: str,
+    payload: AdminContentReviewRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_super_admin_for_publish()),
+):
+    try:
+        les = content_store.review_admin_lesson(
+            lesson_id=lesson_id,
+            decision=payload.decision,
+            note=payload.note,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "reviewed", "lesson": les}
+
+
+@app.get("/v1/admin/content/tips")
+@limiter.limit("60/minute")
+def admin_tips_list(request: Request = None, staff: Dict[str, Any] = Depends(require_any_content_perm())):
+    return {"tips": content_store.list_admin_tips()}
+
+
+@app.post("/v1/admin/content/tips")
+@limiter.limit("30/minute")
+def admin_tip_create(
+    payload: AdminTipSaveRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("content.edit")),
+):
+    try:
+        tip = content_store.save_admin_tip(
+            tip_id=None,
+            payload=payload.data,
+            submit_for_review=payload.submit_for_review,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "saved", "tip": tip}
+
+
+@app.put("/v1/admin/content/tips/{tip_id}")
+@limiter.limit("30/minute")
+def admin_tip_update(
+    tip_id: str,
+    payload: AdminTipSaveRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("content.edit")),
+):
+    try:
+        tip = content_store.save_admin_tip(
+            tip_id=tip_id,
+            payload=payload.data,
+            submit_for_review=payload.submit_for_review,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "saved", "tip": tip}
+
+
+@app.post("/v1/admin/content/tips/{tip_id}/review")
+@limiter.limit("30/minute")
+def admin_tip_review(
+    tip_id: str,
+    payload: AdminContentReviewRequest,
+    request: Request,
+    staff: Dict[str, Any] = Depends(require_super_admin_for_publish()),
+):
+    try:
+        tip = content_store.review_admin_tip(
+            tip_id=tip_id,
+            decision=payload.decision,
+            note=payload.note,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "reviewed", "tip": tip}
+
+
+@app.get("/v1/admin/content/media")
+@limiter.limit("60/minute")
+def admin_media_list(request: Request = None, staff: Dict[str, Any] = Depends(require_any_content_perm())):
+    return {"media": content_store.list_media_files()}
+
+
+@app.post("/v1/admin/content/media")
+@limiter.limit("20/minute")
+async def admin_media_upload(
+    request: Request,
+    file: UploadFile = File(...),
+    alt_text: str = Form(""),
+    exercise_id: str = Form(""),
+    staff: Dict[str, Any] = Depends(require_permission("media.upload")),
+):
+    raw = await file.read()
+    try:
+        item = content_store.save_media_file(
+            filename=file.filename or "upload.bin",
+            mime_type=file.content_type or "application/octet-stream",
+            content=raw,
+            alt_text=alt_text,
+            exercise_id=exercise_id or None,
+            actor=staff,
+            ip=get_remote_address(request),
+        )
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "uploaded", "media": item}

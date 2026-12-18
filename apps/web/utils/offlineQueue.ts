@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { CheckIn, DailyAdjustmentResult } from './planEngine';
 import { API_BASE_URL } from './planEngine';
-import { getStoredAuth } from './auth';
+import { authFetch, getStoredAuth } from './auth';
 
 // ============================================================
 // Types
@@ -66,14 +66,9 @@ async function apiPost(endpoint: string, body: any): Promise<any> {
     throw new ApiError(401, 'Not signed in');
   }
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
-
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await authFetch(`${API_BASE_URL}${endpoint}`, token, {
     method: 'POST',
-    headers,
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
 

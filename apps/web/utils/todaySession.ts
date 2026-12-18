@@ -1,3 +1,4 @@
+import { authFetch } from './auth';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 import { API_BASE_URL, FormattedScheduleDay, localIsoDate, UserAnswers } from './planEngine';
 
@@ -190,13 +191,15 @@ function sanitizeConditions(conditions?: TodayConditions): TodayConditions | und
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+function postToday(url: string, payload: object, accessToken?: string | null): Promise<Response> {
+  const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
+  return accessToken ? authFetch(url, accessToken, init) : fetch(url, init);
+}
+
 export async function fetchTodaySession(
   params: TodayRequestParams,
   accessToken?: string | null
 ): Promise<TodayApiResponse> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-
   const payload: Record<string, any> = {
     answers: sanitizeAnswers(params.answers),
     local_date: params.local_date || localIsoDate(),
@@ -213,11 +216,7 @@ export async function fetchTodaySession(
   if (params.checkin) payload.checkin = params.checkin;
   if (typeof params.split === 'boolean') payload.split = params.split;
 
-  const response = await fetch(`${API_BASE_URL}/v1/today`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  });
+  const response = await postToday(`${API_BASE_URL}/v1/today`, payload, accessToken);
   if (!response.ok) {
     throw new Error(`Today API returned HTTP ${response.status}`);
   }
@@ -228,9 +227,6 @@ export async function fetchTodaySwapOptions(
   params: SwapOptionsParams,
   accessToken?: string | null
 ): Promise<SwapOptionsResponse> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-
   const payload: Record<string, any> = {
     answers: sanitizeAnswers(params.answers),
     exercise_id: params.exercise_id,
@@ -243,11 +239,7 @@ export async function fetchTodaySwapOptions(
   const cleanConditions = sanitizeConditions(params.conditions);
   if (cleanConditions) payload.conditions = cleanConditions;
 
-  const response = await fetch(`${API_BASE_URL}/v1/today/swap-options`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  });
+  const response = await postToday(`${API_BASE_URL}/v1/today/swap-options`, payload, accessToken);
   if (!response.ok) {
     throw new Error(`Swap options API returned HTTP ${response.status}`);
   }

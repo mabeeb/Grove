@@ -137,8 +137,28 @@ def age_on_date_of_birth(value: str, today: Optional[date] = None) -> int:
     return now.year - born.year - ((now.month, now.day) < (born.month, born.day))
 
 
-def public_user(row: sqlite3.Row) -> Dict[str, Any]:
+def _auto_unlock_adult_sync(conn: sqlite3.Connection, row: sqlite3.Row, now: Optional[datetime] = None) -> sqlite3.Row:
+    """Owner decision (17 Dec 2026): when a teen turns 18 based on stored date_of_birth,
+    cloud sync unlocks automatically."""
     sync_val = row["sync_allowed"] if "sync_allowed" in row.keys() else 1
+    if int(sync_val) == 0:
+        try:
+            age = age_on_date_of_birth(row["date_of_birth"], now.date() if now else None)
+        except AccountError:
+            age = 0
+        if age >= 18:
+            conn.execute("UPDATE users SET sync_allowed = 1 WHERE id = ?", (row["id"],))
+            updated = conn.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone()
+            if updated:
+                return updated
+    return row
+
+
+def public_user(row: sqlite3.Row) -> Dict[str, Any]:
+    keys = row.keys()
+    sync_val = row["sync_allowed"] if "sync_allowed" in keys else 1
+    backup_email = row["backup_email"] if "backup_email" in keys else None
+    backup_verified = bool(row["backup_email_verified"]) if "backup_email_verified" in keys else False
     return {
         "id": row["id"],
         "email": row["email"],
@@ -146,6 +166,8 @@ def public_user(row: sqlite3.Row) -> Dict[str, Any]:
         "date_of_birth": row["date_of_birth"],
         "verified": bool(row["verified"]),
         "sync_allowed": bool(sync_val),
+        "backup_email": backup_email if backup_verified else None,
+        "backup_email_verified": backup_verified,
         "created_at": row["created_at"],
     }
 
@@ -365,6 +387,12 @@ def reset_password(
                        WHERE email = ?""",
                     (password_hash, email),
                 )
+                # The other phones' refresh tokens too, or they could sign themselves back in.
+                conn.execute(
+                    """UPDATE refresh_tokens SET revoked_at = ?
+                       WHERE revoked_at IS NULL AND user_id = (SELECT id FROM users WHERE email = ?)""",
+                    (now_ts, email),
+                )
                 conn.execute("DELETE FROM login_failures WHERE email_key = ?", (key,))
                 conn.execute("DELETE FROM login_locks WHERE email_key = ?", (key,))
                 user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
@@ -443,6 +471,9 @@ def login(
                 outcome = "invalid_credentials"
     if outcome:
         raise AccountError(outcome)
+    with closing(connect(db_path)) as conn, conn:
+        fresh = conn.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone()
+        row = _auto_unlock_adult_sync(conn, fresh or row, now=now)
     return public_user(row)
 
 
@@ -450,7 +481,10 @@ def get_user(user_id: str, db_path: Optional[Path] = None) -> Optional[Dict[str,
     init_db(db_path)
     with closing(connect(db_path)) as conn, conn:
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
-        return public_user(row) if row else None
+        if not row:
+            return None
+        row = _auto_unlock_adult_sync(conn, row)
+        return public_user(row)
 
 
 def get_user_state(user_id: str, db_path: Optional[Path] = None) -> Dict[str, Any]:
@@ -693,3 +727,323 @@ def put_progression_record(
                 (client_id, serialized, now),
             )
     return state
+
+
+REFRESH_TOKEN_EXPIRY_SECONDS = 60 * 24 * 3600  # 60 days ("Stay signed in" on that device)
+
+
+def _hash_refresh_token(raw_token: str) -> str:
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+def issue_refresh_token(
+    user_id: str,
+    device_name: str = "This device",
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> str:
+    init_db(db_path)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    raw_token = secrets.token_urlsafe(36)
+    token_hash = _hash_refresh_token(raw_token)
+    clean_device = (device_name or "This device").strip()[:80] or "This device"
+    with closing(connect(db_path)) as conn, conn:
+        conn.execute(
+            """INSERT INTO refresh_tokens (id, user_id, token_hash, device_name, created_at, expires_at, last_used_at, revoked_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, NULL)""",
+            (secrets.token_hex(12), user_id, token_hash, clean_device, now_ts, now_ts + REFRESH_TOKEN_EXPIRY_SECONDS, now_ts),
+        )
+    return raw_token
+
+
+def rotate_refresh_token(
+    raw_token: str,
+    device_name: Optional[str] = None,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Tuple[Dict[str, Any], str]:
+    """Validate and rotate a refresh token, returning (public_user, new_refresh_token)."""
+    init_db(db_path)
+    if not raw_token or not isinstance(raw_token, str):
+        raise AccountError("invalid_refresh_token")
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    token_hash = _hash_refresh_token(raw_token.strip())
+    with closing(connect(db_path)) as conn, conn:
+        tok = conn.execute("SELECT * FROM refresh_tokens WHERE token_hash = ?", (token_hash,)).fetchone()
+        if not tok or tok["revoked_at"] is not None or int(tok["expires_at"]) <= now_ts:
+            raise AccountError("invalid_refresh_token")
+        user_row = conn.execute("SELECT * FROM users WHERE id = ?", (tok["user_id"],)).fetchone()
+        if not user_row:
+            raise AccountError("invalid_refresh_token")
+        conn.execute(
+            "UPDATE refresh_tokens SET revoked_at = ?, last_used_at = ? WHERE id = ?",
+            (now_ts, now_ts, tok["id"]),
+        )
+        new_raw = secrets.token_urlsafe(36)
+        new_hash = _hash_refresh_token(new_raw)
+        dev = (device_name or tok["device_name"] or "This device").strip()[:80]
+        conn.execute(
+            """INSERT INTO refresh_tokens (id, user_id, token_hash, device_name, created_at, expires_at, last_used_at, revoked_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, NULL)""",
+            (secrets.token_hex(12), user_row["id"], new_hash, dev, now_ts, now_ts + REFRESH_TOKEN_EXPIRY_SECONDS, now_ts),
+        )
+        user_row = _auto_unlock_adult_sync(conn, user_row, now=now)
+        return public_user(user_row), new_raw
+
+
+def revoke_refresh_token(raw_token: str, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> None:
+    if not raw_token:
+        return
+    init_db(db_path)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        conn.execute(
+            "UPDATE refresh_tokens SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL",
+            (now_ts, _hash_refresh_token(raw_token.strip())),
+        )
+
+
+def revoke_all_sessions(user_id: str, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
+    """Sign out on all devices: bump token_version and revoke every active refresh token."""
+    init_db(db_path)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        conn.execute("UPDATE users SET token_version = token_version + 1 WHERE id = ?", (user_id,))
+        conn.execute(
+            "UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+            (now_ts, user_id),
+        )
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not row:
+            raise AccountError("unknown_email")
+        return public_user(row)
+
+
+def list_active_devices(user_id: str, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> list[Dict[str, Any]]:
+    init_db(db_path)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn:
+        rows = conn.execute(
+            """SELECT id, device_name, created_at, last_used_at
+               FROM refresh_tokens
+               WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?
+               ORDER BY last_used_at DESC LIMIT 10""",
+            (user_id, now_ts),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def request_backup_email(
+    user_id: str,
+    backup_email: str,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Tuple[Optional[str], bool]:
+    init_db(db_path)
+    norm_backup = normalize_email(backup_email)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not row:
+            raise AccountError("unknown_email")
+        if row["email"] == norm_backup:
+            raise AccountError("backup_same_as_primary")
+        code = _issue_code(conn, row["email"], now_ts, purpose="verify_backup_email")
+        # A confirmed backup email stays in use until the new one is confirmed.
+        conn.execute("UPDATE users SET pending_backup_email = ? WHERE id = ?", (norm_backup, user_id))
+    sent = False
+    try:
+        from .mailer import can_send_email, send_backup_verification_email
+    except ImportError:
+        from mailer import can_send_email, send_backup_verification_email
+    try:
+        if can_send_email():
+            send_backup_verification_email(norm_backup, code)
+            sent = True
+    except Exception:  # noqa: BLE001
+        logger.exception("Could not send backup email verification to %s", norm_backup)
+    return (code if dev_codes_enabled() else None), sent
+
+
+def verify_backup_email(
+    user_id: str,
+    code: str,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    init_db(db_path)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        user = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not user or not user["pending_backup_email"]:
+            raise AccountError("invalid_code")
+        rows = conn.execute(
+            """SELECT * FROM email_codes
+               WHERE email = ? AND purpose = 'verify_backup_email' AND consumed = 0 AND attempts < ? AND expires_at > ?
+               ORDER BY created_at DESC""",
+            (user["email"], MAX_CODE_ATTEMPTS, now_ts),
+        ).fetchall()
+        for row in rows:
+            if check_code(user["email"], code or "", row["code_hash"]):
+                conn.execute("UPDATE email_codes SET consumed = 1 WHERE id = ?", (row["id"],))
+                conn.execute(
+                    """UPDATE users SET backup_email = pending_backup_email, backup_email_verified = 1,
+                       pending_backup_email = NULL WHERE id = ?""",
+                    (user_id,),
+                )
+                fresh = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+                return public_user(fresh)
+        for row in rows:
+            conn.execute("UPDATE email_codes SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
+    raise AccountError("invalid_code")
+
+
+def request_backup_recovery(
+    account_email: str,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Tuple[Optional[str], Optional[str]]:
+    """Make a 6-digit recovery code for the account's verified backup email.
+    Returns (code, backup_email), or (None, None) when there's nothing to send. The caller emails it
+    after answering and never shows which of the two it was, so nobody can find out who has an account."""
+    init_db(db_path)
+    norm_email = normalize_email(account_email)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    try:
+        with closing(connect(db_path)) as conn, conn:
+            row = conn.execute("SELECT * FROM users WHERE email = ?", (norm_email,)).fetchone()
+            if not row or not row["backup_email"] or not int(row["backup_email_verified"] or 0):
+                return None, None
+            code = _issue_code(conn, norm_email, now_ts, purpose="backup_recovery")
+            backup = row["backup_email"]
+    except AccountError as err:
+        if err.code == "too_many_codes":
+            return None, None
+        raise
+    return code, backup
+
+
+def complete_backup_recovery(
+    account_email: str,
+    code: str,
+    new_password: str,
+    switch_to_backup_email: bool = False,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Verify the code sent to the backup email, reset the password, revoke all prior sessions,
+    and optionally promote the backup email to the primary sign-in email."""
+    init_db(db_path)
+    norm_email = normalize_email(account_email)
+    if not password_meets_rule(new_password):
+        raise AccountError("weak_password")
+    password_hash = hash_password(new_password)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    key = _login_key(norm_email)
+    with closing(connect(db_path)) as conn, conn:
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (norm_email,)).fetchone()
+        if not user or not user["backup_email"] or not int(user["backup_email_verified"] or 0):
+            raise AccountError("invalid_code")
+        rows = conn.execute(
+            """SELECT * FROM email_codes
+               WHERE email = ? AND purpose = 'backup_recovery' AND consumed = 0 AND attempts < ? AND expires_at > ?
+               ORDER BY created_at DESC""",
+            (norm_email, MAX_CODE_ATTEMPTS, now_ts),
+        ).fetchall()
+        for row in rows:
+            if check_code(norm_email, code or "", row["code_hash"]):
+                conn.execute(
+                    "UPDATE email_codes SET consumed = 1 WHERE email = ? AND purpose = 'backup_recovery'",
+                    (norm_email,),
+                )
+                target_email = user["backup_email"] if switch_to_backup_email else norm_email
+                if switch_to_backup_email:
+                    clash = conn.execute(
+                        "SELECT 1 FROM users WHERE email = ? AND id != ?",
+                        (target_email, user["id"]),
+                    ).fetchone()
+                    if clash:
+                        raise AccountError("email_taken")
+                    conn.execute("DELETE FROM email_codes WHERE email = ?", (norm_email,))
+                    conn.execute(
+                        """UPDATE users SET email = ?, backup_email = NULL, backup_email_verified = 0,
+                           pending_backup_email = NULL, password_hash = ?, verified = 1, token_version = token_version + 1
+                           WHERE id = ?""",
+                        (target_email, password_hash, user["id"]),
+                    )
+                else:
+                    conn.execute(
+                        """UPDATE users SET password_hash = ?, verified = 1, token_version = token_version + 1
+                           WHERE id = ?""",
+                        (password_hash, user["id"]),
+                    )
+                conn.execute(
+                    "UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+                    (now_ts, user["id"]),
+                )
+                conn.execute("DELETE FROM login_failures WHERE email_key = ?", (key,))
+                conn.execute("DELETE FROM login_locks WHERE email_key = ?", (key,))
+                fresh = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+                return public_user(fresh)
+        for row in rows:
+            conn.execute("UPDATE email_codes SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
+    raise AccountError("invalid_code")
+
+
+def create_recovery_request(
+    old_email: str,
+    new_email: str,
+    nickname: str,
+    details: str,
+    db_path: Optional[Path] = None,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Create a manual account recovery request for Support review (RecoverAccount.dc.html)."""
+    init_db(db_path)
+    clean_old = normalize_email(old_email)
+    clean_new = normalize_email(new_email)
+    if clean_old == clean_new:
+        raise AccountError("same_recovery_email")
+    clean_nick = (nickname or "").strip()[:60]
+    clean_details = (details or "").strip()[:500]
+    if len(clean_nick) < 1 or len(clean_details) < 3:
+        raise AccountError("invalid_recovery_details")
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    req_id = f"rec_{secrets.token_hex(8)}"
+    with closing(connect(db_path)) as conn, conn:
+        conn.execute(
+            """INSERT INTO recovery_requests (id, old_email, new_email, nickname, details, status, created_at)
+               VALUES (?, ?, ?, ?, ?, 'pending', ?)""",
+            (req_id, clean_old, clean_new, clean_nick, clean_details, now_ts),
+        )
+    return {
+        "id": req_id,
+        "old_email": clean_old,
+        "new_email": clean_new,
+        "status": "pending",
+        "created_at": now_ts,
+    }
+
+
+def send_recovery_notice(old_email: str, new_email: str, db_path: Optional[Path] = None) -> bool:
+    """Tell the account's own address that someone asked to recover it. Only a real account gets the
+    email, and only for the first request in 24 hours, so the form can't be used to fill a stranger's
+    inbox. Runs after answering: a mail failure is logged and never reaches the person."""
+    try:
+        with closing(connect(db_path)) as conn:
+            known = conn.execute("SELECT 1 FROM users WHERE email = ?", (old_email,)).fetchone()
+            recent = conn.execute(
+                "SELECT COUNT(*) FROM recovery_requests WHERE old_email = ? AND created_at > ?",
+                (old_email, int(time.time()) - 24 * 3600),
+            ).fetchone()[0]
+        if not known or recent > 1:
+            return False
+        try:
+            from . import mailer
+        except ImportError:
+            import mailer
+        mailer.send_recovery_notice_email(old_email, new_email)
+        return True
+    except Exception:  # noqa: BLE001 - any mail or network error is non-fatal here
+        logger.exception("Could not send the recovery notice")
+        return False

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getStoredAuth } from './auth';
-import { API_BASE_URL } from './planEngine';
+import { authFetch, getStoredAuth, onSessionEvent, type AccountUser } from './auth';
+import { ageOn, API_BASE_URL } from './planEngine';
 import { getData, onStorageWrite, saveData, STORAGE_KEYS } from './storage';
 
 // Everything personal that should follow the account instead of the device.
@@ -181,10 +181,30 @@ function startListener() {
 
 startListener();
 
-export async function fetchAccountState(token: string): Promise<Record<string, unknown>> {
-  const response = await fetch(`${API_BASE_URL}/v1/user/state`, {
-    headers: { Authorization: `Bearer ${token}` },
+// Renewed tokens: keep syncing with the new one. It never starts a sync that was off.
+onSessionEvent((event) => {
+  if (event.type === 'renewed' && currentToken) currentToken = event.session.accessToken;
+});
+
+// Owner, 17 Dec 2026: syncing unlocks by itself when a teen turns 18. The server does its side; this
+// clears the old "not allowed" on the phone, which would otherwise keep blocking every upload. Only
+// for adults by date of birth (a teen's or guardian's "no" always stands), and only when the answers on
+// this phone have the account's own date of birth, so one person's answers never go to another's
+// account on a shared phone. True when it changed.
+export async function unlockSyncForAdult(user: AccountUser | null | undefined): Promise<boolean> {
+  if (!user?.sync_allowed) return false;
+  if (ageOn(user.date_of_birth, new Date()) < 18 || !(await teenConsentBlocksSync())) return false;
+  const answers = await getData<any>(STORAGE_KEYS.USER_ANSWERS);
+  if (answers?.date_of_birth !== user.date_of_birth) return false;
+  await saveData(STORAGE_KEYS.USER_ANSWERS, {
+    ...answers,
+    teen_consent: { ...answers.teen_consent, sync_allowed: true },
   });
+  return true;
+}
+
+export async function fetchAccountState(token: string): Promise<Record<string, unknown>> {
+  const response = await authFetch(`${API_BASE_URL}/v1/user/state`, token);
   if (!response.ok) {
     throw new Error(`Could not load your account data (HTTP ${response.status})`);
   }
@@ -197,12 +217,9 @@ export async function pushAccountKeys(
   items: Record<string, unknown>
 ): Promise<void> {
   if (Object.keys(items).length === 0) return;
-  const response = await fetch(`${API_BASE_URL}/v1/user/state`, {
+  const response = await authFetch(`${API_BASE_URL}/v1/user/state`, token, {
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ items }),
   });
   if (!response.ok) {

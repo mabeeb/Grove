@@ -2,27 +2,31 @@ import React, { memo, useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { DatePicker } from '../DatePicker';
+import { DetailsFields } from './DetailsFields';
 import {
   AuthApiError,
   isValidEmail,
+  completeBackupRecovery,
   loginAccount,
   normalizeVerificationCode,
   registerAccount,
+  requestBackupRecovery,
   requestPasswordReset,
   resendVerificationCode,
   resetPassword,
+  sendRecoveryRequest,
   validatePassword,
+  completeGoogleSignUp,
   verifyAccountEmail,
 } from '../../utils/auth';
-import { googleSignInAvailable } from '../../utils/googleSignIn';
+import { googleSignInAvailable, startGoogleSignIn } from '../../utils/googleSignIn';
 import { checkSignUp, isTeenDob, teenConsentFor } from '../../utils/signUp';
 import { useUser } from '../../utils/UserContext';
 import { Card, CodeInput, Note, PasswordRule, TextLink, Tick } from './Bits';
 import { Field, type FieldRef } from './Field';
 import { Glow, type GlowSpot } from './Glow';
 import { LiquidButton } from './LiquidButton';
-import { AUTH, AUTH_FONT, DATE_TINT } from './look';
+import { AUTH, AUTH_FONT } from './look';
 
 /** What the code step needs: where the code went, and why the person is here. */
 export interface CodeStart {
@@ -39,10 +43,14 @@ export interface CodeStart {
 export interface ResetStart {
   email: string;
   devCode?: string | null;
+  /** Set when the code went to the backup email: what the server said about it. */
+  backupInfo?: string;
 }
 
 // Draft wording (10 Dec 2026), waiting for the owner's OK.
 export const EMAIL_NOT_SENT = "We couldn't send the email just now. Please tap Resend code in a minute.";
+// The app's own words for an ended sign-in (utils/auth.ts, fetchCurrentAccount).
+const SESSION_ENDED = 'Your session has expired. Please sign in again.';
 // The owner's rule (10 Dec 2026); draft wording.
 const RULE_NOTE = 'Use 8 or more characters, with a letter, a number and a symbol (like - . |).';
 
@@ -132,6 +140,7 @@ export const SignInForm = memo(function SignInForm({
   onForgot,
   onNeedsCode,
   emailRef,
+  ended = false,
 }: {
   onBack: () => void;
   onSignUp: () => void;
@@ -139,18 +148,22 @@ export const SignInForm = memo(function SignInForm({
   onNeedsCode: (start: CodeStart) => void;
   /** Kept up to date with the email box, for "Forgot password?". */
   emailRef: React.MutableRefObject<string>;
+  /** The server ended the sign-in: say why this page is showing, until the next try. */
+  ended?: boolean;
 }) {
   const { loginUser, syncAllowed } = useUser();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showEnded, setShowEnded] = useState(ended);
   const passwordRef = useRef<FieldRef>(null);
   const alive = useAlive();
 
   const submit = async () => {
     if (busy) return;
     setError(null);
+    setShowEnded(false);
     const cleanEmail = email.trim().toLowerCase();
     if (!isValidEmail(cleanEmail)) {
       setError('Please enter a valid email address.');
@@ -166,7 +179,7 @@ export const SignInForm = memo(function SignInForm({
       const session = await loginAccount(cleanEmail, password);
       setPassword('');
       // Signed in: the app opens (the questionnaire first if it isn't done yet).
-      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user);
+      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user, session.refresh_token);
     } catch (err) {
       if (err instanceof AuthApiError && err.code === 'email_not_verified') {
         setPassword('');
@@ -200,6 +213,7 @@ export const SignInForm = memo(function SignInForm({
       onBack={onBack}
       footer={<TextLink label="Sign up?" onPress={onSignUp} disabled={busy} align="center" />}
     >
+      {showEnded ? <View style={{ marginBottom: 16 }}><Note kind="info" text={SESSION_ENDED} /></View> : null}
       <Field
         label="Email address"
         hint="you@example.com"
@@ -249,7 +263,7 @@ export const SignInForm = memo(function SignInForm({
             <Text style={styles.orText}>or</Text>
             <View style={styles.orLine} />
           </View>
-          <LiquidButton label="Sign in with Google" variant="glass" />
+          <LiquidButton label="Sign in with Google" variant="glass" onPress={startGoogleSignIn} disabled={busy} />
         </>
       ) : null}
     </AuthPage>
@@ -284,9 +298,6 @@ export const SignUpForm = memo(function SignUpForm({
   const alive = useAlive();
   const passwordRef = useRef<FieldRef>(null);
   const nicknameRef = useRef<FieldRef>(null);
-  const guardianEmailRef = useRef<FieldRef>(null);
-  const currentYear = new Date().getFullYear();
-  const isTeen = isTeenDob(dob);
 
   const clearError = () => {
     if (error) setError(null);
@@ -381,90 +392,35 @@ export const SignUpForm = memo(function SignUpForm({
       </View>
       <Text style={styles.note}>{RULE_NOTE}</Text>
       <View style={styles.gap} />
-      <Field
-        ref={nicknameRef}
-        label="Name or nickname"
-        hint="What should Fola call you?"
-        value={nickname}
-        onChangeText={(v) => {
+      <DetailsFields
+        nickname={nickname}
+        onChangeNickname={(v) => {
           setNickname(v);
           clearError();
         }}
-        maxLength={60}
-        autoComplete="nickname"
-        textContentType="nickname"
-        returnKeyType="done"
-        editable={!busy}
+        nicknameRef={nicknameRef}
+        dob={dob}
+        onChangeDob={(v) => {
+          setDob(v);
+          clearError();
+        }}
+        guardianConsent={guardianConsent}
+        onToggleGuardianConsent={() => {
+          setGuardianConsent((v) => !v);
+          clearError();
+        }}
+        guardianName={guardianName}
+        onChangeGuardianName={(v) => {
+          setGuardianName(v);
+          clearError();
+        }}
+        guardianEmail={guardianEmail}
+        onChangeGuardianEmail={(v) => {
+          setGuardianEmail(v);
+          clearError();
+        }}
+        busy={busy}
       />
-      <View style={styles.gap} />
-      <Text style={styles.label}>Date of birth</Text>
-      <View style={{ marginTop: 7 }}>
-        <DatePicker
-          value={dob}
-          onChange={(v) => {
-            setDob(v);
-            clearError();
-          }}
-          minYear={1920}
-          maxYear={currentYear}
-          label="Date of birth"
-          tint={DATE_TINT}
-        />
-      </View>
-      <Text style={styles.note}>Accounts require age 13 or over. Progress photos require age 18 or over.</Text>
-
-      {isTeen ? (
-        <View style={{ marginTop: 18, gap: 10 }}>
-          <Text style={styles.label}>Parent or guardian consent (ages 13–17)</Text>
-          <Text style={styles.note}>
-            Under Nigerian data protection law, a parent or guardian must give permission before we sync your workout data
-            to our servers. Without guardian consent, your account stays offline on this device only.
-          </Text>
-          <Tick
-            label={guardianConsent ? 'Guardian consents to cloud sync' : 'Tap if parent or guardian consents to sync'}
-            accessibilityLabel="Parent or guardian consents to cloud sync"
-            checked={guardianConsent}
-            onToggle={() => {
-              setGuardianConsent((v) => !v);
-              clearError();
-            }}
-            disabled={busy}
-          />
-          {guardianConsent ? (
-            <>
-              <Field
-                label="Guardian full name"
-                hint="Guardian's full name"
-                value={guardianName}
-                onChangeText={(v) => {
-                  setGuardianName(v);
-                  clearError();
-                }}
-                autoComplete="off"
-                returnKeyType="next"
-                submitBehavior="submit"
-                onSubmitEditing={() => guardianEmailRef.current?.focus()}
-                editable={!busy}
-              />
-              <Field
-                ref={guardianEmailRef}
-                label="Guardian email"
-                hint="Guardian's email"
-                value={guardianEmail}
-                onChangeText={(v) => {
-                  setGuardianEmail(v);
-                  clearError();
-                }}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="off"
-                returnKeyType="done"
-                editable={!busy}
-              />
-            </>
-          ) : null}
-        </View>
-      ) : null}
 
       {error ? (
         <View style={{ marginTop: 16 }}>
@@ -516,7 +472,7 @@ export const CodeForm = memo(function CodeForm({
     setBusy(true);
     try {
       const session = await verifyAccountEmail(email, cleanCode);
-      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user);
+      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user, session.refresh_token);
     } catch (err) {
       if (alive.current) setError(err instanceof Error ? err.message : 'That verification code is invalid or expired.');
     } finally {
@@ -580,10 +536,13 @@ export const ResetRequestForm = memo(function ResetRequestForm({
   initialEmail,
   onBack,
   onSent,
+  onNoEmail,
 }: {
   initialEmail: string;
   onBack: () => void;
   onSent: (start: ResetStart) => void;
+  /** "Can't get into your email?", with the email typed so far. */
+  onNoEmail: (email: string) => void;
 }) {
   const [email, setEmail] = useState(initialEmail);
   const [busy, setBusy] = useState(false);
@@ -631,6 +590,9 @@ export const ResetRequestForm = memo(function ResetRequestForm({
       {error ? <View style={styles.noteGap}><Note text={error} /></View> : null}
       <View style={{ height: 18 }} />
       <LiquidButton label="Send code" onPress={send} busy={busy} />
+      <View style={styles.links}>
+        <TextLink label="Can't get into your email?" onPress={() => onNoEmail(email.trim())} disabled={busy} />
+      </View>
     </AuthPage>
   );
 });
@@ -638,17 +600,22 @@ export const ResetRequestForm = memo(function ResetRequestForm({
 /**
  * "Forgot password?", step 2: the code, a new password (the owner's rule), "Save new password" and
  * "Resend code". Saving signs the account out on every other phone and browser and signs in here.
+ * With `backupInfo` the code went to the backup email instead (from "Can't get into your email?").
  */
 export const ResetCodeForm = memo(function ResetCodeForm({
   email,
   devCode: firstDevCode,
+  backupInfo,
   onBack,
 }: ResetStart & { onBack: () => void }) {
   const { loginUser, syncAllowed } = useUser();
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [devCode, setDevCode] = useState<string | null>(firstDevCode ?? null);
-  const [info, setInfo] = useState<string | null>(null);
+  const viaBackup = backupInfo !== undefined;
+  const [info, setInfo] = useState<string | null>(backupInfo ?? null);
+  // On by default: this person can't open the account's own email any more.
+  const [switchEmail, setSwitchEmail] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const alive = useAlive();
@@ -670,9 +637,11 @@ export const ResetCodeForm = memo(function ResetCodeForm({
     Keyboard.dismiss();
     setBusy(true);
     try {
-      const session = await resetPassword(email, code, password);
+      const session = viaBackup
+        ? await completeBackupRecovery({ accountEmail: email, code, newPassword: password, switchToBackupEmail: switchEmail })
+        : await resetPassword(email, code, password);
       setPassword('');
-      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user);
+      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user, session.refresh_token);
     } catch (err) {
       if (alive.current) setError(err instanceof Error ? err.message : 'That verification code is invalid or expired.');
     } finally {
@@ -686,10 +655,16 @@ export const ResetCodeForm = memo(function ResetCodeForm({
     setInfo(null);
     setBusy(true);
     try {
-      const res = await requestPasswordReset(email);
-      setDevCode(res.dev_code ?? null);
+      if (viaBackup) {
+        const res = await requestBackupRecovery(email);
+        setDevCode(res.dev_code ?? null);
+        setInfo(res.message);
+      } else {
+        const res = await requestPasswordReset(email);
+        setDevCode(res.dev_code ?? null);
+        setInfo(`A fresh 6-digit code was sent to ${email}.`);
+      }
       setCode('');
-      setInfo(`A fresh 6-digit code was sent to ${email}.`);
     } catch (err) {
       if (alive.current) setError(err instanceof Error ? err.message : 'Could not send a reset code.');
     } finally {
@@ -699,7 +674,7 @@ export const ResetCodeForm = memo(function ResetCodeForm({
 
   return (
     <AuthPage title="Reset your password" onBack={onBack}>
-      <Text style={styles.sentTo}>Sent to {email}</Text>
+      {viaBackup ? null : <Text style={styles.sentTo}>Sent to {email}</Text>}
       {info ? <View style={styles.noteGap}><Note kind="info" text={info} /></View> : null}
       {devCode ? <View style={styles.noteGap}><Note kind="info" text={`Local test code: ${devCode}`} /></View> : null}
       <View style={{ marginTop: 14 }}>
@@ -734,12 +709,298 @@ export const ResetCodeForm = memo(function ResetCodeForm({
         <PasswordRule value={password} />
       </View>
       <Text style={styles.note}>{RULE_NOTE}</Text>
+      {viaBackup ? (
+        <View style={styles.noteGap}>
+          <Tick label={SWITCH_EMAIL} checked={switchEmail} onToggle={() => setSwitchEmail((v) => !v)} disabled={busy} />
+        </View>
+      ) : null}
       {error ? <View style={styles.noteGap}><Note text={error} /></View> : null}
       <View style={{ height: 18 }} />
       <LiquidButton label="Save new password" onPress={save} busy={busy} />
       <View style={styles.links}>
         <TextLink label="Resend code" onPress={resend} disabled={busy} />
       </View>
+    </AuthPage>
+  );
+});
+
+// Draft wording (18 Dec 2026), waiting for the owner's OK.
+const SWITCH_EMAIL = 'Sign in with my backup email from now on';
+
+/**
+ * "Can't get into your email?" (the words are RecoverAccount.dc.html's). Either a code to the backup
+ * email, or, without one, a request that a person on the team checks. Neither answer shows whether
+ * the email has an account.
+ */
+export const RecoverForm = memo(function RecoverForm({
+  initialEmail,
+  onBack,
+  onSent,
+}: {
+  initialEmail: string;
+  onBack: () => void;
+  onSent: (start: ResetStart) => void;
+}) {
+  const [email, setEmail] = useState(initialEmail);
+  const [newEmail, setNewEmail] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [details, setDetails] = useState('');
+  const [busy, setBusy] = useState<'code' | 'request' | null>(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [received, setReceived] = useState<string | null>(null);
+  const newEmailRef = useRef<FieldRef>(null);
+  const nicknameRef = useRef<FieldRef>(null);
+  const detailsRef = useRef<FieldRef>(null);
+  const alive = useAlive();
+
+  const clearErrors = () => {
+    setCodeError(null);
+    setRequestError(null);
+  };
+
+  const sendCode = async () => {
+    if (busy) return;
+    clearErrors();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!isValidEmail(cleanEmail)) {
+      setCodeError('Please enter a valid email address.');
+      return;
+    }
+    Keyboard.dismiss();
+    setBusy('code');
+    try {
+      const res = await requestBackupRecovery(cleanEmail);
+      onSent({ email: cleanEmail, devCode: res.dev_code ?? null, backupInfo: res.message });
+    } catch (err) {
+      if (alive.current) setCodeError(err instanceof Error ? err.message : 'Could not send a reset code.');
+    } finally {
+      if (alive.current) setBusy(null);
+    }
+  };
+
+  const sendRequest = async () => {
+    if (busy) return;
+    clearErrors();
+    if (!isValidEmail(email) || !isValidEmail(newEmail)) {
+      setRequestError('Please enter a valid email address.');
+      return;
+    }
+    Keyboard.dismiss();
+    setBusy('request');
+    try {
+      const message = await sendRecoveryRequest({ oldEmail: email, newEmail, nickname, details });
+      if (alive.current) setReceived(message);
+    } catch (err) {
+      if (alive.current) setRequestError(err instanceof Error ? err.message : 'Could not send your request. Please try again.');
+    } finally {
+      if (alive.current) setBusy(null);
+    }
+  };
+
+  if (received) {
+    return (
+      <AuthPage title="Can't get into your email?" onBack={onBack}>
+        <Note kind="info" text={received} />
+      </AuthPage>
+    );
+  }
+
+  const emailProps = {
+    hint: 'you@example.com',
+    keyboardType: 'email-address',
+    autoCapitalize: 'none',
+    autoComplete: 'email',
+    textContentType: 'emailAddress',
+    editable: !busy,
+  } as const;
+
+  return (
+    <AuthPage
+      title="Can't get into your email?"
+      line="If you added a backup email, we'll send the code there."
+      onBack={onBack}
+      glow={GLOW_RIGHT_TOP}
+    >
+      <Field
+        {...emailProps}
+        label="The email on your account"
+        value={email}
+        onChangeText={(v) => {
+          setEmail(v);
+          clearErrors();
+        }}
+        returnKeyType="send"
+        onSubmitEditing={sendCode}
+      />
+      {codeError ? <View style={styles.noteGap}><Note text={codeError} /></View> : null}
+      <View style={{ height: 18 }} />
+      <LiquidButton label="Send a code to my backup email" onPress={sendCode} busy={busy === 'code'} disabled={busy === 'request'} />
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle} accessibilityRole="header">No backup email?</Text>
+        <Text style={styles.sentTo}>Tell us about your account. A person on our team checks it, usually within 2 working days.</Text>
+      </View>
+      <Field
+        {...emailProps}
+        ref={newEmailRef}
+        label="A new email we can reach you at"
+        value={newEmail}
+        onChangeText={(v) => {
+          setNewEmail(v);
+          clearErrors();
+        }}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => nicknameRef.current?.focus()}
+      />
+      <View style={styles.gap} />
+      <Field
+        ref={nicknameRef}
+        label="Your nickname"
+        value={nickname}
+        onChangeText={(v) => {
+          setNickname(v);
+          clearErrors();
+        }}
+        maxLength={60}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => detailsRef.current?.focus()}
+        editable={!busy}
+      />
+      <View style={styles.gap} />
+      <Field
+        ref={detailsRef}
+        label="When you joined, and your last workout"
+        value={details}
+        onChangeText={(v) => {
+          setDetails(v);
+          clearErrors();
+        }}
+        maxLength={500}
+        returnKeyType="send"
+        onSubmitEditing={sendRequest}
+        editable={!busy}
+      />
+      <Text style={styles.note}>We'll also email your old address, so you'd know if it wasn't you.</Text>
+      {requestError ? <View style={styles.noteGap}><Note text={requestError} /></View> : null}
+      <View style={{ height: 18 }} />
+      <LiquidButton label="Send request" variant="glass" onPress={sendRequest} busy={busy === 'request'} disabled={busy === 'code'} />
+    </AuthPage>
+  );
+});
+
+export interface GoogleDetailsStart {
+  email: string;
+  suggestedNickname?: string;
+  suggestedDob?: string | null;
+  signupToken: string;
+}
+
+/**
+ * First-time Google sign-up confirmation ("A few details first").
+ */
+export const GoogleDetailsForm = memo(function GoogleDetailsForm({
+  email,
+  suggestedNickname = '',
+  suggestedDob = null,
+  signupToken,
+  onBack,
+}: GoogleDetailsStart & { onBack: () => void }) {
+  const { answers, loginUser, syncAllowed } = useUser();
+  const [nickname, setNickname] = useState(suggestedNickname);
+  const [dob, setDob] = useState(suggestedDob || '');
+  const [guardianConsent, setGuardianConsent] = useState(false);
+  const [guardianName, setGuardianName] = useState('');
+  const [guardianEmail, setGuardianEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const alive = useAlive();
+
+  const clearError = () => {
+    if (error) setError(null);
+  };
+
+  const submit = async () => {
+    if (busy) return;
+    setError(null);
+    const fields = {
+      email,
+      password: 'Valid1!Password',
+      dob,
+      guardianConsent,
+      guardianName,
+      guardianEmail,
+    };
+    const problem = checkSignUp(fields);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    Keyboard.dismiss();
+    setBusy(true);
+    try {
+      const session = await completeGoogleSignUp({
+        signup_token: signupToken,
+        nickname: nickname.trim() || answers?.nickname?.trim() || 'Member',
+        date_of_birth: dob,
+        teen_consent: teenConsentFor(fields),
+      });
+      await loginUser(session.user.id, session.access_token, session.user.sync_allowed ?? syncAllowed, session.user, session.refresh_token);
+    } catch (err) {
+      if (alive.current) {
+        setError(err instanceof Error ? err.message : 'Could not finish creating your account.');
+      }
+    } finally {
+      if (alive.current) setBusy(false);
+    }
+  };
+
+  return (
+    <AuthPage
+      title="A few details first"
+      line="Confirm your details before we build your plan."
+      onBack={onBack}
+      glow={GLOW_RIGHT_TOP}
+    >
+      <Note kind="info" text={`Signing up with ${email}. Check or edit your name and date of birth below.`} />
+      <View style={styles.gap} />
+      <DetailsFields
+        nickname={nickname}
+        onChangeNickname={(v) => {
+          setNickname(v);
+          clearError();
+        }}
+        dob={dob}
+        onChangeDob={(v) => {
+          setDob(v);
+          clearError();
+        }}
+        guardianConsent={guardianConsent}
+        onToggleGuardianConsent={() => {
+          setGuardianConsent((v) => !v);
+          clearError();
+        }}
+        guardianName={guardianName}
+        onChangeGuardianName={(v) => {
+          setGuardianName(v);
+          clearError();
+        }}
+        guardianEmail={guardianEmail}
+        onChangeGuardianEmail={(v) => {
+          setGuardianEmail(v);
+          clearError();
+        }}
+        busy={busy}
+      />
+      {error ? (
+        <View style={{ marginTop: 16 }}>
+          <Note text={error} />
+        </View>
+      ) : null}
+      <View style={{ height: 18 }} />
+      <LiquidButton label="Continue" onPress={submit} busy={busy} />
     </AuthPage>
   );
 });
@@ -757,6 +1018,8 @@ const styles = StyleSheet.create({
   noteGap: { marginTop: 12 },
   sentTo: { fontFamily: AUTH_FONT.sans, fontSize: 14, lineHeight: 20, color: AUTH.ink2 },
   links: { marginTop: 8, flexDirection: 'row', justifyContent: 'space-between' },
+  section: { marginTop: 24, paddingTop: 20, marginBottom: 16, gap: 6, borderTopWidth: 1, borderTopColor: AUTH.line },
+  sectionTitle: { fontFamily: AUTH_FONT.display, fontSize: 20, lineHeight: 24, fontWeight: '700', color: AUTH.ink },
   or: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 16 },
   orLine: { flex: 1, height: 1, backgroundColor: AUTH.line },
   orText: { fontFamily: AUTH_FONT.sans, fontSize: 13, color: AUTH.ink2 },

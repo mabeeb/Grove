@@ -96,3 +96,35 @@ def send_password_reset_email(to_email: str, code: str) -> dict:
         "This code expires in 20 minutes. If this wasn’t you, you can ignore this message: your password stays the same.",
         code,
     )
+
+
+def send_backup_verification_email(to_email: str, code: str) -> dict:
+    return _send(
+        to_email,
+        f"{code} is your Grove backup email code",
+        f"You asked to add this address as your Grove backup email.\n\n"
+        f"Your 6-digit code is: {code}\n\n"
+        f"This code expires in 20 minutes. If this wasn't you, you can ignore this email.\n\n"
+        f"— Grove",
+        "Enter this 6-digit code in Account settings to confirm your backup email address:",
+        "This code expires in 20 minutes. If you didn’t add a backup email on Grove, you can ignore this message.",
+        code,
+    )
+
+
+def send_recovery_notice_email(old_email: str, new_email: str) -> dict:
+    if not can_send_email():
+        return {"skipped": True}
+    creds = _load_credentials()
+    service = build("gmail", "v1", credentials=creds, cache_discovery=False)
+    msg = EmailMessage()
+    msg["To"] = old_email
+    msg["From"] = f"{SENDER_NAME} <{SENDER_EMAIL}>"
+    msg["Subject"] = "Someone asked to recover your Grove account"
+    msg.set_content(
+        f"Someone submitted an account recovery request for {old_email} using {new_email} as their new contact email.\n\n"
+        f"If this wasn't you, sign in to Grove and change your password right away so we know your account is still yours.\n\n"
+        f"— Grove"
+    )
+    raw = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii")
+    return service.users().messages().send(userId="me", body={"raw": raw}).execute()

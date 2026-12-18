@@ -1,3 +1,40 @@
+import { vi } from 'vitest';
+
+vi.mock('react-native', () => ({
+  Platform: { OS: 'web', select: (obj: any) => obj.web ?? obj.default },
+  StyleSheet: { create: (styles: any) => styles, hairlineWidth: 1, absoluteFill: {} },
+  View: 'View',
+  Text: 'Text',
+  Pressable: 'Pressable',
+  ScrollView: 'ScrollView',
+  Modal: 'Modal',
+  Animated: {
+    Value: class { constructor(public v: number) {} interpolate() { return 0; } },
+    View: 'Animated.View',
+    timing: () => ({ start: (cb?: () => void) => cb?.() }),
+    spring: () => ({ start: (cb?: () => void) => cb?.() }),
+    parallel: () => ({ start: (cb?: () => void) => cb?.() }),
+  },
+  Easing: { out: (fn: any) => fn, cubic: (t: number) => t, linear: (t: number) => t },
+  useWindowDimensions: () => ({ width: 390, height: 844 }),
+}));
+
+vi.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+
+vi.mock('react-native-svg', () => ({
+  __esModule: true,
+  default: 'Svg',
+  Svg: 'Svg',
+  Path: 'Path',
+  Circle: 'Circle',
+  Rect: 'Rect',
+  Defs: 'Defs',
+  LinearGradient: 'LinearGradient',
+  Stop: 'Stop',
+}));
+
 import { describe, expect, it } from 'vitest';
 import {
   UI2,

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { authFetch } from './auth';
 import { ageOn, API_BASE_URL, localIsoDate, type UserAnswers } from './planEngine';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 
@@ -154,9 +155,8 @@ async function persistServerPhotoBytes(bytes: Uint8Array, mimeType: string, id: 
 }
 
 async function fetchServerPhotoUri(photoId: string, accessToken: string): Promise<string> {
-  const res = await fetch(`${API_BASE_URL}/v1/photos/${encodeURIComponent(photoId)}/file`, {
+  const res = await authFetch(`${API_BASE_URL}/v1/photos/${encodeURIComponent(photoId)}/file`, accessToken, {
     method: 'GET',
-    headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (!res.ok) {
     throw new Error(`Could not load photo (${res.status}).`);
@@ -181,9 +181,8 @@ export async function getProgressPhotos(accessToken?: string | null): Promise<Pr
   }
 
   try {
-    const res = await fetch(`${API_BASE_URL}/v1/photos`, {
+    const res = await authFetch(`${API_BASE_URL}/v1/photos`, accessToken, {
       method: 'GET',
-      headers: { Authorization: `Bearer ${accessToken}` },
     });
     if (!res.ok) {
       return localCached;
@@ -288,12 +287,9 @@ export async function saveProgressAlbum(
     for (const view of views) {
       photosPayload[view] = await extractDraftBase64(drafts[view]);
     }
-    const response = await fetch(`${API_BASE_URL}/v1/photos/album`, {
+    const response = await authFetch(`${API_BASE_URL}/v1/photos/album`, input.accessToken, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${input.accessToken}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ date, photos: photosPayload }),
     });
     if (!response.ok) {
@@ -361,9 +357,8 @@ async function deletePrivateFile(uri: string): Promise<void> {
 
 export async function deleteProgressPhoto(id: string, accessToken?: string | null): Promise<ProgressPhoto[]> {
   if (accessToken) {
-    const res = await fetch(`${API_BASE_URL}/v1/photos/${encodeURIComponent(id)}`, {
+    const res = await authFetch(`${API_BASE_URL}/v1/photos/${encodeURIComponent(id)}`, accessToken, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${accessToken}` },
     });
     if (!res.ok && res.status !== 404) {
       throw new Error(await extractApiErrorMessage(res, 'Could not delete this photo from your account.'));
@@ -379,9 +374,8 @@ export async function deleteProgressPhoto(id: string, accessToken?: string | nul
 
 export async function deleteAllProgressPhotos(accessToken?: string | null): Promise<void> {
   if (accessToken) {
-    const res = await fetch(`${API_BASE_URL}/v1/photos`, {
+    const res = await authFetch(`${API_BASE_URL}/v1/photos`, accessToken, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${accessToken}` },
     });
     if (!res.ok) {
       throw new Error(await extractApiErrorMessage(res, 'Could not delete your photos from your account.'));

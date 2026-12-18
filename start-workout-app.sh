@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+
 # Starts the Workout App API (port 8000) and the Expo web app (port 8081) on Linux or macOS,
 # waits until the app is built, then opens the browser and prints the address.
 #
@@ -42,9 +43,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV="$ROOT/.venv314"
 API_PY="$VENV/bin/python"
 WEB_DIR="$ROOT/apps/web"
+ADMIN_DIR="$ROOT/apps/admin"
 LOG_DIR="$ROOT/logs"
 API_PORT=8000
 WEB_PORT=8081
+ADMIN_PORT=8082
 mkdir -p "$LOG_DIR"
 
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing: $1. $2" >&2; exit 1; }; }
@@ -71,6 +74,10 @@ fi
 if [ ! -d "$WEB_DIR/node_modules" ]; then
   echo "Installing web app dependencies (npm ci)..."
   (cd "$WEB_DIR" && npm ci)
+fi
+if [ -d "$ADMIN_DIR" ] && [ ! -d "$ADMIN_DIR/node_modules" ]; then
+  echo "Installing admin site dependencies..."
+  (cd "$ADMIN_DIR" && npm install)
 fi
 
 # 3. Addresses
@@ -186,6 +193,17 @@ URL="http://localhost:$WEB_PORT/"
 PHONE_URL=""
 [ "$LAN" = 1 ] && PHONE_URL="exp://$LAN_IP:$WEB_PORT"
 
+# 5b. The admin site (laptop, staff only, port 8082)
+if [ -d "$ADMIN_DIR" ]; then
+  if port_busy "$ADMIN_PORT"; then
+    echo "Something is already on port $ADMIN_PORT: reusing it."
+  else
+    echo "Starting the admin site on port $ADMIN_PORT (log: logs/admin.log)..."
+    (cd "$ADMIN_DIR" && VITE_API_URL="$API_URL" exec npm run dev -- --host 127.0.0.1 --port "$ADMIN_PORT") >"$LOG_DIR/admin.log" 2>&1 &
+    PIDS+=("$!")
+  fi
+fi
+
 # 6. Wait until the app is really ready: the page answers, and its JavaScript bundle is built.
 #    Metro opens the port long before the bundle exists, so opening the browser right away
 #    used to show an empty or unreachable page. The first build can take a few minutes.
@@ -234,6 +252,7 @@ fi
 echo
 echo "================================================================"
 echo "  Grove is ready:  $URL"
+echo "  Grove admin:     http://localhost:$ADMIN_PORT/  (staff only)"
 if [ "$opened" = 1 ]; then
   echo "  It has been opened in your browser."
 else

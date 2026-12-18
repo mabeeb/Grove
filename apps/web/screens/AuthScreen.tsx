@@ -4,19 +4,26 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { useReduceMotion } from '../theme';
 import {
   CodeForm,
+  GoogleDetailsForm,
+  RecoverForm,
   ResetCodeForm,
   ResetRequestForm,
   SignInForm,
   SignUpForm,
   type CodeStart,
+  type GoogleDetailsStart,
   type ResetStart,
 } from '../components/auth/AuthForms';
+import { Note } from '../components/auth/Bits';
+import { signInWithGoogle } from '../utils/auth';
+import { readGoogleReturn } from '../utils/googleSignIn';
+import { useUser } from '../utils/UserContext';
 import { Card } from '../components/auth/Bits';
 import { Glow } from '../components/auth/Glow';
 import { LiquidButton } from '../components/auth/LiquidButton';
 import { AUTH, AUTH_FONT, NATIVE } from '../components/auth/look';
 
-type Page = 'welcome' | 'signin' | 'signup' | 'code' | 'reset' | 'resetcode';
+type Page = 'welcome' | 'signin' | 'signup' | 'code' | 'reset' | 'resetcode' | 'recover' | 'googledetails';
 
 /**
  * The signed-out pages (owner, 11 Dec 2026: "rebuild the sign in, welcome, sign up, forget password,
@@ -38,11 +45,16 @@ export function AuthScreen() {
 }
 
 function AuthStack() {
-  const [stack, setStack] = useState<Page[]>(['welcome']);
-  const stackRef = useRef<Page[]>(['welcome']);
+  const { loginUser, syncAllowed, sessionEnded } = useUser();
+  // A sign-in the server ended opens on the sign-in page, with a short note, not on the welcome page.
+  const [stack, setStack] = useState<Page[]>(sessionEnded ? ['welcome', 'signin'] : ['welcome']);
+  const stackRef = useRef<Page[]>(stack);
   const [codeStart, setCodeStart] = useState<(CodeStart & { key: number }) | null>(null);
   const [resetStart, setResetStart] = useState<(ResetStart & { key: number }) | null>(null);
   const [resetEmail, setResetEmail] = useState('');
+  const [recoverEmail, setRecoverEmail] = useState('');
+  const [googleStart, setGoogleStart] = useState<(GoogleDetailsStart & { key: number }) | null>(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const signInEmail = useRef('');
   const webHistory = Platform.OS === 'web' && typeof window !== 'undefined';
 
@@ -73,6 +85,39 @@ function AuthStack() {
     return () => window.removeEventListener('popstate', onPop);
   }, [goBack, webHistory]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const returned = readGoogleReturn();
+    if (!returned) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await signInWithGoogle(returned.idToken, returned.nonce);
+        if (cancelled) return;
+        if (res.status === 'authenticated') {
+          await loginUser(res.user.id, res.access_token, res.user.sync_allowed ?? syncAllowed, res.user, res.refresh_token);
+        } else {
+          setGoogleStart({
+            email: res.email,
+            suggestedNickname: res.suggested_nickname ?? '',
+            suggestedDob: res.suggested_dob ?? null,
+            signupToken: res.signup_token,
+            key: Date.now(),
+          });
+          push('googledetails');
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setGoogleError(err instanceof Error ? err.message : 'Google sign-in could not be completed.');
+          push('signin');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loginUser, push, syncAllowed]);
+
   const openCode = useCallback(
     (start: CodeStart) => {
       setCodeStart({ ...start, key: Date.now() });
@@ -88,6 +133,13 @@ function AuthStack() {
     (start: ResetStart) => {
       setResetStart({ ...start, key: Date.now() });
       push('resetcode');
+    },
+    [push],
+  );
+  const openRecover = useCallback(
+    (email: string) => {
+      setRecoverEmail(email);
+      push('recover');
     },
     [push],
   );
@@ -115,7 +167,7 @@ function AuthStack() {
       {layer('welcome', <Welcome onSignUp={() => push('signup')} onSignIn={() => push('signin')} />)}
       {layer(
         'signin',
-        <SignInForm onBack={back} onSignUp={() => push('signup')} onForgot={openReset} onNeedsCode={openCode} emailRef={signInEmail} />,
+        <SignInForm onBack={back} onSignUp={() => push('signup')} onForgot={openReset} onNeedsCode={openCode} emailRef={signInEmail} ended={sessionEnded} />,
       )}
       {layer('signup', <SignUpForm onBack={back} onSignIn={() => push('signin')} onNeedsCode={openCode} />)}
       {codeStart?.email
@@ -124,8 +176,11 @@ function AuthStack() {
             <CodeForm key={codeStart.key} email={codeStart.email} info={codeStart.info} devCode={codeStart.devCode} emailSent={codeStart.emailSent} onBack={back} onDifferentEmail={differentEmail} />,
           )
         : null}
-      {layer('reset', <ResetRequestForm initialEmail={resetEmail} onBack={back} onSent={onResetSent} />)}
-      {resetStart ? layer('resetcode', <ResetCodeForm key={resetStart.key} email={resetStart.email} devCode={resetStart.devCode} onBack={back} />) : null}
+      {layer('reset', <ResetRequestForm initialEmail={resetEmail} onBack={back} onSent={onResetSent} onNoEmail={openRecover} />)}
+      {layer('recover', <RecoverForm initialEmail={recoverEmail} onBack={back} onSent={onResetSent} />)}
+      {resetStart ? layer('resetcode', <ResetCodeForm key={resetStart.key} email={resetStart.email} devCode={resetStart.devCode} backupInfo={resetStart.backupInfo} onBack={back} />) : null}
+      {googleStart ? layer('googledetails', <GoogleDetailsForm {...googleStart} onBack={back} />) : null}
+      {googleError ? <View style={{ position: 'absolute', top: 16, left: 18, right: 18 }}><Note text={googleError} /></View> : null}
     </View>
   );
 }

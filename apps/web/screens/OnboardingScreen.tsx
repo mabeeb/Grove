@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { saveData, getData, STORAGE_KEYS } from '../utils/storage';
+import { useUser } from '../utils/UserContext';
 import { Button, GuidedScreen, Hint, OptionCard, SECTIONS, useReaction } from '../components/Guided';
-import { DatePicker } from '../components/DatePicker';
 import { DEFAULT_LOOK } from '../components/Avatar';
-import { type, useTokens } from '../theme';
-
 
 function calculateAge(dob: string): number {
   const [y, m, d] = dob.split('-').map(Number);
@@ -23,51 +21,36 @@ function isValidCalendarDate(iso: string) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
-// No avatar step (owner decision, 29 Nov 2026, to shorten sign-up): everyone starts with the default
-// avatar and can change it any time in Me > Change my avatar.
-const STEPS = ['welcome', 'name', 'dob', 'gender'] as const;
+// Name and date of birth are already collected at sign-up (email or Google confirmation),
+// so the questionnaire starts at welcome and goes straight to gender.
+const STEPS = ['welcome', 'gender'] as const;
 
 export default function OnboardingScreen({ navigation }: any) {
-  const t = useTokens();
+  const { accountUser } = useUser();
   const { reaction, react, clear } = useReaction();
   const [step, setStep] = useState(0);
-  const [nickname, setNickname] = useState('');
-  // Date of birth starts empty: a pre-filled date would quietly set someone's age
-  // (it decides the under-13, teen and 65+ rules), so the person must enter their own.
-  const [dob, setDob] = useState('');
   const [gender, setGender] = useState('');
-  const [error, setError] = useState('');
 
-  const go = (n: number) => { clear(); setError(''); setStep(n); };
+  const go = (n: number) => { clear(); setStep(n); };
   const next = () => go(step + 1);
   const back = () => (step > 0 ? go(step - 1) : navigation.canGoBack() ? navigation.goBack() : undefined);
-  const name = nickname.trim();
-
-  const getSelectedIsoDate = () => dob;
-
-  const checkDob = () => {
-    const finalDob = getSelectedIsoDate();
-    if (!isValidCalendarDate(finalDob)) {
-      setError('Please enter your full date of birth: day, month and year.');
-      return;
-    }
-    if (calculateAge(finalDob) < 13) {
-      setError("This app is for ages 13 and over. We can't make an account or a personal plan for anyone under 13. Entered the wrong date? Change it above.");
-      react('This app is for ages 13 and over.', 'serious', undefined, 60000);
-      return;
-    }
-    react('Got it.', 'nod', next, 900);
-  };
 
   const finish = async (chosenGender: string) => {
-    const finalDob = getSelectedIsoDate();
-    const age = calculateAge(finalDob);
     const existing = (await getData(STORAGE_KEYS.USER_ANSWERS)) || {};
-    await saveData(STORAGE_KEYS.USER_ANSWERS, { ...existing, nickname: name, date_of_birth: finalDob, gender: chosenGender });
+    const finalNickname = accountUser?.nickname?.trim() || existing.nickname || '';
+    const finalDob = accountUser?.date_of_birth || existing.date_of_birth || '';
+    const age = isValidCalendarDate(finalDob) ? calculateAge(finalDob) : 18;
+    await saveData(STORAGE_KEYS.USER_ANSWERS, {
+      ...existing,
+      nickname: finalNickname,
+      date_of_birth: finalDob,
+      gender: chosenGender,
+    });
     // Keep an avatar made earlier (in Me, or before 29 Nov 2026) when the questionnaire is retaken.
     if (!(await getData(STORAGE_KEYS.AVATAR))) await saveData(STORAGE_KEYS.AVATAR, DEFAULT_LOOK);
-    // Ages 13 to 17 see the parent or guardian consent screen first.
-    navigation.navigate(age < 18 ? 'TeenConsent' : 'HealthCheck');
+    // Teen guardian consent is already collected at sign-up; only show TeenConsent if missing.
+    const needsTeenConsent = age < 18 && !accountUser && !existing.teen_consent;
+    navigation.navigate(needsTeenConsent ? 'TeenConsent' : 'HealthCheck');
   };
 
   const id = STEPS[step];
@@ -78,43 +61,11 @@ export default function OnboardingScreen({ navigation }: any) {
       <GuidedScreen {...common} big mood="cheer"
         say="Hi! I'm Fola. I'll ask a few questions and build a plan that's safe for you and fits your home."
         footer={<Button label="Let's start" onPress={next} />}>
-        {/* DRAFT wording 11 Dec 2026 (health answers sync to the account): NEEDS the owner's OK. */}
-        <Hint>Takes about 4 minutes. Your health answers are saved to your account.</Hint>
+        <Hint>Takes about 4 minutes. Your health answers stay on your phone.</Hint>
       </GuidedScreen>
     );
   }
 
-  if (id === 'name') {
-    return (
-      <GuidedScreen {...common} say="What should I call you?" sub="A name or nickname. Only you see it."
-        footer={<Button label="Next" onPress={() => react(name ? `Nice to meet you, ${name}!` : 'Nice to meet you!', 'hop', next, 1200)} />}>
-        <TextInput
-          style={[styles.input, { borderColor: t.lineStrong, color: t.text, backgroundColor: t.surface }]}
-          value={nickname}
-          onChangeText={setNickname}
-          placeholder="Name or nickname (optional)"
-          placeholderTextColor={t.text3}
-          autoComplete="nickname"
-          accessibilityLabel="Name or nickname"
-          returnKeyType="next"
-        />
-        <Hint>You can change it later.</Hint>
-      </GuidedScreen>
-    );
-  }
-
-  if (id === 'dob') {
-    return (
-      <GuidedScreen {...common} say="What's your date of birth?" sub="It sets the right rules for your age. It stays private."
-        footer={<Button label="Next" onPress={checkDob} />}>
-        <DatePicker label="Date of birth" value={dob} onChange={(iso) => { setDob(iso); setError(''); clear(); }}
-          minYear={1920} maxYear={new Date().getFullYear()} />
-        {error ? <Text style={[type.bodySmall, { color: t.danger, fontWeight: '600' }]}>{error}</Text> : null}
-      </GuidedScreen>
-    );
-  }
-
-  // gender
   return (
     <GuidedScreen {...common} say="What's your gender?" sub="It decides which health questions apply to you.">
       {[
@@ -129,6 +80,4 @@ export default function OnboardingScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  input: { borderWidth: 1.5, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 12, fontSize: 17 },
-});
+const styles = StyleSheet.create({});

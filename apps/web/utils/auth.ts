@@ -8,12 +8,16 @@ export interface AccountUser {
   date_of_birth: string;
   verified: boolean;
   sync_allowed?: boolean;
+  /** The confirmed backup email, or null; missing from older servers. */
+  backup_email?: string | null;
   created_at: number;
 }
 
 export interface StoredAuthSession {
   userId: string;
   accessToken: string;
+  /** Renews the 7-day access token without asking for the password; missing from older sign-ins. */
+  refreshToken?: string | null;
   syncAllowed: boolean;
   user?: AccountUser | null;
 }
@@ -45,6 +49,7 @@ export interface RegisterAccountResult {
 export interface AuthSessionResult {
   status: 'authenticated';
   access_token: string;
+  refresh_token?: string;
   token_type: string;
   expires_in: number;
   user: AccountUser;
@@ -225,12 +230,7 @@ export async function loginAccount(email: string, password: string): Promise<Aut
 }
 
 export async function fetchCurrentAccount(accessToken: string): Promise<AccountUser> {
-  const response = await fetch(`${API_BASE_URL}/v1/auth/me`, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+  const response = await authFetch(`${API_BASE_URL}/v1/auth/me`, accessToken, { method: 'GET' });
   if (!response.ok) {
     throw await parseErrorResponse(response, 'Your session has expired. Please sign in again.');
   }
@@ -246,6 +246,7 @@ export async function getStoredAuth(): Promise<StoredAuthSession | null> {
   return {
     userId: saved.userId,
     accessToken: saved.accessToken,
+    refreshToken: typeof saved.refreshToken === 'string' && saved.refreshToken ? saved.refreshToken : null,
     syncAllowed: saved.syncAllowed !== false,
     user: saved.user ?? null,
   };
@@ -257,4 +258,254 @@ export async function saveStoredAuth(session: StoredAuthSession): Promise<void> 
 
 export async function clearStoredAuth(): Promise<void> {
   await deleteAuthRecord();
+}
+
+// ------------------------------------------------------------ staying signed in
+
+/** "renewed": new tokens are saved. "ended": the server no longer accepts this sign-in. */
+export type SessionEvent = { type: 'renewed'; session: StoredAuthSession } | { type: 'ended' };
+type SessionListener = (event: SessionEvent) => void;
+const sessionListeners = new Set<SessionListener>();
+
+export function onSessionEvent(listener: SessionListener): () => void {
+  sessionListeners.add(listener);
+  return () => {
+    sessionListeners.delete(listener);
+  };
+}
+
+function tellSession(event: SessionEvent): void {
+  sessionListeners.forEach((listener) => listener(event));
+}
+
+type RenewResult = { status: 'renewed'; accessToken: string } | { status: 'ended' } | { status: 'unavailable' };
+let renewing: Promise<RenewResult> | null = null;
+
+async function renewOnce(): Promise<RenewResult> {
+  const before = await getStoredAuth();
+  if (!before) return { status: 'unavailable' }; // signed out meanwhile
+  if (!before.refreshToken) {
+    tellSession({ type: 'ended' });
+    return { status: 'ended' };
+  }
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/v1/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: before.refreshToken }),
+    });
+  } catch {
+    return { status: 'unavailable' }; // offline: stay signed in and try again later
+  }
+  const body: AuthSessionResult | null = response.ok ? await response.json().catch(() => null) : null;
+  const now = await getStoredAuth();
+  if (!now) return { status: 'unavailable' }; // signed out while this was on its way: don't sign back in
+  if (now.refreshToken !== before.refreshToken) {
+    // Another browser tab, or a new sign-in, got there first: use its tokens.
+    return { status: 'renewed', accessToken: now.accessToken };
+  }
+  if (response.status === 401) {
+    tellSession({ type: 'ended' });
+    return { status: 'ended' };
+  }
+  if (!body?.access_token || !body.refresh_token) return { status: 'unavailable' };
+  const session: StoredAuthSession = {
+    ...now,
+    accessToken: body.access_token,
+    refreshToken: body.refresh_token,
+    user: body.user ?? now.user,
+  };
+  await saveStoredAuth(session);
+  tellSession({ type: 'renewed', session });
+  return { status: 'renewed', accessToken: session.accessToken };
+}
+
+/** One renewal at a time: each refresh token works once, so calls that fail together share it. */
+function renewSession(): Promise<RenewResult> {
+  if (!renewing) {
+    renewing = renewOnce().finally(() => {
+      renewing = null;
+    });
+  }
+  return renewing;
+}
+
+/**
+ * `fetch` for a signed-in call. When the server says the access token has ended (401), it renews it
+ * and sends the call once more. Without a connection the 401 comes back and the person stays signed in;
+ * only the server refusing the renewal ends the sign-in.
+ */
+export async function authFetch(url: string, accessToken: string, init: RequestInit = {}): Promise<Response> {
+  const send = (token: string) =>
+    fetch(url, { ...init, headers: { ...(init.headers as Record<string, string>), Authorization: `Bearer ${token}` } });
+  const first = await send(accessToken);
+  if (first.status !== 401) return first;
+  const stored = await getStoredAuth();
+  if (!stored) return first;
+  if (stored.accessToken !== accessToken) {
+    // This screen still held an older token; it may already have been renewed.
+    const second = await send(stored.accessToken);
+    if (second.status !== 401) return second;
+  }
+  const renewed = await renewSession();
+  return renewed.status === 'renewed' ? send(renewed.accessToken) : first;
+}
+
+/** Sign out here: the server also cancels this device's renewal. Works offline (the phone forgets it). */
+export async function endSessionOnServer(refreshToken: string | null | undefined): Promise<void> {
+  if (!refreshToken) return;
+  try {
+    await fetch(`${API_BASE_URL}/v1/auth/logout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+  } catch {
+    // Offline: the tokens are deleted from this device either way.
+  }
+}
+
+export async function signOutAllDevices(accessToken: string): Promise<void> {
+  const response = await authFetch(`${API_BASE_URL}/v1/auth/logout-all`, accessToken, { method: 'POST' });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Could not sign out on all devices. Please try again.');
+  }
+}
+
+// ------------------------------------------------------------ backup email and recovery
+
+export async function requestBackupEmail(accessToken: string, backupEmail: string): Promise<ResendCodeResult> {
+  const response = await authFetch(`${API_BASE_URL}/v1/auth/backup-email`, accessToken, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ backup_email: backupEmail.trim().toLowerCase() }),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Could not send a new verification code.');
+  }
+  return response.json();
+}
+
+export async function verifyBackupEmail(accessToken: string, code: string): Promise<AccountUser> {
+  const response = await authFetch(`${API_BASE_URL}/v1/auth/backup-email/verify`, accessToken, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: normalizeVerificationCode(code) }),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'That verification code is invalid or expired.');
+  }
+  return (await response.json()).user as AccountUser;
+}
+
+/** The same answer for every email, like "Forgot password?": it never shows whether an account exists. */
+export interface BackupRecoveryResult {
+  status: 'code_sent_if_backup';
+  message: string;
+  dev_code?: string;
+}
+
+export async function requestBackupRecovery(accountEmail: string): Promise<BackupRecoveryResult> {
+  const response = await fetch(`${API_BASE_URL}/v1/auth/backup-recovery/request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ account_email: accountEmail.trim().toLowerCase() }),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Could not send a reset code.');
+  }
+  return response.json();
+}
+
+export async function completeBackupRecovery(input: {
+  accountEmail: string;
+  code: string;
+  newPassword: string;
+  switchToBackupEmail: boolean;
+}): Promise<AuthSessionResult> {
+  const response = await fetch(`${API_BASE_URL}/v1/auth/backup-recovery/complete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      account_email: input.accountEmail.trim().toLowerCase(),
+      code: normalizeVerificationCode(input.code),
+      new_password: input.newPassword,
+      switch_to_backup_email: input.switchToBackupEmail,
+    }),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'That verification code is invalid or expired.');
+  }
+  return response.json();
+}
+
+/** "No backup email?": a request that a person on the team checks. Returns the server's confirmation. */
+export async function sendRecoveryRequest(input: {
+  oldEmail: string;
+  newEmail: string;
+  nickname: string;
+  details: string;
+}): Promise<string> {
+  const response = await fetch(`${API_BASE_URL}/v1/auth/recovery-request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      old_email: input.oldEmail.trim().toLowerCase(),
+      new_email: input.newEmail.trim().toLowerCase(),
+      nickname: input.nickname.trim(),
+      details: input.details.trim(),
+    }),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Could not send your request. Please try again.');
+  }
+  return (await response.json()).message as string;
+}
+
+
+export type GoogleSignInResult =
+  | {
+      status: 'authenticated';
+      access_token: string;
+      refresh_token?: string;
+      token_type: string;
+      expires_in: number;
+      user: AccountUser;
+    }
+  | {
+      status: 'details_needed';
+      email: string;
+      suggested_nickname?: string;
+      suggested_dob?: string | null;
+      signup_token: string;
+    };
+
+export async function signInWithGoogle(idToken: string, nonce: string): Promise<GoogleSignInResult> {
+  const response = await fetch(`${API_BASE_URL}/v1/auth/google`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id_token: idToken, nonce }),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Google sign-in could not be completed.');
+  }
+  return response.json();
+}
+
+export async function completeGoogleSignUp(payload: {
+  signup_token: string;
+  nickname: string;
+  date_of_birth: string;
+  teen_consent?: RegisterTeenConsent;
+}): Promise<AuthSessionResult> {
+  const response = await fetch(`${API_BASE_URL}/v1/auth/google/complete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Could not complete Google sign-up.');
+  }
+  return response.json();
 }

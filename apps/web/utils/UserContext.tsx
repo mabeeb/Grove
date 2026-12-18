@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import {
   AccountUser,
-  AuthApiError,
   clearStoredAuth,
+  endSessionOnServer,
   fetchCurrentAccount,
   getStoredAuth,
+  onSessionEvent,
   saveStoredAuth,
+  signOutAllDevices,
 } from './auth';
 import { withoutRetiredAnswers } from './retiredAnswers';
 import { getData, saveData, STORAGE_KEYS } from './storage';
@@ -16,6 +18,7 @@ import {
   startAccountSync,
   stopAccountSync,
   syncAccountOnLogin,
+  unlockSyncForAdult,
 } from './cloudSync';
 import { ProgressionState } from './weeklyProgression';
 
@@ -47,6 +50,8 @@ export interface UserState {
   userId: string | null;
   accessToken: string | null;
   accountUser: AccountUser | null;
+  /** True when the server ended the sign-in, so the sign-in page can say why it's showing. */
+  sessionEnded: boolean;
   regenerationError: string | null;
 }
 
@@ -57,7 +62,7 @@ type Action =
   | { type: 'SET_PLAN'; payload: { plan: PlanResult; metadata: PlanMetadata } }
   | { type: 'SET_TEEN_CONSENT'; payload: TeenConsent }
   | { type: 'SET_AUTH'; payload: { userId: string; accessToken: string; syncAllowed: boolean; accountUser?: AccountUser | null } }
-  | { type: 'CLEAR_AUTH' }
+  | { type: 'CLEAR_AUTH'; payload?: { sessionEnded: boolean } }
   | { type: 'CLEAR_USER' }
   | { type: 'HYDRATE'; payload: Partial<UserState> }
   | { type: 'SET_REGENERATION_ERROR'; payload: string | null };
@@ -136,6 +141,7 @@ const initialState: UserState = {
   userId: null,
   accessToken: null,
   accountUser: null,
+  sessionEnded: false,
   regenerationError: null,
 };
 
@@ -167,10 +173,12 @@ function userReducer(state: UserState, action: Action): UserState {
         accessToken: action.payload.accessToken,
         syncAllowed: action.payload.syncAllowed,
         accountUser: action.payload.accountUser !== undefined ? action.payload.accountUser : state.accountUser,
+        sessionEnded: false,
       };
     case 'CLEAR_AUTH':
       return {
         ...initialState,
+        sessionEnded: action.payload?.sessionEnded ?? false,
         loading: false,
       };
     case 'CLEAR_USER':
@@ -194,8 +202,10 @@ interface UserContextType extends UserState {
   saveAnswers: (answers: Partial<UserAnswersWithConsent>) => Promise<void>;
   regeneratePlan: (newAnswers?: Partial<UserAnswersWithConsent>, progression?: ProgressionState | null) => Promise<void>;
   registerUser: (answers: UserAnswersWithConsent, teenConsent?: TeenConsent) => Promise<void>;
-  loginUser: (userId: string, accessToken: string, syncAllowed: boolean, user?: AccountUser | null) => Promise<void>;
+  loginUser: (userId: string, accessToken: string, syncAllowed: boolean, user?: AccountUser | null, refreshToken?: string | null) => Promise<void>;
+  updateAccountUser: (user: AccountUser) => Promise<void>;
   signOutAccount: () => Promise<void>;
+  signOutEverywhere: () => Promise<void>;
   logoutUser: () => Promise<void>;
   clearError: () => void;
   clearRegenerationError: () => void;
@@ -209,6 +219,23 @@ const UserContext = createContext<UserContextType | null>(null);
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(userReducer, initialState);
+
+  // The sign-in was renewed in the background, or the server ended it. When it ends, the app goes
+  // quietly to the sign-in page; what's saved on the phone stays for the next sign-in.
+  useEffect(
+    () =>
+      onSessionEvent((event) => {
+        if (event.type === 'renewed') {
+          const { userId, accessToken, syncAllowed, user } = event.session;
+          dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed, accountUser: user } });
+          return;
+        }
+        stopAccountSync();
+        clearStoredAuth().catch(() => {});
+        dispatch({ type: 'CLEAR_AUTH', payload: { sessionEnded: true } });
+      }),
+    [],
+  );
 
   // Hydrate from local storage on mount
   useEffect(() => {
@@ -304,30 +331,28 @@ export function UserProvider({ children }: { children: ReactNode }) {
           }
           fetchCurrentAccount(savedAuth.accessToken)
             .then(async (freshUser) => {
-              const resolvedSync = freshUser.sync_allowed ?? savedAuth.syncAllowed;
+              // Read again: the tokens may have just been renewed, or the person may have signed out.
+              const current = await getStoredAuth();
+              if (!current || current.userId !== freshUser.id) return;
+              const resolvedSync = freshUser.sync_allowed ?? current.syncAllowed;
               if (!resolvedSync) stopAccountSync();
+              await saveStoredAuth({ ...current, syncAllowed: resolvedSync, user: freshUser });
               dispatch({
                 type: 'SET_AUTH',
                 payload: {
                   userId: freshUser.id,
-                  accessToken: savedAuth.accessToken,
+                  accessToken: current.accessToken,
                   syncAllowed: resolvedSync,
                   accountUser: freshUser,
                 },
               });
-              await saveStoredAuth({
-                userId: freshUser.id,
-                accessToken: savedAuth.accessToken,
-                syncAllowed: resolvedSync,
-                user: freshUser,
-              });
-            })
-            .catch(async (err) => {
-              if (err instanceof AuthApiError && err.status === 401) {
-                stopAccountSync();
-                await clearStoredAuth().catch(() => {});
-                dispatch({ type: 'CLEAR_AUTH' });
+              // A teen who turned 18: send up what was only on this phone until now.
+              if (await unlockSyncForAdult(freshUser)) {
+                if (await syncAccountOnLogin(current.accessToken, freshUser.id)) await loadUserData();
               }
+            })
+            .catch(() => {
+              // No connection: stay signed in. A sign-in the server has ended arrives in onSessionEvent.
             });
         }
       } catch (e) {
@@ -459,9 +484,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const loginUser = async (userId: string, accessToken: string, syncAllowed: boolean, user?: AccountUser | null) => {
+  const loginUser = async (userId: string, accessToken: string, syncAllowed: boolean, user?: AccountUser | null, refreshToken?: string | null) => {
     const accountUser = user ?? null;
-    await saveStoredAuth({ userId, accessToken, syncAllowed, user: accountUser });
+    await saveStoredAuth({ userId, accessToken, refreshToken: refreshToken ?? null, syncAllowed, user: accountUser });
     if (!syncAllowed) {
       stopAccountSync();
       dispatch({ type: 'SET_AUTH', payload: { userId, accessToken, syncAllowed, accountUser } });
@@ -484,13 +509,32 @@ export function UserProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SET_LOADING', payload: false });
   };
 
+  const updateAccountUser = async (user: AccountUser) => {
+    const current = await getStoredAuth();
+    if (!current) return;
+    await saveStoredAuth({ ...current, user });
+    dispatch({
+      type: 'SET_AUTH',
+      payload: { userId: current.userId, accessToken: current.accessToken, syncAllowed: current.syncAllowed, accountUser: user },
+    });
+  };
+
   const signOutAccount = async () => {
+    const current = await getStoredAuth();
     await clearLocalSyncState();
     await clearStoredAuth();
     dispatch({ type: 'CLEAR_AUTH' });
+    // After leaving, so a slow or missing connection never holds up signing out.
+    void endSessionOnServer(current?.refreshToken);
   };
 
-  const logoutUser = async () => {
+  const logoutUser = signOutAccount;
+
+  // Throws when the server can't be reached: the other devices would still be signed in, so this one
+  // stays signed in too and the screen says so.
+  const signOutEverywhere = async () => {
+    const current = await getStoredAuth();
+    if (current) await signOutAllDevices(current.accessToken);
     await clearLocalSyncState();
     await clearStoredAuth();
     dispatch({ type: 'CLEAR_AUTH' });
@@ -511,7 +555,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
     regeneratePlan,
     registerUser,
     loginUser,
+    updateAccountUser,
     signOutAccount,
+    signOutEverywhere,
     logoutUser,
     clearError,
     clearRegenerationError,

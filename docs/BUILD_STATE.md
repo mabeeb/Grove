@@ -70,6 +70,22 @@
 
 ## Stopped at
 
+**18 Dec 2026 (Claude, continuing from Gemini): item 5 checked, four server gaps fixed, and the app side built. Not committed; waiting for the owner's test.**
+- **Step 2 (Gemini's server part), checked:** its two last fixes (the `email_codes` foreign key, the teen test's birthday) are in the files and pass.
+- **Server gaps found and fixed** (each has a test that failed first, in `apps/api/test_account_recovery.py`):
+  - "Forgot password?" left other phones' 60-day refresh tokens working, so they could sign themselves back in. They're now cancelled.
+  - The backup-recovery answer showed part of the backup email, and so that the account exists. It's now the same for every email, and the code is sent after answering.
+  - The recovery notice went to any address typed in. It now goes only to real accounts, once in 24 hours.
+  - Asking for a new backup email dropped the confirmed one at once. The new one now waits in `pending_backup_email` (`migrations/0007_pending_backup_email.sql`) until its code is entered.
+- **Step 3, the app:**
+  - `utils/auth.ts`: `authFetch` renews an ended token once and repeats the call; used by account, sync, check-ins, workouts, photos and Today. No connection: the person stays signed in. Server refuses: the sign-in page opens with "Your session has expired. Please sign in again."
+  - "Can't get into your email?" from "Reset your password" (`RecoverForm`, words from `RecoverAccount.dc.html`).
+  - Me, Account: "Backup email" (`screens/BackupEmailScreen.tsx`) and "Sign out on all devices" (words from `Account.dc.html`). "Sign out" also cancels this device's renewal on the server.
+  - A teen who turned 18: the phone's own "not allowed" is cleared too (`unlockSyncForAdult`); before, it kept blocking sync.
+- **Checks (VERIFIED in Claude's workspace copy, Python 3.13):** API `Ran 74 tests ... OK`; `tsc` 0 errors; `vitest` 35 files, 330 tests; web export builds and the iPhone bundle compiles; 17 browser checks at 390x844 against a private test server, no page errors. Real email and a real iPhone: NEEDS CONFIRMATION.
+- **Not done in item 5:** recovery requests are saved in `recovery_requests`, but staff can't see them until admin Requests (item 8); no "Devices" list (the server names every device "This device"); the lasting email sender.
+- **Draft wording, NEEDS CONFIRMATION:** "Sign in with my backup email from now on"; "If you can't get into your main email, we'll send the code here."; "Your backup email is ..."; "New backup email"; "Could not sign out on all devices. Please try again."; "Could not send your request. Please try again."
+
 **11 Dec 2026, 13:20 (Claude): new order of work, and the last old-look docs go.**
 - **Owner:** "1 yes" (build the new-look pieces first, then the remaining tasks with them, then restyle the old screens) and "2 well if the function is needed and implemented in the new ui yes delete".
 - **Cleanup committed by the owner:** `fb6493d` (old UI removed; tests: 312 app, 54 API, all passed). The first try stopped (git refused 07/08 with unsaved edits; the API test command ran 0 tests); the second command fixed both.
@@ -402,6 +418,11 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 
 ## Next 3 actions
 
+**Updated 18 Dec 2026 (Claude):**
+1. **Owner:** run the 18 Dec commit command (items 3, 4 and 5 were all uncommitted), restart, and test on the iPhone: add a backup email, "Can't get into your email?", "Sign out on all devices". Renew the email sender first (`gmail_authorize.py`; it was due about 17 Dec).
+2. **Owner, answer:** should adding a backup email ask for the password; is the draft wording OK; which lasting email sender.
+3. **AI helper:** after the owner's OK, item 6 (points on the server and the leaderboard), starting with its "Ask first" questions.
+
 **Updated 10 Dec 2026, 09:45 (Claude):** follow `Coding tasks/06 Finish plan with direct instructions (10 Dec 2026).md`.
 1. **Owner:** run the 10 Dec step 4d commit command (it also deletes the two App Password files); restart and test "Forgot password?" with a real email; make the Google Web client ID; generate reference pictures with file 08 when ready.
 2. **AI helper:** item 1 step 4e (Google, after the client ID), step 5, then items 2 to 10 in order, then item 11 (file 07).
@@ -442,3 +463,7 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 1. **Owner, now:** test the still preview (step 1) on the laptop and the iPhone and answer the questions under "Stopped at" (9 Dec). **AI helper:** wait for that test before step 2 (owner, 9 Dec 2026). Earlier note: build queue item 1 is ready: every question in `Coding tasks/05 Welcome and sign-in screens (4 Dec 2026).md` is answered. Build it in the spec's order (section 11.14): (0) one carved word and one drawn test branch on the owner's iPhone, to check the drawing code works and is fast; (1) a still preview of both screens for the owner's OK; then the logo's entrance and the fade, the leaves and birds, the forms (sign-in, sign-up, the code step, the password reset, Google), and calm mode, accessibility and laptop widths. Tests, `BUILD_STATE.md` and a commit on `dev` after each step.
 2. **Owner:** approve the still preview, the font samples and the draft wording (spec section 11.15) when they're shown; set up the Google "Web" client ID when asked (the AI walks through it).
 3. **Owner, any time:** the iPhone tap-through (sign-up, check-in, workout and its points line, weekly review, Progress › Points, Library, Photos, food scanner, a run, the icons); approve the 8:00 reminder wording; decide on the three `grove-code-*.txt` files (about 196 MB, untracked) and whether to merge `dev` into `main` and push.
+
+- **Item 3 (Admin site shell):** Built `apps/admin` (Refine, mint & teal UI on port 8082), `apps/api/migrations/0004_admin_shell.sql`, `apps/api/admin.py`, `/v1/admin/*` endpoints (2-step staff email-code sign-in, 9 built-in roles, custom roles, 15-min password re-check, last super admin guard, audit log), and `apps/api/test_admin_shell.py`.
+
+- **Item 4 (Admin: content & full DB takeover):** Built `apps/api/migrations/0005_admin_content.sql`, `apps/api/content_store.py`, `/v1/admin/content/*` endpoints, full SQLite takeover for `GET /v1/content/bundle` and plan/session engines (auto-seeded once from JSON files, then DB-only), Super admin publish approval + `library_tools.validate` checks + immediate safety pause, `apps/api/test_admin_content.py`, and `apps/admin` pages (`Exercises`, `ExerciseEdit`, `Lessons`, `LessonEdit`, `DailyTips`, `Media`).
