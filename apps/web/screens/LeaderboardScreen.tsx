@@ -7,7 +7,6 @@ import {
   Card,
   ChoiceChip,
   Field,
-  GlassSheet,
   LiquidButton,
   Note,
   PageHeader,
@@ -29,10 +28,11 @@ import {
   ordinal,
   Period,
   QUICK_COUNTRIES,
-  reportNickname,
   saveMembership,
   withCommas,
 } from '../utils/leaderboard';
+import { MemberSheet } from '../components/MemberSheet';
+import { showToMembers } from '../utils/profile';
 import { useAppConfig } from '../utils/appConfig';
 import { useUser } from '../utils/UserContext';
 
@@ -100,6 +100,8 @@ export default function LeaderboardScreen({ navigation }: any) {
       token={accessToken}
       country={membership.member.country}
       notice={membership.notice ? NOTICES[membership.notice] : null}
+      askToShow={membership.ask_to_show_profile === true}
+      onAnswered={load}
       onBack={goBack}
       onEdit={() => setEditing(true)}
       onHowPointsWork={goBack}
@@ -154,12 +156,12 @@ function JoinPage({ token, membership, onBack, onSaved, onLeft }: {
       {member ? null : (
         <Card style={{ gap: 8 }}>
           <Text style={styles.body}>
-            <Text style={styles.strong}>Others see: </Text>your nickname, initials, points and streak, and your country if you pick one
+            <Text style={styles.strong}>Others see: </Text>your nickname, points and streak, your country if you pick one, and the picture and bio in your profile if you add them
           </Text>
           <Text style={styles.body}>
-            <Text style={styles.strong}>Never shown: </Text>your age, gender, level, plan, health answers or photo
+            <Text style={styles.strong}>Never shown: </Text>your age, gender, height, weight, state, level, plan, health answers or progress photos
           </Text>
-          <Text style={styles.small}>For ages 18 and over for now</Text>
+          <Text style={styles.small}>You can hide your picture and bio any time in Me, Edit my profile. For ages 18 and over for now.</Text>
         </Card>
       )}
       <Card>
@@ -247,10 +249,12 @@ function JoinPage({ token, membership, onBack, onSaved, onLeft }: {
   );
 }
 
-function BoardPage({ token, country, notice, onBack, onEdit, onHowPointsWork }: {
+function BoardPage({ token, country, notice, askToShow, onAnswered, onBack, onEdit, onHowPointsWork }: {
   token: string;
   country: string | null;
   notice: string | null;
+  askToShow: boolean;
+  onAnswered: () => void;
   onBack: () => void;
   onEdit: () => void;
   onHowPointsWork: () => void;
@@ -261,8 +265,8 @@ function BoardPage({ token, country, notice, onBack, onEdit, onHowPointsWork }: 
   const [period, setPeriod] = useState<Period>('week');
   const [result, setResult] = useState<LeaderboardResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reporting, setReporting] = useState<LeaderboardRow | null>(null);
-  const [reportState, setReportState] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
+  const [open, setOpen] = useState<{ id: string; report: boolean } | null>(null);
+  const [answer, setAnswer] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   const latest = useRef(0);
   const needsCountry = board === 'country' && !country;
 
@@ -290,22 +294,32 @@ function BoardPage({ token, country, notice, onBack, onEdit, onHowPointsWork }: 
   const shown = result && result.board === board && (board === 'group' || result.period === period) ? result : null;
   const when = period === 'week' ? 'this week' : 'this month';
 
-  const report = async () => {
-    if (!reporting || reportState.busy) return;
-    setReportState({ busy: true, error: null });
+  const answerQuestion = async (show: boolean) => {
+    if (answer.busy) return;
+    setAnswer({ busy: true, error: null });
     try {
-      await reportNickname(token, reporting.id);
-      setReporting(null);
-      setReportState({ busy: false, error: null });
-      load();
+      await showToMembers(token, show);
+      onAnswered();
+      setAnswer({ busy: false, error: null });
     } catch (err) {
-      setReportState({ busy: false, error: problem(err) });
+      setAnswer({ busy: false, error: problem(err) });
     }
   };
 
   return (
     <AppPage hasTabBar={false} header={<PageHeader variant="inner" title="Leaderboard" onBack={onBack} />}>
       {notice ? <Note kind="info" text={notice} /> : null}
+      {askToShow ? (
+        <Card>
+          <Text style={styles.strongTitle}>Members can now see each other's profile</Text>
+          <Text style={[styles.body, { marginTop: 6 }]}>Do you want to show the picture and bio from yours? You can change this any time in Me, Edit my profile.</Text>
+          {answer.error ? <View style={{ marginTop: 12 }}><Note text={answer.error} /></View> : null}
+          <View style={{ gap: 10, marginTop: 16 }}>
+            <LiquidButton label="Show them" onPress={() => answerQuestion(true)} disabled={answer.busy} />
+            <LiquidButton variant="glass" label="Keep them private" onPress={() => answerQuestion(false)} disabled={answer.busy} />
+          </View>
+        </Card>
+      ) : null}
       {rankings ? (
         <Segmented
           accessibilityLabel="Which board"
@@ -358,7 +372,7 @@ function BoardPage({ token, country, notice, onBack, onEdit, onHowPointsWork }: 
           {shown.rows.length > 0 ? (
             <View style={{ gap: 8 }}>
               {shown.rows.map((row) => (
-                <Row key={row.id} row={row} onReport={() => setReporting(row)} />
+                <Row key={row.id} row={row} onOpen={() => setOpen({ id: row.id, report: false })} onReport={() => setOpen({ id: row.id, report: true })} />
               ))}
             </View>
           ) : (
@@ -371,31 +385,26 @@ function BoardPage({ token, country, notice, onBack, onEdit, onHowPointsWork }: 
         </>
       )}
       <View>
-        <Text style={styles.small}>Press and hold a nickname to report it. For ages 18 and over for now.</Text>
+        <Text style={styles.small}>Tap someone to see their profile or report it. For ages 18 and over for now.</Text>
         <TextLink label="How points work" onPress={onHowPointsWork} />
         <TextLink label="Change my nickname or country, or leave" onPress={onEdit} />
       </View>
 
-      <GlassSheet
-        visible={!!reporting}
-        title="Report this nickname?"
-        onClose={() => {
-          setReporting(null);
-          setReportState({ busy: false, error: null });
+      <MemberSheet
+        token={token}
+        memberId={open?.id ?? null}
+        reportNow={open?.report}
+        onClose={() => setOpen(null)}
+        onReported={() => {
+          setOpen(null);
+          load();
         }}
-      >
-        <Text style={styles.body}>
-          <Text style={styles.strong}>{reporting?.nickname}</Text>. You won't see this nickname any more, and they won't know it was you.
-        </Text>
-        {reportState.error ? <View style={{ marginTop: 12 }}><Note text={reportState.error} /></View> : null}
-        <View style={{ height: 16 }} />
-        <LiquidButton label="Report nickname" onPress={report} busy={reportState.busy} />
-      </GlassSheet>
+      />
     </AppPage>
   );
 }
 
-function Row({ row, onReport }: { row: LeaderboardRow; onReport: () => void }) {
+function Row({ row, onOpen, onReport }: { row: LeaderboardRow; onOpen: () => void; onReport: () => void }) {
   const name = row.nickname ?? 'Reported nickname';
   const label = [
     row.rank ? `${ordinal(row.rank)}.` : '',
@@ -404,12 +413,14 @@ function Row({ row, onReport }: { row: LeaderboardRow; onReport: () => void }) {
     `${row.points} ${row.points === 1 ? 'point' : 'points'}.`,
     row.streak ? `Streak: ${row.streak}.` : '',
   ].filter(Boolean).join(' ');
-  const canReport = !row.you && row.nickname !== null;
+  const canReport = !row.you;
   return (
     <Pressable
-      accessible
+      accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityActions={canReport ? [{ name: 'report', label: 'Report this nickname' }] : undefined}
+      accessibilityHint="Opens their profile"
+      onPress={onOpen}
+      accessibilityActions={canReport ? [{ name: 'report', label: 'Report' }] : undefined}
       onAccessibilityAction={canReport ? onReport : undefined}
       onLongPress={canReport ? onReport : undefined}
       style={[styles.row, row.you && styles.rowYou]}
@@ -438,6 +449,7 @@ function Row({ row, onReport }: { row: LeaderboardRow; onReport: () => void }) {
 const styles = StyleSheet.create({
   body: { fontFamily: AUTH_FONT.sans, fontSize: 15, lineHeight: 22, color: UI2.ink },
   strong: { fontWeight: '700' },
+  strongTitle: { fontFamily: AUTH_FONT.display, fontSize: 18, lineHeight: 24, fontWeight: '700', color: UI2.ink },
   small: { fontFamily: AUTH_FONT.sans, fontSize: 13, lineHeight: 18, color: UI2.ink2 },
   label: { fontFamily: AUTH_FONT.sans, fontSize: 13, fontWeight: '600', color: UI2.ink2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
@@ -453,7 +465,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'transparent',
     backgroundColor: UI2.card,
-    ...(Platform.OS === 'web' ? ({ userSelect: 'none', cursor: 'default' } as object) : null),
+    ...(Platform.OS === 'web' ? ({ userSelect: 'none', cursor: 'pointer' } as object) : null),
   },
   rowYou: { borderColor: UI2.accent },
   rank: { width: 30, textAlign: 'center', fontFamily: AUTH_FONT.display, fontSize: 20, fontWeight: '700', color: UI2.ink },

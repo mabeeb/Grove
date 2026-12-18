@@ -161,6 +161,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 18 Dec 2026 | Keep building item 8 and test later: wants one doc listing the things to test. Account recovery waits 1 day, but the Super admin or an admin given access can approve sooner. The five switches are OK "for now", explained in detail. The community rules are OK; research better wording. The Super admin, or an admin the Super admin gives access, checks reported posts. | stated by user |
 | 18 Dec 2026 | Announcements must show outside the app, like a normal notification; build that first. Safety alerts: at 5 "Something hurts" taps in a week and at least 3 times the usual; a person decides whether to pause the exercise. ("1 yes 2 let them decide") | stated by user |
 | 18 Dec 2026 | Add a profile in Me: people can update it and upload a picture, and put their state there. Wants the usual profile details, based on research into other apps. (This replaces "the avatar is never a photo" for the profile.) | stated by user |
+| 18 Dec 2026 | Anyone with an account can upload a picture. Add height, weight and a bio to the profile. People can see other people's profiles. | stated by user |
 
 ## Still to ask
 

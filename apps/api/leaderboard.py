@@ -34,7 +34,7 @@ STREAK_KEYS = (ACTIVITY_KEY, PLAN_KEY)
 RATINGS = ("too_easy", "just_right", "too_hard")
 GROUP_SIZE = 30
 TOP = 50
-CONSENT_VERSION = "2026-12-18-draft"
+CONSENT_VERSION = "2026-12-18-profiles-draft"  # says that members can open your profile
 # A phone that was offline can still send what it earned up to two weeks ago.
 LATE_MS = 14 * 24 * 3600 * 1000
 EARLY_MS = 10 * 60 * 1000  # a phone clock a little ahead of the server's
@@ -296,6 +296,13 @@ def clean_nickname(raw: str) -> str:
         raise LeaderboardError("invalid_nickname")
     if sum(c.isdigit() for c in name) >= 7:  # a phone number
         raise LeaderboardError("invalid_nickname")
+    if is_rude(name):
+        raise LeaderboardError("nickname_not_allowed")
+    return name
+
+
+def is_rude(name: str) -> bool:
+    """Does a short name have a blocked word in it, spaced out, stretched or in look-alike letters?"""
     plain = "".join(c for c in unicodedata.normalize("NFKD", name.lower()) if not unicodedata.combining(c))
     looks = plain.translate(_LOOKALIKES)
     # Stretched letters: "fuuuck" is checked with one u and with two.
@@ -303,8 +310,8 @@ def clean_nickname(raw: str) -> str:
         squeezed = re.sub(r"[\W_]+", "", text)
         parts = set(re.split(r"[\W_]+", text)) | {squeezed}
         if any(w in squeezed for w in ANYWHERE) or any(w in parts for w in WHOLE_WORD):
-            raise LeaderboardError("nickname_not_allowed")
-    return name
+            return True
+    return False
 
 
 # ------------------------------------------------------------------ joining and leaving
@@ -349,7 +356,10 @@ def membership(user_id: str, db_path: Optional[Path] = None, now: Optional[datet
     with closing(accounts.connect(db_path)) as conn:
         user = _adult(conn, user_id, now)
         row = _member(conn, user_id)
+        profile = conn.execute("SELECT shown FROM profiles WHERE user_id = ?", (user_id,)).fetchone()
     return {
+        # Joined before members could open each other's profile: ask once, and show nothing until they say yes.
+        "ask_to_show_profile": bool(row) and (profile is None or profile["shown"] is None),
         "member": {"nickname": row["nickname"], "country": row["country"]} if row else None,
         # What a moderator decided (admin, Requests). Never who reported it.
         "notice": None if not row else "hidden" if row["hidden_at"] else "nickname_reset" if row["nickname_reset_at"] else None,
@@ -396,6 +406,12 @@ def join(
                    (user_id, member_id, nickname, country, group_id, joined_at, consent_version)
                    VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 (user_id, f"m_{secrets.token_hex(8)}", name, country, _pick_group(conn, now_s), now_s, CONSENT_VERSION),
+            )
+        if not before or before["left_at"] is not None:  # the Join page says members can open your profile
+            conn.execute(
+                """INSERT INTO profiles (user_id, shown, updated_at) VALUES (?, 1, ?)
+                   ON CONFLICT(user_id) DO UPDATE SET shown = COALESCE(shown, 1)""",
+                (user_id, now_s),
             )
         _refresh_streak(conn, user_id, now_ms)
         saved = conn.execute(
@@ -507,20 +523,85 @@ def board(
     }
 
 
-def report_nickname(
-    user_id: str, member_id: str, db_path: Optional[Path] = None, now: Optional[datetime] = None
-) -> None:
+HIDE_AT = 3  # a picture or bio this many people reported is hidden for everyone until staff check it
+
+
+def _other_member(conn: sqlite3.Connection, user_id: str, member_id: str, now: Optional[datetime]) -> sqlite3.Row:
+    """Someone this person may look at: both are adults on the leaderboard, and staff haven't hidden them."""
+    _adult(conn, user_id, now)
+    if not _member(conn, user_id):
+        raise LeaderboardError("not_a_member")
+    row = conn.execute(
+        """SELECT m.*, u.date_of_birth, p.bio, p.photo_version, p.shown FROM leaderboard_members m
+           JOIN users u ON u.id = m.user_id LEFT JOIN profiles p ON p.user_id = m.user_id
+           WHERE m.member_id = ? AND m.left_at IS NULL""",
+        (member_id,),
+    ).fetchone()
+    if not row or (row["hidden_at"] and row["user_id"] != user_id) or not is_adult(row["date_of_birth"], now):
+        raise LeaderboardError("unknown_member")
+    return row
+
+
+def _what_shows(conn: sqlite3.Connection, viewer: str, row: sqlite3.Row) -> Dict[str, Optional[str]]:
+    """The nickname, picture and bio as `viewer` sees them, after their own reports and everyone's."""
+    out: Dict[str, Optional[str]] = {"nickname": row["nickname"], "picture": None, "bio": None}
+    if row["shown"]:
+        out.update(picture=str(row["photo_version"]) if row["photo_version"] else None, bio=row["bio"])
+    for kind, text in list(out.items()):
+        if text is None:
+            continue
+        seen = conn.execute(
+            """SELECT SUM(reporter_id = ?) AS mine, SUM(status = 'open') AS open FROM reports
+               WHERE target_type = ? AND target_user_id = ? AND target_text = ?""",
+            (viewer, kind, row["user_id"], text),
+        ).fetchone()
+        if seen["mine"] or (kind != "nickname" and (seen["open"] or 0) >= HIDE_AT):
+            out[kind] = None
+    return out
+
+
+def person(user_id: str, member_id: str, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
+    """Another member's profile: what they chose to show. Never age, gender, height, weight, state or email."""
     accounts.init_db(db_path)
+    with closing(accounts.connect(db_path)) as conn:
+        row = _other_member(conn, user_id, member_id, now)
+        shows = _what_shows(conn, user_id, row)
+    today = _latest_day_still_today(_now_ms(now)).isoformat()
+    return {
+        "id": member_id, "nickname": shows["nickname"], "bio": shows["bio"], "photo": shows["picture"], "country": row["country"],
+        "streak": row["streak"] if row["streak_until"] and row["streak_until"] >= today else 0,
+        "joined": row["joined_at"], "you": row["user_id"] == user_id,
+    }
+
+
+def person_with_photo(user_id: str, member_id: str, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> str:
+    """Whose picture to send, if this person may see it."""
+    accounts.init_db(db_path)
+    with closing(accounts.connect(db_path)) as conn:
+        row = _other_member(conn, user_id, member_id, now)
+        if not _what_shows(conn, user_id, row)["picture"]:
+            raise LeaderboardError("unknown_member")
+        return row["user_id"]
+
+
+def report(
+    user_id: str, member_id: str, kind: str = "nickname", db_path: Optional[Path] = None, now: Optional[datetime] = None
+) -> None:
+    """Report someone's nickname, picture or bio, as it is now."""
+    accounts.init_db(db_path)
+    if kind not in ("nickname", "picture", "bio"):
+        raise LeaderboardError("unknown_member")
     now_s = _now_ms(now) // 1000
     with closing(accounts.connect(db_path)) as conn, conn:
         _adult(conn, user_id, now)
         if not _member(conn, user_id):
             raise LeaderboardError("not_a_member")
-        target = conn.execute(
-            "SELECT user_id, nickname FROM leaderboard_members WHERE member_id = ? AND left_at IS NULL", (member_id,)
-        ).fetchone()
-        if not target or target["user_id"] == user_id:
+        target = _other_member(conn, user_id, member_id, now)
+        text = _what_shows(conn, user_id, target)[kind]
+        if target["user_id"] == user_id:
             raise LeaderboardError("unknown_member")
+        if text is None:
+            return  # already reported, or gone since
         today = conn.execute(
             "SELECT COUNT(*) FROM reports WHERE reporter_id = ? AND created_at > ?", (user_id, now_s - 24 * 3600)
         ).fetchone()[0]
@@ -528,8 +609,8 @@ def report_nickname(
             raise LeaderboardError("too_many_reports")
         conn.execute(
             """INSERT OR IGNORE INTO reports (id, reporter_id, target_type, target_user_id, target_text, created_at)
-               VALUES (?, ?, 'nickname', ?, ?, ?)""",
-            (f"rep_{secrets.token_hex(8)}", user_id, target["user_id"], target["nickname"], now_s),
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (f"rep_{secrets.token_hex(8)}", user_id, kind, target["user_id"], text, now_s),
         )
 
 

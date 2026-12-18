@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from apps.api import accounts, announcements, main, profiles
+from apps.api import accounts, announcements, desk, leaderboard, main, profiles
 
 ROOT = Path(__file__).resolve().parents[2]
 TEEN = (datetime.now(timezone.utc) - timedelta(days=15 * 366)).date().isoformat()
@@ -99,10 +99,15 @@ class ProfilesTest(unittest.TestCase):
     def test_teens(self):
         _, teen = self.person(born=TEEN)
         seen = self.client.get("/v1/profile", headers=teen).json()
-        self.assertEqual((seen["can_have_photo"], seen["can_save_place"]), (False, True))
-        self.assertEqual(self.client.put("/v1/profile/photo", headers=teen, json={"image": picture()}).status_code, 403)
+        self.assertEqual((seen["adult"], seen["can_save"]), (False, True))
+        # Anyone with an account can have a picture (owner, 18 Dec 2026), but a teen's is only for them.
+        self.assertEqual(self.client.put("/v1/profile/photo", headers=teen, json={"image": picture()}).status_code, 200)
+        for extra in ({"bio": "Hi"}, {"height_cm": 150}, {"weight_kg": 50}, {"shown": True}):
+            self.assertEqual(self.client.put("/v1/profile", headers=teen, json={"nickname": "T", **extra}).status_code, 403, extra)
+        self.assertEqual(self.client.put("/v1/profile/shown", headers=teen, json={"shown": True}).status_code, 403)
         _, no_sync = self.person("c@example.com", TEEN, sync=False)
         self.assertEqual(self.client.put("/v1/profile", headers=no_sync, json={"nickname": "Zee", "country": "NG", "state": "Kano"}).status_code, 403)
+        self.assertEqual(self.client.put("/v1/profile/photo", headers=no_sync, json={"image": picture()}).status_code, 403)
         self.assertEqual(self.client.put("/v1/profile", headers=no_sync, json={"nickname": "Zee"}).json()["nickname"], "Zee")
 
     def test_an_announcement_for_one_state(self):
@@ -117,6 +122,109 @@ class ProfilesTest(unittest.TestCase):
     def test_the_three_lists_of_states_are_the_same(self):
         lists = [json.loads((ROOT / p).read_text()) for p in ("apps/api/nigeria_states.json", "apps/web/data/nigeriaStates.json", "apps/admin/src/nigeria-states.json")]
         self.assertEqual((lists[0], lists[0], len(set(lists[0]))), (lists[1], lists[2], 37))
+
+    # --- bio, height and weight ---
+
+    def test_bio_height_and_weight(self):
+        _, me = self.person()
+        body = {"nickname": "Ada", "bio": "  I walk  before work. Assess me kindly, classmates! ", "height_cm": 168, "weight_kg": 70.25}
+        saved = self.client.put("/v1/profile", headers=me, json=body).json()
+        self.assertEqual((saved["bio"], saved["height_cm"], saved["weight_kg"]), ("I walk before work. Assess me kindly, classmates!", 168, 70.2))
+        for bad, code in (({"bio": "x" * 151}, "invalid_bio"), ({"bio": "see grove.com"}, "bio_has_contact"), ({"bio": "call 0803 123 4567"}, "bio_has_contact"),
+                          ({"bio": "ig: @ada"}, "bio_has_contact"), ({"bio": "you are sh1t"}, "bio_not_allowed"), ({"height_cm": 20}, "invalid_height"),
+                          ({"weight_kg": 900}, "invalid_weight")):
+            self.assertEqual(self.client.put("/v1/profile", headers=me, json={"nickname": "Ada", **bad}).json()["detail"]["code"], code, bad)
+
+    # --- other people's profiles ---
+
+    def member(self, n, nickname, photo=True, bio="I like walks"):
+        uid, me = self.person(f"m{n}@example.com")
+        if photo:
+            profiles.save_photo(uid, picture(), self.db)
+        profiles.save(uid, "Private name", "NG", "Lagos", bio, 168, 70, False, self.db)
+        with accounts.connect(self.db) as conn:
+            conn.execute("UPDATE profiles SET shown = NULL WHERE user_id = ?", (uid,))  # never asked
+        leaderboard.join(uid, nickname, "NG", self.db)
+        with accounts.connect(self.db) as conn:
+            member_id = conn.execute("SELECT member_id FROM leaderboard_members WHERE user_id = ?", (uid,)).fetchone()[0]
+        return uid, me, member_id
+
+    def look(self, headers, member_id):
+        return self.client.get(f"/v1/leaderboard/people/{member_id}", headers=headers)
+
+    def test_members_see_what_someone_shows_and_nothing_else(self):
+        (_, ada, _), (bisi_id, _, bisi) = self.member(1, "Ada_runs"), self.member(2, "Bisi")
+        got = self.look(ada, bisi).json()
+        self.assertEqual((got["nickname"], got["bio"], got["country"], got["you"]), ("Bisi", "I like walks", "NG", False))
+        self.assertEqual(set(got), {"id", "nickname", "bio", "photo", "country", "streak", "joined", "you"})
+        for private in ("Private name", "Lagos", "168", "70", "1995", "example.com", bisi_id):
+            self.assertNotIn(private, str({k: v for k, v in got.items() if k not in ("id", "photo", "joined")}))
+        self.assertEqual(self.client.get(f"/v1/leaderboard/people/{bisi}/photo", headers=ada).status_code, 200)
+        profiles.show_to_members(bisi_id, False, self.db)
+        hidden = self.look(ada, bisi).json()
+        self.assertEqual((hidden["nickname"], hidden["bio"], hidden["photo"]), ("Bisi", None, None))
+        self.assertEqual(self.client.get(f"/v1/leaderboard/people/{bisi}/photo", headers=ada).status_code, 404)
+
+    def test_who_cannot_look(self):
+        (_, ada, ada_id), (bisi_uid, _, bisi) = self.member(1, "Ada_runs"), self.member(2, "Bisi")
+        _, outsider = self.person("o@example.com")
+        _, teen = self.person("t@example.com", TEEN)
+        self.assertEqual([self.look(h, bisi).status_code for h in (outsider, teen, {})], [403, 403, 401])
+        leaderboard.leave(bisi_uid, self.db)
+        self.assertEqual(self.look(ada, bisi).status_code, 404)
+        self.assertTrue(self.look(ada, ada_id).json()["you"])
+
+    def test_people_who_joined_before_are_asked_first(self):
+        (uid, me, member_id), (_, ada, _) = self.member(1, "Old_member"), self.member(2, "Ada_runs")
+        with accounts.connect(self.db) as conn:
+            conn.execute("UPDATE profiles SET shown = NULL WHERE user_id = ?", (uid,))
+        self.assertTrue(leaderboard.membership(uid, self.db)["ask_to_show_profile"])
+        self.assertIsNone(self.look(ada, member_id).json()["photo"])
+        leaderboard.join(uid, "Old_member2", "NG", self.db)  # only changing the nickname is not a yes
+        self.assertIsNone(self.look(ada, member_id).json()["photo"])
+        self.client.put("/v1/profile/shown", headers=me, json={"shown": True})
+        self.assertFalse(leaderboard.membership(uid, self.db)["ask_to_show_profile"])
+        self.assertIsNotNone(self.look(ada, member_id).json()["photo"])
+
+    def test_reporting_a_picture_or_bio(self):
+        target_uid, target, target_id = self.member(0, "Target")
+        others = [self.member(n, f"Person{chr(64 + n)}") for n in range(1, 5)]
+        staff = {"id": "s", "email": "s@example.com"}
+        report = lambda who, kind: self.client.post("/v1/leaderboard/reports", headers=who[1], json={"member_id": target_id, "kind": kind}).status_code
+        with self.assertRaises(desk.DeskError):  # staff can't look without a report
+            desk.reported_picture(target_id, staff, db_path=self.db)
+        self.assertEqual((report(others[0], "picture"), report(others[0], "bio"), report(others[0], "bio")), (200, 200, 200))
+        self.assertEqual((self.look(others[0][1], target_id).json()["photo"], self.look(others[0][1], target_id).json()["bio"]), (None, None))
+        self.assertIsNotNone(self.look(others[3][1], target_id).json()["photo"])
+        # Three different people: hidden for everyone until it's checked.
+        report(others[1], "picture"), report(others[2], "picture")
+        self.assertIsNone(self.look(others[3][1], target_id).json()["photo"])
+        listed = desk.profile_reports(self.db)
+        self.assertEqual([(r["kind"], r["reports"], r["bio"]) for r in listed], [("picture", 3, None), ("bio", 1, "I like walks")])
+        self.assertNotIn(others[0][0], str(listed))
+        self.assertTrue(desk.reported_picture(target_id, staff, db_path=self.db).startswith(b"\xff\xd8"))
+        # Dismissed: it shows again, but not to the people who reported it.
+        desk.decide_profile(target_id, "picture", "dismiss", staff, db_path=self.db)
+        self.assertEqual([self.look(others[n][1], target_id).json()["photo"] is None for n in (0, 3)], [True, False])
+        with self.assertRaises(desk.DeskError):
+            desk.reported_picture(target_id, staff, db_path=self.db)
+        # Removed: gone, and the person is told until they add another one.
+        desk.decide_profile(target_id, "bio", "remove", staff, db_path=self.db)
+        report(others[3], "picture")
+        desk.decide_profile(target_id, "picture", "remove", staff, db_path=self.db)
+        mine = self.client.get("/v1/profile", headers=target).json()
+        self.assertEqual((mine["photo"], mine["bio"], mine["photo_removed"], mine["bio_removed"]), (None, None, True, True))
+        profiles.save_photo(target_uid, picture(), self.db)
+        profiles.save(target_uid, "T", bio="Hello", db_path=self.db)
+        mine = profiles.read(target_uid, self.db)
+        self.assertEqual((mine["photo_removed"], mine["bio_removed"]), (False, False))
+
+    def test_only_moderators_handle_reports(self):
+        main.app.dependency_overrides[main.get_current_staff] = lambda: {"id": "support", "email": "s@example.com", "permissions": ["users.recover"]}
+        self.addCleanup(main.app.dependency_overrides.clear)
+        self.assertEqual(self.client.get("/v1/admin/requests/pictures/m_1").status_code, 403)
+        self.assertEqual(self.client.post("/v1/admin/requests/profiles", json={"member_id": "m", "kind": "bio", "decision": "remove"}).status_code, 403)
+        self.assertIsNone(self.client.get("/v1/admin/requests").json()["profiles"])
 
 
 if __name__ == "__main__":

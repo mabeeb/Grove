@@ -43,6 +43,7 @@ function RequestsSummary() {
         setLines([
           ...(r.recovery ? [`${r.recovery.length} account recovery`] : []),
           ...(r.nicknames ? [`${r.nicknames.length} reported ${r.nicknames.length === 1 ? 'nickname' : 'nicknames'}`] : []),
+          ...(r.profiles ? [`${r.profiles.length} reported ${r.profiles.length === 1 ? 'picture or bio' : 'pictures or bios'}`] : []),
         ]);
       })
       .catch(() => { if (live) setLines(['Could not load requests.']); });

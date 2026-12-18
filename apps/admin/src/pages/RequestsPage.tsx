@@ -11,7 +11,8 @@ interface Recovery {
 }
 interface Nickname { member_id: string; nickname: string; reports: number; first_at: number; hidden: boolean }
 interface Hidden { member_id: string; nickname: string; hidden_at: number }
-export interface Requests { recovery: Recovery[] | null; nicknames: Nickname[] | null; hidden: Hidden[] | null }
+interface ProfileReport { member_id: string; nickname: string; kind: 'picture' | 'bio'; bio: string | null; reports: number; first_at: number }
+export interface Requests { recovery: Recovery[] | null; nicknames: Nickname[] | null; profiles: ProfileReport[] | null; hidden: Hidden[] | null }
 
 const WHY: Record<Exclude<Blocked, null>, string> = {
   no_account: 'No account uses that email, so there is nothing to move.',
@@ -35,6 +36,22 @@ function Care({ request: r }: { request: Recovery }) {
     <div className="confirm">
       <p><strong>Take extra care</strong></p>
       <ul className="care">{reasons.map((text) => <li key={text}>{text}</li>)}</ul>
+    </div>
+  );
+}
+
+/** Loaded only when someone asks for it: each look is in the audit log. */
+function ReportedPicture({ memberId, nickname }: { memberId: string; nickname: string }) {
+  const [image, setImage] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  if (image) return <img src={image} alt={`Reported picture of ${nickname}`} width={220} height={220} style={{ borderRadius: 18, display: 'block' }} />;
+  return (
+    <div>
+      <button
+        type="button" className="btn btn-glass btn-sm"
+        onClick={() => adminFetch<{ image: string }>(`/v1/admin/requests/pictures/${memberId}`).then((r) => setImage(r.image)).catch((e) => setProblem(e?.message || 'Could not load the picture.'))}
+      >Show the picture</button>
+      <p className="tile-note">{problem ?? 'It may be upsetting. Looking at it is written in the audit log.'}</p>
     </div>
   );
 }
@@ -107,6 +124,12 @@ export function RequestsPage() {
       }[decision];
     });
 
+  const judge = (r: ProfileReport, decision: 'remove' | 'dismiss') =>
+    run(async () => {
+      await adminFetch('/v1/admin/requests/profiles', { method: 'POST', body: JSON.stringify({ member_id: r.member_id, kind: r.kind, decision }) });
+      return decision === 'remove' ? `The ${r.kind} of "${r.nickname}" was removed. They are told in their profile.` : `The reports about the ${r.kind} of "${r.nickname}" were dismissed.`;
+    });
+
   return (
     <div>
       <div className="page-header">
@@ -120,7 +143,7 @@ export function RequestsPage() {
               Account recovery ({data.recovery.length})
             </button>
             <button type="button" className={`chip ${tab === 'nicknames' ? 'active' : ''}`} aria-pressed={tab === 'nicknames'} onClick={() => setTab('nicknames')}>
-              Nickname reports ({data.nicknames.length})
+              Reports ({data.nicknames.length + (data.profiles?.length ?? 0)})
             </button>
           </div>
         ) : null}
@@ -184,7 +207,21 @@ export function RequestsPage() {
 
       {tab === 'nicknames' && data?.nicknames ? (
         <div className="stack">
-          {data.nicknames.length === 0 ? <section className="card"><p className="muted">No reported nicknames.</p></section> : null}
+          {data.nicknames.length + (data.profiles?.length ?? 0) === 0 ? <section className="card"><p className="muted">No open reports.</p></section> : null}
+          {(data.profiles ?? []).map((r) => (
+            <section key={`${r.member_id}-${r.kind}`} className="card" aria-label={`Reported ${r.kind} of ${r.nickname}`}>
+              <div className="card-head">
+                <h2 className="card-title">{r.kind === 'picture' ? 'Picture' : 'Bio'} of {r.nickname}</h2>
+                <span className="tile-note">{r.reports} {r.reports === 1 ? 'report' : 'reports'} · first on {when(r.first_at)}</span>
+              </div>
+              {r.kind === 'bio' ? <p className="quote">{r.bio}</p> : <ReportedPicture memberId={r.member_id} nickname={r.nickname} />}
+              <div className="actions">
+                <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void judge(r, 'remove')}>Remove {r.kind}</button>
+                <button type="button" className="btn btn-glass" disabled={busy} onClick={() => void judge(r, 'dismiss')}>Dismiss</button>
+              </div>
+              <p className="tile-note">From 3 reports it's hidden for everyone until you decide. The person is told if it's removed, not who reported it.</p>
+            </section>
+          ))}
           {data.nicknames.map((n) => (
             <section key={n.member_id} className="card" aria-label={`Reported nickname ${n.nickname}`}>
               <div className="card-head">

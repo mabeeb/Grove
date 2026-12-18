@@ -22,7 +22,7 @@ EXTRAS = ("runs", "fit", "moves", "steady", "daily", "strong", "walks", "lifts")
 
 
 def build(path: Path = DEMO_DB, people: int = PEOPLE) -> Path:
-    from apps.api import accounts, content_store, leaderboard
+    from apps.api import accounts, content_store, leaderboard, profiles
 
     for old in (path, Path(f"{path}-wal"), Path(f"{path}-shm"), Path(f"{path}-journal")):
         old.unlink(missing_ok=True)
@@ -104,7 +104,13 @@ def build(path: Path = DEMO_DB, people: int = PEOPLE) -> Path:
         members = [r["user_id"] for r in conn.execute("SELECT user_id FROM leaderboard_members LIMIT 3")]
     rows = leaderboard.board(members[0], "everyone", "month", path)["rows"]
     for row in [r for r in rows if not r["you"]][:2]:
-        leaderboard.report_nickname(members[0], row["id"], path)
+        leaderboard.report(members[0], row["id"], db_path=path)
+    # A bio someone reported.
+    with closing(accounts.connect(path)) as conn:
+        target = next(r for r in rows if not r["you"])
+        uid = conn.execute("SELECT user_id FROM leaderboard_members WHERE member_id = ?", (target["id"],)).fetchone()[0]
+    profiles.save(uid, "Demo", bio="I sell cheap slimming tea, ask me", shown=True, db_path=path)
+    leaderboard.report(members[0], target["id"], "bio", db_path=path)
     # Two people who lost their email: one old enough to approve, one still in the 24-hour wait.
     with closing(accounts.connect(path)) as conn:
         asked = conn.execute("SELECT email, nickname FROM users WHERE email NOT LIKE 'demo0@%' ORDER BY created_at LIMIT 2").fetchall()

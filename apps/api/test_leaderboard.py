@@ -254,8 +254,8 @@ class LeaderboardTest(unittest.TestCase):
     def test_reporting_hides_the_nickname_for_the_reporter_only(self):
         ada, bisi, chi = self.person("Ada"), self.person("Bisi"), self.person("Chi")
         target = next(r["id"] for r in self.board(bisi)["rows"] if r["nickname"] == "Ada")
-        leaderboard.report_nickname(bisi, target, self.db, WED)
-        leaderboard.report_nickname(bisi, target, self.db, WED)
+        leaderboard.report(bisi, target, db_path=self.db, now=WED)
+        leaderboard.report(bisi, target, db_path=self.db, now=WED)
         self.assertEqual({r["nickname"] for r in self.board(bisi)["rows"]}, {None, "Bisi", "Chi"})
         self.assertIn("Ada", {r["nickname"] for r in self.board(chi)["rows"]})
         with accounts.connect(self.db) as conn:
@@ -263,7 +263,7 @@ class LeaderboardTest(unittest.TestCase):
         leaderboard.join(ada, "Ada Two", None, self.db, WED)  # a new nickname shows again
         self.assertIn("Ada Two", {r["nickname"] for r in self.board(bisi)["rows"]})
         with self.assertRaises(leaderboard.LeaderboardError):
-            leaderboard.report_nickname(ada, target, self.db, WED)
+            leaderboard.report(ada, target, db_path=self.db, now=WED)
 
     def test_country_lists_match(self):
         names = json.loads((ROOT / "apps" / "web" / "data" / "countries.json").read_text(encoding="utf-8"))
@@ -307,7 +307,7 @@ class LeaderboardTest(unittest.TestCase):
         save = lambda who, *events: self.client.put("/v1/user/state", headers=who, json={"items": {leaderboard.POINTS_KEY: {"events": list(events), "carried": 0}}})
         self.assertEqual(save(ada, session(now)).status_code, 200)  # earned before joining
         before = self.client.get("/v1/leaderboard/membership", headers=ada).json()
-        self.assertEqual(before, {"member": None, "notice": None, "suggested_nickname": "Kemi"})
+        self.assertEqual(before, {"member": None, "ask_to_show_profile": False, "notice": None, "suggested_nickname": "Kemi"})
         self.assertEqual(self.client.get("/v1/leaderboard/group", headers=ada).status_code, 403)
         self.assertEqual(self.client.post("/v1/leaderboard/membership", headers=ada, json={"nickname": "Ada", "country": "NG"}).status_code, 200)
         self.assertEqual(self.client.post("/v1/leaderboard/membership", headers=bisi, json={"nickname": "Bisi", "country": "XX"}).status_code, 400)

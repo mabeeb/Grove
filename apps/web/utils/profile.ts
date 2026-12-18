@@ -1,4 +1,4 @@
-// Me > Your profile: nickname, where someone lives and a picture. Everything is kept on the server;
+// Me > Your profile: picture, nickname, bio, where someone lives, height and weight. It's all on the server;
 // the picture stays in memory here, so signing out leaves nothing of it on the phone.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import STATES from '../data/nigeriaStates.json';
@@ -15,8 +15,27 @@ export interface Profile {
   state: string | null;
   /** Changes with every new picture; null without one. */
   photo: number | null;
-  can_have_photo: boolean;
-  can_save_place: boolean;
+  bio: string | null;
+  /** Only ever for the person: no staff page or other member gets these two. */
+  height_cm: number | null;
+  weight_kg: number | null;
+  /** Other members may see the picture and bio. */
+  shown: boolean;
+  /** A moderator took it away. */
+  photo_removed: boolean;
+  bio_removed: boolean;
+  /** Bio, height, weight and being seen are for 18 and over. */
+  adult: boolean;
+  /** False for a teen whose guardian hasn't agreed: only the nickname can be saved. */
+  can_save: boolean;
+}
+
+export type ProfileForm = Pick<Profile, 'nickname' | 'country' | 'state' | 'bio' | 'height_cm' | 'weight_kg' | 'shown'>;
+
+/** "70,5 kg" is 70.5; null when empty, NaN when it isn't a number. */
+export function readNumber(text: string): number | null {
+  const clean = text.replace(',', '.').replace(/\s*(kg|cm)\s*$/i, '').trim();
+  return clean === '' ? null : /^\d+(\.\d+)?$/.test(clean) ? Number(clean) : NaN;
 }
 
 export const NIGERIA = 'NG';
@@ -42,6 +61,12 @@ async function call(path: string, token: string, init: { method: string; body?: 
   return res;
 }
 
+/** A picture as something <Image> can show, or null when it can't be fetched. */
+export async function fetchPicture(path: string, token: string): Promise<string | null> {
+  const bytes = await call(path, token, { method: 'GET' }).then((r) => r.arrayBuffer()).catch(() => null);
+  return bytes ? `data:image/jpeg;base64,${bytesToBase64(new Uint8Array(bytes))}` : null;
+}
+
 // --- one copy for Today, Me and the profile page
 let current: { owner: string; profile: Profile; picture: string | null } | null = null;
 const listeners = new Set<() => void>();
@@ -52,8 +77,7 @@ async function keep(owner: string, token: string, profile: Profile): Promise<Pro
   const before = current?.owner === owner ? current : null;
   let picture = profile.photo !== null && before?.profile.photo === profile.photo ? before.picture : null;
   if (profile.photo !== null && !picture) {
-    const bytes = await call('/v1/profile/photo', token, { method: 'GET' }).then((r) => r.arrayBuffer()).catch(() => null);
-    picture = bytes ? `data:image/jpeg;base64,${bytesToBase64(new Uint8Array(bytes))}` : null;
+    picture = await fetchPicture('/v1/profile/photo', token);
   }
   current = { owner, profile, picture };
   tell();
@@ -62,12 +86,15 @@ async function keep(owner: string, token: string, profile: Profile): Promise<Pro
 
 export const loadProfile = async (owner: string, token: string) =>
   keep(owner, token, await (await call('/v1/profile', token, { method: 'GET' })).json());
-export const saveProfile = async (owner: string, token: string, body: Pick<Profile, 'nickname' | 'country' | 'state'>) =>
+export const saveProfile = async (owner: string, token: string, body: ProfileForm) =>
   keep(owner, token, await (await call('/v1/profile', token, { method: 'PUT', body })).json());
 export const savePicture = async (owner: string, token: string, image: string) =>
   keep(owner, token, await (await call('/v1/profile/photo', token, { method: 'PUT', body: { image } })).json());
 export const removePicture = async (owner: string, token: string) =>
   keep(owner, token, await (await call('/v1/profile/photo', token, { method: 'DELETE' })).json());
+
+/** The answer to the leaderboard's one-time question. */
+export const showToMembers = (token: string, shown: boolean) => call('/v1/profile/shown', token, { method: 'PUT', body: { shown } });
 
 /** The signed-in person's own profile. Someone else's, from before signing out, is never shown. */
 export function useProfile(owner: string | null | undefined, token: string | null | undefined) {

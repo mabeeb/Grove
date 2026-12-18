@@ -26,7 +26,7 @@ export const Field = memo(
     return (
       <View style={styles.wrap}>
         <Text style={styles.label}>{label}</Text>
-        <View style={[styles.box, focused && styles.boxOn]}>
+        <View style={[styles.box, inputProps.multiline && styles.boxTall, focused && styles.boxOn]}>
           <TextInput
             ref={ref}
             accessibilityLabel={label}
@@ -43,7 +43,7 @@ export const Field = memo(
               setFocused(false);
               onBlur?.(e);
             }}
-            style={[styles.input, password ? { paddingRight: 52 } : null]}
+            style={[styles.input, password ? { paddingRight: 52 } : null, inputProps.multiline ? styles.inputTall : null]}
             {...inputProps}
           />
           {password ? (
@@ -67,6 +67,8 @@ export const Field = memo(
 );
 
 const styles = StyleSheet.create({
+  boxTall: { height: 104 },
+  inputTall: { paddingTop: 14, paddingBottom: 14, textAlignVertical: 'top' },
   wrap: { gap: 7 },
   label: { fontFamily: AUTH_FONT.sans, fontSize: 13, fontWeight: '600', color: AUTH.ink2 },
   box: {

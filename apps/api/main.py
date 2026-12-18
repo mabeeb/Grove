@@ -1,3 +1,4 @@
+import base64
 import importlib.util
 import json
 import logging
@@ -1216,6 +1217,7 @@ class LeaderboardJoinRequest(BaseModel):
 
 class NicknameReportRequest(BaseModel):
     member_id: str
+    kind: str = "nickname"  # or picture, bio
 
 
 # Draft wording (18 Dec 2026), waiting for the owner's OK.
@@ -1272,11 +1274,49 @@ def leave_leaderboard(request: Request, user: dict = Depends(get_current_user)):
 def report_leaderboard_nickname(payload: NicknameReportRequest, request: Request, user: dict = Depends(get_current_user)):
     uid = str(user.get("sub", ""))
     try:
-        leaderboard.report_nickname(uid, payload.member_id)
+        leaderboard.report(uid, payload.member_id, payload.kind)
     except leaderboard.LeaderboardError as err:
         raise _leaderboard_http_error(err)
-    _audit_log("nickname_reported", uid, {}, request)
+    _audit_log("member_reported", uid, {"kind": payload.kind}, request)
     return {"status": "received"}
+
+
+@app.get("/v1/leaderboard/people/{member_id}")
+@limiter.limit("60/minute")
+def read_member_profile(member_id: str, request: Request, user: dict = Depends(get_current_user)):
+    """Another member's profile: only what they chose to show."""
+    try:
+        return leaderboard.person(str(user.get("sub", "")), member_id)
+    except leaderboard.LeaderboardError as err:
+        raise _leaderboard_http_error(err)
+
+
+@app.get("/v1/leaderboard/people/{member_id}/photo")
+@limiter.limit("60/minute")
+def read_member_photo(member_id: str, request: Request, user: dict = Depends(get_current_user)):
+    try:
+        picture = profiles.photo(leaderboard.person_with_photo(str(user.get("sub", "")), member_id))
+    except leaderboard.LeaderboardError as err:
+        raise _leaderboard_http_error(err)
+    except profiles.ProfileError as err:
+        raise _profile_http_error(err)
+    return Response(content=picture, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+class ShowProfileRequest(BaseModel):
+    shown: bool
+
+
+@app.put("/v1/profile/shown")
+@limiter.limit("20/minute")
+def show_profile(payload: ShowProfileRequest, request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        profiles.show_to_members(uid, payload.shown)
+    except profiles.ProfileError as err:
+        raise _profile_http_error(err)
+    _audit_log("profile_shown_changed", uid, {"shown": payload.shown}, request)
+    return {"shown": payload.shown}
 
 
 @app.get("/v1/leaderboard/{which}")
@@ -1354,6 +1394,10 @@ class ProfileRequest(BaseModel):
     nickname: str
     country: Optional[str] = None
     state: Optional[str] = None
+    bio: Optional[str] = None
+    height_cm: Optional[float] = None
+    weight_kg: Optional[float] = None
+    shown: bool = False
 
 
 @app.put("/v1/profile")
@@ -1361,7 +1405,7 @@ class ProfileRequest(BaseModel):
 def save_profile(payload: ProfileRequest, request: Request, user: dict = Depends(get_current_user)):
     uid = str(user.get("sub", ""))
     try:
-        saved = profiles.save(uid, payload.nickname, payload.country, payload.state)
+        saved = profiles.save(uid, **payload.model_dump())
     except profiles.ProfileError as err:
         raise _profile_http_error(err)
     _audit_log("profile_saved", uid, {}, request)  # never what it says
@@ -2259,6 +2303,7 @@ def admin_requests(request: Request, staff: Dict[str, Any] = Depends(get_current
     return {
         "recovery": desk.recovery_requests() if "users.recover" in perms else None,
         "nicknames": desk.nickname_reports() if moderates else None,
+        "profiles": desk.profile_reports() if moderates else None,
         "hidden": desk.hidden_members() if moderates else None,
     }
 
@@ -2281,6 +2326,36 @@ def admin_decide_recovery(
         return desk.decide_recovery(request_id, payload.decision, staff, ip=get_remote_address(request), early=payload.early)
     except desk.DeskError as err:
         raise _desk_http_error(err)
+
+
+@app.get("/v1/admin/requests/pictures/{member_id}")
+@limiter.limit("30/minute")
+def admin_reported_picture(
+    member_id: str, request: Request, staff: Dict[str, Any] = Depends(require_permission("leaderboard.moderate")),
+):
+    try:
+        picture = desk.reported_picture(member_id, staff, ip=get_remote_address(request))
+    except desk.DeskError as err:
+        raise _desk_http_error(err)
+    return {"image": "data:image/jpeg;base64," + base64.b64encode(picture).decode()}
+
+
+class ProfileDecisionRequest(BaseModel):
+    member_id: str
+    kind: str
+    decision: str
+
+
+@app.post("/v1/admin/requests/profiles")
+@limiter.limit("30/minute")
+def admin_decide_profile(
+    payload: ProfileDecisionRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("leaderboard.moderate")),
+):
+    try:
+        desk.decide_profile(payload.member_id, payload.kind, payload.decision, staff, ip=get_remote_address(request))
+    except desk.DeskError as err:
+        raise _desk_http_error(err)
+    return {"status": "saved"}
 
 
 class NicknameDecisionRequest(BaseModel):

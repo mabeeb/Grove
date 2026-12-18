@@ -70,6 +70,19 @@
 
 ## Stopped at
 
+**18 Dec 2026, 15:40 (Claude): members can see each other's profile; bio, height and weight added; pictures for everyone with an account. Not committed. The first profile step is (`5eada7b`, VERIFIED in the git log).**
+- **Owner:** "picture is general as long as you have an account you get to upload a pic 1 add both and bio 2 you can see other peoples profile". **Replaces:** "We still don't ask weight or height" (23 Nov 2026) and "There are no profile pages" (`Community (12 Nov 2026).md`).
+- **Other people's profile (`components/MemberSheet.tsx`, `GET /v1/leaderboard/people/{id}`):** tap someone on the leaderboard to see their picture, leaderboard name, bio, country, streak and since when. Never age, gender, height, weight, state, email or private nickname. Both people must be adults on the leaderboard.
+- **Yes first:** the Join page now says that members can see the picture and bio. People who joined before were promised "never your photo", so they are asked once and nothing shows until they say yes. "Show my picture and bio" in the profile turns it off any time.
+- **Teens** can have a picture (with a guardian's OK to store data), but nobody else sees it, and they aren't asked for a bio, height or weight. The leaderboard is still 18 and over. **Claude's choice, NEEDS CONFIRMATION.**
+- **Height and weight:** optional, adults only, only for the person, used for nothing (no BMI, goals or charts).
+- **Bio:** 150 characters; links, email addresses, phone numbers and blocked words are refused.
+- **Reports:** nickname, picture or bio. The reporter stops seeing it at once; from 3 people it's hidden for everyone until staff decide (the same number as the Community spec). Admin, Requests, "Reports": remove or dismiss; staff can open a picture only while a report about it is open, and each look is in the audit log. The person is told, never who reported it.
+- **Not built:** blocking a person (Community step).
+- **Database:** `migrations/0014_public_profiles.sql`.
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 151 tests ... OK`; `tsc` 0 errors; `vitest` 348 tests; admin, web and iPhone bundles build; 13 browser checks here, and the earlier ones on profiles, the leaderboard and sign-in again. A real iPhone: NEEDS CONFIRMATION.
+- **Draft wording, NEEDS CONFIRMATION:** the Join page's "Others see" and "Never shown" lines, "Members can now see each other's profile", and the new profile lines. **The privacy notice must list height, weight, bio and who sees what before launch.**
+
 **18 Dec 2026, 15:00 (Claude): Me > Your profile built, and announcements can go to one state. Not committed.**
 - **Owner:** "add it to profile, users can update their profile and upload picture in me you get the state there ... research for how profiles are". **This replaces "the avatar is never a photo" (23 Nov 2026) for the profile only:** people without a picture, and teens, keep the avatar, which still never changes body shape.
 - **Committed before this:** Announcements, `4f019b8` (VERIFIED in the git log).

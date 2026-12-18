@@ -164,7 +164,7 @@ class InsightsTest(unittest.TestCase):
         kofi = self.person()
         leaderboard.join(kofi, "Kofi", "GH", self.db, WED)
         row = leaderboard.board(kofi, "everyone", "week", self.db, WED)["rows"][0]
-        leaderboard.report_nickname(kofi, row["id"], self.db, WED)
+        leaderboard.report(kofi, row["id"], db_path=self.db, now=WED)
         page = insights.leaderboard_page("week", "NG", self.db, WED)
         self.assertEqual((page["members"], page["countries"], len(page["nigeria"]), len(page["country"]["rows"])), (13, 2, 10, 12))
         self.assertEqual(page["leaders"], [

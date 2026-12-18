@@ -17,7 +17,7 @@ import sqlite3
 import time
 from typing import Any, Dict, List, Optional
 
-from apps.api import accounts, insights, leaderboard, mailer
+from apps.api import accounts, insights, leaderboard, mailer, profiles
 
 logger = logging.getLogger(__name__)
 
@@ -239,3 +239,68 @@ def decide_nickname(
         f"nickname_{decision}", actor_id=staff["id"], actor_email=staff["email"], target_type="leaderboard_member",
         target_id=member_id, details={"nickname": nickname}, ip=ip, db_path=db_path,
     )
+
+
+# ------------------------------------------------------------------ reported pictures and bios
+
+def _reported(conn: sqlite3.Connection, member_id: Optional[str] = None) -> List[sqlite3.Row]:
+    """Open reports about a picture or bio that is still there."""
+    return conn.execute(
+        """SELECT m.user_id, m.member_id, m.nickname, r.target_type AS kind, r.target_text AS text, COUNT(*) AS reports, MIN(r.created_at) AS first_at
+           FROM reports r JOIN leaderboard_members m ON m.user_id = r.target_user_id JOIN profiles p ON p.user_id = r.target_user_id
+           WHERE r.status = 'open' AND m.left_at IS NULL AND (? IS NULL OR m.member_id = ?)
+                 AND ((r.target_type = 'picture' AND CAST(p.photo_version AS TEXT) = r.target_text) OR (r.target_type = 'bio' AND p.bio = r.target_text))
+           GROUP BY m.member_id, r.target_type ORDER BY reports DESC, first_at LIMIT 100""",
+        (member_id, member_id),
+    ).fetchall()
+
+
+def profile_reports(db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """Most reported first. Never who reported them."""
+    accounts.init_db(db_path)
+    with closing(accounts.connect(db_path)) as conn:
+        return [{"member_id": r["member_id"], "nickname": r["nickname"], "kind": r["kind"], "bio": r["text"] if r["kind"] == "bio" else None,
+                 "reports": r["reports"], "first_at": r["first_at"]} for r in _reported(conn)]
+
+
+def reported_picture(member_id: str, staff: Dict[str, Any], ip: Optional[str] = None, db_path: Optional[Path] = None) -> bytes:
+    """The only way staff can see a person's picture: while a report about it is open. Each look is logged."""
+    from apps.api import admin
+
+    accounts.init_db(db_path)
+    with closing(accounts.connect(db_path)) as conn:
+        row = next((r for r in _reported(conn, member_id) if r["kind"] == "picture"), None)
+    if not row:
+        raise DeskError("not_found", "There's no open report about that picture.", 404)
+    admin.log_audit("reported_picture_viewed", actor_id=staff["id"], actor_email=staff["email"], target_type="leaderboard_member",
+                    target_id=member_id, ip=ip, db_path=db_path)
+    try:
+        return profiles.photo(row["user_id"], db_path)
+    except profiles.ProfileError as err:
+        raise DeskError(err.code, err.message, err.status)
+
+
+def decide_profile(
+    member_id: str, kind: str, decision: str, staff: Dict[str, Any], ip: Optional[str] = None,
+    db_path: Optional[Path] = None, now: Optional[datetime] = None,
+) -> None:
+    """remove (the person is told, never who reported it) or dismiss."""
+    from apps.api import admin
+
+    if kind not in ("picture", "bio") or decision not in ("remove", "dismiss"):
+        raise DeskError("unknown_decision", "Choose remove or dismiss.")
+    accounts.init_db(db_path)
+    with closing(accounts.connect(db_path)) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = next((r for r in _reported(conn, member_id) if r["kind"] == kind), None)
+        if not row:
+            raise DeskError("not_found", "That report is closed, or they've changed it already.", 404)
+        conn.execute(
+            """UPDATE reports SET status = ?, handled_by = ?, handled_at = ?
+               WHERE target_user_id = ? AND target_type = ? AND target_text = ? AND status = 'open'""",
+            ("removed" if decision == "remove" else "kept", staff["id"], _now(now), row["user_id"], kind, row["text"]),
+        )
+    if decision == "remove":
+        profiles.take_away(row["user_id"], kind, db_path)
+    admin.log_audit(f"{kind}_{'removed' if decision == 'remove' else 'kept'}", actor_id=staff["id"], actor_email=staff["email"],
+                    target_type="leaderboard_member", target_id=member_id, ip=ip, db_path=db_path)

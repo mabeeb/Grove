@@ -155,7 +155,7 @@ class RequestsTest(unittest.TestCase):
         names = lambda who: {r["nickname"] for r in leaderboard.board(who, "group", db_path=self.db)["rows"]}
         act = lambda decision, nickname="Meanie": desk.decide_nickname(target, nickname, decision, STAFF, db_path=self.db)
 
-        leaderboard.report_nickname(other, target, self.db)
+        leaderboard.report(other, target, db_path=self.db)
         listed = desk.nickname_reports(self.db)
         self.assertEqual([(r["nickname"], r["reports"]) for r in listed], [("Meanie", 1)])
         self.assertNotIn(other, str(listed))
@@ -198,7 +198,7 @@ class RequestsTest(unittest.TestCase):
         self.sign_up()
         request_id = self.ask()
         see = lambda who: {k for k, v in self.client.get("/v1/admin/requests", headers=who).json().items() if v is not None}
-        self.assertEqual((see(support), see(moderator), see(owner)), ({"recovery"}, {"nicknames", "hidden"}, {"recovery", "nicknames", "hidden"}))
+        self.assertEqual((see(support), see(moderator), see(owner)), ({"recovery"}, {"nicknames", "profiles", "hidden"}, {"recovery", "nicknames", "profiles", "hidden"}))
         self.assertEqual(self.client.get("/v1/admin/requests", headers=viewer).status_code, 403)
         self.assertEqual(self.client.get("/v1/admin/requests").status_code, 401)
         path = f"/v1/admin/requests/recovery/{request_id}"

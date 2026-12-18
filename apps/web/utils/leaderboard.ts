@@ -32,6 +32,22 @@ export interface Membership {
   suggested_nickname: string;
   /** What a moderator decided, so the person isn't left guessing. */
   notice?: 'nickname_reset' | 'hidden' | null;
+  /** Joined before members could open each other's profile, and hasn't answered yet. */
+  ask_to_show_profile?: boolean;
+}
+
+export type ReportKind = 'nickname' | 'picture' | 'bio';
+
+/** Another member, as they chose to be seen. Null: they don't show it, or this person reported it. */
+export interface MemberProfile {
+  id: string;
+  nickname: string | null;
+  bio: string | null;
+  photo: string | null;
+  country: string | null;
+  streak: number;
+  joined: number;
+  you: boolean;
 }
 
 /** The design's quick choices; every other country is behind "Another country". */
@@ -103,8 +119,10 @@ export const saveMembership = (token: string, nickname: string, country: string 
 
 export const leaveLeaderboard = (token: string) => call<unknown>('membership', token, { method: 'DELETE' });
 
-export const reportNickname = (token: string, memberId: string) =>
-  call<unknown>('reports', token, json('POST', { member_id: memberId }));
+export const fetchPerson = (token: string, memberId: string) => call<MemberProfile>(`people/${memberId}`, token);
+
+export const reportMember = (token: string, memberId: string, kind: ReportKind) =>
+  call<unknown>('reports', token, json('POST', { member_id: memberId, kind }));
 
 /** Sends points still waiting on this phone first, so a workout that just finished shows. */
 export async function fetchBoard(token: string, board: Board, period: Period): Promise<LeaderboardResult> {

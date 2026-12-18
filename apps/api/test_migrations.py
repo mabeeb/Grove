@@ -47,7 +47,7 @@ class TestMigrationsAndEvents(unittest.TestCase):
             versions = [r["version"] for r in conn.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()]
             tables = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()}
 
-        self.assertEqual(versions, ["0001_baseline", "0002_events", "0003_progression", "0004_admin_shell", "0005_admin_content", "0006_account_recovery", "0007_pending_backup_email", "0008_leaderboard", "0009_insights", "0010_requests", "0011_settings", "0012_announcements", "0013_profiles"])
+        self.assertEqual(versions, ["0001_baseline", "0002_events", "0003_progression", "0004_admin_shell", "0005_admin_content", "0006_account_recovery", "0007_pending_backup_email", "0008_leaderboard", "0009_insights", "0010_requests", "0011_settings", "0012_announcements", "0013_profiles", "0014_public_profiles"])
         for expected in ("users", "email_codes", "login_failures", "login_locks", "user_state", "progress_photos", "events", "user_progression", "client_progression"):
             self.assertIn(expected, tables)
 
@@ -104,7 +104,7 @@ class TestMigrationsAndEvents(unittest.TestCase):
             user = conn.execute("SELECT * FROM users WHERE id = ?", ("u_legacy_1",)).fetchone()
             state = conn.execute("SELECT * FROM user_state WHERE user_id = ? AND key = ?", ("u_legacy_1", "workout.answers.v1")).fetchone()
 
-        self.assertEqual(versions, ["0001_baseline", "0002_events", "0003_progression", "0004_admin_shell", "0005_admin_content", "0006_account_recovery", "0007_pending_backup_email", "0008_leaderboard", "0009_insights", "0010_requests", "0011_settings", "0012_announcements", "0013_profiles"])
+        self.assertEqual(versions, ["0001_baseline", "0002_events", "0003_progression", "0004_admin_shell", "0005_admin_content", "0006_account_recovery", "0007_pending_backup_email", "0008_leaderboard", "0009_insights", "0010_requests", "0011_settings", "0012_announcements", "0013_profiles", "0014_public_profiles"])
         self.assertIsNotNone(user)
         self.assertEqual(user["email"], "ada@example.com")
         self.assertEqual(user["nickname"], "Ada")
