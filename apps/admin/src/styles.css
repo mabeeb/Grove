@@ -463,3 +463,9 @@ details summary { margin-top: 10px; cursor: pointer; font-size: 13px; font-weigh
 .switch[aria-checked='true'] { background: var(--primary); }
 .switch[aria-checked='true'] span { transform: translateX(20px); }
 @media (prefers-reduced-motion: reduce) { .switch, .switch span { transition: none; } }
+
+/* Announcements (item 8) */
+.announce .field-label { display: block; margin: 16px 0 6px; }
+.announce .two > div > .field-label:first-child { margin-top: 0; }
+.phone-alert { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-radius: 18px; background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.phone-alert span { font-size: 14px; color: var(--ink2); white-space: pre-wrap; }

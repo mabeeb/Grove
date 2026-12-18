@@ -70,6 +70,21 @@
 
 ## Stopped at
 
+**18 Dec 2026, late (Claude): item 8, step 4 built before step 3 at the owner's request: Announcements, with alerts outside the app. Not committed.**
+- **Committed before this (VERIFIED in the git log):** item 8 steps 1-2, `9fe4994`.
+- **Owner:** "first make notification ... show outside the app like a normal notification would". Safety alerts (step 3, next): alert staff at 5 "Something hurts" taps in a week AND at least 3 times the usual ("1 yes"); a person decides whether to pause the exercise ("let them decide").
+- **Two ways an alert reaches a phone:**
+  - **A real build of Grove:** the server sends it through Expo's push service (`apps/api/announcements.py`, checked every 20 seconds while the server runs). **Needs, at item 10:** an Expo account and project id in `app.json` (`extra.eas.projectId`), a paid Apple Developer account for iPhone, Firebase for Android. Optional `EXPO_ACCESS_TOKEN` in the environment (never in git).
+  - **Expo Go (can't receive push since SDK 53):** the phone sets the scheduled announcements as its own alerts when Grove is opened (`apps/web/utils/news.ts`). They show with the app closed, but only if scheduled before Grove was last opened, up to 7 days ahead. "Now" announcements show only as a card there.
+- **App:** a card on Today (`components/NewsCards.tsx`, one at a time, newest first, gone after 14 days; below the doctor's-check page, never above it); "News from Grove" switch in Me, off until the person turns it on. Signing out stops the alerts on that phone.
+- **Admin (`AnnouncementsPage.tsx`, `announcements.send`):** title 60, message 240 characters; to Everyone, Adults only or one level; alert and card, or card only; now or up to 60 days ahead, with the time in Nigeria and a warning between 21:00 and 07:00; cancel or take down. Seen %, hidden for fewer than 10 people. Password again after 15 minutes; audit log.
+- **Settings:** new switch "Announcements by notification".
+- **Not built:** "One state" from the design: the app never asks for a person's state. NEEDS CONFIRMATION whether to ask for it.
+- **Privacy:** teens without a guardian's OK see cards, but nothing about them (seen, phone address) is stored.
+- **Database:** `migrations/0012_announcements.sql`. `app.json` has the `expo-notifications` plugin.
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 137 tests ... OK`; `tsc` 0 errors; `vitest` 346 tests; admin, web, iPhone and Android bundles build; browser checks: 12 on announcements (with a stand-in for Expo's service), 20 on sign-in and recovery, 17 on a workout and the leaderboard. **Never tried on a real phone or with Expo's real service: NEEDS CONFIRMATION.**
+- **Draft wording, NEEDS CONFIRMATION:** "From the Grove team"; "Send news like this to my phone"; "News from Grove"; "Reminders come every day at 8:00 am, your time. News comes now and then."
+
 **18 Dec 2026, night (Claude): item 8, step 2 built: admin Settings, and early approval of account recovery. Not committed (step 1 isn't either).**
 - **Owner:** "lets build you will make a doc of things to test later": keep building without waiting for a test after each step, and collect the tests in one list: **"Grove: things to test later", https://claude.ai/artifact/TiqQ67PbtE8aE2ZR1sRDP8** (add to it after every step).
 - **Account recovery:** 24 hours is the normal wait; anyone with `users.recover` can approve sooner ("Approve early", an extra yes, marked in the audit log). Nothing is approved without a person: Claude read "automatically 1 day" as the wait, not as approving by itself, because then anyone could take an account by asking and waiting. NEEDS CONFIRMATION.
@@ -476,7 +491,7 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 **Updated 18 Dec 2026 (Claude):**
 1. **Owner:** ~~run the 18 Dec commit command~~ Done: `aa16b0b`. Run the second 18 Dec command (the password check), restart, and test on the iPhone: add a backup email, "Can't get into your email?", "Sign out on all devices". Renew the email sender first (`gmail_authorize.py`; it was due about 17 Dec).
 2. **Owner, answer:** is the draft wording OK; does Grove have a web domain yet, and is Resend OK as the lasting email sender (the owner asked for this question to be explained again, 18 Dec).
-3. ~~**AI helper:** item 6.~~ Built 18 Dec. ~~Item 7.~~ Built 18 Dec. **Item 8:** step 1 (Requests) built 18 Dec. Step 2 (Settings) built 18 Dec. Next: step 3, feedback and safety alerts, announcements, system health, and the members' community, tests collected in the owner's list, after the owner answers its "Ask first" questions.
+3. ~~**AI helper:** item 6.~~ Built 18 Dec. ~~Item 7.~~ Built 18 Dec. **Item 8:** step 1 (Requests) built 18 Dec. Step 2 (Settings) built 18 Dec. Step 4 (Announcements) built 18 Dec. Next: step 3, feedback and safety alerts, then system health, and the members' community, tests collected in the owner's list, after the owner answers its "Ask first" questions.
 
 **Updated 10 Dec 2026, 09:45 (Claude):** follow `Coding tasks/06 Finish plan with direct instructions (10 Dec 2026).md`.
 1. **Owner:** run the 10 Dec step 4d commit command (it also deletes the two App Password files); restart and test "Forgot password?" with a real email; make the Google Web client ID; generate reference pictures with file 08 when ready.

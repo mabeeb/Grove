@@ -41,6 +41,8 @@ export interface MorningSheetDecision {
 export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { morning: false, checkin: false };
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** Alerts for announcements (utils/news.ts) start with this; setting the week's reminders leaves them. */
+export const NEWS_ALERT = 'news:';
 let handlerSet = false;
 
 function isWeb(): boolean {
@@ -145,7 +147,9 @@ export async function scheduleWeek(
 ): Promise<void> {
   if (isWeb()) return;
   setHandler();
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  for (const { identifier } of await Notifications.getAllScheduledNotificationsAsync()) {
+    if (!identifier.startsWith(NEWS_ALERT)) await Notifications.cancelScheduledNotificationAsync(identifier);
+  }
   if (!settings.morning && !settings.checkin) return;
   if (!plan || plan.status !== 'plan') return;
 

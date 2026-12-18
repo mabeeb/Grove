@@ -4,7 +4,7 @@ import { ReauthModal } from '../components/ReauthModal';
 
 type Rules = Record<RuleKey, number>;
 type RuleKey = 'session_week' | 'checkin' | 'checkin_limit' | 'review' | 'lesson' | 'lesson_limit' | 'quiz' | 'quiz_limit';
-interface AppSettings { signups: boolean; rankings: boolean; min_version: string; message: string; newest_version: string }
+interface AppSettings { signups: boolean; rankings: boolean; alerts: boolean; min_version: string; message: string; newest_version: string }
 interface Points { current: Rules; next: Rules | null; next_from: string; limits: Record<RuleKey, [number, number]> }
 interface Settings { app: AppSettings | null; points: Points | null }
 
@@ -15,9 +15,10 @@ const ROWS: { title: string; value?: RuleKey; limit?: RuleKey; note: string }[] 
   { title: 'Read a new lesson', value: 'lesson', limit: 'lesson_limit', note: 'lessons a week' },
   { title: 'Pass a quiz the first time', value: 'quiz', limit: 'quiz_limit', note: 'quizzes a week' },
 ];
-const SWITCHES: { key: 'signups' | 'rankings'; title: string; text: string }[] = [
+const SWITCHES: { key: 'signups' | 'rankings' | 'alerts'; title: string; text: string }[] = [
   { key: 'signups', title: 'New sign-ups', text: 'Off: nobody can make a new account. People who have one can still sign in and train.' },
   { key: 'rankings', title: 'Country and Everyone boards', text: "Off: the leaderboard shows only a person's own group. Nobody loses points, and the boards come back when you turn it on." },
+  { key: 'alerts', title: 'Announcements by notification', text: 'Off: announcements show only inside the app, with no phone alerts. Alerts that were waiting are dropped; scheduled ones still show as a card.' },
 ];
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
@@ -163,7 +164,7 @@ export function SettingsPage() {
                   ><span /></button>
                 </div>
               ))}
-              <p className="tile-note">Switches for Community, announcements by notification and Google sign-in are added when those are built.</p>
+              <p className="tile-note">Switches for Community and Google sign-in are added when those are built.</p>
             </section>
 
             <section className="card" aria-label="Message for everyone">

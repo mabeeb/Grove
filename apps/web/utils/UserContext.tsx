@@ -1,3 +1,4 @@
+import { tellSigningOut } from './signingOut';
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import {
   AccountUser,
@@ -525,7 +526,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     await clearStoredAuth();
     dispatch({ type: 'CLEAR_AUTH' });
     // After leaving, so a slow or missing connection never holds up signing out.
-    void endSessionOnServer(current?.refreshToken);
+    void tellSigningOut().then((pushToken) => endSessionOnServer(current?.refreshToken, pushToken));
   };
 
   const logoutUser = signOutAccount;
@@ -535,6 +536,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const signOutEverywhere = async () => {
     const current = await getStoredAuth();
     if (current) await signOutAllDevices(current.accessToken);
+    await tellSigningOut();
     await clearLocalSyncState();
     await clearStoredAuth();
     dispatch({ type: 'CLEAR_AUTH' });

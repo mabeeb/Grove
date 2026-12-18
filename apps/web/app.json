@@ -42,6 +42,7 @@
           "locationWhenInUsePermission": "Allow Grove to track distance and pace during your run."
         }
       ],
+      "expo-notifications",
       "expo-font",
       "expo-secure-store"
     ]

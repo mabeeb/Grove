@@ -5,7 +5,8 @@ const notifications = vi.hoisted(() => ({
   setNotificationHandler: vi.fn(),
   getPermissionsAsync: vi.fn(),
   requestPermissionsAsync: vi.fn(),
-  cancelAllScheduledNotificationsAsync: vi.fn(async () => {}),
+  getAllScheduledNotificationsAsync: vi.fn(async () => [{ identifier: 'old' }, { identifier: 'news:ann_1' }]),
+  cancelScheduledNotificationAsync: vi.fn(async () => {}),
   scheduleNotificationAsync: vi.fn(async () => 'notification-id'),
   IosAuthorizationStatus: { DENIED: 1, AUTHORIZED: 2, PROVISIONAL: 3 },
   SchedulableTriggerInputTypes: { DATE: 'date', DAILY: 'daily' },
@@ -117,7 +118,7 @@ describe('scheduleWeek', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 29, 9, 30, 0, 0));
     await scheduleWeek(plan, { morning: true, checkin: true });
-    expect(notifications.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(1);
+    expect(notifications.cancelScheduledNotificationAsync.mock.calls).toEqual([['old']]); // never an announcement
     expect(notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(7);
     const calls = notifications.scheduleNotificationAsync.mock.calls as any[];
     expect(calls.map((call) => call[0].trigger.date.getHours())).toEqual([8, 8, 8, 8, 8, 8, 8]);
@@ -134,14 +135,14 @@ describe('scheduleWeek', () => {
 
   it('cancels earlier reminders when both settings are off', async () => {
     await scheduleWeek(plan, { morning: false, checkin: false });
-    expect(notifications.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(1);
+    expect(notifications.cancelScheduledNotificationAsync.mock.calls).toEqual([['old']]); // never an announcement
     expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 
   it('does nothing on the web', async () => {
     platform.OS = 'web';
     await scheduleWeek(plan, { morning: true, checkin: true });
-    expect(notifications.cancelAllScheduledNotificationsAsync).not.toHaveBeenCalled();
+    expect(notifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled();
     expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 });

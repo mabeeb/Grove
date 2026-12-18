@@ -355,13 +355,13 @@ export async function authFetch(url: string, accessToken: string, init: RequestI
 }
 
 /** Sign out here: the server also cancels this device's renewal. Works offline (the phone forgets it). */
-export async function endSessionOnServer(refreshToken: string | null | undefined): Promise<void> {
-  if (!refreshToken) return;
+export async function endSessionOnServer(refreshToken: string | null | undefined, pushToken?: string | null): Promise<void> {
+  if (!refreshToken && !pushToken) return;
   try {
     await fetch(`${API_BASE_URL}/v1/auth/logout`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: refreshToken }),
+      body: JSON.stringify({ refresh_token: refreshToken, push_token: pushToken }),
     });
   } catch {
     // Offline: the tokens are deleted from this device either way.

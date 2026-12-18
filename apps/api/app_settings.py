@@ -2,8 +2,8 @@
 the maintenance message. Phones read them from GET /v1/app/config, which needs no sign-in, so nothing
 private may ever go in it.
 
-Only switches that really do something are here. The community, notification and Google switches are
-added with the features they turn off (project rule: no switch that does nothing).
+Only switches that really do something are here. The community and Google switches are added with the
+features they turn off (project rule: no switch that does nothing).
 """
 
 from contextlib import closing
@@ -19,7 +19,7 @@ from apps.api import accounts, leaderboard
 
 points = leaderboard.points
 
-DEFAULTS: Dict[str, Any] = {"signups": True, "rankings": True, "min_version": "", "message": ""}
+DEFAULTS: Dict[str, Any] = {"signups": True, "rankings": True, "alerts": True, "min_version": "", "message": ""}
 MESSAGE_MAX = 200
 # The lowest and highest value each one can have.
 LIMITS = {

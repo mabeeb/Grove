@@ -154,6 +154,7 @@ def decide_recovery(
                 (new, PASSWORD_AFTER_RECOVERY, user["id"]),
             )
             conn.execute("UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL", (now_s, user["id"]))
+            conn.execute("DELETE FROM push_tokens WHERE user_id = ?", (user["id"],))
             for key in (accounts._login_key(old), accounts._login_key(new)):
                 conn.execute("DELETE FROM login_failures WHERE email_key = ?", (key,))
                 conn.execute("DELETE FROM login_locks WHERE email_key = ?", (key,))

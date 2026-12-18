@@ -47,6 +47,8 @@ import { getData, STORAGE_KEYS } from './utils/storage';
 import { canUseProgressPhotos, getPhotoSettings, getProgressPhotos, nextPhotoDate } from './utils/photos';
 import { loadWebFonts } from './utils/fonts';
 import { fonts, radius, type, useTokens } from './theme';
+import { NewsCards } from './components/NewsCards';
+import { useNewsUpdates } from './utils/news';
 import { MessageCard, UpdatePage } from './components/AppNotices';
 import { APP_VERSION, isOlder, useAppConfig, useAppConfigUpdates } from './utils/appConfig';
 import { UserProvider, useUser } from './utils/UserContext';
@@ -436,6 +438,7 @@ function HomeScreen({ navigation }: any) {
     </Card>
   );
 
+  const onHold = Boolean(planResult && planResult.status !== 'plan');
   let body: React.ReactNode;
   if (loading) {
     body = (
@@ -716,7 +719,10 @@ function HomeScreen({ navigation }: any) {
       <Page padTop={insets.top + 18}>
         {header}
         {systemBanners}
+        {onHold ? null : <NewsCards accessToken={accessToken} />}
         {body}
+        {/* Stopping for a doctor's check comes before any news. */}
+        {onHold ? <NewsCards accessToken={accessToken} /> : null}
       </Page>
       {answers ? (
         <MakeTodayWorkSheet
@@ -797,7 +803,8 @@ function AccountGate() {
 
 function MainApp() {
   const t = useTokens();
-  const { answers } = useUser();
+  const { answers, accessToken } = useUser();
+  useNewsUpdates(accessToken);
   // Straight after signing up or signing in: the questionnaire first when this account hasn't
   // answered it yet, otherwise Today (owner, 11 Dec 2026). The answers are already loaded here:
   // loginUser restores them from the account before the app opens.

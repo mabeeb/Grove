@@ -16,6 +16,7 @@ import {
   rescheduleReminders,
   saveReminderSettings,
 } from '../utils/reminders';
+import { turnNews, useNews } from '../utils/news';
 
 const LEVEL_NAME: Record<string, string> = { g: 'Gentle', m: 'Moderate', c: 'Challenging' };
 
@@ -31,6 +32,11 @@ export default function MeScreen({ navigation }: any) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [reminderSettings, setReminderSettings] = useState<ReminderSettings>({ ...DEFAULT_REMINDER_SETTINGS });
   const [permissionDenied, setPermissionDenied] = useState(false);
+
+  const news = useNews();
+  const toggleNews = async () => {
+    if (accessToken) setPermissionDenied(!(await turnNews(!news.on, accessToken)));
+  };
 
   const toggleReminder = async (key: keyof ReminderSettings) => {
     const next = { ...reminderSettings, [key]: !reminderSettings[key] };
@@ -147,7 +153,7 @@ export default function MeScreen({ navigation }: any) {
         <Card>
           <Text style={[type.subheading, { color: t.text }]}>Reminders</Text>
           {Platform.OS === 'web' ? (
-            <Text style={[type.bodySmall, { color: t.text2 }]}>Reminders work in the phone app.</Text>
+            <Text style={[type.bodySmall, { color: t.text2 }]}>Reminders and news alerts work in the phone app.</Text>
           ) : (
             <>
               <OptionCard
@@ -164,12 +170,19 @@ export default function MeScreen({ navigation }: any) {
                 icon={<Icon name="clock" color={t.primary} size={18} />}
                 onPress={() => toggleReminder('checkin')}
               />
+              <OptionCard
+                title="News from Grove"
+                tag={news.on ? 'On' : 'Off'}
+                selected={news.on}
+                icon={<Icon name="clock" color={t.primary} size={18} />}
+                onPress={toggleNews}
+              />
               {permissionDenied ? (
                 <Note tone="warn">Notifications are off in your phone's settings.</Note>
               ) : null}
             </>
           )}
-          <Note tone="info" icon="clock">Every day at 8:00 am, your time.</Note>
+          <Note tone="info" icon="clock">Reminders come every day at 8:00 am, your time. News comes now and then.</Note>
         </Card>
 
         {answers && plan ? (

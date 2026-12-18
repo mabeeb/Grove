@@ -4,10 +4,12 @@ import logging
 import os
 import re
 import secrets
+import threading
 import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from contextlib import asynccontextmanager
 from typing import Any, Dict, Optional
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, status
@@ -17,13 +19,13 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 from jose import JWTError, jwt
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, anon_store, app_settings, content_store, desk, insights, leaderboard, photos_store
+from apps.api import accounts, admin, announcements, anon_store, app_settings, content_store, desk, insights, leaderboard, photos_store
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -165,7 +167,17 @@ LESSONS_PATH = ROOT_DIR / "Written content" / "lessons.json"
 LESSONS_DATA = (json.loads(LESSONS_PATH.read_text(encoding="utf-8")) if LESSONS_PATH.exists()
                 else {"lessons": [], "status": "missing", "lesson_count": 0})
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    """Sends announcements that are due while the server runs (announcements.py)."""
+    stop = threading.Event()
+    threading.Thread(target=announcements.run_forever, args=(stop,), name="announcements", daemon=True).start()
+    yield
+    stop.set()
+
+
 app = FastAPI(
+    lifespan=_lifespan,
     title="Grove API",
     version="1.0.0",
     description="Backend API for Grove, the home-first Nigerian workout app.",
@@ -964,6 +976,7 @@ class RefreshTokenRequest(BaseModel):
 
 class LogoutRequest(BaseModel):
     refresh_token: Optional[str] = None
+    push_token: Optional[str] = None  # this phone stops getting alerts
 
 
 class BackupEmailRequest(BaseModel):
@@ -1013,6 +1026,8 @@ def refresh_auth_token(payload: RefreshTokenRequest, request: Request):
 def logout_current_device(payload: LogoutRequest, request: Request):
     if payload.refresh_token:
         accounts.revoke_refresh_token(payload.refresh_token)
+    if payload.push_token:
+        announcements.forget_phone(payload.push_token)
     return {"status": "signed_out"}
 
 
@@ -1024,6 +1039,7 @@ def logout_all_devices(request: Request, user: dict = Depends(get_current_user))
         updated = accounts.revoke_all_sessions(uid)
     except accounts.AccountError as err:
         raise _account_http_error(err)
+    announcements.forget_person(uid)
     _audit_log("user_logout_all", uid, {}, request)
     return {"status": "signed_out_all", "user": updated}
 
@@ -1270,6 +1286,52 @@ def read_leaderboard(which: str, period: str = "week", user: dict = Depends(get_
         return leaderboard.board(str(user.get("sub", "")), which, period)
     except leaderboard.LeaderboardError as err:
         raise _leaderboard_http_error(err)
+
+
+# ============================================================
+# Announcements (Item 8): cards in the app and alerts on the phone
+# ============================================================
+
+def _announcement_http_error(err: announcements.AnnouncementError) -> HTTPException:
+    return HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
+
+
+@app.get("/v1/announcements")
+def read_announcements(user: dict = Depends(get_current_user)):
+    return announcements.for_person(str(user.get("sub", "")))
+
+
+class SeenRequest(BaseModel):
+    closed: bool = False
+
+
+@app.post("/v1/announcements/{announcement_id}/seen")
+@limiter.limit("60/minute")
+def seen_announcement(announcement_id: str, payload: SeenRequest, request: Request, user: dict = Depends(get_current_user)):
+    announcements.mark_seen(str(user.get("sub", "")), announcement_id, payload.closed)
+    return {"status": "ok"}
+
+
+class PhoneRequest(BaseModel):
+    token: str = Field(max_length=100)
+
+
+@app.put("/v1/push/phone")
+@limiter.limit("20/minute")
+def save_phone(payload: PhoneRequest, request: Request, user: dict = Depends(get_current_user)):
+    """This phone said yes to "News from Grove"."""
+    try:
+        announcements.save_phone(str(user.get("sub", "")), payload.token)
+    except announcements.AnnouncementError as err:
+        raise _announcement_http_error(err)
+    return {"status": "on"}
+
+
+@app.post("/v1/push/phone/remove")
+@limiter.limit("20/minute")
+def remove_phone(payload: PhoneRequest, request: Request, user: dict = Depends(get_current_user)):
+    announcements.forget_phone(payload.token)
+    return {"status": "off"}
 
 
 class PhotoAlbumUploadRequest(BaseModel):
@@ -2215,6 +2277,48 @@ def admin_save_points(
         return app_settings.save_points(payload.rules, staff, ip=get_remote_address(request))
     except app_settings.SettingsError as err:
         raise HTTPException(status_code=400, detail={"code": err.code, "message": err.message})
+
+
+@app.get("/v1/admin/announcements")
+@limiter.limit("60/minute")
+def admin_announcements(request: Request, staff: Dict[str, Any] = Depends(require_permission("announcements.send"))):
+    return announcements.for_staff()
+
+
+class AnnouncementRequest(BaseModel):
+    title: str
+    body: str
+    audience: str
+    alert: bool = False
+    send_at: Optional[int] = None  # seconds since 1970; None sends it now
+    confirm_password: Optional[str] = None
+
+
+@app.post("/v1/admin/announcements")
+@limiter.limit("10/minute")
+def admin_create_announcement(
+    payload: AnnouncementRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("announcements.send")),
+):
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        new_id = announcements.create(
+            payload.title, payload.body, payload.audience, payload.alert, payload.send_at, staff, ip=get_remote_address(request)
+        )
+    except announcements.AnnouncementError as err:
+        raise _announcement_http_error(err)
+    return {"id": new_id}
+
+
+@app.post("/v1/admin/announcements/{announcement_id}/take-down")
+@limiter.limit("20/minute")
+def admin_take_down_announcement(
+    announcement_id: str, request: Request, staff: Dict[str, Any] = Depends(require_permission("announcements.send")),
+):
+    try:
+        announcements.take_down(announcement_id, staff, ip=get_remote_address(request))
+    except announcements.AnnouncementError as err:
+        raise _announcement_http_error(err)
+    return {"status": "taken_down"}
 
 
 class FindPersonRequest(BaseModel):
