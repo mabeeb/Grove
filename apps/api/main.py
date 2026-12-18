@@ -23,7 +23,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, anon_store, content_store, insights, leaderboard, photos_store
+from apps.api import accounts, admin, anon_store, app_settings, content_store, desk, insights, leaderboard, photos_store
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -687,10 +687,26 @@ def _resolve_registration_sync(date_of_birth: str, consent: Optional[TeenConsent
     return True
 
 
+def _require_signups_open() -> None:
+    if not app_settings.read()["signups"]:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "signups_closed", "message": "New sign-ups are closed for now. Please try again later."},
+        )
+
+
+@app.get("/v1/app/config")
+@limiter.limit("60/minute")
+def app_config(request: Request):
+    """Switches, points values, the minimum version and the message (admin, Settings). Public."""
+    return app_settings.config()
+
+
 @app.post("/v1/auth/register")
 @limiter.limit("10/minute")
 def register_user(payload: RegisterRequest, request: Request):
     """Create an email + password account and issue a 6-digit verification code."""
+    _require_signups_open()
     try:
         sync_allowed = _resolve_registration_sync(payload.date_of_birth, payload.teen_consent)
         user, dev_code, email_sent = accounts.register_user_and_send(
@@ -872,6 +888,7 @@ def google_sign_in(payload: GoogleAuthRequest, request: Request):
         _audit_log("user_google_logged_in", verified_user["id"], {}, request)
         return _auth_token_response(verified_user)
 
+    _require_signups_open()
     suggested_nickname = str(claims.get("given_name") or claims.get("name") or "").strip()[:60]
     suggested_dob = _extract_suggested_dob(claims)
     signup_token = create_access_token(
@@ -896,6 +913,7 @@ def google_sign_in(payload: GoogleAuthRequest, request: Request):
 @limiter.limit("10/minute")
 def google_sign_in_complete(payload: GoogleCompleteRequest, request: Request):
     """Complete first-time Google sign-up after the user confirms their name, DOB, and teen consent."""
+    _require_signups_open()
     try:
         claims = jwt.decode(payload.signup_token, SECRET_KEY, algorithms=[ALGORITHM])
     except JWTError:
@@ -1193,6 +1211,7 @@ _LEADERBOARD_ERRORS = {
     "invalid_country": (400, "Please choose a country from the list."),
     "no_country": (400, "Choose a country to see its board."),
     "unknown_board": (404, "There's no board like that."),
+    "rankings_off": (403, "This board is off for now. Your group is still here."),
     "unknown_member": (404, "That person isn't on the leaderboard any more."),
     "too_many_reports": (429, "You've sent a lot of reports today. Please try again tomorrow."),
 }
@@ -2084,6 +2103,118 @@ def admin_insights_leaderboard(
     if country is not None and country not in leaderboard.COUNTRIES:
         raise HTTPException(status_code=400, detail={"code": "invalid_country", "message": "Choose a country from the list."})
     return insights.cached(("leaderboard", period, country or ""), lambda: insights.leaderboard_page(period, country))
+
+
+# ============================================================
+# Admin Requests (Item 8): account recovery and reported nicknames
+# ============================================================
+
+def _desk_http_error(err: desk.DeskError) -> HTTPException:
+    return HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
+
+
+@app.get("/v1/admin/requests")
+@limiter.limit("60/minute")
+def admin_requests(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    """Each list only for staff who may act on it; null for the others."""
+    perms = set(staff.get("permissions", []))
+    if not perms & {"users.recover", "leaderboard.moderate"}:
+        raise HTTPException(status_code=403, detail={"code": "forbidden", "message": "Missing permission: users.recover"})
+    moderates = "leaderboard.moderate" in perms
+    return {
+        "recovery": desk.recovery_requests() if "users.recover" in perms else None,
+        "nicknames": desk.nickname_reports() if moderates else None,
+        "hidden": desk.hidden_members() if moderates else None,
+    }
+
+
+class RecoveryDecisionRequest(BaseModel):
+    decision: str
+    early: bool = False  # approve without waiting the 24 hours
+    confirm_password: Optional[str] = None
+
+
+@app.post("/v1/admin/requests/recovery/{request_id}")
+@limiter.limit("20/minute")
+def admin_decide_recovery(
+    request_id: str, payload: RecoveryDecisionRequest, request: Request,
+    staff: Dict[str, Any] = Depends(require_permission("users.recover")),
+):
+    if payload.decision == "approve":
+        _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        return desk.decide_recovery(request_id, payload.decision, staff, ip=get_remote_address(request), early=payload.early)
+    except desk.DeskError as err:
+        raise _desk_http_error(err)
+
+
+class NicknameDecisionRequest(BaseModel):
+    member_id: str
+    nickname: str
+    decision: str
+
+
+@app.post("/v1/admin/requests/nicknames")
+@limiter.limit("30/minute")
+def admin_decide_nickname(
+    payload: NicknameDecisionRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("leaderboard.moderate")),
+):
+    try:
+        desk.decide_nickname(payload.member_id, payload.nickname, payload.decision, staff, ip=get_remote_address(request))
+    except desk.DeskError as err:
+        raise _desk_http_error(err)
+    return {"status": "saved"}
+
+
+# ============================================================
+# Admin Settings (Item 8)
+# ============================================================
+
+@app.get("/v1/admin/settings")
+@limiter.limit("60/minute")
+def admin_settings(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    """Each part only for staff who may change it; null for the others."""
+    perms = set(staff.get("permissions", []))
+    if not perms & {"settings.points", "settings.switches"}:
+        raise HTTPException(status_code=403, detail={"code": "forbidden", "message": "Missing permission: settings.switches"})
+    return {
+        "app": {**app_settings.read(), "newest_version": app_settings.app_version()} if "settings.switches" in perms else None,
+        "points": {**app_settings.points_now_and_next(), "limits": app_settings.LIMITS} if "settings.points" in perms else None,
+    }
+
+
+class SettingsRequest(BaseModel):
+    changes: Dict[str, Any]
+    confirm_password: Optional[str] = None
+
+
+@app.put("/v1/admin/settings")
+@limiter.limit("20/minute")
+def admin_save_settings(
+    payload: SettingsRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("settings.switches")),
+):
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        return app_settings.save(payload.changes, staff, ip=get_remote_address(request))
+    except app_settings.SettingsError as err:
+        raise HTTPException(status_code=400, detail={"code": err.code, "message": err.message})
+
+
+class PointsRequest(BaseModel):
+    rules: Optional[Dict[str, Any]] = None  # None cancels the change that's waiting
+    confirm_password: Optional[str] = None
+
+
+@app.put("/v1/admin/settings/points")
+@limiter.limit("20/minute")
+def admin_save_points(
+    payload: PointsRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("settings.points")),
+):
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        return app_settings.save_points(payload.rules, staff, ip=get_remote_address(request))
+    except app_settings.SettingsError as err:
+        raise HTTPException(status_code=400, detail={"code": err.code, "message": err.message})
 
 
 class FindPersonRequest(BaseModel):

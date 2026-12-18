@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import OnboardingScreen from './screens/OnboardingScreen';
 import TeenConsentScreen from './screens/TeenConsentScreen';
 import HealthCheckScreen from './screens/HealthCheckScreen';
@@ -47,6 +47,8 @@ import { getData, STORAGE_KEYS } from './utils/storage';
 import { canUseProgressPhotos, getPhotoSettings, getProgressPhotos, nextPhotoDate } from './utils/photos';
 import { loadWebFonts } from './utils/fonts';
 import { fonts, radius, type, useTokens } from './theme';
+import { MessageCard, UpdatePage } from './components/AppNotices';
+import { APP_VERSION, isOlder, useAppConfig, useAppConfigUpdates } from './utils/appConfig';
 import { UserProvider, useUser } from './utils/UserContext';
 import { localIsoDate, type FormattedScheduleDay, type UserAnswers } from './utils/planEngine';
 import {
@@ -842,6 +844,8 @@ function MainApp() {
 
 function Root() {
   const { accessToken, loading } = useUser();
+  useAppConfigUpdates();
+  const { min_version } = useAppConfig();
   const [previewUi2, setPreviewUi2] = useState(() => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       return new URLSearchParams(window.location.search).get('ui2') === '1';
@@ -858,12 +862,22 @@ function Root() {
     );
   }
 
+  if (isOlder(APP_VERSION, min_version)) {
+    return (
+      <View style={{ flex: 1 }}>
+        <UpdatePage />
+        <StatusBar style="dark" />
+      </View>
+    );
+  }
+
   // Account first: until someone signs in and verifies their email, the app
   // shows only the account screen. Everything the app saves then belongs to
   // that account and follows it to a new phone or a reinstall.
   return (
     <View style={{ flex: 1 }}>
       {loading || !accessToken ? <AccountGate /> : <MainApp />}
+      <MessageCard />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="DRAFT: Open UI2 components preview"
@@ -896,7 +910,10 @@ export default function App() {
   // UserProvider, or it throws "useUser must be used within a UserProvider" and the page is blank.
   return (
     <UserProvider>
-      <Root />
+      {/* AppNotices sits outside the navigation, which would otherwise bring this with it. */}
+      <SafeAreaProvider>
+        <Root />
+      </SafeAreaProvider>
     </UserProvider>
   );
 }

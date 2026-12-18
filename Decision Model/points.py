@@ -15,8 +15,13 @@ from datetime import datetime, timedelta, timezone
 
 SESSION_WEEK = 60  # shared by the planned sessions of a week, whatever the level
 SESSION_STREAK_BONUS = 1
-VALUES = {"checkin": 1, "review": 3, "lesson": 2, "quiz": 3}
-WEEKLY_LIMITS = {"checkin": 6, "review": 1, "lesson": 3, "quiz": 3, "week_streak": 1}
+WEEKLY_LIMITS = {"review": 1, "week_streak": 1}  # these two never change
+# The values the Super admin can change (admin, Settings), each from a Monday. These are the approved
+# ones; a "rules" dictionary with the same keys replaces them for the weeks it covers.
+RULES = {
+    "session_week": SESSION_WEEK, "checkin": 1, "checkin_limit": 6, "review": 3,
+    "lesson": 2, "lesson_limit": 3, "quiz": 3, "quiz_limit": 3,
+}
 KINDS = ("session", "session_streak", "week_streak", "checkin", "review", "lesson", "quiz")
 WAT = timezone(timedelta(hours=1))  # Nigeria: UTC+1 all year
 
@@ -42,8 +47,14 @@ def plan_days(value):
         return 1
 
 
-def session_points(days):
-    return SESSION_WEEK // plan_days(days)
+def rules_for(week, versions):
+    """The rules of a points week, from [{"from": Monday, "rules": {...}}]: the latest one that has started."""
+    started = [v for v in versions if v["from"] <= week]
+    return {**RULES, **max(started, key=lambda v: v["from"])["rules"]} if started else dict(RULES)
+
+
+def session_points(days, rules=RULES):
+    return rules["session_week"] // plan_days(days)
 
 
 def week_streak_bonus(weeks):
@@ -55,7 +66,7 @@ def open_long_enough(open_seconds, planned_seconds):
     return open_seconds * 2 >= planned_seconds
 
 
-def decide(award, counted):
+def decide(award, counted, rules=RULES):
     """The points an award earns, given the ones already counted ([{id, kind, points, week}]).
     Returns (points, reason): 0 points comes with "unknown", "already", "too_short" or "limit"."""
     kind = str(award.get("id", "")).partition(":")[0]
@@ -65,15 +76,15 @@ def decide(award, counted):
         return 0, "already"
     week = week_key(award["at"])
     same = [c for c in counted if c["kind"] == kind and c["week"] == week]
-    limit = WEEKLY_LIMITS.get(kind)
-    points = VALUES.get(kind, 0)
+    limit = rules.get(f"{kind}_limit", WEEKLY_LIMITS.get(kind))
+    points = rules.get(kind, 0)
     if kind == "session":
         open_for, planned = award.get("open"), award.get("planned")
         if open_for is not None and planned is not None and not open_long_enough(open_for, planned):
             return 0, "too_short"
         limit = plan_days(award.get("days"))
-        # The week's sessions never earn more than 60 together, even if the plan's days change.
-        points = min(session_points(award.get("days")), SESSION_WEEK - sum(c["points"] for c in same))
+        # The week's sessions never earn more than session_week (60) together, even if the plan's days change.
+        points = min(session_points(award.get("days"), rules), rules["session_week"] - sum(c["points"] for c in same))
     elif kind == "session_streak":
         points = SESSION_STREAK_BONUS
     elif kind == "week_streak":

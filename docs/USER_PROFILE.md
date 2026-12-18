@@ -157,6 +157,8 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 18 Dec 2026 | Adding a backup email must ask for the password first (Google accounts: a code sent to the main email). Hide the "No backup email?" request form until staff can see the requests (admin Requests, item 8). ("1 yes 2 yes") | stated by user |
 | 18 Dec 2026 | No web domain for Grove yet; Resend is OK as the email service when the time comes. The leaderboard goes in Progress. A plan that starts midweek can still earn the full-week bonus in its short first week. ("1 no 2 ok lets move on first 3 okay 4 yes") | stated by user |
 | 18 Dec 2026 | Admin pages hide any number about fewer than 10 people ("yes"). Wants more restricted nicknames on the leaderboard. Nickname reports can wait for staff pages until item 8 ("ok"). Wants one command at the end that commits everything. | stated by user |
+| 18 Dec 2026 | Build item 8 next (admin Requests, settings, community) and keep restyling the old screens for last. ("b") | stated by user |
+| 18 Dec 2026 | Keep building item 8 and test later: wants one doc listing the things to test. Account recovery waits 1 day, but the Super admin or an admin given access can approve sooner. The five switches are OK "for now", explained in detail. The community rules are OK; research better wording. The Super admin, or an admin the Super admin gives access, checks reported posts. | stated by user |
 
 ## Still to ask
 

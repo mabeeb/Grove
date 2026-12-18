@@ -105,6 +105,16 @@ def build(path: Path = DEMO_DB, people: int = PEOPLE) -> Path:
     rows = leaderboard.board(members[0], "everyone", "month", path)["rows"]
     for row in [r for r in rows if not r["you"]][:2]:
         leaderboard.report_nickname(members[0], row["id"], path)
+    # Two people who lost their email: one old enough to approve, one still in the 24-hour wait.
+    with closing(accounts.connect(path)) as conn:
+        asked = conn.execute("SELECT email, nickname FROM users WHERE email NOT LIKE 'demo0@%' ORDER BY created_at LIMIT 2").fetchall()
+    for row, hours in zip(asked, (30, 3)):
+        accounts.create_recovery_request(
+            row["email"], f"new-{row['email']}", row["nickname"], "I joined about three months ago. I lost my old phone.", path, now - timedelta(hours=hours)
+        )
+    with closing(accounts.connect(path)) as conn, conn:  # as if the first owner was told and hasn't used the app since
+        conn.execute("UPDATE recovery_requests SET owner_told = 1 WHERE old_email = ?", (asked[0]["email"],))
+        conn.execute("UPDATE user_state SET updated_at = ? WHERE user_id = (SELECT id FROM users WHERE email = ?)", (int((now - timedelta(days=4)).timestamp()), asked[0]["email"]))
     return path
 
 

@@ -30,6 +30,8 @@ export interface LeaderboardResult {
 export interface Membership {
   member: { nickname: string; country: string | null } | null;
   suggested_nickname: string;
+  /** What a moderator decided, so the person isn't left guessing. */
+  notice?: 'nickname_reset' | 'hidden' | null;
 }
 
 /** The design's quick choices; every other country is behind "Another country". */

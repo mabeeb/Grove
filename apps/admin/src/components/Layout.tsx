@@ -12,8 +12,10 @@ export function AdminLayout() {
     { to: '/insights/leaderboard', label: 'Leaderboard', show: hasPerm('leaderboard.view') },
   ].filter((page) => page.show);
   const canContent = hasPerm('content.edit') || hasPerm('content.publish') || hasPerm('content.pause') || hasPerm('media.upload');
+  const canRequests = hasPerm('users.recover') || hasPerm('leaderboard.moderate');
   const canTeam = hasPerm('staff.invite') || hasPerm('roles.grant');
   const canRoles = hasPerm('roles.grant') || hasPerm('roles.create') || hasPerm('staff.invite');
+  const canSettings = hasPerm('settings.points') || hasPerm('settings.switches');
   const canAudit = hasPerm('audit.view');
 
   return (
@@ -53,6 +55,15 @@ export function AdminLayout() {
           </div>
         )}
 
+        {canRequests && (
+          <div className="nav-group">
+            <div className="nav-label">Community</div>
+            <NavLink to="/requests" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <span>Requests</span>
+            </NavLink>
+          </div>
+        )}
+
         <div className="nav-group">
           <div className="nav-label">Access &amp; Records</div>
           {canTeam && (
@@ -63,6 +74,11 @@ export function AdminLayout() {
           {canRoles && (
             <NavLink to="/roles" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <span>Roles</span>
+            </NavLink>
+          )}
+          {canSettings && (
+            <NavLink to="/settings" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <span>Settings</span>
             </NavLink>
           )}
           {canAudit && (

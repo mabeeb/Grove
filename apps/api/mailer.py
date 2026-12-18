@@ -1,4 +1,5 @@
 import base64
+import logging
 import os
 import sys
 from email.message import EmailMessage
@@ -7,6 +8,8 @@ from pathlib import Path
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+
+logger = logging.getLogger(__name__)
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.send"]
 BASE_DIR = Path(__file__).resolve().parent
@@ -128,18 +131,67 @@ def send_backup_confirm_email(to_email: str, code: str) -> dict:
 
 
 def send_recovery_notice_email(old_email: str, new_email: str) -> dict:
+    # Using "Forgot password?" proves the owner still reads this address, which stops the request
+    # (desk.py). Draft wording (18 Dec 2026), waiting for the owner's OK.
+    return _send_plain(
+        old_email,
+        "Someone asked to recover your Grove account",
+        f"Someone asked us to move your Grove account ({old_email}) to {new_email}.\n\n"
+        f"If this was you, there's nothing to do.\n\n"
+        f"If it wasn't you, open Grove within 24 hours, tap \"Forgot password?\" and set a new password with the code "
+        f"we send here. That shows us the account is still yours, and stops the request.\n\n"
+        f"— Grove",
+    )
+
+
+# Draft wording (18 Dec 2026), waiting for the owner's OK.
+NOTICES = {
+    "recovery_approved_new": (
+        "Your Grove account is back",
+        "Your Grove account now uses this email address.\n\n"
+        "To get in, open Grove, tap \"Sign in\", then \"Forgot password?\", and enter this address. We'll send you a code "
+        "to set a new password.\n\nEvery other phone and computer has been signed out.\n\n— Grove",
+    ),
+    "recovery_approved_old": (
+        "Your Grove account has moved to a new email",
+        "As asked, your Grove account no longer uses this email address, and every phone and computer has been signed "
+        "out.\n\nIf this wasn't you, reply to this email straight away.\n\n— Grove",
+    ),
+    "recovery_more": (
+        "We need a little more to find your Grove account",
+        "Thanks for asking us to recover your Grove account. What you told us wasn't enough for us to be sure it's yours."
+        "\n\nPlease send the form again (\"Can't get into your email?\" on the reset password page) and add as much as you "
+        "remember: the nickname in the app, the month you joined, and the day of your last workout.\n\n— Grove",
+    ),
+    "recovery_rejected": (
+        "About your Grove account request",
+        "We checked your request to recover a Grove account, and we couldn't confirm that the account is yours, so "
+        "nothing has changed.\n\nYou can make a new account with this email address any time.\n\n— Grove",
+    ),
+}
+
+
+def send_notice(kind: str, to_email: str) -> bool:
+    """Best effort: what staff decided is already saved. Returns whether the email went out."""
+    try:
+        if not can_send_email():
+            return False
+        _send_plain(to_email, *NOTICES[kind])
+        return True
+    except Exception:  # noqa: BLE001 - any mail or network error is non-fatal here
+        logger.exception("Could not send the %s email", kind)
+        return False
+
+
+def _send_plain(to_email: str, subject: str, text: str) -> dict:
     if not can_send_email():
         return {"skipped": True}
     creds = _load_credentials()
     service = build("gmail", "v1", credentials=creds, cache_discovery=False)
     msg = EmailMessage()
-    msg["To"] = old_email
+    msg["To"] = to_email
     msg["From"] = f"{SENDER_NAME} <{SENDER_EMAIL}>"
-    msg["Subject"] = "Someone asked to recover your Grove account"
-    msg.set_content(
-        f"Someone submitted an account recovery request for {old_email} using {new_email} as their new contact email.\n\n"
-        f"If this wasn't you, sign in to Grove and change your password right away so we know your account is still yours.\n\n"
-        f"— Grove"
-    )
+    msg["Subject"] = subject
+    msg.set_content(text)
     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii")
     return service.users().messages().send(userId="me", body={"raw": raw}).execute()

@@ -70,6 +70,32 @@
 
 ## Stopped at
 
+**18 Dec 2026, night (Claude): item 8, step 2 built: admin Settings, and early approval of account recovery. Not committed (step 1 isn't either).**
+- **Owner:** "lets build you will make a doc of things to test later": keep building without waiting for a test after each step, and collect the tests in one list: **"Grove: things to test later", https://claude.ai/artifact/TiqQ67PbtE8aE2ZR1sRDP8** (add to it after every step).
+- **Account recovery:** 24 hours is the normal wait; anyone with `users.recover` can approve sooner ("Approve early", an extra yes, marked in the audit log). Nothing is approved without a person: Claude read "automatically 1 day" as the wait, not as approving by itself, because then anyone could take an account by asking and waiting. NEEDS CONFIRMATION.
+- **Settings (`apps/admin/src/pages/SettingsPage.tsx`, `apps/api/app_settings.py`, `/v1/admin/settings*`, public `GET /v1/app/config`):** points values and weekly limits (from next Monday, Nigeria time; can be cancelled before then; older weeks keep theirs), two switches (new sign-ups; Country and Everyone boards), a message for everyone, and the minimum app version (can't be higher than the version in `app.json`). `settings.points` and `settings.switches`: only the Super admin has them. Password again after 15 minutes; every change in the audit log.
+- **Not built, on purpose:** switches for Community, announcements by notification and Google sign-in (they come with those features: no switch that does nothing); "Terms and privacy notice" versions (the app has no terms or privacy text yet).
+- **App:** `utils/appConfig.ts` (kept on the phone for offline use), `components/AppNotices.tsx` (message card, "Please update Grove"), points by week in `utils/points.ts`; sign-up page when closed; leaderboard shows only "My group" when the boards are off.
+- **Points rules:** `points.py` and `points.ts` take the week's values; a third of the 5,400 shared steps now use changed values.
+- **Database:** `migrations/0011_settings.sql`.
+- **Bug found while testing and fixed:** a message for everyone crashed the app on opening (no safe-area information outside the navigation).
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 124 tests ... OK`; `tsc` 0 errors; `vitest` 340 tests; the admin site, web and iPhone bundles build; browser checks: 11 on settings, 10 on requests, 20 on sign-in and recovery, 17 on a workout and the leaderboard. The owner's computer and a real iPhone: NEEDS CONFIRMATION.
+- **Community, decided 18 Dec:** the five rules are OK in meaning, better wording to be researched; the Super admin and anyone the Super admin gives `community.moderate` check reported posts. Proposed wording is in the test list, waiting for the owner's OK.
+- **Draft wording, NEEDS CONFIRMATION:** "Please update Grove" and its text; "From the Grove team"; "New sign-ups are closed for now. Please try again later."; "This board is off for now. Your group is still here."; the Settings page's explanations.
+
+**18 Dec 2026, evening (Claude): item 8, step 1 built: admin Requests (account recovery and reported nicknames). Not committed; waiting for the owner's test.**
+- **Committed before this step (VERIFIED in the git log):** items 6 and 7, `9cb86f7`.
+- **Owner:** "b": item 8 next, in the original order (old screens are restyled last, item 11).
+- **Page (`apps/admin/src/pages/RequestsPage.tsx`):** a "Community" group in the menu, two tabs, and a Requests card on Overview. Account recovery needs `users.recover`; nicknames need `leaderboard.moderate`; each person sees only their own tab.
+- **Account recovery (`apps/api/desk.py`, `/v1/admin/requests*`):** staff compare what the person says with what the account shows (nickname matches or not, joined, last workout day, used since the request, old email told). The old email is masked; no health answers. **Approve** moves the account to the new email, signs every device out and makes the old password useless: the person gets in with "Forgot password?" at the new address. It asks for the admin password again if the sign-in is older than 15 minutes. **Ask for more** and **Reject** only email the person. Every decision is in the audit log.
+- **Can't be approved:** in the first 24 hours; if a code sent to the old email was used from a day before the request onwards (the owner can still read it); if the new email has an account; if no account uses the old email. **The 24 hours is Claude's choice, NEEDS CONFIRMATION** (`WAIT_SECONDS` in `desk.py`).
+- **Nicknames:** Reset (a neutral "Member 1234"; the old one is refused for that person), Hide from leaderboard, Show again, Dismiss. The person is told on the Leaderboard screen, never who reported them.
+- **App:** the "No backup email?" form is on again (`RECOVERY_REQUESTS_OPEN` removed), as the owner asked on 18 Dec.
+- **Database:** `migrations/0010_requests.sql`. `make_demo_data.py` also makes two practice recovery requests.
+- **Not built:** the "Data requests" tab (item 9). The admin site has no phone layout (it never had one).
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 117 tests ... OK`; app `tsc` 0 errors, `vitest` 336 tests; the admin site builds; browser checks: 10 on the admin page, 20 on sign-in and recovery, 17 on a workout and the leaderboard. Real emails, a real iPhone and the owner's computer: NEEDS CONFIRMATION.
+- **Draft wording, NEEDS CONFIRMATION:** the five recovery emails (`NOTICES` and `send_recovery_notice_email` in `mailer.py`); "Your nickname broke our rules, so we changed it. You can pick a new one below."; "You're hidden from the leaderboard for now. Only you can see your place."; the admin page's notes.
+
 **18 Dec 2026, later (Claude): item 7 built (admin insights), and a longer list of restricted nicknames. Not committed; waiting for the owner's test.**
 - **Owner:** "yes" to hiding numbers about fewer than 10 people; "add more restricted usernames".
 - **Restricted nicknames:** `apps/api/blocked_words.txt` now has about 270 entries (swearing, sexual, abuse, slurs, hate and self-harm, drugs, Nigerian insults, official-looking words, adverts). Stretched letters and look-alike letters are caught too. `test_leaderboard.py` checks about 120 real names that must never be blocked (Kike, Shittu, Naziru, Fagbemi, Sambo ...). DRAFT list: the owner can edit it.
@@ -450,7 +476,7 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 **Updated 18 Dec 2026 (Claude):**
 1. **Owner:** ~~run the 18 Dec commit command~~ Done: `aa16b0b`. Run the second 18 Dec command (the password check), restart, and test on the iPhone: add a backup email, "Can't get into your email?", "Sign out on all devices". Renew the email sender first (`gmail_authorize.py`; it was due about 17 Dec).
 2. **Owner, answer:** is the draft wording OK; does Grove have a web domain yet, and is Resend OK as the lasting email sender (the owner asked for this question to be explained again, 18 Dec).
-3. ~~**AI helper:** item 6.~~ Built 18 Dec. ~~Item 7.~~ Built 18 Dec. **Next: item 8** (community, admin settings, system health, and the Requests page for reports and account recovery), after the owner tests items 6 and 7 and answers its "Ask first" questions.
+3. ~~**AI helper:** item 6.~~ Built 18 Dec. ~~Item 7.~~ Built 18 Dec. **Item 8:** step 1 (Requests) built 18 Dec. Step 2 (Settings) built 18 Dec. Next: step 3, feedback and safety alerts, announcements, system health, and the members' community, tests collected in the owner's list, after the owner answers its "Ask first" questions.
 
 **Updated 10 Dec 2026, 09:45 (Claude):** follow `Coding tasks/06 Finish plan with direct instructions (10 Dec 2026).md`.
 1. **Owner:** run the 10 Dec step 4d commit command (it also deletes the two App Password files); restart and test "Forgot password?" with a real email; make the Google Web client ID; generate reference pictures with file 08 when ready.

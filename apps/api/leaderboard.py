@@ -115,6 +115,12 @@ def _read_award(raw: Any) -> Optional[Dict[str, Any]]:
     }
 
 
+def points_versions(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
+    """The points values the Super admin has set, by the Monday each starts from (app_settings.py)."""
+    return [{"from": r["week_start"], "rules": json.loads(r["rules"])}
+            for r in conn.execute("SELECT week_start, rules FROM points_versions ORDER BY week_start")]
+
+
 def count_ledger(
     user_id: str, ledger: Any, db_path: Optional[Path] = None, now: Optional[datetime] = None
 ) -> int:
@@ -142,6 +148,7 @@ def count_ledger(
             counted.append({"id": row["id"].split("|", 1)[1], "kind": payload["kind"],
                             "points": payload["points"], "week": payload["week"]})
         seen = {c["id"] for c in counted}
+        versions = points_versions(conn)
         lessons = {r["id"] for r in conn.execute("SELECT id FROM content_lessons")}
         for award in awards:
             if award["id"] in seen:
@@ -156,10 +163,10 @@ def count_ledger(
                 # Nobody's streak is longer than their account is old.
                 weeks_here = (award["at"] - int(user["created_at"]) * 1000) // (7 * DAY_MS) + 2
                 award["streak"] = min(award["streak"], max(1, weeks_here))
-            earned, _reason = points.decide(award, counted)
+            week = points.week_key(award["at"])
+            earned, _reason = points.decide(award, counted, points.rules_for(week, versions))
             if not earned:
                 continue
-            week = points.week_key(award["at"])
             payload = {"kind": award["kind"], "points": earned, "week": week}
             if award["kind"] == "review":  # for the staff totals only (insights.py)
                 payload.update({k: award[k] for k in ("rating", "change") if award[k]})
@@ -344,6 +351,8 @@ def membership(user_id: str, db_path: Optional[Path] = None, now: Optional[datet
         row = _member(conn, user_id)
     return {
         "member": {"nickname": row["nickname"], "country": row["country"]} if row else None,
+        # What a moderator decided (admin, Requests). Never who reported it.
+        "notice": None if not row else "hidden" if row["hidden_at"] else "nickname_reset" if row["nickname_reset_at"] else None,
         "suggested_nickname": user["nickname"],
     }
 
@@ -366,6 +375,10 @@ def join(
         _adult(conn, user_id, now)
         name = clean_nickname(nickname)
         before = conn.execute("SELECT * FROM leaderboard_members WHERE user_id = ?", (user_id,)).fetchone()
+        if before and (before["refused_nickname"] or "").casefold() == name.casefold():
+            raise LeaderboardError("nickname_not_allowed")
+        if before and name != before["nickname"]:
+            conn.execute("UPDATE leaderboard_members SET nickname_reset_at = NULL WHERE user_id = ?", (user_id,))
         if before and before["left_at"] is None:
             conn.execute(
                 "UPDATE leaderboard_members SET nickname = ?, country = ? WHERE user_id = ?", (name, country, user_id)
@@ -421,6 +434,11 @@ def board(
     if which == "group":
         period = "week"
     accounts.init_db(db_path)
+    if which != "group":
+        from apps.api import app_settings  # it imports this module
+
+        if not app_settings.read(db_path)["rankings"]:
+            raise LeaderboardError("rankings_off")
     now_ms = _now_ms(now)
     start = points.week_start(now_ms) if period == "week" else points.month_start(now_ms)
     adult_by = (now or datetime.now(timezone.utc)).date()

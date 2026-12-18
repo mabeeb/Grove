@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { adminFetch } from '../api';
 import { useAdminAuth } from '../authContext';
+import type { Requests } from './RequestsPage';
 import { countryName, DayValue, FEW, LineChart, LoadState, Num, num, PageTop, Period, PeriodChips, Tile, useInsights } from '../insights/ui';
 
 interface TileData { value: Num; change?: Num }
@@ -29,6 +31,24 @@ function Summary({ title, to, lines }: { title: string; to: string | null; lines
       {lines.map((line) => <p key={line} className="summary-line">{line}</p>)}
     </section>
   );
+}
+
+function RequestsSummary() {
+  const [lines, setLines] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    adminFetch<Requests>('/v1/admin/requests')
+      .then((r) => {
+        if (!live) return;
+        setLines([
+          ...(r.recovery ? [`${r.recovery.length} account recovery`] : []),
+          ...(r.nicknames ? [`${r.nicknames.length} reported ${r.nicknames.length === 1 ? 'nickname' : 'nicknames'}`] : []),
+        ]);
+      })
+      .catch(() => { if (live) setLines(['Could not load requests.']); });
+    return () => { live = false; };
+  }, []);
+  return <Summary title="Requests" to="/requests" lines={lines} />;
 }
 
 export function OverviewPage() {
@@ -83,6 +103,7 @@ export function OverviewPage() {
                 withPeople(data.lessons.quiz_passers, 'passed a new quiz'),
               ]}
             />
+            {hasPerm('users.recover') || hasPerm('leaderboard.moderate') ? <RequestsSummary /> : null}
           </div>
         </div>
       )}

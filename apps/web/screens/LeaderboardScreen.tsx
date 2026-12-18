@@ -33,7 +33,14 @@ import {
   saveMembership,
   withCommas,
 } from '../utils/leaderboard';
+import { useAppConfig } from '../utils/appConfig';
 import { useUser } from '../utils/UserContext';
+
+// Draft wording (18 Dec 2026), waiting for the owner's OK.
+const NOTICES = {
+  nickname_reset: 'Your nickname broke our rules, so we changed it. You can pick a new one below.',
+  hidden: "You're hidden from the leaderboard for now. Only you can see your place.",
+};
 
 const problem = (err: unknown) => (err instanceof Error ? err.message : 'Could not load the leaderboard. Please try again.');
 
@@ -92,6 +99,7 @@ export default function LeaderboardScreen({ navigation }: any) {
     <BoardPage
       token={accessToken}
       country={membership.member.country}
+      notice={membership.notice ? NOTICES[membership.notice] : null}
       onBack={goBack}
       onEdit={() => setEditing(true)}
       onHowPointsWork={goBack}
@@ -239,14 +247,17 @@ function JoinPage({ token, membership, onBack, onSaved, onLeft }: {
   );
 }
 
-function BoardPage({ token, country, onBack, onEdit, onHowPointsWork }: {
+function BoardPage({ token, country, notice, onBack, onEdit, onHowPointsWork }: {
   token: string;
   country: string | null;
+  notice: string | null;
   onBack: () => void;
   onEdit: () => void;
   onHowPointsWork: () => void;
 }) {
-  const [board, setBoard] = useState<Board>('group');
+  const { rankings } = useAppConfig(); // off: only "My group" (admin, Settings)
+  const [chosen, setBoard] = useState<Board>('group');
+  const board: Board = rankings ? chosen : 'group';
   const [period, setPeriod] = useState<Period>('week');
   const [result, setResult] = useState<LeaderboardResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -294,16 +305,19 @@ function BoardPage({ token, country, onBack, onEdit, onHowPointsWork }: {
 
   return (
     <AppPage hasTabBar={false} header={<PageHeader variant="inner" title="Leaderboard" onBack={onBack} />}>
-      <Segmented
-        accessibilityLabel="Which board"
-        options={[
-          { value: 'group' as Board, label: 'My group' },
-          { value: 'country' as Board, label: countryName(country) || 'My country' },
-          { value: 'everyone' as Board, label: 'Everyone' },
-        ]}
-        value={board}
-        onChange={setBoard}
-      />
+      {notice ? <Note kind="info" text={notice} /> : null}
+      {rankings ? (
+        <Segmented
+          accessibilityLabel="Which board"
+          options={[
+            { value: 'group' as Board, label: 'My group' },
+            { value: 'country' as Board, label: countryName(country) || 'My country' },
+            { value: 'everyone' as Board, label: 'Everyone' },
+          ]}
+          value={board}
+          onChange={setBoard}
+        />
+      ) : null}
       {board === 'group' || needsCountry ? null : (
         <View style={[styles.chips, { marginTop: 0 }]}>
           <ChoiceChip label="This week" selected={period === 'week'} onPress={() => setPeriod('week')} />

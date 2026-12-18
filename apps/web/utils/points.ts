@@ -43,7 +43,7 @@ export interface Award {
   id: string;
   kind: PointsKind;
   points: number;
-  weekLimit?: number; // overrides WEEKLY_LIMITS (planned sessions: the plan's days)
+  weekLimit?: number; // overrides the usual limit (planned sessions: the plan's days)
   weekPoints?: number; // the most this kind can earn in a week, whatever the count
   streak?: number;
   days?: number;
@@ -72,23 +72,61 @@ export const POINTS = {
 /** The session streak needs to be at least this long (including today's session) for the +1. */
 export const SESSION_STREAK_MIN = 3;
 
-export const WEEKLY_LIMITS: Partial<Record<PointsKind, number>> = {
-  checkin: 6,
-  walk: 3,
-  review: 1,
-  lesson: 3,
-  quiz: 3,
-  week_streak: 1,
+/** Limits that never change; check-ins, lessons and quizzes have theirs in PointsRules. */
+const WEEKLY_LIMITS: Partial<Record<PointsKind, number>> = { walk: 3, review: 1, week_streak: 1 };
+
+/** The values the Super admin can change (admin, Settings), each from a Monday. The same keys as
+ *  RULES in `Decision Model/points.py`. */
+export interface PointsRules {
+  session_week: number;
+  checkin: number;
+  checkin_limit: number;
+  review: number;
+  lesson: number;
+  lesson_limit: number;
+  quiz: number;
+  quiz_limit: number;
+}
+
+export const DEFAULT_RULES: PointsRules = {
+  session_week: POINTS.sessionWeek,
+  checkin: POINTS.checkin,
+  checkin_limit: 6,
+  review: POINTS.review,
+  lesson: POINTS.lesson,
+  lesson_limit: 3,
+  quiz: POINTS.quiz,
+  quiz_limit: 3,
 };
+
+let versions: { from: string; rules: PointsRules }[] = [];
+/** utils/appConfig.ts sets these from the server; until then the approved values count. */
+export function setPointsVersions(next: { from: string; rules: PointsRules }[]) {
+  versions = [...next].sort((a, b) => (a.from < b.from ? -1 : 1));
+}
+
+/** The values of a points week (its Monday): the latest ones that have started. */
+export function rulesFor(week: string = pointsWeekKey()): PointsRules {
+  const started = versions.filter((v) => v.from <= week).pop();
+  return started ? { ...DEFAULT_RULES, ...started.rules } : DEFAULT_RULES;
+}
+
+/** How many times a week a kind earns points, if it has a limit. */
+export function weeklyLimit(kind: PointsKind, rules: PointsRules = rulesFor()): number | undefined {
+  if (kind === 'checkin') return rules.checkin_limit;
+  if (kind === 'lesson') return rules.lesson_limit;
+  if (kind === 'quiz') return rules.quiz_limit;
+  return WEEKLY_LIMITS[kind];
+}
 
 const KEEP_DAYS = 400;
 const EMPTY: PointsLedger = { events: [], carried: 0 };
 
 /** Points for one planned session: 60 a week split over the planned days (1 = 60, 2 = 30, 3 = 20,
  *  4 = 15, 5 = 12). The engine plans 2 to 5 days; anything else is clamped. */
-export function sessionPoints(days: number): number {
+export function sessionPoints(days: number, rules: PointsRules = rulesFor()): number {
   const d = Math.min(5, Math.max(1, Math.round(Number(days) || 1)));
-  return Math.floor(POINTS.sessionWeek / d);
+  return Math.floor(rules.session_week / d);
 }
 
 /** Week streak bonus: 5, plus 1 for every 4 weeks of the current week streak. No top limit. */
@@ -127,7 +165,7 @@ export function applyAward(
   if (!(award.points > 0)) return { ledger, added: null };
   if (ledger.events.some((e) => e.id === award.id)) return { ledger, added: null };
   const week = pointsWeekKey(now);
-  const limit = award.weekLimit ?? WEEKLY_LIMITS[award.kind];
+  const limit = award.weekLimit ?? weeklyLimit(award.kind, rulesFor(week));
   const same = ledger.events.filter((e) => e.kind === award.kind && e.week === week);
   if (typeof limit === 'number' && same.length >= limit) return { ledger, added: null };
   let points = award.points;
@@ -234,31 +272,31 @@ export function plannedSeconds(minutes: number, easedForHealth: boolean): number
 
 /** A planned session, or null when it wasn't open long enough. At most the plan's number of days in
  *  a week, and never more than 60 together, even if the plan's days change midweek. */
-export function sessionAward(date: string, planDays: number, time?: SessionTime): Award | null {
+export function sessionAward(date: string, planDays: number, time?: SessionTime, rules: PointsRules = rulesFor()): Award | null {
   if (time && !openLongEnough(time)) return null;
   const days = Math.min(5, Math.max(1, Math.round(Number(planDays) || 1)));
   return {
-    id: `session:${date}`, kind: 'session', points: sessionPoints(days), weekLimit: days, weekPoints: POINTS.sessionWeek, days, time,
+    id: `session:${date}`, kind: 'session', points: sessionPoints(days, rules), weekLimit: days, weekPoints: rules.session_week, days, time,
   };
 }
 
 /** A planned session finished (lighter and safe-swapped versions count fully). Once a day. */
 export async function awardSession(date: string, planDays: number, now: Date = new Date(), time?: SessionTime) {
-  const award = sessionAward(date, planDays, time);
+  const award = sessionAward(date, planDays, time, rulesFor(pointsWeekKey(now)));
   return award ? awardPoints(award, now) : null;
 }
 
 /** A daily check-in was finished (a rest or safety answer counts too: it's still a check-in). */
 export function awardCheckin(date: string, now: Date = new Date()) {
-  return awardPoints({ id: `checkin:${date}`, kind: 'checkin', points: POINTS.checkin }, now);
+  return awardPoints({ id: `checkin:${date}`, kind: 'checkin', points: rulesFor(pointsWeekKey(now)).checkin }, now);
 }
 
 export function awardReview(weekKey: string, now: Date = new Date(), review?: { rating: string; change: string }) {
-  return awardPoints({ id: `review:${weekKey}`, kind: 'review', points: POINTS.review, review }, now);
+  return awardPoints({ id: `review:${weekKey}`, kind: 'review', points: rulesFor(pointsWeekKey(now)).review, review }, now);
 }
 
 export function awardLessonRead(lessonId: string, now: Date = new Date()) {
-  return awardPoints({ id: `lesson:${lessonId}`, kind: 'lesson', points: POINTS.lesson }, now);
+  return awardPoints({ id: `lesson:${lessonId}`, kind: 'lesson', points: rulesFor(pointsWeekKey(now)).lesson }, now);
 }
 
 /** A quiz counts as passed when every answer is right (`Flowcharts.md` section 7, "All correct?"). */
@@ -267,7 +305,7 @@ export function isQuizPass(correct: number, total: number): boolean {
 }
 
 export function awardQuizPass(lessonId: string, now: Date = new Date()) {
-  return awardPoints({ id: `quiz:${lessonId}`, kind: 'quiz', points: POINTS.quiz }, now);
+  return awardPoints({ id: `quiz:${lessonId}`, kind: 'quiz', points: rulesFor(pointsWeekKey(now)).quiz }, now);
 }
 
 /** The streak bonuses, from a fresh streak answer from the server (`Decision Model/streaks.py`):

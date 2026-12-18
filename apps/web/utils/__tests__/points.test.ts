@@ -58,7 +58,7 @@ function perfectWeek(days: number, sessionStreakBefore: number, weekStreak: numb
 
 describe('points rules (approved table, 28 Nov 2026)', () => {
   it('splits 60 session points over the planned days', () => {
-    expect([1, 2, 3, 4, 5].map(sessionPoints)).toEqual([60, 30, 20, 15, 12]);
+    expect([1, 2, 3, 4, 5].map((days) => sessionPoints(days))).toEqual([60, 30, 20, 15, 12]);
   });
 
   it('grows the week streak bonus by 1 every 4 weeks, with no top limit', () => {

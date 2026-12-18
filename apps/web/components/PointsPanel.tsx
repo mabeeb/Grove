@@ -16,9 +16,10 @@ import {
   sessionPoints,
   summariseWeek,
   totalPoints,
-  WEEKLY_LIMITS,
+  rulesFor,
   weekStreakBonus,
 } from '../utils/points';
+import { useAppConfig } from '../utils/appConfig';
 import type { StreakResult } from '../utils/streaks';
 
 interface Props {
@@ -51,6 +52,8 @@ function bonusState(streak: StreakResult | null) {
 
 export function PointsPanel({ ledger, streak, planDays, onOpenLibrary, onOpenLeaderboard }: Props) {
   const t = useTokens();
+  useAppConfig(); // redraw when the points values change
+  const rules = rulesFor();
   const days = Math.min(5, Math.max(1, Math.round(planDays || 3)));
   const week = summariseWeek(ledger ?? { events: [], carried: 0 }, pointsWeekKey());
   const allTime = ledger ? totalPoints(ledger) : 0;
@@ -63,7 +66,7 @@ export function PointsPanel({ ledger, streak, planDays, onOpenLibrary, onOpenLea
       kind: 'session',
       icon: 'play',
       title: 'Planned sessions',
-      rule: `${sessionPoints(days)} each · 60 a week over your ${days} days`,
+      rule: `${sessionPoints(days, rules)} each · ${rules.session_week} a week over your ${days} days`,
       limit: days,
     },
     {
@@ -79,15 +82,15 @@ export function PointsPanel({ ledger, streak, planDays, onOpenLibrary, onOpenLea
       rule: 'Every full week: 5, plus 1 for every 4 weeks in a row',
       limit: 1,
     },
-    { kind: 'checkin', icon: 'check', title: 'Daily check-in', rule: `${POINTS.checkin} a day`, limit: WEEKLY_LIMITS.checkin },
-    { kind: 'review', icon: 'chart', title: 'Weekly review', rule: `${POINTS.review}, once a week`, limit: WEEKLY_LIMITS.review },
-    { kind: 'lesson', icon: 'book', title: 'Read a lesson', rule: `${POINTS.lesson} for each new lesson`, limit: WEEKLY_LIMITS.lesson },
+    { kind: 'checkin', icon: 'check', title: 'Daily check-in', rule: `${rules.checkin} a day`, limit: rules.checkin_limit },
+    { kind: 'review', icon: 'chart', title: 'Weekly review', rule: `${rules.review}, once a week`, limit: 1 },
+    { kind: 'lesson', icon: 'book', title: 'Read a lesson', rule: `${rules.lesson} for each new lesson`, limit: rules.lesson_limit },
     {
       kind: 'quiz',
       icon: 'star',
       title: 'Pass a quiz',
-      rule: `${POINTS.quiz} the first time you get every answer right`,
-      limit: WEEKLY_LIMITS.quiz,
+      rule: `${rules.quiz} the first time you get every answer right`,
+      limit: rules.quiz_limit,
     },
   ];
 
@@ -195,7 +198,7 @@ export function PointsPanel({ ledger, streak, planDays, onOpenLibrary, onOpenLea
             );
           })}
         </View>
-        {week.byKind.lesson.count < (WEEKLY_LIMITS.lesson ?? 0) ? (
+        {week.byKind.lesson.count < rules.lesson_limit ? (
           <Text style={[type.note, { color: t.primaryText, fontWeight: '600' }]} onPress={onOpenLibrary} accessibilityRole="link">
             Open the Library for lessons and quizzes
           </Text>

@@ -21,6 +21,7 @@ import {
 } from '../../utils/auth';
 import { googleSignInAvailable, startGoogleSignIn } from '../../utils/googleSignIn';
 import { checkSignUp, isTeenDob, teenConsentFor } from '../../utils/signUp';
+import { useAppConfig } from '../../utils/appConfig';
 import { useUser } from '../../utils/UserContext';
 import { Card, CodeInput, Note, PasswordRule, TextLink, Tick } from './Bits';
 import { Field, type FieldRef } from './Field';
@@ -285,6 +286,7 @@ export const SignUpForm = memo(function SignUpForm({
   onNeedsCode: (start: CodeStart) => void;
 }) {
   const { answers } = useUser();
+  const { signups } = useAppConfig();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
@@ -342,6 +344,21 @@ export const SignUpForm = memo(function SignUpForm({
   };
 
   const cleanEmail = email.trim().toLowerCase();
+
+  // Nobody fills in a long form only to be refused. Draft wording (18 Dec 2026).
+  if (!signups) {
+    return (
+      <AuthPage
+        title="Create your account"
+        line="New sign-ups are closed for now. Please try again later."
+        onBack={onBack}
+        glow={GLOW_RIGHT_TOP}
+        footer={<TextLink label="Sign in?" onPress={onSignIn} align="center" />}
+      >
+        <Note kind="info" text="Already have an account? You can still sign in." />
+      </AuthPage>
+    );
+  }
 
   return (
     <AuthPage
@@ -727,10 +744,6 @@ export const ResetCodeForm = memo(function ResetCodeForm({
 // Draft wording (18 Dec 2026), waiting for the owner's OK.
 const SWITCH_EMAIL = 'Sign in with my backup email from now on';
 
-// Owner, 18 Dec 2026: "No backup email?" stays hidden until staff can see the requests (admin
-// Requests, queue item 8), because it promises an answer within 2 working days. Turn it on there.
-const RECOVERY_REQUESTS_OPEN: boolean = false;
-
 /**
  * "Can't get into your email?" (the words are RecoverAccount.dc.html's). Either a code to the backup
  * email, or, without one, a request that a person on the team checks. Neither answer shows whether
@@ -841,60 +854,56 @@ export const RecoverForm = memo(function RecoverForm({
       <View style={{ height: 18 }} />
       <LiquidButton label="Send a code to my backup email" onPress={sendCode} busy={busy === 'code'} disabled={busy === 'request'} />
 
-      {RECOVERY_REQUESTS_OPEN ? (
-        <>
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle} accessibilityRole="header">No backup email?</Text>
-            <Text style={styles.sentTo}>Tell us about your account. A person on our team checks it, usually within 2 working days.</Text>
-          </View>
-          <Field
-            {...emailProps}
-            ref={newEmailRef}
-            label="A new email we can reach you at"
-            value={newEmail}
-            onChangeText={(v) => {
-              setNewEmail(v);
-              clearErrors();
-            }}
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => nicknameRef.current?.focus()}
-          />
-          <View style={styles.gap} />
-          <Field
-            ref={nicknameRef}
-            label="Your nickname"
-            value={nickname}
-            onChangeText={(v) => {
-              setNickname(v);
-              clearErrors();
-            }}
-            maxLength={60}
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => detailsRef.current?.focus()}
-            editable={!busy}
-          />
-          <View style={styles.gap} />
-          <Field
-            ref={detailsRef}
-            label="When you joined, and your last workout"
-            value={details}
-            onChangeText={(v) => {
-              setDetails(v);
-              clearErrors();
-            }}
-            maxLength={500}
-            returnKeyType="send"
-            onSubmitEditing={sendRequest}
-            editable={!busy}
-          />
-          <Text style={styles.note}>We'll also email your old address, so you'd know if it wasn't you.</Text>
-          {requestError ? <View style={styles.noteGap}><Note text={requestError} /></View> : null}
-          <View style={{ height: 18 }} />
-          <LiquidButton label="Send request" variant="glass" onPress={sendRequest} busy={busy === 'request'} disabled={busy === 'code'} />
-        </>
-      ) : null}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle} accessibilityRole="header">No backup email?</Text>
+        <Text style={styles.sentTo}>Tell us about your account. A person on our team checks it, usually within 2 working days.</Text>
+      </View>
+      <Field
+        {...emailProps}
+        ref={newEmailRef}
+        label="A new email we can reach you at"
+        value={newEmail}
+        onChangeText={(v) => {
+          setNewEmail(v);
+          clearErrors();
+        }}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => nicknameRef.current?.focus()}
+      />
+      <View style={styles.gap} />
+      <Field
+        ref={nicknameRef}
+        label="Your nickname"
+        value={nickname}
+        onChangeText={(v) => {
+          setNickname(v);
+          clearErrors();
+        }}
+        maxLength={60}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => detailsRef.current?.focus()}
+        editable={!busy}
+      />
+      <View style={styles.gap} />
+      <Field
+        ref={detailsRef}
+        label="When you joined, and your last workout"
+        value={details}
+        onChangeText={(v) => {
+          setDetails(v);
+          clearErrors();
+        }}
+        maxLength={500}
+        returnKeyType="send"
+        onSubmitEditing={sendRequest}
+        editable={!busy}
+      />
+      <Text style={styles.note}>We'll also email your old address, so you'd know if it wasn't you.</Text>
+      {requestError ? <View style={styles.noteGap}><Note text={requestError} /></View> : null}
+      <View style={{ height: 18 }} />
+      <LiquidButton label="Send request" variant="glass" onPress={sendRequest} busy={busy === 'request'} disabled={busy === 'code'} />
     </AuthPage>
   );
 });

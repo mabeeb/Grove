@@ -14,12 +14,17 @@ OUT = Path(__file__).resolve().parent / "parity" / "points_cases.json"
 
 def build():
     rng = random.Random(28112026)
-    cases = []
+    cases, rules = [], []
     for n in range(120):
         # Starts just before a Monday in Nigeria, so weeks turn inside the case.
         start = datetime(2026, 11, 29, 22, 0, tzinfo=timezone.utc) + timedelta(weeks=n % 6)
         at, counted, steps = start, [], []
         days = rng.randint(1, 5)
+        # Every third case has other values, as if the Super admin had changed them.
+        rules.append(None if n % 3 else {
+            "session_week": rng.randint(10, 300), "checkin": rng.randint(1, 9), "checkin_limit": rng.randint(1, 7), "review": rng.randint(1, 9),
+            "lesson": rng.randint(1, 9), "lesson_limit": rng.randint(1, 5), "quiz": rng.randint(1, 9), "quiz_limit": rng.randint(1, 5),
+        })
         for _ in range(45):
             at += timedelta(hours=rng.choice([0, 1, 3, 7, 11]), minutes=rng.randint(0, 59))
             day = at.date().isoformat()
@@ -38,12 +43,12 @@ def build():
                 award.update(days=days, planned=planned, open=rng.choice([planned, planned // 2, planned // 2 - 1]))
             if kind == "week_streak":
                 award["streak"] = rng.randint(0, 60)
-            earned, _reason = points.decide(award, counted)
+            earned, _reason = points.decide(award, counted, rules[-1] or points.RULES)
             if earned:
                 counted.append({"id": award["id"], "kind": kind, "points": earned, "week": points.week_key(award["at"])})
             steps.append({**award, "expected": earned})
         cases.append(steps)
-    return {"cases": cases}
+    return {"cases": cases, "rules": rules}
 
 
 if __name__ == "__main__":

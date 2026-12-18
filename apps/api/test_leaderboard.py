@@ -32,11 +32,11 @@ class PointsCasesTest(unittest.TestCase):
     """The same cases as the phone's pointsParity.test.ts."""
 
     def test_shared_cases(self):
-        cases = json.loads((ROOT / "Decision Model" / "parity" / "points_cases.json").read_text())["cases"]
-        for steps in cases:
+        shared = json.loads((ROOT / "Decision Model" / "parity" / "points_cases.json").read_text())
+        for steps, rules in zip(shared["cases"], shared["rules"]):
             counted = []
             for step in steps:
-                earned, _ = leaderboard.points.decide(step, counted)
+                earned, _ = leaderboard.points.decide(step, counted, rules or leaderboard.points.RULES)
                 self.assertEqual(earned, step["expected"], step)
                 if earned:
                     counted.append({"id": step["id"], "kind": step["id"].split(":")[0], "points": earned,
@@ -307,7 +307,7 @@ class LeaderboardTest(unittest.TestCase):
         save = lambda who, *events: self.client.put("/v1/user/state", headers=who, json={"items": {leaderboard.POINTS_KEY: {"events": list(events), "carried": 0}}})
         self.assertEqual(save(ada, session(now)).status_code, 200)  # earned before joining
         before = self.client.get("/v1/leaderboard/membership", headers=ada).json()
-        self.assertEqual(before, {"member": None, "suggested_nickname": "Kemi"})
+        self.assertEqual(before, {"member": None, "notice": None, "suggested_nickname": "Kemi"})
         self.assertEqual(self.client.get("/v1/leaderboard/group", headers=ada).status_code, 403)
         self.assertEqual(self.client.post("/v1/leaderboard/membership", headers=ada, json={"nickname": "Ada", "country": "NG"}).status_code, 200)
         self.assertEqual(self.client.post("/v1/leaderboard/membership", headers=bisi, json={"nickname": "Bisi", "country": "XX"}).status_code, 400)

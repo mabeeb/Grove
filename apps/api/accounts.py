@@ -390,9 +390,9 @@ def reset_password(
                     "UPDATE email_codes SET consumed = 1 WHERE email = ? AND purpose = 'reset_password'", (email,)
                 )
                 conn.execute(
-                    """UPDATE users SET password_hash = ?, verified = 1, token_version = token_version + 1
-                       WHERE email = ?""",
-                    (password_hash, email),
+                    """UPDATE users SET password_hash = ?, verified = 1, token_version = token_version + 1,
+                       email_code_used_at = ? WHERE email = ?""",
+                    (password_hash, now_ts, email),
                 )
                 # The other phones' refresh tokens too, or they could sign themselves back in.
                 conn.execute(
@@ -1106,14 +1106,24 @@ def send_recovery_notice(old_email: str, new_email: str, db_path: Optional[Path]
                 "SELECT COUNT(*) FROM recovery_requests WHERE old_email = ? AND created_at > ?",
                 (old_email, int(time.time()) - 24 * 3600),
             ).fetchone()[0]
-        if not known or recent > 1:
+        if not known:
             return False
-        try:
-            from . import mailer
-        except ImportError:
-            import mailer
-        mailer.send_recovery_notice_email(old_email, new_email)
-        return True
+        since = int(time.time()) - 24 * 3600
+        sent = False
+        if recent <= 1:
+            try:
+                from . import mailer
+            except ImportError:
+                import mailer
+            result = mailer.send_recovery_notice_email(old_email, new_email)
+            sent = not (isinstance(result, dict) and result.get("skipped"))
+        with closing(connect(db_path)) as conn, conn:
+            # Staff see whether the owner was told (admin, Requests); one email covers the whole day.
+            if sent or conn.execute(
+                "SELECT 1 FROM recovery_requests WHERE old_email = ? AND created_at > ? AND owner_told = 1", (old_email, since)
+            ).fetchone():
+                conn.execute("UPDATE recovery_requests SET owner_told = 1 WHERE old_email = ? AND created_at > ?", (old_email, since))
+        return sent
     except Exception:  # noqa: BLE001 - any mail or network error is non-fatal here
         logger.exception("Could not send the recovery notice")
         return False
