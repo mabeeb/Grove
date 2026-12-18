@@ -30,6 +30,7 @@ import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import AccountScreen from './screens/AccountScreen';
+import ProfileScreen from './screens/ProfileScreen';
 import BackupEmailScreen from './screens/BackupEmailScreen';
 import LeaderboardScreen from './screens/LeaderboardScreen';
 import { AuthScreen } from './screens/AuthScreen';
@@ -39,7 +40,9 @@ import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
 import { MorningSheet } from './components/MorningSheet';
-import { Avatar, AvatarLook } from './components/Avatar';
+import { AvatarLook } from './components/Avatar';
+import { ProfilePicture } from './components/ProfilePicture';
+import { useProfile } from './utils/profile';
 import { Ayo } from './components/Guide';
 import { Button, OptionCard } from './components/Guided';
 import { Adire, Card, Eyebrow, Icon, IconWell, Note, Page, Pill, RowLink, type IconName } from './components/ui';
@@ -162,6 +165,7 @@ function HomeScreen({ navigation }: any) {
     error,
     regenerationError,
     answers,
+    userId,
     accessToken,
     saveAnswers,
     regeneratePlan,
@@ -169,6 +173,7 @@ function HomeScreen({ navigation }: any) {
     clearError,
     clearRegenerationError,
   } = useUser();
+  const { picture } = useProfile(userId, accessToken);
   const { pendingCounts, online } = useOfflineQueue();
   const planResult = plan;
   const [look, setLook] = useState<AvatarLook | null>(null);
@@ -381,7 +386,7 @@ function HomeScreen({ navigation }: any) {
 
   const header = (
     <View style={styles.header}>
-      <Avatar look={look} size={52} />
+      <ProfilePicture picture={picture} look={look} size={52} />
       <View style={{ flex: 1 }}>
         <Text style={[type.bodySmall, { color: t.text3 }]}>{greeting()}</Text>
         <Text style={[type.title, { color: t.text, fontSize: 24, lineHeight: 28 }]}>{name}</Text>
@@ -843,6 +848,7 @@ function MainApp() {
         <Stack.Screen name="Run" component={RunScreen} options={{ title: 'Run', headerShown: false }} />
         <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account' }} />
         <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ title: 'Leaderboard', headerShown: false }} />
+        <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Your profile', headerShown: false }} />
         <Stack.Screen name="BackupEmail" component={BackupEmailScreen} options={{ title: 'Backup email', headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>

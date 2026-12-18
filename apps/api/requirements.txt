@@ -16,3 +16,5 @@ structlog==24.1.0
 # google-auth[requests] installs the requests package used for token refresh.
 google-api-python-client==2.202.0
 google-auth[requests]==2.63.2
+# Profile pictures (profiles.py): makes them small and removes hidden details such as where a photo was taken.
+pillow==13.0.0

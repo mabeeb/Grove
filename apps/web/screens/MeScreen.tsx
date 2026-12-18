@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Avatar, AvatarLook } from '../components/Avatar';
+import { AvatarLook } from '../components/Avatar';
+import { ProfilePicture } from '../components/ProfilePicture';
 import { Button, OptionCard } from '../components/Guided';
 import { Card, Eyebrow, Icon, Note, Page, Pill, RowLink } from '../components/ui';
 import { type, useTokens } from '../theme';
@@ -16,6 +17,8 @@ import {
   rescheduleReminders,
   saveReminderSettings,
 } from '../utils/reminders';
+import { countryName } from '../utils/leaderboard';
+import { useProfile } from '../utils/profile';
 import { turnNews, useNews } from '../utils/news';
 
 const LEVEL_NAME: Record<string, string> = { g: 'Gentle', m: 'Moderate', c: 'Challenging' };
@@ -27,7 +30,8 @@ function sentence(text: string): string {
 export default function MeScreen({ navigation }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
-  const { answers, plan, accessToken, accountUser } = useUser();
+  const { answers, plan, accessToken, accountUser, userId } = useUser();
+  const { profile, picture } = useProfile(userId, accessToken);
   const [look, setLook] = useState<AvatarLook | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [reminderSettings, setReminderSettings] = useState<ReminderSettings>({ ...DEFAULT_REMINDER_SETTINGS });
@@ -84,14 +88,15 @@ export default function MeScreen({ navigation }: any) {
 
         <Card>
           <View style={styles.profileRow}>
-            <Avatar look={look} size={64} />
+            <ProfilePicture picture={picture} look={look} size={64} />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[type.heading, { color: t.text }]}>{nickname}</Text>
               <Text style={[type.note, { color: t.text3 }]}>
-                Your avatar never changes body shape.
+                {profile?.state ? `${profile.state}, Nigeria` : profile?.country ? countryName(profile.country) : 'Your avatar never changes body shape.'}
               </Text>
             </View>
           </View>
+          {accessToken ? <Button ghost label="Edit my profile" onPress={() => navigation.navigate('Profile')} /> : null}
         </Card>
 
         {accessToken && accountUser ? (

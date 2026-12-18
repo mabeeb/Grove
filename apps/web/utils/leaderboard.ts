@@ -42,7 +42,7 @@ export function countryName(code: string | null): string {
   return (code && NAMES.get(code)) || '';
 }
 
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+export const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 /** Countries whose name has a word starting with what was typed ("cote" finds Côte d'Ivoire). */
 export function findCountries(text: string, limit = 6): { code: string; name: string }[] {

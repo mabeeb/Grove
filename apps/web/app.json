@@ -27,13 +27,13 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Grove to use the camera for progress photos and food barcodes."
+          "cameraPermission": "Allow Grove to use the camera for progress photos, your profile picture and food barcodes."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Grove to choose a progress photo."
+          "photosPermission": "Allow Grove to choose a progress photo or a profile picture."
         }
       ],
       [

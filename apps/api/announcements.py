@@ -5,7 +5,8 @@ Alerts go through Expo's push service (https://docs.expo.dev/push-notifications/
 to phones that run a real build of Grove. Expo Go can't receive those, so a phone without a push token
 gets the announcements still to come and sets the alerts itself (utils/announcements.ts).
 
-Who gets one is never decided by health answers. Teens whose guardian hasn't agreed to storing data
+Who gets one is never decided by health answers: it's everyone, adults, one level, or one Nigerian state
+(for people who put theirs in their profile). Teens whose guardian hasn't agreed to storing data
 still see the cards, but nothing about them is kept here.
 """
 
@@ -23,12 +24,13 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-from apps.api import accounts, app_settings, insights, leaderboard
+from apps.api import accounts, app_settings, insights, leaderboard, profiles
 
 logger = logging.getLogger(__name__)
 
 LEVELS = {"level:g": "g", "level:m": "m", "level:c": "c"}
-AUDIENCES = ("everyone", "adults", *LEVELS)
+STATES = {f"state:{name}": name for name in profiles.STATES}  # from Me > Your profile
+AUDIENCES = ("everyone", "adults", *LEVELS, *STATES)
 TITLE_MAX, BODY_MAX = 60, 240
 CARD_DAYS = 14  # an announcement nobody closed leaves the app by itself
 SOON_DAYS = 7  # how far ahead a phone without push sets its own alerts
@@ -73,6 +75,9 @@ def _people(conn: sqlite3.Connection, audience: str, now_s: int) -> List[str]:
             if plan.get("status") == "plan" and plan.get("level") == wanted:
                 has.add(row["user_id"])
         return [u["id"] for u in users if u["id"] in has]
+    if audience in STATES:
+        there = {r["user_id"] for r in conn.execute("SELECT user_id FROM profiles WHERE state = ?", (STATES[audience],))}
+        return [u["id"] for u in users if u["id"] in there]
     return [u["id"] for u in users]
 
 
@@ -90,6 +95,9 @@ def for_person(user_id: str, db_path: Optional[Path] = None, now: Optional[datet
         level = _level(conn, user_id)
         if level:
             mine.add(f"level:{level}")
+        place = conn.execute("SELECT state FROM profiles WHERE user_id = ?", (user_id,)).fetchone()
+        if place and place["state"]:
+            mine.add(f"state:{place['state']}")
         rows = conn.execute(
             """SELECT a.* FROM announcements a
                LEFT JOIN announcement_seen s ON s.announcement_id = a.id AND s.user_id = ?

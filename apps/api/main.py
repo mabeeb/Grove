@@ -25,7 +25,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, announcements, anon_store, app_settings, content_store, desk, insights, leaderboard, photos_store
+from apps.api import accounts, admin, announcements, anon_store, app_settings, content_store, desk, insights, leaderboard, photos_store, profiles
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -1332,6 +1332,79 @@ def save_phone(payload: PhoneRequest, request: Request, user: dict = Depends(get
 def remove_phone(payload: PhoneRequest, request: Request, user: dict = Depends(get_current_user)):
     announcements.forget_phone(payload.token)
     return {"status": "off"}
+
+
+# ============================================================
+# Me > Your profile
+# ============================================================
+
+def _profile_http_error(err: profiles.ProfileError) -> HTTPException:
+    return HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
+
+
+@app.get("/v1/profile")
+def read_profile(user: dict = Depends(get_current_user)):
+    try:
+        return profiles.read(str(user.get("sub", "")))
+    except profiles.ProfileError as err:
+        raise _profile_http_error(err)
+
+
+class ProfileRequest(BaseModel):
+    nickname: str
+    country: Optional[str] = None
+    state: Optional[str] = None
+
+
+@app.put("/v1/profile")
+@limiter.limit("20/minute")
+def save_profile(payload: ProfileRequest, request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        saved = profiles.save(uid, payload.nickname, payload.country, payload.state)
+    except profiles.ProfileError as err:
+        raise _profile_http_error(err)
+    _audit_log("profile_saved", uid, {}, request)  # never what it says
+    return saved
+
+
+class ProfilePhotoRequest(BaseModel):
+    image: str
+
+
+@app.put("/v1/profile/photo")
+@limiter.limit("10/minute")
+def save_profile_photo(payload: ProfilePhotoRequest, request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        saved = profiles.save_photo(uid, payload.image)
+    except profiles.ProfileError as err:
+        raise _profile_http_error(err)
+    _audit_log("profile_photo_saved", uid, {}, request)
+    return saved
+
+
+@app.get("/v1/profile/photo")
+@limiter.limit("60/minute")
+def read_profile_photo(request: Request, user: dict = Depends(get_current_user)):
+    """The person's own picture. Nobody else can ask for it."""
+    try:
+        picture = profiles.photo(str(user.get("sub", "")))
+    except profiles.ProfileError as err:
+        raise _profile_http_error(err)
+    return Response(content=picture, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+@app.delete("/v1/profile/photo")
+@limiter.limit("10/minute")
+def delete_profile_photo(request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        saved = profiles.delete_photo(uid)
+    except profiles.ProfileError as err:
+        raise _profile_http_error(err)
+    _audit_log("profile_photo_deleted", uid, {}, request)
+    return saved
 
 
 class PhotoAlbumUploadRequest(BaseModel):

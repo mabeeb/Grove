@@ -70,6 +70,18 @@
 
 ## Stopped at
 
+**18 Dec 2026, 15:00 (Claude): Me > Your profile built, and announcements can go to one state. Not committed.**
+- **Owner:** "add it to profile, users can update their profile and upload picture in me you get the state there ... research for how profiles are". **This replaces "the avatar is never a photo" (23 Nov 2026) for the profile only:** people without a picture, and teens, keep the avatar, which still never changes body shape.
+- **Committed before this:** Announcements, `4f019b8` (VERIFIED in the git log).
+- **Page (`apps/web/screens/ProfileScreen.tsx`, opened with "Edit my profile" in Me):** picture (add, change, take a photo on a phone, remove), nickname, country and Nigerian state (both optional, decided 8 Nov 2026), and, only to read, date of birth, gender, email and joined date. The picture also shows on Today and Me.
+- **From the research (Strava, Fitbit, MyFitnessPal, Nike):** they all have a picture, name, date of birth, sex and place; some add height, weight and a short bio. **Left out, NEEDS CONFIRMATION:** height and weight (nothing in Grove uses them, and they are sensitive) and a bio (nobody else can see a profile until Community exists).
+- **Date of birth** can't be changed in the app: it decides the teen rules. **Gender** changes by answering the health questions again, because it decides which ones are asked.
+- **Server:** `apps/api/profiles.py`, `/v1/profile`, `/v1/profile/photo`; `migrations/0013_profiles.sql`; pictures in `apps/api/data/profile_pictures` (git-ignored). Each picture is made again from scratch as a 512 px JPEG, so hidden details such as where it was taken are gone. Only the person can fetch it; there is no staff page for it. Adults only. A teen without a guardian's OK can't save where they live.
+- **New package:** `pillow==13.0.0` in `apps/api/requirements.txt`. An existing computer must run `pip install -r apps/api/requirements.txt` once.
+- **Announcements:** "One state" added (`state:Lagos`), for people who put that state in their profile.
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 145 tests ... OK`; `tsc` 0 errors; `vitest` 347 tests; admin, web and iPhone bundles build; 11 browser checks. Choosing or taking a picture on a real iPhone: NEEDS CONFIRMATION.
+- **Draft wording, NEEDS CONFIRMATION:** everything on the profile page.
+
 **18 Dec 2026, late (Claude): item 8, step 4 built before step 3 at the owner's request: Announcements, with alerts outside the app. Not committed.**
 - **Committed before this (VERIFIED in the git log):** item 8 steps 1-2, `9fe4994`.
 - **Owner:** "first make notification ... show outside the app like a normal notification would". Safety alerts (step 3, next): alert staff at 5 "Something hurts" taps in a week AND at least 3 times the usual ("1 yes"); a person decides whether to pause the exercise ("let them decide").

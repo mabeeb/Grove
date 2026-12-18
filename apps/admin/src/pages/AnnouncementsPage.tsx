@@ -1,17 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AdminApiError, adminFetch } from '../api';
+import STATES from '../nigeria-states.json';
 import { ReauthModal } from '../components/ReauthModal';
 
-type Audience = 'everyone' | 'adults' | 'level:g' | 'level:m' | 'level:c';
+type Audience = string; // everyone, adults, level:g / m / c, or state:Lagos
 interface Item {
   id: string; title: string; body: string; audience: Audience; alert: boolean; at: number;
   state: 'waiting' | 'sending' | 'sent' | 'taken_down'; seen_percent: number | null;
 }
 interface Data { items: Item[]; audiences: { key: Audience; people: number | null; phones: number | null }[]; alerts_on: boolean }
 
-const WHO: Record<Audience, string> = {
+const WHO: Record<string, string> = {
   everyone: 'Everyone', adults: 'Adults only (18+)', 'level:g': 'Gentle level', 'level:m': 'Moderate level', 'level:c': 'Challenging level',
 };
+const who = (a: Audience) => WHO[a] ?? `People in ${a.replace('state:', '')}`;
 const STATE = { waiting: 'Waiting', sending: 'Sending', sent: 'Sent', taken_down: 'Taken down' };
 const inNigeria = (ms: number, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', ...options }).format(ms);
 const full = (ms: number) => inNigeria(ms, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -113,9 +115,16 @@ export function AnnouncementsPage() {
             </div>
 
             <span className="field-label">Who gets it?</span>
-            <div className="chip-row" role="group" aria-label="Who gets it?">{(Object.keys(WHO) as Audience[]).map((a) => pick(a, audience, setAudience, WHO[a]))}</div>
+            <div className="chip-row" role="group" aria-label="Who gets it?">{Object.keys(WHO).map((a) => pick(a, audience, setAudience, WHO[a]))}
+              {pick(true, audience.startsWith('state:'), () => setAudience(`state:Lagos`), 'One state')}
+            </div>
+            {audience.startsWith('state:') ? (
+              <select className="field-select" style={{ maxWidth: 260, marginTop: 10 }} aria-label="State" value={audience} onChange={(e) => { setAudience(e.target.value); setAsking(false); }}>
+                {STATES.map((s) => <option key={s} value={`state:${s}`}>{s}</option>)}
+              </select>
+            ) : null}
             <p className="tile-note">
-              {group?.people == null ? 'Fewer than 10 people' : `${group.people} people`}{withAlert ? ` · ${group?.phones == null ? 'fewer than 10 people have' : `${group.phones} people have`} news alerts on` : ''}
+              {group?.people == null ? 'Fewer than 10 people' : `${group.people} people`}{withAlert ? ` · ${group?.phones == null ? 'fewer than 10 people have' : `${group.phones} people have`} news alerts on` : ''}{audience.startsWith('state:') ? ' · Only people who put this state in their profile' : ''}
             </p>
 
             <span className="field-label">How?</span>
@@ -136,7 +145,7 @@ export function AnnouncementsPage() {
 
             {asking ? (
               <div className="confirm">
-                <p>{later ? `Send this to ${WHO[audience].toLowerCase()} on ${full(at)}, Nigeria time?` : `Send this to ${WHO[audience].toLowerCase()} now?`}{withAlert ? " An alert can't be taken back." : ''}</p>
+                <p>{later ? `Send this to ${audience.startsWith('state:') ? who(audience).replace('People', 'people') : who(audience).toLowerCase()} on ${full(at)}, Nigeria time?` : `Send this to ${audience.startsWith('state:') ? who(audience).replace('People', 'people') : who(audience).toLowerCase()} now?`}{withAlert ? " An alert can't be taken back." : ''}</p>
                 {withAlert && isNight(at) ? <p style={{ marginTop: 6 }}><strong>It will be {inNigeria(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} in Nigeria. People may be asleep.</strong></p> : null}
                 <div className="actions">
                   <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void send()}>{later ? 'Yes, schedule it' : 'Yes, send it'}</button>
@@ -159,7 +168,7 @@ export function AnnouncementsPage() {
                   {data.items.map((item) => (
                     <tr key={item.id}>
                       <td><strong>{item.title}</strong><br /><span className="tile-note">{item.alert ? 'Alert and card' : 'Card only'} · {STATE[item.state]}</span></td>
-                      <td>{WHO[item.audience]}</td>
+                      <td>{who(item.audience)}</td>
                       <td>{full(item.at * 1000)}</td>
                       <td>{item.seen_percent != null ? `${item.seen_percent}%` : item.state === 'sent' || item.state === 'sending' ? 'Fewer than 10 people' : '–'}</td>
                       <td>{item.state === 'taken_down' ? null : <button type="button" className="btn btn-glass btn-sm" disabled={busy} aria-label={`${item.state === 'waiting' ? 'Cancel' : 'Take down'} ${item.title}`} onClick={() => void takeDown(item)}>{item.state === 'waiting' ? 'Cancel' : 'Take down'}</button>}</td>
