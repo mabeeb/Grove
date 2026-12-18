@@ -10,6 +10,8 @@ export interface AccountUser {
   sync_allowed?: boolean;
   /** The confirmed backup email, or null; missing from older servers. */
   backup_email?: string | null;
+  /** False for an account made with Google; missing from older servers. */
+  has_password?: boolean;
   created_at: number;
 }
 
@@ -375,11 +377,28 @@ export async function signOutAllDevices(accessToken: string): Promise<void> {
 
 // ------------------------------------------------------------ backup email and recovery
 
-export async function requestBackupEmail(accessToken: string, backupEmail: string): Promise<ResendCodeResult> {
+/** Being signed in isn't enough to add a backup email: the password, or a Google account's code. */
+export type OwnerProof = { password: string } | { confirm_code: string };
+
+/** For a Google account, which has no password: sends the code that allows it to the main email. */
+export async function requestBackupConfirmCode(accessToken: string): Promise<ResendCodeResult> {
+  const response = await authFetch(`${API_BASE_URL}/v1/auth/backup-email/confirm-code`, accessToken, { method: 'POST' });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Could not send a new verification code.');
+  }
+  return response.json();
+}
+
+/** Without a proof it only re-sends the code to the address that was just allowed. */
+export async function requestBackupEmail(
+  accessToken: string,
+  backupEmail: string,
+  proof?: OwnerProof,
+): Promise<ResendCodeResult> {
   const response = await authFetch(`${API_BASE_URL}/v1/auth/backup-email`, accessToken, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ backup_email: backupEmail.trim().toLowerCase() }),
+    body: JSON.stringify({ backup_email: backupEmail.trim().toLowerCase(), ...proof }),
   });
   if (!response.ok) {
     throw await parseErrorResponse(response, 'Could not send a new verification code.');

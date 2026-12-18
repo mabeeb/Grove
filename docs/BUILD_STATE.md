@@ -70,7 +70,36 @@
 
 ## Stopped at
 
-**18 Dec 2026 (Claude, continuing from Gemini): item 5 checked, four server gaps fixed, and the app side built. Not committed; waiting for the owner's test.**
+**18 Dec 2026, later (Claude): item 7 built (admin insights), and a longer list of restricted nicknames. Not committed; waiting for the owner's test.**
+- **Owner:** "yes" to hiding numbers about fewer than 10 people; "add more restricted usernames".
+- **Restricted nicknames:** `apps/api/blocked_words.txt` now has about 270 entries (swearing, sexual, abuse, slurs, hate and self-harm, drugs, Nigerian insults, official-looking words, adverts). Stretched letters and look-alike letters are caught too. `test_leaderboard.py` checks about 120 real names that must never be blocked (Kike, Shittu, Naziru, Fagbemi, Sambo ...). DRAFT list: the owner can edit it.
+- **Pages (`apps/admin`):** Overview, People, Training, Leaderboard (`src/pages/`, shared pieces in `src/insights/ui.tsx`). Staff land on the first page their roles allow.
+- **Server:** `apps/api/insights.py`, `/v1/admin/insights/*` and `POST /v1/admin/people/search`; `migrations/0009_insights.sql` (`daily_stats`). The daily totals are filled in when a dashboard opens, at most once a day, instead of by a nightly job; page answers are kept for 5 minutes.
+- **Privacy:** a number about fewer than 10 people never leaves the server (it sends nothing, and the page says "Fewer than 10 people"). The one exception is the number of accounts. Small groups are also left out of the 100% in age and level bars. No health answers. `insights.view` sees totals; `leaderboard.view` the Leaderboard page; `users.view` "Find a person" (masked email; each search is in the audit log without what was typed).
+- **Also fixed:** check-ins now reach the server with the person's own day and an id, so a retry isn't counted twice.
+- **Weekly review answers** are counted from now on (the phone sends the answer with the review's points); older ones show only as "Reviews done".
+- **Left out, because nothing records them yet:** guests (accounts come first now), deletion requests (item 9), safety alerts and the buttons to handle reports (item 8), most common swaps, lesson finish rates, adults or teens (teens have no leaderboard).
+- **Practice data:** `apps/api/make_demo_data.py` makes 400 made-up people in `apps/api/data/demo.sqlite3` (git-ignored); the real database is never opened.
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 109 tests ... OK`; app `tsc` 0 errors, `vitest` 336 tests; the admin site builds; 10 browser checks of the admin site with practice data and with a 3-person database. The owner's computer: NEEDS CONFIRMATION.
+
+**18 Dec 2026, afternoon (Claude): item 6 built: points on the server and the leaderboard. Not committed; waiting for the owner's test.**
+- **Owner:** "3 okay 4 yes go on now": the leaderboard goes in Progress; a short first week can earn the full-week bonus (it already did: kept, and checked in the browser). No web domain yet; Resend is OK for later.
+- **Bug found and fixed:** `WorkoutScreen.tsx` sent finished workouts with the plan id `'plan'`, which the server refuses (404), so **no finished workout was ever saved to an account** since item 2. It now sends the real plan id and the person's own day. Workouts from before are not on the server (the phone's streak, history and points were never affected).
+- **Points on the server:** `Decision Model/points.py` has the rules; `apps/api/leaderboard.py` (`count_ledger`) reads the phone's synced ledger on every save, works every award out again and keeps it as an `events` row (`kind = 'points'`). The phone's own numbers are never used. Both sides answer the same 5,400 shared steps (`Decision Model/make_points_cases.py`, `parity/points_cases.json`, `pointsParity.test.ts`, `test_leaderboard.py`).
+- **Rules added on both sides:** a session needs at least half its planned time (spec, section 8), except when someone went lighter or left out or stopped a move for pain; sessions never earn more than 60 a week together, even if the plan's days change. An offline phone can send points up to 14 days late.
+- **Boards:** `migrations/0008_leaderboard.sql`, `/v1/leaderboard/*`, `screens/LeaderboardScreen.tsx`, opened from Progress, Points. My group (30 people in joining order), My country, Everyone (top 50 and your own rank); this week and this month; ties to whoever got there first; a flame with the session streak. Adults only, checked on the server every time; teens don't see the link.
+- **Nicknames:** 2 to 20 letters or numbers, checked against `apps/api/blocked_words.txt` (DRAFT list; the owner adds words). Reporting hides the nickname for the person who reported it and saves a `reports` row. **Staff can't see reports until item 8 (admin Requests).**
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 98 tests ... OK`; `tsc` 0 errors; `vitest` 336 tests; web and iPhone bundles build; 17 browser checks (a whole workout, the weekly review, joining, all boards, reporting, leaving, a rushed workout, a teen). A real iPhone: NEEDS CONFIRMATION.
+- **Draft wording, NEEDS CONFIRMATION:** the Join page's "Others see" and "Never shown" lines (changed from the design, because the country and the streak do show); "A workout earns points when it lasts at least half its planned time."; the nickname messages (`_LEADERBOARD_ERRORS` in `main.py`); "Report this nickname?" and its text; "Leaving takes you off every board. Your points stay yours."; the empty-board lines.
+
+**18 Dec 2026, 13:15 (Claude): a backup email now needs the password; the recovery request form is hidden. Not committed; waiting for the owner's test.**
+- **Owner:** "1 yes 2 yes" to: ask for the password before adding a backup email (Google accounts: a code to the main email); hide "No backup email?" until staff can see the requests.
+- **Server:** `POST /v1/auth/backup-email` needs `password`, or for Google accounts `confirm_code` (sent by the new `POST /v1/auth/backup-email/confirm-code`). Wrong passwords count towards the sign-in lock. "Resend code" to the address just allowed doesn't ask again. `user.has_password` tells the app which to show.
+- **App:** `BackupEmailScreen.tsx` (password box, or the code step for Google accounts); `RECOVERY_REQUESTS_OPEN = false` in `components/auth/AuthForms.tsx`. **Turn it on when building admin Requests (item 8).**
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 77 tests ... OK`; `tsc` 0 errors; `vitest` 330 tests; web and iPhone bundles build; 20 browser checks, Google account included. Real email and a real iPhone: NEEDS CONFIRMATION.
+- **Draft wording, NEEDS CONFIRMATION:** "That password is incorrect."; "First, enter the code we sent to your main email."; the confirm-code email (`send_backup_confirm_email` in `mailer.py`).
+
+**18 Dec 2026 (Claude, continuing from Gemini): item 5 checked, four server gaps fixed, and the app side built. Committed by the owner: `aa16b0b`.**
 - **Step 2 (Gemini's server part), checked:** its two last fixes (the `email_codes` foreign key, the teen test's birthday) are in the files and pass.
 - **Server gaps found and fixed** (each has a test that failed first, in `apps/api/test_account_recovery.py`):
   - "Forgot password?" left other phones' 60-day refresh tokens working, so they could sign themselves back in. They're now cancelled.
@@ -419,9 +448,9 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 ## Next 3 actions
 
 **Updated 18 Dec 2026 (Claude):**
-1. **Owner:** run the 18 Dec commit command (items 3, 4 and 5 were all uncommitted), restart, and test on the iPhone: add a backup email, "Can't get into your email?", "Sign out on all devices". Renew the email sender first (`gmail_authorize.py`; it was due about 17 Dec).
-2. **Owner, answer:** should adding a backup email ask for the password; is the draft wording OK; which lasting email sender.
-3. **AI helper:** after the owner's OK, item 6 (points on the server and the leaderboard), starting with its "Ask first" questions.
+1. **Owner:** ~~run the 18 Dec commit command~~ Done: `aa16b0b`. Run the second 18 Dec command (the password check), restart, and test on the iPhone: add a backup email, "Can't get into your email?", "Sign out on all devices". Renew the email sender first (`gmail_authorize.py`; it was due about 17 Dec).
+2. **Owner, answer:** is the draft wording OK; does Grove have a web domain yet, and is Resend OK as the lasting email sender (the owner asked for this question to be explained again, 18 Dec).
+3. ~~**AI helper:** item 6.~~ Built 18 Dec. ~~Item 7.~~ Built 18 Dec. **Next: item 8** (community, admin settings, system health, and the Requests page for reports and account recovery), after the owner tests items 6 and 7 and answers its "Ask first" questions.
 
 **Updated 10 Dec 2026, 09:45 (Claude):** follow `Coding tasks/06 Finish plan with direct instructions (10 Dec 2026).md`.
 1. **Owner:** run the 10 Dec step 4d commit command (it also deletes the two App Password files); restart and test "Forgot password?" with a real email; make the Google Web client ID; generate reference pictures with file 08 when ready.

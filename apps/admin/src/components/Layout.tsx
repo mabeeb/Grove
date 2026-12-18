@@ -5,6 +5,12 @@ import { useAdminAuth } from '../authContext';
 export function AdminLayout() {
   const { staff, hasPerm, signOut } = useAdminAuth();
 
+  const insights = [
+    { to: '/insights/overview', label: 'Overview', show: hasPerm('insights.view') },
+    { to: '/insights/people', label: 'People', show: hasPerm('insights.view') || hasPerm('users.view') },
+    { to: '/insights/training', label: 'Training', show: hasPerm('insights.view') },
+    { to: '/insights/leaderboard', label: 'Leaderboard', show: hasPerm('leaderboard.view') },
+  ].filter((page) => page.show);
   const canContent = hasPerm('content.edit') || hasPerm('content.publish') || hasPerm('content.pause') || hasPerm('media.upload');
   const canTeam = hasPerm('staff.invite') || hasPerm('roles.grant');
   const canRoles = hasPerm('roles.grant') || hasPerm('roles.create') || hasPerm('staff.invite');
@@ -17,6 +23,17 @@ export function AdminLayout() {
           <span className="brand-dot" />
           <span>Grove admin</span>
         </div>
+
+        {insights.length > 0 && (
+          <div className="nav-group">
+            <div className="nav-label">Insights</div>
+            {insights.map((page) => (
+              <NavLink key={page.to} to={page.to} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                <span>{page.label}</span>
+              </NavLink>
+            ))}
+          </div>
+        )}
 
         {canContent && (
           <div className="nav-group">

@@ -159,6 +159,15 @@ async function flush(): Promise<void> {
   }
 }
 
+/** Sends what's waiting now, without the short delay (before opening the leaderboard). */
+export async function syncNow(): Promise<void> {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  await flush();
+}
+
 function startListener() {
   if (listenerStarted) return;
   listenerStarted = true;

@@ -13,7 +13,7 @@ import { Exercise as LibraryExercise } from '../utils/libraryTools';
 import { localIsoDate, PLAN_CACHE_KEY, UserAnswers } from '../utils/planEngine';
 import { getData, removeData, saveData, STORAGE_KEYS } from '../utils/storage';
 import { rescheduleReminders } from '../utils/reminders';
-import { awardSession, getPointsLedger, sessionEarnings } from '../utils/points';
+import { awardSession, getPointsLedger, openLongEnough, plannedSeconds, sessionEarnings } from '../utils/points';
 import {
   fetchStreaks,
   recordProtectedDay,
@@ -109,6 +109,9 @@ export default function WorkoutScreen({ navigation }: any) {
   const [secondsLeft, setSecondsLeft] = useState<number>(WARMUP_SECONDS);
   const [timerRunning, setTimerRunning] = useState<boolean>(true);
   const streakRecordedRef = useRef<boolean>(false);
+  const planIdRef = useRef<string | null>(null);
+  const openedAtRef = useRef<number>(Date.now());
+  const [tooShort, setTooShort] = useState(false);
 
   // E5 "Something hurts" local selection
   const [hurtAreaId, setHurtAreaId] = useState<string>('knees');
@@ -143,6 +146,7 @@ export default function WorkoutScreen({ navigation }: any) {
       if (!active) return;
       setAnswers(savedAnswers || null);
       setActiveOverride(override);
+      planIdRef.current = cachedPlan?.plan_id ?? null;
       if (cachedPlan?.level) setPlanLevel(cachedPlan.level as Level);
 
       const approved = buildApprovedLibraryMap(library) as unknown as Record<string, LibraryExercise>;
@@ -183,6 +187,7 @@ export default function WorkoutScreen({ navigation }: any) {
       setPlayer(createInitialPlayerState(playerMoves));
       setSecondsLeft(WARMUP_SECONDS);
       setTimerRunning(true);
+      openedAtRef.current = Date.now();
       setLoading(false);
     }
 
@@ -222,16 +227,31 @@ export default function WorkoutScreen({ navigation }: any) {
         went_lighter: wentLighter,
       }).catch(() => {});
       await recordWorkoutDone(todayIso).catch(() => {});
-      void queueWorkout(
-        'plan',
-        sessionTitle || todayWeekday(),
-        player.moves.map((m) => ({ id: String(m.id), dose: String(m.dose || ''), completed: true })),
-      ).catch(() => {});
+      // The real plan id: the server refuses a plan it doesn't know (until 18 Dec 2026 this sent
+      // "plan", so no finished workout was ever saved to an account).
+      if (planIdRef.current) {
+        void queueWorkout(
+          planIdRef.current,
+          sessionTitle || todayWeekday(),
+          player.moves.map((m) => ({ id: String(m.id), dose: String(m.dose || ''), completed: true })),
+        ).catch(() => {});
+      }
       // Points: once a day, 60 a week shared by the planned days (works offline; the streak
       // bonuses follow when the streak answer comes back from the server).
-      await awardSession(todayIso, trainingDays.length).catch(() => null);
+      const time = {
+        open: Math.round((Date.now() - openedAtRef.current) / 1000),
+        planned: plannedSeconds(
+          sessionMinutes,
+          wentLighter || skippedNames.length > 0 || player.skippedCount > 0 || player.strongPainTriggered,
+        ),
+      };
+      await awardSession(todayIso, trainingDays.length, new Date(), time).catch(() => null);
       const ledger = await getPointsLedger().catch(() => null);
-      if (ledger) setEarned(sessionEarnings(ledger, todayIso));
+      if (ledger) {
+        const today = sessionEarnings(ledger, todayIso);
+        setEarned(today);
+        setTooShort(today.session === 0 && !openLongEnough(time));
+      }
       await removeData('@workout_app_checkin_session').catch(() => {});
 
       if (
@@ -510,6 +530,11 @@ export default function WorkoutScreen({ navigation }: any) {
               accessibilityLabel={`Points: ${pointsLine(earned)}`}
             >
               {pointsLine(earned)}
+            </Text>
+          ) : null}
+          {tooShort ? (
+            <Text style={[type.bodySmall, { color: t.onForestMuted, textAlign: 'center' }]}>
+              A workout earns points when it lasts at least half its planned time.
             </Text>
           ) : null}
           <View style={{ alignSelf: 'stretch', marginTop: 6, gap: 10 }}>

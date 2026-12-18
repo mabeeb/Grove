@@ -31,6 +31,7 @@ import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import AccountScreen from './screens/AccountScreen';
 import BackupEmailScreen from './screens/BackupEmailScreen';
+import LeaderboardScreen from './screens/LeaderboardScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { Ui2PreviewScreen } from './screens/Ui2PreviewScreen';
 import { Pressable } from 'react-native';
@@ -832,6 +833,7 @@ function MainApp() {
         <Stack.Screen name="FoodScanner" component={FoodScannerScreen} options={{ title: 'Food scanner' }} />
         <Stack.Screen name="Run" component={RunScreen} options={{ title: 'Run', headerShown: false }} />
         <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account' }} />
+        <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ title: 'Leaderboard', headerShown: false }} />
         <Stack.Screen name="BackupEmail" component={BackupEmailScreen} options={{ title: 'Backup email', headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>

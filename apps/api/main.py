@@ -23,7 +23,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, anon_store, content_store, photos_store
+from apps.api import accounts, admin, anon_store, content_store, insights, leaderboard, photos_store
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -360,6 +360,7 @@ class CheckInRequest(BaseModel):
     plan_id: str
     checkin: Dict[str, Any]
     client_event_id: str | None = None
+    local_date: str | None = None
 
 
 class CheckInEvaluateRequest(BaseModel):
@@ -637,6 +638,8 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
         "invalid_code": "That verification code is invalid or expired.",
         "unknown_email": "No account was found for that email address.",
         "already_verified": "This email address is already verified.",
+        # 400, not 401: the app takes 401 as an ended sign-in. Draft wording (18 Dec 2026).
+        "wrong_password": "That password is incorrect.",
         "backup_same_as_primary": "Choose a backup email that is different from your main email.",
         "same_recovery_email": "Enter a different email address where we can reach you.",
         "invalid_recovery_details": "Please enter your nickname and roughly when you joined or last worked out.",
@@ -947,6 +950,8 @@ class LogoutRequest(BaseModel):
 
 class BackupEmailRequest(BaseModel):
     backup_email: str
+    password: Optional[str] = None
+    confirm_code: Optional[str] = None  # accounts made with Google have no password
 
 
 class VerifyBackupEmailRequest(BaseModel):
@@ -1016,10 +1021,28 @@ def list_user_devices(user: dict = Depends(get_current_user)):
 def set_backup_email(payload: BackupEmailRequest, request: Request, user: dict = Depends(get_current_user)):
     uid = str(user.get("sub", ""))
     try:
-        dev_code, email_sent = accounts.request_backup_email(uid, payload.backup_email)
+        dev_code, email_sent = accounts.request_backup_email(
+            uid, payload.backup_email, password=payload.password, confirm_code=payload.confirm_code
+        )
     except accounts.AccountError as err:
         raise _account_http_error(err)
     _audit_log("backup_email_requested", uid, {}, request)
+    resp: Dict[str, Any] = {"status": "code_sent", "email_sent": email_sent}
+    if dev_code is not None:
+        resp["dev_code"] = dev_code
+    return resp
+
+
+@app.post("/v1/auth/backup-email/confirm-code")
+@limiter.limit("5/minute")
+def send_backup_confirm_code(request: Request, user: dict = Depends(get_current_user)):
+    """Google accounts only: a code to the main email, needed before adding a backup email."""
+    uid = str(user.get("sub", ""))
+    try:
+        dev_code, email_sent = accounts.request_backup_confirm_code(uid)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    _audit_log("backup_email_confirm_requested", uid, {}, request)
     resp: Dict[str, Any] = {"status": "code_sent", "email_sent": email_sent}
     if dev_code is not None:
         resp["dev_code"] = dev_code
@@ -1145,8 +1168,89 @@ def write_user_state(
             detail={"code": "state_too_large", "message": "That is too much data to save at once."},
         )
     saved = accounts.put_user_state(str(user.get("sub", "")), payload.items)
+    leaderboard.state_saved(str(user.get("sub", "")), payload.items)
     _audit_log("user_state_saved", str(user.get("sub", "")), {"keys": sorted(payload.items)}, request)
     return {"status": "ok", "saved": saved}
+
+
+# ------------------------------------------------------------ leaderboard (item 6; adults only)
+
+class LeaderboardJoinRequest(BaseModel):
+    nickname: str
+    country: Optional[str] = None
+
+
+class NicknameReportRequest(BaseModel):
+    member_id: str
+
+
+# Draft wording (18 Dec 2026), waiting for the owner's OK.
+_LEADERBOARD_ERRORS = {
+    "adults_only": (403, "The leaderboard is for ages 18 and over for now."),
+    "not_a_member": (403, "Join the leaderboard first."),
+    "invalid_nickname": (400, "Use 2 to 20 letters or numbers for your nickname."),
+    "nickname_not_allowed": (400, "Please choose a different nickname."),
+    "invalid_country": (400, "Please choose a country from the list."),
+    "no_country": (400, "Choose a country to see its board."),
+    "unknown_board": (404, "There's no board like that."),
+    "unknown_member": (404, "That person isn't on the leaderboard any more."),
+    "too_many_reports": (429, "You've sent a lot of reports today. Please try again tomorrow."),
+}
+
+
+def _leaderboard_http_error(err: leaderboard.LeaderboardError) -> HTTPException:
+    status_code, message = _LEADERBOARD_ERRORS[err.code]
+    return HTTPException(status_code=status_code, detail={"code": err.code, "message": message})
+
+
+@app.get("/v1/leaderboard/membership")
+def read_leaderboard_membership(user: dict = Depends(get_current_user)):
+    try:
+        return leaderboard.membership(str(user.get("sub", "")))
+    except leaderboard.LeaderboardError as err:
+        raise _leaderboard_http_error(err)
+
+
+@app.post("/v1/leaderboard/membership")
+@limiter.limit("10/minute")
+def join_leaderboard(payload: LeaderboardJoinRequest, request: Request, user: dict = Depends(get_current_user)):
+    """Join, or change the nickname or country of someone already in."""
+    uid = str(user.get("sub", ""))
+    try:
+        result = leaderboard.join(uid, payload.nickname, payload.country)
+    except leaderboard.LeaderboardError as err:
+        raise _leaderboard_http_error(err)
+    _audit_log("leaderboard_joined_or_changed", uid, {"consent_version": leaderboard.CONSENT_VERSION}, request)
+    return result
+
+
+@app.delete("/v1/leaderboard/membership")
+def leave_leaderboard(request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    leaderboard.leave(uid)
+    _audit_log("leaderboard_left", uid, {}, request)
+    return {"status": "left"}
+
+
+@app.post("/v1/leaderboard/reports")
+@limiter.limit("10/minute")
+def report_leaderboard_nickname(payload: NicknameReportRequest, request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        leaderboard.report_nickname(uid, payload.member_id)
+    except leaderboard.LeaderboardError as err:
+        raise _leaderboard_http_error(err)
+    _audit_log("nickname_reported", uid, {}, request)
+    return {"status": "received"}
+
+
+@app.get("/v1/leaderboard/{which}")
+def read_leaderboard(which: str, period: str = "week", user: dict = Depends(get_current_user)):
+    """One board: group, country or everyone; this week or this month."""
+    try:
+        return leaderboard.board(str(user.get("sub", "")), which, period)
+    except leaderboard.LeaderboardError as err:
+        raise _leaderboard_http_error(err)
 
 
 class PhotoAlbumUploadRequest(BaseModel):
@@ -1299,7 +1403,7 @@ def sync_checkin(payload: CheckInRequest, request: Request, user: dict = Depends
     if not user_id:
         raise HTTPException(status_code=401, detail="Authentication required")
 
-    checkin_date = payload.checkin.get("date") if isinstance(payload.checkin.get("date"), str) else None
+    checkin_date = payload.local_date or (payload.checkin.get("date") if isinstance(payload.checkin.get("date"), str) else None)
     dedupe_id = (
         payload.client_event_id.strip()
         if isinstance(payload.client_event_id, str) and payload.client_event_id.strip()
@@ -1938,6 +2042,64 @@ def admin_roles_update(
 @limiter.limit("60/minute")
 def admin_audit_list(limit: int = 100, request: Request = None, staff: Dict[str, Any] = Depends(require_permission("audit.view"))):
     return {"entries": admin.list_audit_log(limit=limit)}
+
+
+# ============================================================
+# Admin insights (Item 7: Overview, People, Training, Leaderboard). Totals only.
+# ============================================================
+
+def _insights_period(period: str) -> str:
+    if period not in insights.PERIODS:
+        raise HTTPException(status_code=400, detail={"code": "unknown_period", "message": "Choose this week, this month or all time."})
+    return period
+
+
+@app.get("/v1/admin/insights/overview")
+@limiter.limit("60/minute")
+def admin_insights_overview(request: Request, period: str = "week", staff: Dict[str, Any] = Depends(require_permission("insights.view"))):
+    period = _insights_period(period)
+    return insights.cached(("overview", period), lambda: insights.overview(period))
+
+
+@app.get("/v1/admin/insights/people")
+@limiter.limit("60/minute")
+def admin_insights_people(request: Request, staff: Dict[str, Any] = Depends(require_permission("insights.view"))):
+    return insights.cached(("people",), insights.people)
+
+
+@app.get("/v1/admin/insights/training")
+@limiter.limit("60/minute")
+def admin_insights_training(request: Request, period: str = "week", staff: Dict[str, Any] = Depends(require_permission("insights.view"))):
+    period = _insights_period(period)
+    return insights.cached(("training", period), lambda: insights.training(period))
+
+
+@app.get("/v1/admin/insights/leaderboard")
+@limiter.limit("60/minute")
+def admin_insights_leaderboard(
+    request: Request, period: str = "week", country: Optional[str] = None,
+    staff: Dict[str, Any] = Depends(require_permission("leaderboard.view")),
+):
+    period = _insights_period(period)
+    if country is not None and country not in leaderboard.COUNTRIES:
+        raise HTTPException(status_code=400, detail={"code": "invalid_country", "message": "Choose a country from the list."})
+    return insights.cached(("leaderboard", period, country or ""), lambda: insights.leaderboard_page(period, country))
+
+
+class FindPersonRequest(BaseModel):
+    text: str
+
+
+@app.post("/v1/admin/people/search")
+@limiter.limit("30/minute")
+def admin_find_person(payload: FindPersonRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("users.view"))):
+    """Account details only. A POST, so an email address never ends up in a web address or a server log."""
+    found = insights.find_people(payload.text)
+    admin.log_audit(
+        "person_searched", actor_id=staff["id"], actor_email=staff["email"], details={"found": len(found)},
+        ip=get_remote_address(request),
+    )
+    return {"people": found}
 
 
 # ============================================================

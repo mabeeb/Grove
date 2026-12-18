@@ -8,15 +8,19 @@ import { AdminLayout } from './components/Layout';
 import { AuditPage } from './pages/AuditPage';
 import { ExerciseEditPage } from './pages/ExerciseEditPage';
 import { ExercisesPage } from './pages/ExercisesPage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
 import { LessonEditPage } from './pages/LessonEditPage';
 import { LessonsPage } from './pages/LessonsPage';
 import { MediaPage } from './pages/MediaPage';
+import { OverviewPage } from './pages/OverviewPage';
+import { PeoplePage } from './pages/PeoplePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RoleEditPage } from './pages/RoleEditPage';
 import { RolesPage } from './pages/RolesPage';
 import { SignInPage } from './pages/SignInPage';
 import { TeamPage } from './pages/TeamPage';
 import { TipsPage } from './pages/TipsPage';
+import { TrainingPage } from './pages/TrainingPage';
 
 const dataProvider: any = {
   getList: async ({ resource }: { resource: string }) => {
@@ -61,6 +65,22 @@ function ProtectedShell() {
   return <AdminLayout />;
 }
 
+/** Staff start on the first page their roles let them open. */
+function FirstPage() {
+  const { hasPerm } = useAdminAuth();
+  const to = hasPerm('insights.view') ? '/insights/overview'
+    : hasPerm('content.edit') || hasPerm('content.publish') || hasPerm('content.pause') ? '/content/exercises'
+      : hasPerm('media.upload') ? '/content/media'
+        : hasPerm('leaderboard.view') ? '/insights/leaderboard'
+          : hasPerm('users.view') ? '/insights/people' : '/profile';
+  return <Navigate to={to} replace />;
+}
+
+function Only({ perms, children }: { perms: string[]; children: React.ReactNode }) {
+  const { hasPerm } = useAdminAuth();
+  return perms.some(hasPerm) ? <>{children}</> : <Navigate to="/" replace />;
+}
+
 export function App() {
   return (
     <BrowserRouter>
@@ -82,7 +102,11 @@ export function App() {
           <Routes>
             <Route path="/login" element={<SignInPage />} />
             <Route element={<ProtectedShell />}>
-              <Route path="/" element={<Navigate to="/content/exercises" replace />} />
+              <Route path="/" element={<FirstPage />} />
+              <Route path="/insights/overview" element={<Only perms={['insights.view']}><OverviewPage /></Only>} />
+              <Route path="/insights/people" element={<Only perms={['insights.view', 'users.view']}><PeoplePage /></Only>} />
+              <Route path="/insights/training" element={<Only perms={['insights.view']}><TrainingPage /></Only>} />
+              <Route path="/insights/leaderboard" element={<Only perms={['leaderboard.view']}><LeaderboardPage /></Only>} />
               <Route path="/content/exercises" element={<ExercisesPage />} />
               <Route path="/content/exercises/new" element={<ExerciseEditPage />} />
               <Route path="/content/exercises/:exerciseId" element={<ExerciseEditPage />} />

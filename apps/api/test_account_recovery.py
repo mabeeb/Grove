@@ -22,6 +22,7 @@ class TestAccountRecoveryAndTokens(unittest.TestCase):
         os.environ["WORKOUT_APP_DB_PATH"] = str(self.db_path)
         accounts.init_db(self.db_path)
         self.client = TestClient(main.app)
+        main.limiter.reset()  # the per-device limits are shared by every test
 
     def tearDown(self):
         if self._orig_db is None:
@@ -86,7 +87,7 @@ class TestAccountRecoveryAndTokens(unittest.TestCase):
         headers = {"Authorization": f"Bearer {session['access_token']}"}
 
         # Add and verify backup email
-        req_b = self.client.post("/v1/auth/backup-email", headers=headers, json={"backup_email": "backup@example.com"})
+        req_b = self.client.post("/v1/auth/backup-email", headers=headers, json={"backup_email": "backup@example.com", "password": "StrongPass!1"})
         self.assertEqual(req_b.status_code, 200)
         ver_b = self.client.post("/v1/auth/backup-email/verify", headers=headers, json={"code": req_b.json()["dev_code"]})
         self.assertEqual(ver_b.status_code, 200)
@@ -155,7 +156,7 @@ class TestAccountRecoveryAndTokens(unittest.TestCase):
         session = self._register_verified("known@example.com")
         headers = {"Authorization": f"Bearer {session['access_token']}"}
         code = self.client.post(
-            "/v1/auth/backup-email", headers=headers, json={"backup_email": "spare@example.com"}
+            "/v1/auth/backup-email", headers=headers, json={"backup_email": "spare@example.com", "password": "StrongPass!1"}
         ).json()["dev_code"]
         self.client.post("/v1/auth/backup-email/verify", headers=headers, json={"code": code})
         with patch.object(accounts, "dev_codes_enabled", return_value=False):
@@ -187,7 +188,7 @@ class TestAccountRecoveryAndTokens(unittest.TestCase):
         headers = {"Authorization": f"Bearer {session['access_token']}"}
 
         def ask(email):
-            res = self.client.post("/v1/auth/backup-email", headers=headers, json={"backup_email": email})
+            res = self.client.post("/v1/auth/backup-email", headers=headers, json={"backup_email": email, "password": "StrongPass!1"})
             self.assertEqual(res.status_code, 200, res.text)
             return res.json()["dev_code"]
 
@@ -200,6 +201,75 @@ class TestAccountRecoveryAndTokens(unittest.TestCase):
         self.assertEqual(me(), "first@example.com")  # a typo must not cost the working one
         self.client.post("/v1/auth/backup-email/verify", headers=headers, json={"code": code})
         self.assertEqual(me(), "second@example.com")
+
+    # 18 Dec 2026, owner: "1 yes" (adding a backup email asks for the password; Google accounts have
+    # none, so they enter a code sent to their main email).
+
+    def test_backup_email_needs_the_password(self):
+        session = self._register_verified("guard@example.com")
+        self.assertTrue(session["user"]["has_password"])
+        headers = {"Authorization": f"Bearer {session['access_token']}"}
+
+        def ask(**body):
+            return self.client.post(
+                "/v1/auth/backup-email", headers=headers, json={"backup_email": "thief@example.com", **body}
+            )
+
+        for body in ({}, {"password": ""}, {"password": "WrongPass!1"}, {"confirm_code": "123456"}):
+            res = ask(**body)
+            # Not 401: the app would take that as an ended sign-in.
+            self.assertEqual((res.status_code, res.json()["detail"]["code"]), (400, "wrong_password"), body)
+        no_code = self.client.post("/v1/auth/backup-email/confirm-code", headers=headers)
+        self.assertEqual(no_code.status_code, 400)
+        main.limiter.reset()  # this test asks more than 5 times a minute
+        self.assertEqual(ask(password="StrongPass!1").status_code, 200)
+        self.assertEqual(ask().status_code, 200)  # "Resend code" to the address just allowed
+        other = self.client.post("/v1/auth/backup-email", headers=headers, json={"backup_email": "else@example.com"})
+        self.assertEqual(other.status_code, 400)
+
+    def test_wrong_passwords_for_a_backup_email_lock_like_sign_in(self):
+        session = self._register_verified("lock@example.com")
+        answers = []
+        for _ in range(accounts.MAX_LOGIN_FAILURES):
+            with self.assertRaises(accounts.AccountError) as caught:
+                accounts.request_backup_email(
+                    session["user"]["id"], "thief@example.com", password="WrongPass!1", db_path=self.db_path
+                )
+            answers.append(caught.exception.code)
+        self.assertEqual(answers[-1], "too_many_attempts")
+        with self.assertRaises(accounts.AccountError) as caught:
+            accounts.request_backup_email(
+                session["user"]["id"], "thief@example.com", password="StrongPass!1", db_path=self.db_path
+            )
+        self.assertEqual(caught.exception.code, "too_many_attempts")
+
+    def test_google_account_confirms_with_a_code_to_its_main_email(self):
+        user = accounts.create_google_user("g@example.com", "Ada", "1995-05-10", True, db_path=self.db_path)
+        self.assertFalse(user["has_password"])
+        token = main.create_access_token({"sub": user["id"], "age": 31, "tv": 0})
+        headers = {"Authorization": f"Bearer {token}"}
+
+        def ask(**body):
+            return self.client.post(
+                "/v1/auth/backup-email", headers=headers, json={"backup_email": "spare@example.com", **body}
+            )
+
+        self.assertEqual(ask(password="!google").json()["detail"]["code"], "invalid_code")
+        with patch.object(accounts, "deliver_code", return_value=True) as send:
+            sent = self.client.post("/v1/auth/backup-email/confirm-code", headers=headers)
+        self.assertEqual(sent.status_code, 200, sent.text)
+        self.assertEqual(send.call_args.args[0], "g@example.com")
+        code = sent.json()["dev_code"]
+        wrong = "000000" if code != "000000" else "111111"
+        self.assertEqual(ask(confirm_code=wrong).json()["detail"]["code"], "invalid_code")
+        done = ask(confirm_code=code)
+        self.assertEqual(done.status_code, 200, done.text)
+        reused = self.client.post(
+            "/v1/auth/backup-email", headers=headers, json={"backup_email": "other@example.com", "confirm_code": code}
+        )
+        self.assertEqual(reused.status_code, 400)
+        ver = self.client.post("/v1/auth/backup-email/verify", headers=headers, json={"code": done.json()["dev_code"]})
+        self.assertEqual(ver.json()["user"]["backup_email"], "spare@example.com")
 
 
 if __name__ == "__main__":

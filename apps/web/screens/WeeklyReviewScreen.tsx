@@ -76,7 +76,7 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
       // Points: +3 for the review (once a week), and the "Full week" moment when every planned
       // session of the reviewed week was done (the week streak bonus is given by the streak check).
       // "Skip review" sends no rating: skipping is not a review, so it earns nothing.
-      const reviewEvent = chosenRating ? await awardReview(weekKey).catch(() => null) : null;
+      const reviewEvent = chosenRating ? await awardReview(weekKey, new Date(), { rating: chosenRating, change: response.change }).catch(() => null) : null;
       setReviewPoints(reviewEvent?.points ?? 0);
       const trainingDays = plan?.status === 'plan' ? (plan.schedule || []).map((d) => d.weekday) : [];
       if (trainingDays.length > 0 && weekKey === weekKeyForDate(localIsoDate())) {

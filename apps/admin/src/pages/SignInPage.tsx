@@ -54,7 +54,7 @@ export function SignInPage() {
         body: JSON.stringify({ token: inviteToken, password, name }),
       });
       completeAuth(res.access_token, res.staff);
-      navigate('/profile', { replace: true });
+      navigate('/', { replace: true });
     } catch (err: any) {
       setError(err?.message || 'Could not accept invite.');
     } finally {
@@ -99,7 +99,7 @@ export function SignInPage() {
         body: JSON.stringify({ email, code }),
       });
       completeAuth(res.access_token, res.staff);
-      navigate('/profile', { replace: true });
+      navigate('/', { replace: true });
     } catch (err: any) {
       setError(err?.message || 'Invalid verification code.');
     } finally {

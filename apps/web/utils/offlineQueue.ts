@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { CheckIn, DailyAdjustmentResult } from './planEngine';
-import { API_BASE_URL } from './planEngine';
+import { API_BASE_URL, CheckIn, DailyAdjustmentResult, localIsoDate } from './planEngine';
 import { authFetch, getStoredAuth } from './auth';
 
 // ============================================================
@@ -328,6 +327,8 @@ async function runCheckInSync(): Promise<void> {
       await apiPost('/v1/checkin/sync', {
         plan_id: item.planId,
         checkin: item.checkin,
+        client_event_id: item.id, // a retry is never counted twice
+        local_date: localIsoDate(new Date(item.timestamp)),
       });
 
       await updateCheckInQueueItem(item.id, {
@@ -392,6 +393,8 @@ async function runWorkoutSync(): Promise<void> {
         completed_items: item.completedItems,
         completed_at: new Date(item.timestamp).toISOString(),
         client_event_id: item.id,
+        // The person's own day: late in the evening the UTC date is already tomorrow.
+        local_date: localIsoDate(new Date(item.timestamp)),
       });
 
       await updateWorkoutQueueItem(item.id, { status: 'synced' });

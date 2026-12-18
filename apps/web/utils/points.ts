@@ -7,8 +7,9 @@
 // The phone keeps a small ledger. Every award has an id, so it is counted once ("first read",
 // "first pass", one session a day), and weekly limits are counted per points week: Monday 00:00
 // to Sunday in Nigeria time (WAT), the leaderboard week (`Backend and database.md` section 8).
-// The ledger is synced to the account like every other key (utils/cloudSync.ts). Enforcing the
-// same limits on the server is part of the leaderboard task (not built).
+// The ledger is synced to the account like every other key (utils/cloudSync.ts). For the leaderboard
+// the server works every award out again (`Decision Model/points.py`, `apps/api/leaderboard.py`);
+// pointsParity.test.ts checks that both sides give the same answers.
 import { localIsoDate } from './planEngine';
 import { getData, saveData, STORAGE_KEYS } from './storage';
 import { weekKeyForDate } from './weeklyReview';
@@ -24,6 +25,13 @@ export interface PointsEvent {
   week: string; // the points week (Monday, WAT) it counts toward
   date: string; // the local day it was earned
   streak?: number; // week streak bonus only: the week streak it was given for
+  // For the server's own check (18 Dec 2026); missing from older entries.
+  at?: number; // when it was earned, in ms
+  days?: number; // sessions only: the plan's days a week
+  open?: number; // sessions only: how long it was open, in seconds
+  planned?: number; // sessions only: how long it was planned to take, in seconds
+  rating?: string; // weekly reviews only: the answer and what it changed, for the staff totals
+  change?: string;
 }
 
 export interface PointsLedger {
@@ -36,7 +44,17 @@ export interface Award {
   kind: PointsKind;
   points: number;
   weekLimit?: number; // overrides WEEKLY_LIMITS (planned sessions: the plan's days)
+  weekPoints?: number; // the most this kind can earn in a week, whatever the count
   streak?: number;
+  days?: number;
+  time?: SessionTime;
+  review?: { rating: string; change: string };
+}
+
+/** How long a session was open and how long it was planned to take, in seconds. */
+export interface SessionTime {
+  open: number;
+  planned: number;
 }
 
 /** Approved values (owner, 28 Nov 2026). Opening the app, extra workouts, "Make it harder",
@@ -60,6 +78,7 @@ export const WEEKLY_LIMITS: Partial<Record<PointsKind, number>> = {
   review: 1,
   lesson: 3,
   quiz: 3,
+  week_streak: 1,
 };
 
 const KEEP_DAYS = 400;
@@ -109,12 +128,18 @@ export function applyAward(
   if (ledger.events.some((e) => e.id === award.id)) return { ledger, added: null };
   const week = pointsWeekKey(now);
   const limit = award.weekLimit ?? WEEKLY_LIMITS[award.kind];
-  if (typeof limit === 'number') {
-    const used = ledger.events.filter((e) => e.kind === award.kind && e.week === week).length;
-    if (used >= limit) return { ledger, added: null };
+  const same = ledger.events.filter((e) => e.kind === award.kind && e.week === week);
+  if (typeof limit === 'number' && same.length >= limit) return { ledger, added: null };
+  let points = award.points;
+  if (typeof award.weekPoints === 'number') {
+    points = Math.min(points, award.weekPoints - same.reduce((sum, e) => sum + e.points, 0));
+    if (points <= 0) return { ledger, added: null };
   }
-  const added: PointsEvent = { id: award.id, kind: award.kind, points: award.points, week, date: localIsoDate(now) };
+  const added: PointsEvent = { id: award.id, kind: award.kind, points, week, date: localIsoDate(now), at: now.getTime() };
   if (typeof award.streak === 'number') added.streak = award.streak;
+  if (typeof award.days === 'number') added.days = award.days;
+  if (award.time) Object.assign(added, award.time);
+  if (award.review) Object.assign(added, award.review);
   return { ledger: { ...ledger, events: [...ledger.events, added] }, added };
 }
 
@@ -196,11 +221,31 @@ export function awardPoints(award: Award, now: Date = new Date()): Promise<Point
   });
 }
 
-/** A planned session finished (lighter and safe-swapped versions count fully). Once a day, and at
- *  most the plan's number of days in a week. */
-export function awardSession(date: string, planDays: number, now: Date = new Date()) {
+/** A session counts only if it was open for at least half its planned time (agreed 8 Nov 2026). */
+export function openLongEnough(time: SessionTime): boolean {
+  return time.open * 2 >= time.planned;
+}
+
+/** The planned time a session is held to. Health comes first: going lighter, or leaving out or
+ *  stopping a move because of pain, is always fine and counts fully, so then it's 0. */
+export function plannedSeconds(minutes: number, easedForHealth: boolean): number {
+  return easedForHealth ? 0 : Math.max(0, Math.round(minutes * 60));
+}
+
+/** A planned session, or null when it wasn't open long enough. At most the plan's number of days in
+ *  a week, and never more than 60 together, even if the plan's days change midweek. */
+export function sessionAward(date: string, planDays: number, time?: SessionTime): Award | null {
+  if (time && !openLongEnough(time)) return null;
   const days = Math.min(5, Math.max(1, Math.round(Number(planDays) || 1)));
-  return awardPoints({ id: `session:${date}`, kind: 'session', points: sessionPoints(days), weekLimit: days }, now);
+  return {
+    id: `session:${date}`, kind: 'session', points: sessionPoints(days), weekLimit: days, weekPoints: POINTS.sessionWeek, days, time,
+  };
+}
+
+/** A planned session finished (lighter and safe-swapped versions count fully). Once a day. */
+export async function awardSession(date: string, planDays: number, now: Date = new Date(), time?: SessionTime) {
+  const award = sessionAward(date, planDays, time);
+  return award ? awardPoints(award, now) : null;
 }
 
 /** A daily check-in was finished (a rest or safety answer counts too: it's still a check-in). */
@@ -208,8 +253,8 @@ export function awardCheckin(date: string, now: Date = new Date()) {
   return awardPoints({ id: `checkin:${date}`, kind: 'checkin', points: POINTS.checkin }, now);
 }
 
-export function awardReview(weekKey: string, now: Date = new Date()) {
-  return awardPoints({ id: `review:${weekKey}`, kind: 'review', points: POINTS.review }, now);
+export function awardReview(weekKey: string, now: Date = new Date(), review?: { rating: string; change: string }) {
+  return awardPoints({ id: `review:${weekKey}`, kind: 'review', points: POINTS.review, review }, now);
 }
 
 export function awardLessonRead(lessonId: string, now: Date = new Date()) {

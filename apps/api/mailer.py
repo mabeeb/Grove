@@ -112,6 +112,21 @@ def send_backup_verification_email(to_email: str, code: str) -> dict:
     )
 
 
+def send_backup_confirm_email(to_email: str, code: str) -> dict:
+    # Draft wording (18 Dec 2026), waiting for the owner's OK.
+    return _send(
+        to_email,
+        f"{code} is your Grove code to add a backup email",
+        f"Someone signed in to your Grove account wants to add a backup email.\n\n"
+        f"Your 6-digit code is: {code}\n\n"
+        f"This code expires in 20 minutes. If this wasn't you, don't share it: without the code nothing changes.\n\n"
+        f"— Grove",
+        "Someone signed in to your Grove account wants to add a backup email. Enter this 6-digit code in the app to allow it:",
+        "This code expires in 20 minutes. If this wasn’t you, don’t share it: without the code nothing changes.",
+        code,
+    )
+
+
 def send_recovery_notice_email(old_email: str, new_email: str) -> dict:
     if not can_send_email():
         return {"skipped": True}

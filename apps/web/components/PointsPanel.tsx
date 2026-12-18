@@ -5,7 +5,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Flame } from './Guided';
-import { Card, Eyebrow, IconName, IconWell, Note, Pill } from './ui';
+import { Card, Eyebrow, IconName, IconWell, Note, Pill, RowLink } from './ui';
 import { radius, type, useTokens } from '../theme';
 import {
   nextBonusStepWeek,
@@ -26,6 +26,8 @@ interface Props {
   streak: StreakResult | null;
   planDays: number | undefined;
   onOpenLibrary: () => void;
+  /** Adults only; left out for teens, so the leaderboard is hidden and not locked. */
+  onOpenLeaderboard?: () => void;
 }
 
 interface EarnRow {
@@ -47,7 +49,7 @@ function bonusState(streak: StreakResult | null) {
   return { kind: 'open' as const, bonus: weekStreakBonus(streak.week_streak + 1) };
 }
 
-export function PointsPanel({ ledger, streak, planDays, onOpenLibrary }: Props) {
+export function PointsPanel({ ledger, streak, planDays, onOpenLibrary, onOpenLeaderboard }: Props) {
   const t = useTokens();
   const days = Math.min(5, Math.max(1, Math.round(planDays || 3)));
   const week = summariseWeek(ledger ?? { events: [], carried: 0 }, pointsWeekKey());
@@ -139,6 +141,17 @@ export function PointsPanel({ ledger, streak, planDays, onOpenLibrary }: Props) 
           There’s no weekly cap. Each action has its own limit, and only the week streak bonus keeps growing.
         </Text>
       </Card>
+
+      {onOpenLeaderboard ? (
+        <RowLink
+          icon="star"
+          iconBg={t.primarySoft}
+          iconColor={t.primary}
+          title="Leaderboard"
+          sub="Every week is a fresh start"
+          onPress={onOpenLeaderboard}
+        />
+      ) : null}
 
       <Card>
         <Eyebrow>How you earn points</Eyebrow>

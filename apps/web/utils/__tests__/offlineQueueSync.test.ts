@@ -174,7 +174,8 @@ describe('check-in sync', () => {
     const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/v1/checkin/sync'));
     expect(call).toBeTruthy();
     const body = JSON.parse((call![1] as any).body);
-    expect(Object.keys(body).sort()).toEqual(['checkin', 'plan_id']);
+    expect(Object.keys(body).sort()).toEqual(['checkin', 'client_event_id', 'local_date', 'plan_id']);
+    expect(body.client_event_id).toBe('c1');
     expect(body.plan_id).toBe('std-3-moderate');
     expect(body.checkin.body).toBe('fine');
     expect((call![1] as any).headers.Authorization).toBe('Bearer test-token');

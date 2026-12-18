@@ -154,6 +154,9 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 11 Dec 2026 | "first delete all the old ui screens and prompts and codes and check the code". | stated by user |
 | 11 Dec 2026 | Order of work: build the new-look pieces first, then finish the remaining tasks with them, then restyle the old screens ("1 yes"). Delete old docs only "if the function is needed and implemented in the new ui". | stated by user |
 | 11 Dec 2026 | Health answers are stored on the account and synced ("they stay on the account ... I've synced that in the new version"). Delete the old UI and "route everything to the new ui". Wants a picture prompt for every screen, admin included ("where's the rest of the screens"). | stated by user |
+| 18 Dec 2026 | Adding a backup email must ask for the password first (Google accounts: a code sent to the main email). Hide the "No backup email?" request form until staff can see the requests (admin Requests, item 8). ("1 yes 2 yes") | stated by user |
+| 18 Dec 2026 | No web domain for Grove yet; Resend is OK as the email service when the time comes. The leaderboard goes in Progress. A plan that starts midweek can still earn the full-week bonus in its short first week. ("1 no 2 ok lets move on first 3 okay 4 yes") | stated by user |
+| 18 Dec 2026 | Admin pages hide any number about fewer than 10 people ("yes"). Wants more restricted nicknames on the leaderboard. Nickname reports can wait for staff pages until item 8 ("ok"). Wants one command at the end that commits everything. | stated by user |
 
 ## Still to ask
 

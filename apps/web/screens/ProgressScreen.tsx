@@ -10,6 +10,7 @@ import { Adire, Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { localIsoDate } from '../utils/planEngine';
 import { canUseProgressPhotos } from '../utils/photos';
+import { isAdult } from '../utils/leaderboard';
 import { getPointsLedger, PointsLedger } from '../utils/points';
 import {
   buildMonthRows,
@@ -42,7 +43,8 @@ const TABS: { id: ProgressTab; label: string }[] = [
 export default function ProgressScreen({ navigation, route }: any) {
   const t = useTokens();
   const insets = useSafeAreaInsets();
-  const { plan, answers } = useUser();
+  const { plan, answers, accountUser } = useUser();
+  const adult = !!accountUser && isAdult(accountUser.date_of_birth);
 
   const [activeTab, setActiveTab] = useState<ProgressTab>('streak');
   const [log, setLog] = useState<ActivityLog | null>(null);
@@ -628,6 +630,7 @@ export default function ProgressScreen({ navigation, route }: any) {
                 streak={streak}
                 planDays={plan.days}
                 onOpenLibrary={() => navigation.navigate('Library')}
+                onOpenLeaderboard={adult ? () => navigation.navigate('Leaderboard') : undefined}
               />
             )}
           </>

@@ -104,6 +104,10 @@ def hash_password(password: str) -> str:
     return PREHASH_PREFIX + bcrypt.hashpw(_prehash(password), bcrypt.gensalt()).decode("ascii")
 
 
+# Stored for accounts made with Google: they have no password, and nothing ever matches this.
+GOOGLE_PASSWORD_HASH = "!google"
+
+
 def check_password(password: str, password_hash: str) -> bool:
     try:
         if password_hash.startswith(PREHASH_PREFIX):
@@ -168,14 +172,15 @@ def public_user(row: sqlite3.Row) -> Dict[str, Any]:
         "sync_allowed": bool(sync_val),
         "backup_email": backup_email if backup_verified else None,
         "backup_email_verified": backup_verified,
+        "has_password": row["password_hash"] != GOOGLE_PASSWORD_HASH,
         "created_at": row["created_at"],
     }
 
 
 try:
-    from .mailer import can_send_email, send_password_reset_email, send_verification_email
+    from .mailer import can_send_email, send_backup_confirm_email, send_password_reset_email, send_verification_email
 except ImportError:
-    from mailer import can_send_email, send_password_reset_email, send_verification_email
+    from mailer import can_send_email, send_backup_confirm_email, send_password_reset_email, send_verification_email
 
 
 def deliver_code(email: str, code: str, purpose: str = "verify_email") -> bool:
@@ -193,6 +198,8 @@ def deliver_code(email: str, code: str, purpose: str = "verify_email") -> bool:
             return False
         if purpose == "reset_password":
             send_password_reset_email(email, code)
+        elif purpose == "confirm_backup_email":
+            send_backup_confirm_email(email, code)
         else:
             send_verification_email(email, code)
         return True
@@ -574,8 +581,8 @@ def create_google_user(
         user_id = secrets.token_hex(16)
         conn.execute(
             """INSERT INTO users (id, email, password_hash, nickname, date_of_birth, verified, sync_allowed, created_at)
-               VALUES (?, ?, '!google', ?, ?, 1, ?, ?)""",
-            (user_id, norm, (nickname or "").strip()[:60], date_of_birth, effective_sync, now_ts),
+               VALUES (?, ?, ?, ?, ?, 1, ?, ?)""",
+            (user_id, norm, GOOGLE_PASSWORD_HASH, (nickname or "").strip()[:60], date_of_birth, effective_sync, now_ts),
         )
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     return public_user(row)
@@ -833,21 +840,84 @@ def list_active_devices(user_id: str, db_path: Optional[Path] = None, now: Optio
     return [dict(r) for r in rows]
 
 
+def request_backup_confirm_code(
+    user_id: str, db_path: Optional[Path] = None, now: Optional[datetime] = None
+) -> Tuple[Optional[str], bool]:
+    """For an account made with Google, which has no password: email a code to its main address that
+    allows adding a backup email. Returns (dev_code_or_none, email_sent)."""
+    init_db(db_path)
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    with closing(connect(db_path)) as conn, conn:
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not row:
+            raise AccountError("unknown_email")
+        if row["password_hash"] != GOOGLE_PASSWORD_HASH:
+            raise AccountError("wrong_password")
+        code = _issue_code(conn, row["email"], now_ts, purpose="confirm_backup_email")
+    sent = deliver_code(row["email"], code, purpose="confirm_backup_email")
+    return (code if dev_codes_enabled() else None), sent
+
+
+def _confirm_it_is_the_owner(
+    user: sqlite3.Row,
+    password: Optional[str],
+    confirm_code: Optional[str],
+    db_path: Optional[Path],
+    now: Optional[datetime],
+) -> None:
+    """A backup email can take over the account, so being signed in isn't enough (owner, 18 Dec 2026):
+    the password, or for a Google account the code sent to its main email. Wrong passwords count
+    towards the same lock as signing in."""
+    if user["password_hash"] != GOOGLE_PASSWORD_HASH:
+        if not password:
+            raise AccountError("wrong_password")
+        try:
+            login(user["email"], password, db_path=db_path, now=now)
+        except AccountError as err:
+            raise AccountError("wrong_password") if err.code == "invalid_credentials" else err
+        return
+    now_ts = int(now.timestamp()) if now else int(time.time())
+    # The error is raised after the block: "with conn" would undo a counted wrong try otherwise.
+    with closing(connect(db_path)) as conn, conn:
+        row = conn.execute(
+            """SELECT * FROM email_codes
+               WHERE email = ? AND purpose = 'confirm_backup_email' AND consumed = 0 AND attempts < ? AND expires_at > ?
+               ORDER BY created_at DESC""",
+            (user["email"], MAX_CODE_ATTEMPTS, now_ts),
+        ).fetchone()
+        if row and confirm_code:
+            if check_code(user["email"], confirm_code, row["code_hash"]):
+                conn.execute("UPDATE email_codes SET consumed = 1 WHERE id = ?", (row["id"],))
+                return
+            conn.execute("UPDATE email_codes SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
+    raise AccountError("invalid_code")
+
+
 def request_backup_email(
     user_id: str,
     backup_email: str,
+    password: Optional[str] = None,
+    confirm_code: Optional[str] = None,
     db_path: Optional[Path] = None,
     now: Optional[datetime] = None,
 ) -> Tuple[Optional[str], bool]:
     init_db(db_path)
     norm_backup = normalize_email(backup_email)
     now_ts = int(now.timestamp()) if now else int(time.time())
-    with closing(connect(db_path)) as conn, conn:
+    with closing(connect(db_path)) as conn:
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         if not row:
             raise AccountError("unknown_email")
         if row["email"] == norm_backup:
             raise AccountError("backup_same_as_primary")
+        # "Resend code": this exact address was already allowed, and its last code hasn't run out.
+        resend = row["pending_backup_email"] == norm_backup and conn.execute(
+            "SELECT 1 FROM email_codes WHERE email = ? AND purpose = 'verify_backup_email' AND expires_at > ?",
+            (row["email"], now_ts),
+        ).fetchone()
+    if not resend:
+        _confirm_it_is_the_owner(row, password, confirm_code, db_path, now)
+    with closing(connect(db_path)) as conn, conn:
         code = _issue_code(conn, row["email"], now_ts, purpose="verify_backup_email")
         # A confirmed backup email stays in use until the new one is confirmed.
         conn.execute("UPDATE users SET pending_backup_email = ? WHERE id = ?", (norm_backup, user_id))
