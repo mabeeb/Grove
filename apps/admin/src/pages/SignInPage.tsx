@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BrandMark } from '../components/Icon';
-import { adminFetch, StaffProfile } from '../api';
+import { PasswordField } from '../components/PasswordField';
+import { AdminApiError, adminFetch, StaffProfile } from '../api';
 import { useAdminAuth } from '../authContext';
 
 export function SignInPage() {
@@ -82,8 +83,10 @@ export function SignInPage() {
           ? `We sent a 6-digit verification code to ${res.email}.`
           : `Enter the 6-digit verification code for ${res.email}.`,
       );
+      setPassword('');
       setStep('code');
     } catch (err: any) {
+      if (err instanceof AdminApiError) setPassword('');
       setError(err?.message || 'Sign-in failed.');
     } finally {
       setBusy(false);
@@ -128,16 +131,7 @@ export function SignInPage() {
                 <label className="field-label">Your name</label>
                 <input className="field-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ada" />
               </div>
-              <div className="field-group">
-                <label className="field-label">Choose password</label>
-                <input
-                  type="password"
-                  className="field-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
+              <PasswordField label="Choose password" value={password} onChange={setPassword} />
               <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>
                 {busy ? 'Activating...' : 'Activate staff account'}
               </button>
@@ -147,7 +141,7 @@ export function SignInPage() {
           <>
             <h1 className="auth-title">Set up Super admin</h1>
             <p style={{ color: 'var(--ink2)', margin: '0 0 20px' }}>
-              Create the first owner Super admin account. You can add a backup super admin on the Team page anytime.
+              There is no staff account here yet, so nobody can sign in. Create the first owner Super admin account now: after that, this page asks you to sign in. You can add a backup super admin on the Team page anytime.
             </p>
             {error && <div className="banner-error">{error}</div>}
             <form onSubmit={handleBootstrap}>
@@ -171,16 +165,7 @@ export function SignInPage() {
                   required
                 />
               </div>
-              <div className="field-group">
-                <label className="field-label">Password (8+ chars, letter, number, symbol)</label>
-                <input
-                  type="password"
-                  className="field-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
+              <PasswordField label="Password (8+ chars, letter, number, symbol)" value={password} onChange={setPassword} />
               <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>
                 {busy ? 'Creating...' : 'Create Super admin'}
               </button>
@@ -204,16 +189,7 @@ export function SignInPage() {
                   required
                 />
               </div>
-              <div className="field-group">
-                <label className="field-label">Password</label>
-                <input
-                  type="password"
-                  className="field-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
+              <PasswordField label="Password" value={password} onChange={setPassword} />
               <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>
                 {busy ? 'Sending code...' : 'Continue'}
               </button>

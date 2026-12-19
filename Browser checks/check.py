@@ -10,7 +10,7 @@ PROJECT = HERE.parent
 WORK = Path("/tmp/e2e")
 venv = next((PROJECT / name for name in (".venv314", ".venv") if (PROJECT / name).exists()), None)
 if not venv or len(sys.argv) < 2:
-    sys.exit("Usage: check.py <names>. Names: ava alarm safe com sys prof priv people ann del admtour. Needs the project's Python folder (.venv314).")
+    sys.exit("Usage: check.py <names>. Names: ava alarm safe com sys prof priv people ann del pw admtour. Needs the project's Python folder (.venv314).")
 WORK.mkdir(exist_ok=True)
 for file in [*HERE.glob("*.py"), HERE / "answers.json"]:
     text = file.read_text(encoding="utf-8").replace("/home/claude/wa/.venv", str(venv)).replace("{ROOT}/.venv", str(venv)).replace("{R}/.venv", str(venv))

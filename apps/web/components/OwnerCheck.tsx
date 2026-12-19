@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Keyboard, StyleSheet, Text, View } from 'react-native';
-import { normalizeVerificationCode, requestBackupConfirmCode, type OwnerProof } from '../utils/auth';
+import { AuthApiError, normalizeVerificationCode, requestBackupConfirmCode, type OwnerProof } from '../utils/auth';
+import { TYPE_IT, useForgetOnLeaving } from '../utils/forget';
 import { useUser } from '../utils/UserContext';
 import { EMAIL_NOT_SENT } from './auth/AuthForms';
 import { AUTH_FONT, CodeInput, Field, LiquidButton, Note, TextLink, UI2 } from './ui2';
@@ -27,6 +28,8 @@ export function OwnerCheck({ label, passwordLabel = 'Your password', check, onPr
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useForgetOnLeaving(() => { setPassword(''); setError(null); });
+
   const run = async (work: (token: string) => Promise<void>) => {
     if (busy || !accessToken) return;
     Keyboard.dismiss();
@@ -37,6 +40,7 @@ export function OwnerCheck({ label, passwordLabel = 'Your password', check, onPr
     try {
       await work(accessToken);
     } catch (err) {
+      if (err instanceof AuthApiError && err.code === 'wrong_password') setPassword('');
       setError(err instanceof TypeError ? "Can't reach Grove right now. Please try again in a bit." : err instanceof Error ? err.message : 'Please try again.');
     } finally {
       setBusy(false);
@@ -67,7 +71,7 @@ export function OwnerCheck({ label, passwordLabel = 'Your password', check, onPr
     <View>
       {hasPassword ? (
         <Field
-          label={passwordLabel} password value={password} editable={!busy} autoCapitalize="none" autoComplete="current-password" textContentType="password"
+          label={passwordLabel} password value={password} editable={!busy} {...TYPE_IT}
           returnKeyType="done" onSubmitEditing={go} onChangeText={(v) => { setPassword(v); setError(null); }}
         />
       ) : code === null ? (

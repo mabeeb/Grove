@@ -5,6 +5,7 @@ import subprocess
 import time
 
 ROOT = "/home/claude/wa"
+PYTHON = "/home/claude/wa/.venv/bin/python"
 procs = []
 
 
@@ -21,7 +22,7 @@ def start(api_script=None):
         "GROVE_EMAIL_ENABLED": "0",
         "NO_PROXY": "127.0.0.1,localhost",
     }
-    python = f"{ROOT}/.venv/bin/python"
+    python = PYTHON
     api = [python, api_script] if api_script else [python, "-m", "uvicorn", "apps.api.main:app", "--host", "127.0.0.1", "--port", "8000"]
     quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     procs.append(subprocess.Popen(api, cwd=ROOT, env=env, stdout=open("/tmp/e2e/api.log", "w"), stderr=subprocess.STDOUT))

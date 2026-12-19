@@ -17,6 +17,7 @@ cd ~/Documents/workout-app && (cd apps/web && npx expo export --platform web) &&
 | Name | What it checks |
 | --- | --- |
 | `del` | Delete accounts, the appeal with a selfie, Undo |
+| `pw` | Password boxes: always empty at the start, hidden again, shown with a tap |
 | `ava` | The 3D avatar, saving it, what people under 18 are offered (slow: up to 6 minutes) |
 | `alarm` | Staff alerts and the request counts |
 | `safe` | Pain reports, safety alerts, feedback |

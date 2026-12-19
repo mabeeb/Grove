@@ -70,6 +70,15 @@
 
 ## Stopped at
 
+**19 Dec 2026, 16:00 (Claude): password boxes, and the test list with tick boxes inside the project.** Next is still item 13.
+
+- **Asked (owner):** "in admin when it ask for password it shouldnt load previous interaction or show typed password as well as throught the app asking for passsword should referesh and add that tap to see password func".
+- **Fault found and fixed:** the admin pop-up "Confirm your password" stayed in memory when it was closed, so what was typed before was still there the next time.
+- **Now:** every password box starts empty; a wrong password is emptied and says so; leaving a page empties it, also when the page stays open underneath; a password that is shown hides again when the window or app is left. Every box has the eye to show it (admin: `components/PasswordField.tsx`, app: `components/auth/Field.tsx`). Where Grove asks "is it really you?", and everywhere in the admin site, the browser is asked not to fill in a saved password (`utils/forget.ts`). The app's own sign-in still lets a phone's password manager help.
+- **Checked:** `Browser checks/pw.py` 16, 379 app tests, both builds. **Not checked:** a real phone and browsers that fill in passwords whatever a page asks.
+- **Also asked:** "why is there only create super admin no sign in?" The database that was open had no staff (the practice command makes a new one each time). The page now says so, and the test list has a second practice command that keeps the database. New sentence on that page: needs his OK.
+- **New:** `docs/testlist.py` opens `docs/THINGS_TO_TEST.md` with tick boxes; `docs/LOG_AND_TEST_RULES.md` has the mandatory rules for the log and the list (owner: "always apply for any project im working on"). His two ticks from the older online list are carried over.
+
 **19 Dec 2026, late afternoon (Claude): handed over to the next AI helper (Gemini).** The step before this is committed by the owner as `7071c47` (verified in his `.git` log). Nothing is half built.
 
 - **Continue at item 13** (file 06, section 2), with the instructions in `Coding tasks/14 Next work with direct instructions (19 Dec 2026).md`: 13 the lessons and tips, 14 news and tips by email, 15 the new kinds of workouts (yoga, calisthenics and the others).

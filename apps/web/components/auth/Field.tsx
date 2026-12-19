@@ -1,5 +1,5 @@
-import React, { forwardRef, memo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import React, { forwardRef, memo, useEffect, useState } from 'react';
+import { AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { AUTH, AUTH_FONT } from './look';
 
@@ -17,12 +17,19 @@ interface FieldProps extends Omit<TextInputProps, 'style' | 'secureTextEntry'> {
 /**
  * A box on the signed-out pages: the name above it, a soft grey box that turns white with a teal ring
  * while it's being typed in. Passwords are hidden, never learned or suggested by the keyboard, and
- * an eye button shows or hides them.
+ * an eye button shows or hides them. A shown password hides again when the box is emptied or the app is left.
  */
 export const Field = memo(
   forwardRef<FieldRef, FieldProps>(function Field({ label, hint, password = false, onFocus, onBlur, ...inputProps }, ref) {
     const [focused, setFocused] = useState(false);
     const [shown, setShown] = useState(false);
+    const empty = !inputProps.value;
+    useEffect(() => { if (empty) setShown(false); }, [empty]);
+    useEffect(() => {
+      if (!password) return undefined;
+      const left = AppState.addEventListener('change', (state) => { if (state !== 'active') setShown(false); });
+      return () => left.remove();
+    }, [password]);
     return (
       <View style={styles.wrap}>
         <Text style={styles.label}>{label}</Text>

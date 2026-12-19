@@ -153,6 +153,8 @@ export const SignInForm = memo(function SignInForm({
   const [showEnded, setShowEnded] = useState(ended);
   const passwordRef = useRef<FieldRef>(null);
   const alive = useAlive();
+  // This page stays open under the next one: what was typed doesn't.
+  const leave = (go: () => void) => () => { setPassword(''); setError(null); go(); };
 
   const submit = async () => {
     if (busy) return;
@@ -195,7 +197,9 @@ export const SignInForm = memo(function SignInForm({
         onNeedsCode(start);
         return;
       }
-      if (alive.current) setError(err instanceof Error ? err.message : 'Could not sign in.');
+      if (!alive.current) return;
+      if (err instanceof AuthApiError) setPassword(''); // the server said no: start fresh. Kept when the internet failed.
+      setError(err instanceof Error ? err.message : 'Could not sign in.');
     } finally {
       if (alive.current) setBusy(false);
     }
@@ -205,7 +209,7 @@ export const SignInForm = memo(function SignInForm({
     <AuthPage
       title="Sign in"
       onBack={onBack}
-      footer={<TextLink label="Sign up?" onPress={onSignUp} disabled={busy} align="center" />}
+      footer={<TextLink label="Sign up?" onPress={leave(onSignUp)} disabled={busy} align="center" />}
     >
       {showEnded ? <View style={{ marginBottom: 16 }}><Note kind="info" text={SESSION_ENDED} /></View> : null}
       <Field
@@ -243,7 +247,7 @@ export const SignInForm = memo(function SignInForm({
         onSubmitEditing={submit}
         editable={!busy}
       />
-      <TextLink label="Forgot password?" onPress={onForgot} disabled={busy} align="flex-end" />
+      <TextLink label="Forgot password?" onPress={leave(onForgot)} disabled={busy} align="flex-end" />
       {error ? (
         <View style={{ marginBottom: 12 }}>
           <Note text={error} />
@@ -346,7 +350,7 @@ export const SignUpForm = memo(function SignUpForm({
         line="New sign-ups are closed for now. Please try again later."
         onBack={onBack}
         glow={GLOW_RIGHT_TOP}
-        footer={<TextLink label="Sign in?" onPress={onSignIn} align="center" />}
+        footer={<TextLink label="Sign in?" onPress={() => { setPassword(''); onSignIn(); }} align="center" />}
       >
         <Note kind="info" text="Already have an account? You can still sign in." />
       </AuthPage>
@@ -359,7 +363,7 @@ export const SignUpForm = memo(function SignUpForm({
       line="Keep your progress photos privately on your account across phones."
       onBack={onBack}
       glow={GLOW_RIGHT_TOP}
-      footer={<TextLink label="Sign in?" onPress={onSignIn} disabled={busy} align="center" />}
+      footer={<TextLink label="Sign in?" onPress={() => { setPassword(''); onSignIn(); }} disabled={busy} align="center" />}
     >
       <Field
         label="Email address"

@@ -1,6 +1,6 @@
-# Grove: things to test later (copy of 19 Dec 2026)
+# Grove: things to test later
 
-The live one, where boxes can be ticked: https://claude.ai/artifact/TiqQ67PbtE8aE2ZR1sRDP8. This copy stays in the project in case that page is gone.
+Open this list with tick boxes: `python3 docs/testlist.py` from the project's main folder. Every tick and note is saved in this file. (An older copy is at https://claude.ai/artifact/TiqQ67PbtE8aE2ZR1sRDP8.)
 
 2026-12-18
 
@@ -32,7 +32,11 @@ cd ~/Documents/workout-app && { echo "=== $(date) practice ==="; .venv314/bin/py
 cd ~/Documents/workout-app && ./start-workout-app.sh --lan 2>&1 | tee -a ~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt
 ```
 
-The admin site is at http://localhost:8082 and the app is at http://localhost:8081. Practice mode asks you to make a new practice admin each time you run its command.
+The admin site is at http://localhost:8082 and the app is at http://localhost:8081. The practice command above makes a new practice database every time, so it asks you to create a practice admin again: that's normal. To go on with the same practice database and **sign in** with the practice admin you already made, use this one:
+
+```
+cd ~/Documents/workout-app && GROVE_EMAIL_ENABLED=0 WORKOUT_APP_DB_PATH="$PWD/apps/api/data/demo.sqlite3" ./start-workout-app.sh 2>&1 | tee -a ~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt
+```
 
 ## Admin site (practice mode)
 
@@ -47,9 +51,9 @@ The admin site is at http://localhost:8082 and the app is at http://localhost:80
 
 ### Settings
 
-- [ ] **Edit points**: change the daily check-in to 4 and save. The page says it starts next Monday and shows “now 1”
-- [ ] **Cancel this change** brings the old value back
-- [ ] Turn **New sign-ups** off, reload the app, tap Create account. It says sign-ups are closed
+- [x] **Edit points**: change the daily check-in to 4 and save. The page says it starts next Monday and shows “now 1”
+- [x] **Cancel this change** brings the old value back
+- [x] Turn **New sign-ups** off, reload the app, tap Create account. It says sign-ups are closed
 - [ ] Turn **Country and Everyone boards** off. In the app, the leaderboard shows only your own group
 - [ ] **Message for everyone**: write one, reload the app, and it shows on top. Close it, then take it down
 - [ ] **Minimum app version**: type 9.0.0. It must refuse, because that would lock everyone out
@@ -137,6 +141,14 @@ Close a spare account first, on Delete accounts.
 - [ ] “Open the account again” lets the person back in, and nothing is lost
 - [ ] “Keep it closed” is final, and the person is told when they sign in
 - [ ] Someone under 18 is asked for words only, with no selfie
+
+### Passwords
+
+- [ ] Admin: change a switch after 15 minutes, type half a password and press **Cancel**. Do it again: the box is empty
+- [ ] Admin: type a wrong password. The box is emptied and says “That password is incorrect.”
+- [ ] Press the eye in every password box, in the admin site and the app: you see what you typed, and it hides again
+- [ ] App: on **Sign in**, type a password, tap **Forgot password?** and go back: the box is empty
+- [ ] App: on **Delete my account**, type your password, open another page and go back: the box is empty
 
 ### Dashboards
 

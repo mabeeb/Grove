@@ -15,6 +15,7 @@ import {
   type OwnerProof,
   type ResendCodeResult,
 } from '../utils/auth';
+import { TYPE_IT, useForgetOnLeaving } from '../utils/forget';
 import { useUser } from '../utils/UserContext';
 
 /**
@@ -40,6 +41,8 @@ export default function BackupEmailScreen({ navigation }: any) {
   const hasPassword = accountUser?.has_password !== false;
   const cleanEmail = email.trim().toLowerCase();
 
+  useForgetOnLeaving(() => setPassword(''));
+
   const run = async (work: (token: string) => Promise<void>) => {
     if (busy || !accessToken) return;
     Keyboard.dismiss();
@@ -48,6 +51,7 @@ export default function BackupEmailScreen({ navigation }: any) {
     try {
       await work(accessToken);
     } catch (err) {
+      if (err instanceof AuthApiError && err.code === 'wrong_password') setPassword('');
       setError(err instanceof Error ? err.message : 'Please try again.');
     } finally {
       setBusy(false);
@@ -179,9 +183,7 @@ export default function BackupEmailScreen({ navigation }: any) {
                     setPassword(v);
                     setError(null);
                   }}
-                  autoCapitalize="none"
-                  autoComplete="current-password"
-                  textContentType="password"
+                  {...TYPE_IT}
                   returnKeyType="send"
                   onSubmitEditing={start}
                   editable={!busy}

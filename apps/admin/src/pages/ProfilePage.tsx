@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { adminFetch, setAdminToken } from '../api';
+import { AdminApiError, adminFetch, setAdminToken } from '../api';
 import { useAdminAuth } from '../authContext';
 import { AlertsCard } from '../components/AlertsCard';
+import { PasswordField } from '../components/PasswordField';
 
 export function ProfilePage() {
   const { staff, allPermissions, refreshMe } = useAdminAuth();
@@ -27,6 +28,7 @@ export function ProfilePage() {
       await refreshMe();
       setMsg('Password verified. Sensitive actions are unlocked for the next 15 minutes.');
     } catch (err: any) {
+      if (err instanceof AdminApiError) setPassword('');
       setError(err?.message || 'Password check failed.');
     } finally {
       setBusy(false);
@@ -77,16 +79,7 @@ export function ProfilePage() {
           {msg && <div className="banner-info">{msg}</div>}
           {error && <div className="banner-error">{error}</div>}
           <form onSubmit={handleReauth}>
-            <div className="field-group">
-              <label className="field-label">Confirm password</label>
-              <input
-                type="password"
-                className="field-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+            <PasswordField label="Confirm password" value={password} onChange={setPassword} />
             <button type="submit" className="btn btn-primary" disabled={busy || !password}>
               {busy ? 'Checking...' : 'Refresh 15-minute window'}
             </button>

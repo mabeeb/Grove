@@ -184,6 +184,8 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 19 Dec 2026 | Wants news and tips by email too, for people who say yes. Put it in the build. | stated by user |
 | 19 Dec 2026 | Now is the time for the new kinds of workouts (yoga, calisthenics and all). Gemini will work on them. | stated by user |
 | 19 Dec 2026 | Will decide Grove's Android name himself when he starts on it. Don't ask before. | stated by user |
+| 19 Dec 2026 | Password boxes must start empty every time, never show what was typed before, and have a tap to see the password, everywhere. | stated by user |
+| 19 Dec 2026 | The log and the test list with ticks are mandatory for every AI, in every project (`docs/LOG_AND_TEST_RULES.md`). | stated by user |
 
 ## Still to ask
 

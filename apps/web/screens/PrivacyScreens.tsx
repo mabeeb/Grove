@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { OwnerCheck } from '../components/OwnerCheck';
 import { AppPage, AUTH_FONT, Card, Field, LiquidButton, Note, OptionCard, PageHeader, PasswordRule, TextLink, UI2 } from '../components/ui2';
 import { replaceSession, validatePassword } from '../utils/auth';
+import { useForgetOnLeaving } from '../utils/forget';
 import { tellPerson } from '../utils/noteToPerson';
 import { changePassword, deleteAccount, downloadMyData, goodbye } from '../utils/privacy';
 import { useUser } from '../utils/UserContext';
@@ -16,6 +17,7 @@ export function ChangePasswordScreen({ navigation }: any) {
   const first = accountUser?.has_password === false;
   const [next, setNext] = useState('');
   const [done, setDone] = useState(false);
+  useForgetOnLeaving(() => setNext(''));
   return (
     <AppPage
       hasTabBar={false}
