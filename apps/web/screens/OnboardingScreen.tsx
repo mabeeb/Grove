@@ -61,7 +61,7 @@ export default function OnboardingScreen({ navigation }: any) {
       <GuidedScreen {...common} big mood="cheer"
         say="Hi! I'm Fola. I'll ask a few questions and build a plan that's safe for you and fits your home."
         footer={<Button label="Let's start" onPress={next} />}>
-        <Hint>Takes about 4 minutes. Your health answers stay on your phone.</Hint>
+        <Hint>Takes about 4 minutes. Your health answers are saved to your account, and only you see them.</Hint>
       </GuidedScreen>
     );
   }

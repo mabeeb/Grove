@@ -1196,7 +1196,7 @@
         },
         {
           "title": "Use support safely",
-          "text": "A balance exercise is not a test of courage. If the card offers a wall or sturdy chair for support, keep it close and touch it as soon as you wobble. Do not use a chair that slides or tips. Stay in a clear space, and do not close your eyes or add difficulty unless the app specifically instructs you. The library records balance demand and supported options so the plan can filter movements; the tags still need professional review before release."
+          "text": "A balance exercise is not a test of courage. If the card offers a wall or sturdy chair for support, keep it close and touch it as soon as you wobble. Do not use a chair that slides or tips. Stay in a clear space, and do not close your eyes or add difficulty unless the app specifically instructs you. The library records balance demand and supported options so the plan can filter movements."
         },
         {
           "title": "Your balance ladder",
@@ -1366,7 +1366,7 @@
       "subtopics": [
         {
           "title": "How focus works",
-          "text": "The draft goal-focus rule prefers eligible exercises for your selected goal only when choosing within an existing plan slot. It cannot override safety, age and ability, injury, pregnancy, equipment, or time filters, and it cannot add days or extend a session. This goal behavior has not yet been implemented in the picker or validated in the app, so do not expect every goal to change every plan today. `[CHECK: draft for trainer/physiotherapist review and implementation; do not describe as an active feature until tested.]`"
+          "text": "The goal-focus rule prefers eligible exercises for your selected goal only when choosing within an existing plan slot. It cannot override safety, age and ability, injury, pregnancy, equipment, or time filters, and it cannot add days or extend a session. `[CHECK: draft for trainer/physiotherapist review and implementation; do not describe as an active feature until tested.]`"
         },
         {
           "title": "What is realistic without equipment",
@@ -1457,7 +1457,7 @@
       "subtopics": [
         {
           "title": "What stamina means",
-          "text": "Stamina is the ability to keep doing an activity over time. The draft app rule starts with cardio already in your template; a stamina goal may add a proposed five minutes to the total weekly moderate-cardio dose at a qualified progression step, not five minutes to every workout. That increment is provisional, needs professional review, and is not implemented in the current picker. Follow only the cardio time shown in your plan; do not add sessions or exceed your time limit. `[CHECK: reviewer approval and implementation required.]`"
+          "text": "Stamina is the ability to keep doing an activity over time. Follow only the cardio time shown in your plan; do not add sessions or exceed your time limit. `[CHECK: reviewer approval and implementation required.]`"
         },
         {
           "title": "Walk-jog intervals",
@@ -1723,7 +1723,7 @@
         },
         {
           "title": "The progression schedule",
-          "text": "Each step lasts three regular weeks. Week 4 is easier, with one fewer set (never below one) and no increase. A qualified step-up can begin no earlier than week 5, subject to the feedback thresholds. “Make it harder” cannot bypass the schedule or counts. This describes the product rule, not a universal training prescription; follow the date and change shown in the app. The current Python picker does not implement weekly progression, so this behavior still needs to be built and tested. `[CHECK: verify in the app before launch.]`"
+          "text": "Each step lasts three regular weeks. Week 4 is easier, with one fewer set (never below one) and no increase. A qualified step-up can begin no earlier than week 5, subject to the feedback thresholds. “Make it harder” cannot bypass the schedule or counts. This describes the product rule, not a universal training prescription; follow the date and change shown in the app. `[CHECK: verify in the app before launch.]`"
         },
         {
           "title": "What a step up means",
@@ -1819,7 +1819,7 @@
         },
         {
           "title": "After a missed session or week",
-          "text": "The outline says a missed session moves to the next rest day, never two sessions in one day, and there is no catch-up if the week runs out. Use the schedule that the app displays; do not stack workouts or add the missed session to an already full day. `[CHECK: verify this scheduling behavior, including what happens after a missed week, in the released app.]` If you are unsure, check the plan screen or ask product support rather than inventing a catch-up rule."
+          "text": "The outline says a missed session moves to the next rest day, never two sessions in one day, and there is no catch-up if the week runs out. Use the schedule that the app displays; do not stack workouts or add the missed session to an already full day. `[CHECK: verify this scheduling behavior, including what happens after a missed week, in the released app.]` If you are unsure, check the plan screen."
         },
         {
           "title": "After illness",
@@ -2091,7 +2091,7 @@
         },
         {
           "title": "Warning signs and pelvic floor",
-          "text": "The current draft warning list includes vaginal bleeding, fluid leaking, regular painful contractions, dizziness or feeling faint, chest pain, headache, calf pain or swelling, breathlessness before starting, and muscle weakness that affects balance. If any occurs, stop: the app should give no workout today and advise contacting a doctor or midwife. This list and local instructions still need pregnancy-clinician review; the ACOG Committee Opinion listed in the source checklist has not yet been added. `[CHECK: approve warning signs and stop flow before publication.]` [^https://www.acog.org/womens-health/faqs/exercise-during-pregnancy]"
+          "text": "The warning list includes vaginal bleeding, fluid leaking, regular painful contractions, dizziness or feeling faint, chest pain, headache, calf pain or swelling, breathlessness before starting, and muscle weakness that affects balance. If any occurs, stop: the app should give no workout today and advise contacting a doctor or midwife. This list and local instructions still need pregnancy-clinician review; the ACOG Committee Opinion listed in the source checklist has not yet been added. `[CHECK: approve warning signs and stop flow before publication.]` [^https://www.acog.org/womens-health/faqs/exercise-during-pregnancy]"
         }
       ],
       "quiz": [
@@ -2150,7 +2150,7 @@
             }
           ],
           "answer_id": "A",
-          "explanation": "The draft product flow says no workout today and medical advice."
+          "explanation": "No workout today, and get medical advice."
         }
       ],
       "source_urls": [
@@ -2179,7 +2179,7 @@
         },
         {
           "title": "After a C-section",
-          "text": "The current product rule applies the same clearance gate after a C-section as after any birth; the C-section answer is saved as context and does not create an additional automatic exercise restriction. WHO advises gradual return with health-care-provider consultation after Caesarean delivery. Follow the team caring for you, not a generic app schedule. The product still needs a qualified reviewer to define any C-section-specific exercise guidance or warning signs before launch. `[CHECK: confirm with a postpartum specialist and align the app's wording with provider advice.]` [^https://www.who.int/publications/i/item/9789240015128]"
+          "text": "The current product rule applies the same clearance gate after a C-section as after any birth; the C-section answer is saved as context and does not create an additional automatic exercise restriction. WHO advises gradual return with health-care-provider consultation after Caesarean delivery. Follow the team caring for you, not a generic app schedule. `[CHECK: confirm with a postpartum specialist and align the app's wording with provider advice.]` [^https://www.who.int/publications/i/item/9789240015128]"
         },
         {
           "title": "Core and pelvic floor",

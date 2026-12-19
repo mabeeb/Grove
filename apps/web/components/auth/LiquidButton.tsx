@@ -24,6 +24,8 @@ interface Props {
   variant?: Variant;
   busy?: boolean;
   disabled?: boolean;
+  /** Red words on glass: stop, delete. */
+  danger?: boolean;
   /** Drawn before the label (for example the play arrow), or alone with `round`. */
   icon?: React.ReactNode;
   /** A round icon button (back, avatar): the label is only for screen readers. */
@@ -50,6 +52,7 @@ export const LiquidButton = memo(function LiquidButton({
   variant = 'primary',
   busy = false,
   disabled = false,
+  danger = false,
   icon,
   round = false,
   height = 56,
@@ -82,7 +85,7 @@ export const LiquidButton = memo(function LiquidButton({
   const dropDone = useCallback((id: number) => setDrops((d) => d.filter((x) => x.id !== id)), []);
 
   const radius = round ? height / 2 : 20;
-  const textColor = primary ? '#FFFFFF' : AUTH.ink;
+  const textColor = primary ? '#FFFFFF' : danger ? AUTH.danger : AUTH.ink;
   const rippleColor = primary ? 'rgba(255,255,255,0.85)' : 'rgba(13,148,136,0.55)';
   const rippleFill = primary ? 'rgba(255,255,255,0.20)' : 'rgba(13,148,136,0.12)';
 
@@ -99,7 +102,8 @@ export const LiquidButton = memo(function LiquidButton({
         onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
         style={[
           styles.face,
-          { height, borderRadius: radius },
+          round ? { height } : { minHeight: height, paddingHorizontal: 16, paddingVertical: 8 },
+          { borderRadius: radius },
           primary ? styles.primary : styles.glass,
           disabled && !busy ? { opacity: 0.55 } : null,
         ]}
@@ -202,6 +206,6 @@ const styles = StyleSheet.create({
       ? ({ boxShadow: '0 10px 22px rgba(13,90,80,0.12)', borderRadius: 20 } as object)
       : { shadowColor: '#0D5A50', shadowOpacity: 0.12, shadowRadius: 11, shadowOffset: { width: 0, height: 8 }, elevation: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  label: { fontFamily: AUTH_FONT.sans, fontSize: 17, fontWeight: '700' },
+  label: { fontFamily: AUTH_FONT.sans, fontSize: 17, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   ripple: { position: 'absolute', width: 24, height: 24, borderRadius: 12 },
 });

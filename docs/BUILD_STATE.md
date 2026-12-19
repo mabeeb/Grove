@@ -70,6 +70,37 @@
 
 ## Stopped at
 
+**19 Dec 2026 (later): more avatar clothes, staff alerts, no browser pop-ups, photos easier to find.** Verified in the build workspace.
+- Avatar: 8 whole outfits (Ankara dress, long dress, boubou, agbada, senator, suit, tracksuit, dungarees), 14 tops, 12 bottoms, 3 kinds of shoes, and two more colours.
+- Body shapes: a woman's figure has 5 more (slim and shapely, curvy, wide hips, round middle, full and curvy) and 4 chest sizes, for people of 18 and over only. Under 18, or when the age isn't known, only the 5 neutral shapes show, and a saved one is put back (`allowedLook` in `utils/avatarLook.ts`). Keep it so: teenagers use Grove.
+- Staff alerts (`apps/api/staff_alerts.py`, `webpush.py`, migration 0020): account recoveries, reported names, profiles and posts, appeals, safety alerts and feedback. Only staff whose role may answer are told, at once and then again (Settings > Staff alerts, 1 hour to start) until it's answered. Emails repeat at most every 3 hours. The words never say who asked.
+- Ways: a notification on each computer where it was turned on (My admin profile > Alerts), the phone that uses Grove with the staff email, and email. The menu shows how many wait, and the open site rings.
+- `apps/api/push.key` is made by the server the first time. Never commit it (git-ignored by "*.key"). If it's lost, staff turn alerts on again.
+- Limits: a computer that is asleep or shut down can't ring; it shows the alert when it wakes. The phone way needs a real build of Grove (item 10), not Expo Go. The browser writes the site's address under a notification until Grove admin is installed as an app or has its own address.
+- The browser's own pop-ups ("localhost says") are gone: FocusWorkout shows a note, and the staff site asks inside the page.
+- Me has a "Progress photos" row (18 and over only).
+- Progress photos have no on and off switch any more (owner): adults always have them. Nobody is asked for a first photo; the 21-day reminder starts after the first one, and not while pregnant or just cleared after birth. "Delete all photos" stays.
+- Not verified: an alert sent through Google's or Mozilla's real push service (not reachable from the workspace). Needs: the "Send a test alert" button on the owner's laptop.
+
+
+**19 Dec 2026: the new avatar (and item 11, the restyle of the old screens) are built.** Verified in the build workspace, not yet on a real phone.
+- "Change my avatar" now shows a live 3D figure that turns with a finger. It starts as a dressed mannequin. Choices: skin, figure, body shape, face shape, chin, nose, lips, eyes, eye colour, brows, hairstyle, hair colour, beard, top, bottoms, shoes, accessories and picture background.
+- Saving makes the round profile picture from the same figure. It follows the account to other devices. Avatars saved before today still open.
+- The 3D page is its own closed page (`apps/web/assets/avatar/page.js`, made by `Design source/avatar/`): no internet access, no reach into the app, and it gets only the look. It is downloaded only when the screen is opened on the web.
+- New package: `react-native-webview` 14.0.1. Run `npm install` in `apps/web` once.
+- Still to check: speed on a cheaper Android phone, and an iPhone.
+
+
+**19 Dec 2026, 06:20 (Claude): item 11, the old screens in the mint and teal look. Built before item 10 (owner: "okay"). Not committed.**
+- **How:** the shared pieces the old screens are made of (`theme.ts`, `components/ui.tsx`, `Guided.tsx`, `Guide.tsx`) now carry the new look, so every screen changed together. Then Today, the workout, the run, Progress, Library, the weekly review and the sheets were laid out again. New: `AppTabBar` uses the floating glass bar, `StackHeader.tsx` (round back button), `Sheet.tsx`, `RestRing.tsx`. The orchid board and the dark green panels are gone.
+- **The bird** (Fola) is now only in the questions, check-in, the sheets, the weekly review and Welcome back, smaller.
+- **Found on the way:** 58 written how-tos (the owner's text) were never shown. 57 now are, on the exercise page: steps, breathing, easier version, mistakes (`Written content/make_exercise_guides.py` makes the file). **17 moves have none yet**; the script lists them. "Make it harder" and the advanced notes are left out on purpose.
+- **Lessons:** checkers' notes (`[CHECK: ...]`) no longer show, sources are links, and sentences like "not implemented in the current picker" are gone. `content_store.refresh_seeds` brings corrected lessons and tips to a database that was filled earlier, except where staff edited them. The notes stay in `Written content/lessons.json` for the reviewers.
+- **Wrong sentences fixed:** "Your health answers stay on your phone" (they are saved to the account); "~14.1 min".
+- **Checked:** 364 app tests, web and iPhone builds, every page photographed at phone size and the main ones at laptop size, and the earlier browser checks again. **Not tested:** a real phone.
+- **Community rules:** the 6 rules are approved by the owner (19 Dec, "1 yes").
+- **Next:** the new avatar (owner, 19 Dec: full body, starts as a mannequin, can be turned; face, chin, hair, body, clothes, accessories; better textures). This ends the old rule that the avatar never changes body shape. Then the admin site's look, then item 10.
+
 **19 Dec 2026, later (Claude): item 9 built: change password, download my data, delete my account, Settings, Help. All "draft" labels taken out of the app. Not committed. The security and Community step below is (`bb2e855`, VERIFIED in the git log).**
 - **Owner (19 Dec):** "lets research on questions to use there", "usefull settings that needs to be there", "removd thoe raft or any draft label".
 - **Server (`apps/api/privacy.py`, migration `0019`, `test_privacy.py`):** each of the three first asks for the password, or for a Google account a code by email; wrong tries count towards the same lock as signing in.

@@ -1,0 +1,5 @@
+node_modules/
+viewer.min.js
+avatar.html
+package.json
+package-lock.json

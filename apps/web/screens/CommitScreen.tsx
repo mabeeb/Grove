@@ -11,8 +11,8 @@ import { Animated, Easing, Image, Platform, StyleSheet, Text, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '../utils/UserContext';
 import { setStreakGoal, startTracking } from '../utils/streaks';
-import { OrchidBoard } from '../components/OrchidBoard';
-import { radius, type, useReduceMotion, useTokens } from '../theme';
+import { Ground } from '../components/ui';
+import { light, radius, type, useReduceMotion, useTokens } from '../theme';
 
 const NATIVE = Platform.OS !== 'web';
 const DEFAULT_GOAL_WEEKS = 4; // changeable later on the Progress tab
@@ -234,12 +234,12 @@ export default function CommitScreen({ navigation }: any) {
 
   return (
     <View ref={rootRef} style={[styles.root, { backgroundColor: t.surface }]}>
-      <OrchidBoard />
+      <Ground />
 
       {/* A soft green spreading out from the coin while holding, then covering the screen. */}
       <Animated.View
         pointerEvents="none"
-        style={[styles.shade, shadeAt, { backgroundColor: covering ? t.primarySoft : t.mint,
+        style={[styles.shade, shadeAt, { backgroundColor: covering ? t.primarySoft : t.primary,
           opacity: covering ? coverOpacity : shadeOpacity, transform: [{ scale: covering ? coverScale : shadeScale }] }]}
       />
 
@@ -249,7 +249,7 @@ export default function CommitScreen({ navigation }: any) {
             <View style={{ width: COIN, height: COIN }}>
               {/* The faint glow: thin rings of mint, layered so it fades out smoothly, beating together. */}
               <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: glowOpacity, transform: [{ scale: glowScale }] }]}>
-                {GLOW.map((extra) => <View key={extra} style={[ring(extra), { backgroundColor: t.mint, opacity: 0.06 }]} />)}
+                {GLOW.map((extra) => <View key={extra} style={[ring(extra), { backgroundColor: t.primary, opacity: 0.06 }]} />)}
               </Animated.View>
               {/* The hold area. It keeps the touch until the finger lifts, so nothing else can end the hold. */}
               <View
@@ -287,7 +287,7 @@ export default function CommitScreen({ navigation }: any) {
       <View pointerEvents="none" style={[styles.noteRow, { top: insets.top + 24 }]}>
         <Animated.View
           accessibilityLiveRegion="polite"
-          style={[styles.note, { backgroundColor: t.surface, borderColor: t.line, shadowColor: t.forest,
+          style={[styles.note, { backgroundColor: t.surface, borderColor: t.line, shadowColor: t.shadow,
             opacity: note, transform: [{ translateY: noteY }] }]}>
           {ready ? (
             <View style={[styles.check, { backgroundColor: t.primarySoft }]}>
@@ -330,7 +330,7 @@ function Coin({ size, fill }: { size: number; fill?: Animated.Value }) {
       <Image source={COIN_ART} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />
       {fillY ? (
         <View pointerEvents="none" style={{ position: 'absolute', width: face, height: face, borderRadius: face / 2, overflow: 'hidden' }}>
-          <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: face, backgroundColor: '#6FD3A0',
+          <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: face, backgroundColor: light.primary,
             opacity: 0.25, transform: [{ translateY: fillY }] }} />
         </View>
       ) : null}

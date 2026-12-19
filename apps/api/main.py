@@ -27,7 +27,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, announcements, anon_store, app_settings, community, content_store, desk, insights, leaderboard, mailer, photos_store, privacy, profiles, safety, shield, system_health
+from apps.api import accounts, admin, announcements, anon_store, app_settings, community, content_store, desk, insights, leaderboard, mailer, photos_store, privacy, profiles, safety, shield, staff_alerts, system_health
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -174,9 +174,12 @@ async def _lifespan(_app: FastAPI):
     """Sends announcements that are due (announcements.py) and makes the nightly backup (system_health.py)."""
     os.umask(0o077)  # files the server makes can be read only by the account it runs as
     accounts.make_private()
+    content_store.ensure_seeded()
+    content_store.refresh_seeds()
     stop = threading.Event()
     threading.Thread(target=announcements.run_forever, args=(stop,), name="announcements", daemon=True).start()
     threading.Thread(target=system_health.run_forever, args=(stop,), name="system-health", daemon=True).start()
+    threading.Thread(target=staff_alerts.run_forever, args=(stop,), name="staff-alerts", daemon=True).start()
     yield
     stop.set()
 
@@ -2501,6 +2504,53 @@ def admin_me(request: Request, staff: Dict[str, Any] = Depends(get_current_staff
         "staff": {k: v for k, v in staff.items() if not k.startswith("_")},
         "all_permissions": admin.ALL_PERMISSIONS,
     }
+
+
+@app.get("/v1/admin/waiting")
+@limiter.limit("60/minute")
+def admin_waiting(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    """How many requests wait for this person, for the numbers in the menu."""
+    return staff_alerts.for_staff(staff.get("permissions", []))
+
+
+class StaffDeviceRequest(BaseModel):
+    endpoint: str = Field(max_length=1000)
+    p256dh: str = Field(max_length=120)
+    auth: str = Field(max_length=40)
+    label: str = Field(default="", max_length=120)
+
+
+class StaffDeviceRemoveRequest(BaseModel):
+    device: str = Field(max_length=1000)
+
+
+@app.get("/v1/admin/alerts")
+@limiter.limit("60/minute")
+def admin_alerts(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    return staff_alerts.status(staff)
+
+
+@app.post("/v1/admin/alerts/device")
+@limiter.limit("10/minute")
+def admin_alerts_add(payload: StaffDeviceRequest, request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    try:
+        staff_alerts.add_device(staff["id"], payload.endpoint, payload.p256dh, payload.auth, payload.label)
+    except staff_alerts.StaffAlertError as err:
+        raise HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
+    return staff_alerts.status(staff)
+
+
+@app.post("/v1/admin/alerts/device/remove")
+@limiter.limit("10/minute")
+def admin_alerts_remove(payload: StaffDeviceRemoveRequest, request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    staff_alerts.remove_device(staff["id"], payload.device)
+    return staff_alerts.status(staff)
+
+
+@app.post("/v1/admin/alerts/test")
+@limiter.limit("5/minute")
+def admin_alerts_test(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    return staff_alerts.test(staff)
 
 
 @app.get("/v1/admin/team")

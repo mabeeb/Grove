@@ -179,6 +179,28 @@ def ensure_seeded(db_path: Optional[Path] = None) -> None:
                 )
 
 
+def refresh_seeds(db_path: Optional[Path] = None) -> int:
+    """Lessons and tips corrected in `Written content` reach a database that was filled earlier, unless
+    staff have changed that lesson or tip. Review status never changes here."""
+    changed = 0
+    with closing(accounts.connect(db_path)) as conn, conn:
+        for table, name, key in (("content_lessons", "lessons.json", "lessons"), ("content_tips", "tips.json", "tips")):
+            if not (WRITTEN_DIR / name).exists():
+                continue
+            for item in json.loads((WRITTEN_DIR / name).read_text(encoding="utf-8")).get(key, []):
+                row = conn.execute(f"SELECT data_json FROM {table} WHERE id = ? AND updated_by = 'seed' AND created_by = 'seed'", (item["id"],)).fetchone()
+                if not row:
+                    continue
+                saved = json.loads(row["data_json"])
+                fresh = {**item, **{k: saved[k] for k in ("review_status", "status") if k in saved}}
+                if fresh != saved:
+                    conn.execute(f"UPDATE {table} SET title = ?, data_json = ? WHERE id = ?", (item.get("title", item["id"]), json.dumps(fresh), item["id"]))
+                    changed += 1
+        if changed:
+            _touch_meta_updated(conn)  # phones fetch the new words
+    return changed
+
+
 def _touch_meta_updated(conn: sqlite3.Connection) -> None:
     today_str = time.strftime("%Y-%m-%d")
     for key in ("library_meta", "lessons_meta"):

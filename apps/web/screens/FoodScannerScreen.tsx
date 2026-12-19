@@ -175,7 +175,7 @@ export default function FoodScannerScreen({ navigation, route }: any) {
             {product.imageUrl ? (
               <Image source={{ uri: product.imageUrl }} style={[styles.productImage, { backgroundColor: t.fill }]} />
             ) : (
-              <IconWell name="food" bg={t.accentSoft} color={t.accentInk} size={72} />
+              <IconWell name="food" bg={t.infoSoft} color={t.primaryText} size={72} />
             )}
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={[type.heading, { color: t.text }]}>{product.name}</Text>
@@ -212,9 +212,9 @@ export default function FoodScannerScreen({ navigation, route }: any) {
           />
           <View style={{ gap: 12 }}>
             <NutrientRow label="Calories" value={facts.calories} unit=" kcal" max={600} colour={t.primary} />
-            <NutrientRow label="Protein" value={facts.protein} unit=" g" max={50} colour={t.info} />
-            <NutrientRow label="Sugar" value={facts.sugar} unit=" g" max={100} colour={t.accent} />
-            <NutrientRow label="Fat" value={facts.fat} unit=" g" max={100} colour={t.gold} />
+            <NutrientRow label="Protein" value={facts.protein} unit=" g" max={50} colour={t.primary} />
+            <NutrientRow label="Sugar" value={facts.sugar} unit=" g" max={100} colour={t.warning} />
+            <NutrientRow label="Fat" value={facts.fat} unit=" g" max={100} colour={t.warning} />
             <NutrientRow label="Salt" value={facts.salt} unit=" g" max={10} colour={t.lineStrong} />
           </View>
         </Card>
@@ -296,10 +296,10 @@ export default function FoodScannerScreen({ navigation, route }: any) {
             onPress={() => setTorch((value) => !value)}
             accessibilityRole="button"
             accessibilityLabel={torch ? 'Turn torch off' : 'Turn torch on'}
-            style={[styles.torch, { backgroundColor: torch ? t.accentSoft : t.fill }]}
+            style={[styles.torch, { backgroundColor: torch ? t.infoSoft : t.fill }]}
           >
-            <Icon name="star" color={torch ? t.accentInk : t.text2} size={18} />
-            <Text style={[type.note, { color: torch ? t.accentInk : t.text2, fontWeight: '600' }]}>Torch</Text>
+            <Icon name="star" color={torch ? t.primaryText : t.text2} size={18} />
+            <Text style={[type.note, { color: torch ? t.primaryText : t.text2, fontWeight: '600' }]}>Torch</Text>
           </Pressable>
         </View>
         <Text style={[type.heading, { color: t.text }]}>Point at the barcode</Text>

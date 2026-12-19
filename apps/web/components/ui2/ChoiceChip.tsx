@@ -79,6 +79,7 @@ export const ChoiceChip = memo(function ChoiceChip({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
         accessibilityState={{ selected, disabled }}
+        {...(Platform.OS === 'web' ? { 'aria-pressed': selected } : null)}
         disabled={disabled}
         onPress={onPress}
         onPressIn={pressIn}

@@ -1,11 +1,13 @@
-// UI 2.0 building blocks (the "Workout App" design system, 23 Nov 2026): the forest ground with
-// its adire pattern, cards, notes, pills, icons and the page frame. Colours always come from the
-// tokens in theme.ts.
-import React from 'react';
+// The pieces the older screens are made of, in the mint and teal look since 19 Dec 2026 (owner: "everything
+// routes to the new look"). New screens use components/ui2.
+import React, { useContext } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { radius, Tokens, type, useTokens } from '../theme';
-import { OrchidBoard } from './OrchidBoard';
+import { GLOW_LEFT_TOP, GLOW_RIGHT_TOP } from './auth/glows';
+import { Glow } from './auth/Glow';
+import { cardShadow } from './auth/look';
 
 const WEB = Platform.OS === 'web';
 
@@ -61,62 +63,53 @@ export function Icon({ name, size = 20, color, stroke = 2, filled }: {
   }, React.createElement('path', { d: PATHS[name] }));
 }
 
-export function IconWell({ name, bg, color, size = 40 }: { name: IconName; bg: string; color: string; size?: number }) {
-  return (
-    <View style={{ width: size, height: size, borderRadius: radius.sm, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={name} color={color} size={Math.round(size * 0.5)} />
-    </View>
-  );
-}
-
-// ---------------------------------------------------------------- forest
-// The UI 2.0 hero ground: forest with the adire-inspired dot and weave pattern. At most one per
-// screen. On phones it is plain forest until the pattern is drawn natively.
-export function Adire({ style, children }: { style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
+export function IconWell({ name, bg, color, size = 38 }: { name: IconName; bg?: string; color?: string; size?: number }) {
   const t = useTokens();
   return (
-    <View style={[{ backgroundColor: t.forest, overflow: 'hidden' }, style]}>
-      {WEB ? React.createElement('div', {
-        'aria-hidden': true,
-        style: {
-          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none',
-          backgroundImage: `radial-gradient(circle at 14px 14px, ${t.forestDot} 2.2px, transparent 2.8px), `
-            + `repeating-linear-gradient(45deg, ${t.forestWeave} 0 2px, transparent 2px 24px), `
-            + `repeating-linear-gradient(-45deg, ${t.forestWeave} 0 2px, transparent 2px 24px)`,
-          backgroundSize: '28px 28px, auto, auto',
-        },
-      }) : null}
-      {children}
+    <View style={{ width: size, height: size, borderRadius: radius.sm, backgroundColor: bg ?? t.infoSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} color={color ?? t.primary} size={Math.round(size * 0.5)} />
     </View>
   );
 }
 
 // ---------------------------------------------------------------- page frame
-// A scrolling page, centred, at most 600px wide (laptops get a readable column). A light page sits on the
-// orchid board (owner's design, 29 Nov 2026: every light page gets the commit page's background), which stays
-// still behind the scrolling content. A page given its own `bg` (for example 'transparent' on forest) keeps it.
-export function Page({ children, gap = 14, padTop = 20, style, bg }: {
-  children: React.ReactNode; gap?: number; padTop?: number; style?: StyleProp<ViewStyle>; bg?: string;
-}) {
-  const scroll = (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}>
-      <ScrollView style={{ flex: 1, backgroundColor: bg ?? 'transparent' }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: padTop, paddingBottom: 80, gap, width: '100%', maxWidth: 600, alignSelf: 'center' }, style]}>
-        {children}
-      </ScrollView>
-    </KeyboardAvoidingView>
+/** True under a StackHeader: the glow at the very top would be cut off by it. */
+export const UnderHeader = React.createContext(false);
+
+/** The pale mint ground with its soft teal glows, behind a whole screen. */
+export function Ground({ side = 'left', calm = false }: { side?: 'left' | 'right'; calm?: boolean }) {
+  const t = useTokens();
+  const below = useContext(UnderHeader);
+  const spots = side === 'left' ? GLOW_LEFT_TOP : GLOW_RIGHT_TOP;
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.bg }]}>
+      {calm ? null : <Glow spots={below ? spots.slice(1) : spots} />}
+    </View>
   );
-  if (bg !== undefined) return scroll;
+}
+
+// A scrolling page in one readable column. `calm` leaves the glows out (the workout itself needs quiet).
+export function Page({ children, gap = 12, padTop = 20, style, calm, side }: {
+  children: React.ReactNode; gap?: number; padTop?: number; style?: StyleProp<ViewStyle>; calm?: boolean; side?: 'left' | 'right';
+}) {
+  const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1 }}>
-      <OrchidBoard />
-      {scroll}
+      <Ground calm={calm} side={side} />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}>
+        {/* The space at the end leaves room for the floating tab bar. */}
+        <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
+          contentContainerStyle={[{ paddingHorizontal: 18, paddingTop: padTop, paddingBottom: 104 + insets.bottom, gap, width: '100%', maxWidth: 600, alignSelf: 'center' }, style]}>
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const t = useTokens();
-  return <View style={[{ backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: radius.lg, padding: 16, gap: 12 }, style]}>{children}</View>;
+  return <View style={[{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 20, gap: 12 }, cardShadow, style]}>{children}</View>;
 }
 
 export function Eyebrow({ children, color }: { children: React.ReactNode; color?: string }) {
@@ -124,21 +117,21 @@ export function Eyebrow({ children, color }: { children: React.ReactNode; color?
   return <Text style={[type.label, { color: color ?? t.text3 }]}>{children}</Text>;
 }
 
-// A tappable row: icon well, title, one line under it, and a chevron.
-export function RowLink({ icon, iconBg, iconColor, title, sub, onPress, label }: {
-  icon: IconName; iconBg?: string; iconColor?: string; title: string; sub?: string; onPress: () => void; label?: string;
+// A tappable row: icon tile, title, one line under it, and a chevron.
+export function RowLink({ icon, title, sub, onPress, label }: {
+  icon: IconName; title: string; sub?: string; onPress: () => void; label?: string;
 }) {
   const t = useTokens();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label ?? (sub ? `${title}. ${sub}` : title)}
-      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.surface, borderWidth: 1,
-        borderColor: pressed ? t.lineStrong : t.line, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16 }]}>
-      <IconWell name={icon} bg={iconBg ?? t.primarySoft} color={iconColor ?? t.primary} size={44} />
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface,
+        borderRadius: radius.lg, padding: 16, opacity: pressed ? 0.82 : 1 }, cardShadow]}>
+      <IconWell name={icon} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[type.subheading, { color: t.text, fontSize: 16 }]}>{title}</Text>
+        <Text style={[type.subheading, { color: t.text, fontSize: 15, lineHeight: 20 }]}>{title}</Text>
         {sub ? <Text style={[type.note, { color: t.text3 }]}>{sub}</Text> : null}
       </View>
-      <Icon name="chevron" color={t.text3} size={20} />
+      <Icon name="chevron" color={t.text3} size={18} />
     </Pressable>
   );
 }
@@ -148,12 +141,11 @@ export type NoteTone = 'info' | 'protect' | 'warn' | 'danger' | 'ok' | 'lighter'
 
 function noteColours(t: Tokens, tone: NoteTone) {
   switch (tone) {
-    case 'info': return { bg: t.infoSoft, ink: t.info, icon: t.info, name: 'info' as IconName };
-    case 'protect': return { bg: t.accentSoft, ink: t.accentInk, icon: t.accent, name: 'shield' as IconName };
-    case 'warn': return { bg: t.warningSoft, ink: t.warning, icon: t.warning, name: 'alert' as IconName };
+    case 'warn': return { bg: t.warningSoft, ink: t.warningInk, icon: t.warning, name: 'alert' as IconName };
+    case 'lighter': return { bg: t.warningSoft, ink: t.warningInk, icon: t.warning, name: 'shield' as IconName };
     case 'danger': return { bg: t.dangerSoft, ink: t.dangerInk, icon: t.danger, name: 'alert' as IconName };
-    case 'ok': return { bg: t.primarySoft, ink: t.primaryText, icon: t.primary, name: 'shield' as IconName };
-    default: return { bg: t.surface, ink: t.text2, icon: t.accent, name: 'shield' as IconName };
+    case 'info': return { bg: t.infoSoft, ink: t.text, icon: t.primary, name: 'info' as IconName };
+    default: return { bg: t.infoSoft, ink: t.text, icon: t.primary, name: 'shield' as IconName };
   }
 }
 
@@ -161,30 +153,29 @@ export function Note({ tone, title, children, icon }: { tone: NoteTone; title?: 
   const t = useTokens();
   const c = noteColours(t, tone);
   return (
-    <View accessibilityRole={tone === 'danger' ? 'alert' : undefined}
-      style={[styles.note, { backgroundColor: c.bg }, tone === 'lighter' && { borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.accent }]}>
+    <View accessibilityRole={tone === 'danger' ? 'alert' : undefined} style={[styles.note, { backgroundColor: c.bg }]}>
       <View style={{ paddingTop: 1 }}><Icon name={icon ?? c.name} color={c.icon} size={18} /></View>
       <Text style={[type.bodySmall, { color: c.ink, flex: 1, fontSize: 14, lineHeight: 20 }]}>
-        {title ? <Text style={{ fontWeight: '700', color: tone === 'lighter' ? t.text : c.ink }}>{title} </Text> : null}
+        {title ? <Text style={{ fontWeight: '700' }}>{title} </Text> : null}
         {children}
       </Text>
     </View>
   );
 }
 
-export type PillTone = 'glass' | 'lighter' | 'streak' | 'soft' | 'plain';
+export type PillTone = 'photo' | 'lighter' | 'streak' | 'soft' | 'plain';
 
 export function Pill({ label, tone = 'plain', icon }: { label: string; tone?: PillTone; icon?: React.ReactNode }) {
   const t = useTokens();
   const look = {
-    glass: { backgroundColor: t.forestGlass, color: t.onForest, borderColor: 'transparent' },
-    lighter: { backgroundColor: 'transparent', color: t.gold, borderColor: t.gold },
-    streak: { backgroundColor: t.flameSoft, color: t.flameInk, borderColor: 'transparent' },
-    soft: { backgroundColor: t.primarySoft, color: t.primaryText, borderColor: 'transparent' },
-    plain: { backgroundColor: t.fill, color: t.text2, borderColor: 'transparent' },
+    photo: { backgroundColor: t.photoGlass, color: t.onPhoto }, // over the camera or a photo
+    lighter: { backgroundColor: t.warningSoft, color: t.warningInk },
+    streak: { backgroundColor: t.flameSoft, color: t.flameInk },
+    soft: { backgroundColor: t.primarySoft, color: t.primaryText },
+    plain: { backgroundColor: t.fill, color: t.text2 },
   }[tone];
   return (
-    <View style={[styles.pill, { backgroundColor: look.backgroundColor, borderColor: look.borderColor }, tone === 'lighter' && { borderStyle: 'dashed' }]}>
+    <View style={[styles.pill, { backgroundColor: look.backgroundColor }]}>
       {icon}
       <Text style={[type.note, { color: look.color, fontWeight: '600', lineHeight: 17 }]}>{label}</Text>
     </View>
@@ -193,5 +184,5 @@ export function Pill({ label, tone = 'plain', icon }: { label: string; tone?: Pi
 
 const styles = StyleSheet.create({
   note: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.md },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1.5, alignSelf: 'flex-start' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 11, borderRadius: radius.pill, alignSelf: 'flex-start' },
 });

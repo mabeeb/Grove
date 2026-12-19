@@ -204,7 +204,7 @@ export async function scheduleWeek(
   }
 
   const [photoSettings, photos] = await Promise.all([getPhotoSettings(), getProgressPhotos()]);
-  if (photoSettings.enabled && canGetPhotoReminder(answers)) {
+  if (photos.length > 0 && canGetPhotoReminder(answers)) {
     const dueIso = nextPhotoDate(photos);
     if (photoSettings.lastSkipped !== dueIso) {
       const [year, month, dayNumber] = dueIso.split('-').map(Number);

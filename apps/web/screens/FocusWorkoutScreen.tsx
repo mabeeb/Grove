@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ayo } from '../components/Guide';
 import { Button, Chip, OptionCard } from '../components/Guided';
-import { Adire, Card, Eyebrow, Note, Page } from '../components/ui';
+import { Card, Eyebrow, Note, Page } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { buildFocusWorkout, logFocusWorkout } from '../utils/focusWorkouts';
 import { EMERGENCY_LINE, FEELING_FINE, ILL_ANSWER, ILL_REST_MESSAGE } from '../utils/illnessWording';
@@ -17,7 +17,7 @@ function messageFor(result: any): string {
     case 'incomplete_answers':
       return "Some questions aren't answered yet, so we can't build a safe workout. Finish them in the questionnaire.";
     case 'content_not_approved':
-      return "Focus workouts are waiting for the trainer's review. They'll appear here once they're approved.";
+      return 'Focus workouts are coming soon.';
     default:
       return result?.message || "This workout isn't available right now.";
   }
@@ -62,18 +62,18 @@ export default function FocusWorkoutScreen({ route, navigation }: any) {
 
   if (done) {
     return (
-      <Adire style={{ flex: 1 }}>
-        <Page bg="transparent" style={{ alignItems: 'center', paddingTop: 40 }} gap={16}>
+      <View style={{ flex: 1 }}>
+        <Page style={{ alignItems: 'center', paddingTop: 40 }} gap={16}>
           <Ayo mood="cheer" size={160} />
-          <Text style={[type.display, { color: t.onForest, textAlign: 'center' }]}>Done!</Text>
-          <Text style={[type.body, { color: t.onForestMuted, textAlign: 'center' }]}>
+          <Text style={[type.display, { color: t.text, textAlign: 'center' }]}>Done!</Text>
+          <Text style={[type.body, { color: t.text2, textAlign: 'center' }]}>
             Nice work. This was an extra workout: your weekly plan, level and points stay as they were.
           </Text>
           <View style={{ alignSelf: 'stretch', marginTop: 6 }}>
-            <Button variant="mint" label="Back to Today" onPress={() => navigation.navigate('Home')} />
+            <Button label="Back to Today" onPress={() => navigation.navigate('Home')} />
           </View>
         </Page>
-      </Adire>
+      </View>
     );
   }
 
@@ -95,12 +95,11 @@ export default function FocusWorkoutScreen({ route, navigation }: any) {
 
   return (
     <Page>
-      <View style={[styles.hero, { backgroundColor: t.mint }]}>
-        <View style={styles.heroAyo} pointerEvents="none"><Ayo mood="cheer" size={104} /></View>
-        <Eyebrow color={t.onMint}>Focus workout</Eyebrow>
-        <Text style={[type.hero, { color: t.onMint, maxWidth: 220 }]}>{name}</Text>
-        {blurb ? <Text style={[type.bodySmall, { color: t.onMint, maxWidth: 220 }]}>{blurb}</Text> : null}
-      </View>
+      <Card style={{ gap: 6 }}>
+        <Eyebrow color={t.primaryText}>Focus workout</Eyebrow>
+        <Text style={[type.hero, { color: t.text }]}>{name}</Text>
+        {blurb ? <Text style={[type.bodySmall, { color: t.text2 }]}>{blurb}</Text> : null}
+      </Card>
 
       {feel === '' ? (
         <View style={{ gap: 10 }}>
@@ -185,10 +184,11 @@ export default function FocusWorkoutScreen({ route, navigation }: any) {
           <Note tone="info">An extra workout: it won't change your plan or your streak.</Note>
 
           <View style={{ gap: 10, marginTop: 4 }}>
-            <Button variant="danger" label="Something hurts" onPress={() => {
-              setHurts(true);
-              alert('Stop any move that causes sharp pain. You can skip that move or end the workout now.');
-            }} />
+            {hurts ? (
+              <View accessibilityRole="alert"><Note tone="danger">Stop any move that causes sharp pain. You can skip that move or end the workout now.</Note></View>
+            ) : (
+              <Button variant="danger" label="Something hurts" onPress={() => setHurts(true)} />
+            )}
             <Button icon="check" label="Finish workout" onPress={finish} />
           </View>
         </View>
@@ -198,8 +198,6 @@ export default function FocusWorkoutScreen({ route, navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, padding: 20, gap: 8, minHeight: 150, overflow: 'hidden', position: 'relative' },
-  heroAyo: { position: 'absolute', right: -6, bottom: -10 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   move: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1 },
   num: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

@@ -20,7 +20,7 @@ export const HELP: HelpGroup[] = [
       { q: 'How do I change my days, time or equipment?', a: 'Go to Me, then Change my days, time or equipment.', link: { label: 'Change them now', screen: 'WhereAndWhen', params: { edit: true } } },
       { q: "Today doesn't work for me", a: 'On Today, tap Make today work. You can make it shorter, swap a move, change the place, move it to another day or split it in two.' },
       { q: 'It is too easy or too hard', a: "Tell us in your weekly review, and next week changes to fit. For today only, tap Make today work: Swap a move, or Feeling strong." },
-      { q: 'How do I do a move?', a: 'Open Library and tap the move. You see how to do it, step by step.' },
+      { q: 'How do I do a move?', a: 'Open Library and tap the move, or tap Form during a workout. Most moves show the steps, how to breathe and what to watch out for.' },
       { q: 'Can I change how long I rest?', a: 'Yes, from 15 to 90 seconds. You can also have Grove say it when the time is up.', link: { label: 'Open Settings', screen: 'Settings' } },
       { q: 'Does it work without internet?', a: 'Yes. Your plan, workouts and check-ins work, and go up to your account when you are back online. You need internet to sign in, to make a new plan and to scan food.' },
     ],

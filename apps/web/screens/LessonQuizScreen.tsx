@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, OptionCard } from '../components/Guided';
 import { Card, Eyebrow, Note, Page, Pill } from '../components/ui';
 import { Lesson, loadLessons } from '../data/exercisesData';
+import { lessonText } from '../utils/lessonText';
 import { useTokens, type } from '../theme';
 import { recordQuizScore } from '../utils/lessonProgress';
 
@@ -114,7 +115,7 @@ export default function LessonQuizScreen({ navigation, route }: any) {
         </View>
         {revealed ? (
           <Note tone={correct ? 'ok' : 'warn'} title={correct ? 'Correct' : `Correct answer: ${question.answer_id}`}>
-            {question.explanation}
+            {lessonText(question.explanation).text}
           </Note>
         ) : null}
         {!revealed ? (

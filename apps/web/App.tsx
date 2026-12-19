@@ -45,7 +45,9 @@ import BackupEmailScreen from './screens/BackupEmailScreen';
 import LeaderboardScreen from './screens/LeaderboardScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { Pressable } from 'react-native';
+import { BigNumber, PageHeader } from './components/ui2';
 import { AppTabBar } from './components/AppTabBar';
+import { BelowHeader, StackHeader } from './components/StackHeader';
 import { StreakCard } from './components/StreakCard';
 import { MakeTodayWorkSheet } from './components/MakeTodayWorkSheet';
 import { MorningSheet } from './components/MorningSheet';
@@ -54,9 +56,9 @@ import { ProfilePicture } from './components/ProfilePicture';
 import { useProfile } from './utils/profile';
 import { Ayo } from './components/Guide';
 import { Button, OptionCard } from './components/Guided';
-import { Adire, Card, Eyebrow, Icon, IconWell, Note, Page, Pill, RowLink, type IconName } from './components/ui';
+import { Card, Eyebrow, Icon, IconWell, Note, Page, Pill, RowLink, type IconName } from './components/ui';
 import { getData, STORAGE_KEYS } from './utils/storage';
-import { canUseProgressPhotos, getPhotoSettings, getProgressPhotos, nextPhotoDate } from './utils/photos';
+import { canGetPhotoReminder, getPhotoSettings, getProgressPhotos, isPhotoDue } from './utils/photos';
 import { loadWebFonts } from './utils/fonts';
 import { fonts, radius, type, useTokens } from './theme';
 import { CommunityNotice } from './components/CommunityNotice';
@@ -304,11 +306,11 @@ function HomeScreen({ navigation }: any) {
         .then((res) => { if (active) setStreak(res); })
         .catch(() => {});
     }
-    if (canUseProgressPhotos(answers)) {
+    if (canGetPhotoReminder(answers)) {
       Promise.all([getPhotoSettings(), getProgressPhotos()])
         .then(([settings, photos]) => {
           if (!active) return;
-          setPhotoDue(Boolean(settings.enabled && nextPhotoDate(photos, todayIso) <= todayIso && settings.lastSkipped !== todayIso));
+          setPhotoDue(isPhotoDue(photos, settings, todayIso));
         })
         .catch(() => { if (active) setPhotoDue(false); });
     } else if (active) {
@@ -409,13 +411,8 @@ function HomeScreen({ navigation }: any) {
   }, [answers, loading, planResult, refreshKey, session, todayIso]);
 
   const header = (
-    <View style={styles.header}>
-      <ProfilePicture picture={picture} look={look} size={52} />
-      <View style={{ flex: 1 }}>
-        <Text style={[type.bodySmall, { color: t.text3 }]}>{greeting()}</Text>
-        <Text style={[type.title, { color: t.text, fontSize: 24, lineHeight: 28 }]}>{name}</Text>
-      </View>
-    </View>
+    <PageHeader dateLine={greeting()} title={name} avatarLabel="Me" onPressAvatar={() => navigation.navigate('Me')}
+      avatar={<ProfilePicture picture={picture} look={look} size={40} />} />
   );
 
   const systemBanners = (
@@ -444,7 +441,7 @@ function HomeScreen({ navigation }: any) {
   );
 
   const libraryLink = (
-    <RowLink icon="book" iconBg={t.accentSoft} iconColor={t.accentInk} title="Exercise library"
+    <RowLink icon="book" title="Exercise library"
       sub="Every move with how to do it, plus focus workouts" onPress={() => navigation.navigate('Library')} />
   );
 
@@ -472,9 +469,9 @@ function HomeScreen({ navigation }: any) {
   if (loading) {
     body = (
       <View accessibilityLabel="Loading today's plan" style={{ gap: 14 }}>
-        <View style={[styles.skeletonHero, { backgroundColor: t.fill }]} />
-        <View style={[styles.skeletonCard, { backgroundColor: t.fill }]} />
-        <View style={[styles.skeletonCard, { backgroundColor: t.fill }]} />
+        <View style={[styles.skeletonHero, { backgroundColor: t.surface }]} />
+        <View style={[styles.skeletonCard, { backgroundColor: t.surface }]} />
+        <View style={[styles.skeletonCard, { backgroundColor: t.surface }]} />
       </View>
     );
   } else if (activeError && !planResult) {
@@ -505,18 +502,12 @@ function HomeScreen({ navigation }: any) {
       <>
         {session && doneToday && !pendingSplitPart2 ? (
           <>
-            <Adire style={styles.hero}>
-              <View style={styles.heroAyo} pointerEvents="none"><Ayo mood="cheer" size={124} /></View>
-              <Pill
-                tone="glass"
-                icon={<Icon name="check" color={t.mint} size={14} stroke={2.6} />}
-                label="Done for today"
-              />
-              <Text style={[type.hero, { color: t.onForest, maxWidth: 230 }]}>{session.name} complete</Text>
-              <Text style={[type.bodySmall, { color: t.mint, maxWidth: 225, fontSize: 14, lineHeight: 20 }]}>
-                {doneSummary}
-              </Text>
-            </Adire>
+            <Card>
+              <View style={[styles.doneBadge, { backgroundColor: t.primary }]}><Icon name="check" color={t.onPrimary} size={26} stroke={3} /></View>
+              <Eyebrow color={t.primaryText}>Done for today</Eyebrow>
+              <Text style={[type.hero, { color: t.text }]}>{session.name} complete</Text>
+              <Text style={[type.bodySmall, { color: t.text2 }]}>{doneSummary}</Text>
+            </Card>
 
             {next ? (
               <Card>
@@ -531,34 +522,38 @@ function HomeScreen({ navigation }: any) {
             ) : null}
           </>
         ) : session ? (
-          <Adire style={styles.hero}>
-            <View style={styles.heroAyo} pointerEvents="none"><Ayo mood="idle" size={124} /></View>
-            <Eyebrow color={t.mint}>Today · {FULL_DAY[today]}</Eyebrow>
-            <Text style={[type.hero, { color: t.onForest, maxWidth: 230 }]}>{session.name}</Text>
-            {session.items?.length ? (
-              <Text style={[type.bodySmall, { color: t.onForestMuted, maxWidth: 220, fontSize: 14, lineHeight: 20 }]} numberOfLines={2}>
-                {session.items.slice(0, 4).map((i) => i.name).join(', ')}
-              </Text>
-            ) : null}
-            <View style={styles.pills}>
-              <Pill tone="glass" label={`${Math.round(session.minutes)} min`} />
-              <Pill tone="glass" label={`${session.items?.length ?? 0} moves`} />
-              {session.circuit ? <Pill tone="glass" label="Circuit" /> : null}
-              {pendingSplitPart2 ? <Pill tone="lighter" label="Part 2 of 2" /> : todayOverride ? <Pill tone="lighter" label="Adjusted today" /> : null}
-            </View>
-            <View style={{ marginTop: 8, gap: 8 }}>
-              <Button variant="mint" icon="play" label="Check in and start" onPress={() => navigation.navigate('Checkin')} />
-              {answers ? (
-                <Button variant="glass" label="Make today work" onPress={() => setMakeTodayOpen(true)} />
+          <Card style={{ gap: 14 }}>
+            <View style={{ gap: 6 }}>
+              <Eyebrow color={t.primaryText}>Today · {FULL_DAY[today]}</Eyebrow>
+              <Text style={[type.hero, { color: t.text }]}>{session.name}</Text>
+              {session.items?.length ? (
+                <Text style={[type.bodySmall, { color: t.text2, fontSize: 14, lineHeight: 20 }]} numberOfLines={2}>
+                  {session.items.slice(0, 4).map((i) => i.name).join(', ')}
+                </Text>
               ) : null}
             </View>
-          </Adire>
+            <View style={styles.numbers}>
+              <BigNumber value={Math.round(session.minutes)} label="min" animate={false} />
+              <BigNumber value={session.items?.length ?? 0} label="moves" animate={false} />
+            </View>
+            {session.circuit || pendingSplitPart2 || todayOverride ? (
+              <View style={styles.pills}>
+                {session.circuit ? <Pill tone="soft" label="Circuit" /> : null}
+                {pendingSplitPart2 ? <Pill tone="lighter" label="Part 2 of 2" /> : todayOverride ? <Pill tone="lighter" label="Adjusted today" /> : null}
+              </View>
+            ) : null}
+            <View style={{ gap: 10 }}>
+              <Button icon="play" label="Check in and start" onPress={() => navigation.navigate('Checkin')} />
+              {answers ? (
+                <Button ghost label="Make today work" onPress={() => setMakeTodayOpen(true)} />
+              ) : null}
+            </View>
+          </Card>
         ) : (
-          <View style={[styles.restHero, { backgroundColor: t.primarySoft }]}>
-            <View style={styles.restAyo} pointerEvents="none"><Ayo mood={doneToday ? 'cheer' : 'idle'} size={140} /></View>
+          <Card>
             <Eyebrow color={t.primaryText}>Today · {FULL_DAY[today]}</Eyebrow>
             <Text style={[type.hero, { color: t.text }]}>Rest day</Text>
-            <Text style={[type.bodySmall, { color: t.text2, maxWidth: 210 }]}>
+            <Text style={[type.bodySmall, { color: t.text2 }]}>
               {movedAwayTo
                 ? `Moved today's session to ${FULL_DAY[movedAwayTo] || movedAwayTo}. Your streak follows your updated schedule.`
                 : doneToday
@@ -578,13 +573,13 @@ function HomeScreen({ navigation }: any) {
               </View>
             ) : null}
             {next ? (
-              <View style={[styles.nextBox, { backgroundColor: t.surface }]}>
+              <View style={[styles.nextBox, { backgroundColor: t.fill }]}>
                 <Eyebrow>Next workout</Eyebrow>
                 <Text style={[type.subheading, { color: t.text, fontSize: 15 }]}>{next.weekday} · {next.name}</Text>
                 <Text style={[type.note, { color: t.text3 }]}>{Math.round(next.minutes)} min</Text>
               </View>
             ) : null}
-          </View>
+          </Card>
         )}
 
         {todayOverride && todayOverride.result.notes?.length > 0 ? (
@@ -613,7 +608,7 @@ function HomeScreen({ navigation }: any) {
         {dailyTip ? (
           <Card>
             <View style={styles.rowBetween}>
-              <IconWell name={TOPIC_ICONS[dailyTip.topic] as IconName} bg={t.accentSoft} color={t.accentInk} />
+              <IconWell name={TOPIC_ICONS[dailyTip.topic] as IconName} bg={t.infoSoft} color={t.primaryText} />
               <Eyebrow>Tip of the day</Eyebrow>
             </View>
             <Text style={[type.subheading, { color: t.text }]}>{dailyTip.title}</Text>
@@ -728,16 +723,16 @@ function HomeScreen({ navigation }: any) {
   } else {
     body = (
       <>
-        <Adire style={[styles.hero, { alignItems: 'center', paddingVertical: 32 }]}>
-          <Ayo mood="cheer" size={170} />
-          <Text style={[type.display, { color: t.onForest, textAlign: 'center' }]}>Your home workout, made for you.</Text>
-          <Text style={[type.bodySmall, { color: t.onForestMuted, textAlign: 'center' }]}>
+        <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
+          <Ayo mood="cheer" size={120} />
+          <Text style={[type.display, { color: t.text, textAlign: 'center' }]}>Your home workout, made for you.</Text>
+          <Text style={[type.bodySmall, { color: t.text2, textAlign: 'center' }]}>
             Fola asks a few questions, then builds a safe plan for your body, your space and your week.
           </Text>
           <View style={{ alignSelf: 'stretch', marginTop: 6 }}>
-            <Button variant="mint" label="Let's start" onPress={() => navigation.navigate('Onboarding')} />
+            <Button label="Let's start" onPress={() => navigation.navigate('Onboarding')} />
           </View>
-        </Adire>
+        </Card>
         {libraryLink}
       </>
     );
@@ -843,12 +838,9 @@ function MainApp() {
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName={firstRoute} screenOptions={{
-        headerStyle: { backgroundColor: t.bg },
-        headerShadowVisible: false,
-        headerTintColor: t.text,
-        headerTitleStyle: { fontFamily: fonts.display, fontWeight: '700', fontSize: 18, color: t.text },
+        header: ({ options, route, navigation, back }) => <StackHeader title={options.title ?? route.name} onBack={back ? navigation.goBack : undefined} />,
         contentStyle: { backgroundColor: t.bg },
-      }}>
+      }} screenLayout={({ children, options }) => (options.headerShown === false ? <>{children}</> : <BelowHeader>{children}</BelowHeader>)}>
         <Stack.Screen name="Home" component={MainTabs} options={{ title: 'Today', headerShown: false }} />
         {/* The guided screens draw their own top bar (back arrow and progress), so no header. */}
         <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ title: 'About you', headerShown: false }} />
@@ -863,7 +855,7 @@ function MainApp() {
         <Stack.Screen name="Workout" component={WorkoutScreen} options={{ title: 'Workout' }} />
         <Stack.Screen name="ExerciseDetail" component={ExerciseDetailScreen} options={{ title: 'Exercise' }} />
         <Stack.Screen name="FocusWorkout" component={FocusWorkoutScreen} options={{ title: 'Focus workout' }} />
-        <Stack.Screen name="ChangeAvatar" component={ChangeAvatarScreen} options={{ title: 'Change my avatar' }} />
+        <Stack.Screen name="ChangeAvatar" component={ChangeAvatarScreen} options={{ title: 'Change my avatar', headerShown: false }} />
         <Stack.Screen name="WeeklyReview" component={WeeklyReviewScreen} options={{ title: 'Weekly review' }} />
         <Stack.Screen name="Lesson" component={LessonScreen} options={{ title: 'Lesson' }} />
         <Stack.Screen name="LessonQuiz" component={LessonQuizScreen} options={{ title: 'Quiz' }} />
@@ -932,17 +924,14 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
-  hero: { borderRadius: radius.xl, padding: 20, gap: 10, position: 'relative' },
-  heroAyo: { position: 'absolute', right: 4, top: 36 },
-  restHero: { borderRadius: radius.xl, padding: 20, gap: 10, minHeight: 250, overflow: 'hidden', position: 'relative' },
-  restAyo: { position: 'absolute', right: -10, bottom: -8 },
-  nextBox: { marginTop: 'auto', alignSelf: 'flex-start', borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14, gap: 2, maxWidth: 200 },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, maxWidth: 260 },
+  doneBadge: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  numbers: { flexDirection: 'row', gap: 32 },
+  nextBox: { borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14, gap: 2 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   dayRow: { gap: 4, paddingTop: 10, borderTopWidth: 1 },
   guideRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   lockWell: { width: 56, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  skeletonHero: { height: 190, borderRadius: radius.xl },
+  skeletonHero: { height: 260, borderRadius: radius.xl },
   skeletonCard: { height: 120, borderRadius: radius.lg },
 });

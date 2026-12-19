@@ -1,0 +1,1500 @@
+{
+ "arm-swings": {
+  "about": "Arm swings help warm up your shoulders. They get your upper body ready for movement.",
+  "steps": [
+   "Stand tall with feet hip-width apart.",
+   "Extend your arms to the sides.",
+   "Start with small circles forward.",
+   "Make the circles slowly bigger, staying comfortable.",
+   "Switch to backward circles."
+  ],
+  "breathing": "Breathe in and out smoothly as you move.",
+  "easier": "Use smaller circles or move slower.",
+  "safety": "Start with small circles, then make them bigger. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Moving too fast.",
+    "Keep it slow and controlled."
+   ],
+   [
+    "Circles too big at first.",
+    "Start small, then grow the size."
+   ],
+   [
+    "Shoulders rising up.",
+    "Keep your shoulders relaxed."
+   ]
+  ]
+ },
+ "leg-swings": {
+  "about": "Leg swings gently wake up your hips and legs. They get your lower body ready to move.",
+  "steps": [
+   "Stand near a wall or chair.",
+   "Hold the wall or chair for balance.",
+   "Swing one leg forward and back, slow and controlled.",
+   "Don’t kick—let your leg swing gently.",
+   "Switch legs after each set."
+  ],
+  "breathing": "Breathe out as you swing forward, in as you return.",
+  "easier": "Swing in a smaller range.",
+  "safety": "Hold a wall or chair back. Control the swing, not a kick. If you feel unsteady, use support. Support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Kicking too high.",
+    "Swing only as far as feels good."
+   ],
+   [
+    "No support if unsteady.",
+    "Always hold a wall or chair for balance."
+   ],
+   [
+    "Fast, jerky swings.",
+    "Move slowly and control the motion."
+   ]
+  ]
+ },
+ "march-in-place": {
+  "about": "March in place gets your body moving and raises your heart rate. You can do it in a small, quiet space.",
+  "steps": [
+   "Stand tall with feet hip-width apart.",
+   "Lift one knee, then the other, like marching.",
+   "Swing your arms gently at your sides.",
+   "Land softly each time to keep it quiet."
+  ],
+  "breathing": "Breathe evenly in rhythm with your steps.",
+  "easier": "Try the seated version, Seated march.",
+  "safety": "Land softly to keep it quiet. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Stomping feet.",
+    "Land softly."
+   ],
+   [
+    "Leaning back or forward.",
+    "Stand tall."
+   ],
+   [
+    "Forgetting to breathe.",
+    "Breathe naturally as you move."
+   ]
+  ]
+ },
+ "seated-march": {
+  "about": "Seated march is a gentle way to move your legs and hips. It works well for quiet, low-impact movement.",
+  "steps": [
+   "Sit near the front of a sturdy chair.",
+   "Keep your back straight and feet flat.",
+   "Lift one knee, then the other, as if marching.",
+   "Keep going at a steady pace."
+  ],
+  "breathing": "Breathe normally as you march.",
+  "easier": "Lift your knees less or move slower.",
+  "safety": "Sit tall near the front of the chair. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Leaning back in the chair.",
+    "Sit tall near the front."
+   ],
+   [
+    "Lifting legs too quickly.",
+    "Move with control."
+   ],
+   [
+    "Slouching.",
+    "Keep your back straight."
+   ]
+  ]
+ },
+ "step-touch": {
+  "about": "Step touch is a quiet move that gets your heart rate up. It works your hips and thighs with gentle side steps.",
+  "steps": [
+   "Stand tall with feet together.",
+   "Step one foot out to the side.",
+   "Bring your other foot to meet it.",
+   "Repeat, stepping side to side.",
+   "Swing your arms gently for more movement."
+  ],
+  "breathing": "Breathe evenly as you step side to side.",
+  "easier": "Take smaller steps or move slower.",
+  "safety": "Always keep one foot on the floor. Add arm swings to raise the effort. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Jumping or bouncing.",
+    "Keep one foot on the floor the whole time."
+   ],
+   [
+    "Moving too fast.",
+    "Go at a steady, controlled pace."
+   ],
+   [
+    "Not using your arms.",
+    "Add gentle arm swings for extra movement."
+   ]
+  ]
+ },
+ "shadow-boxing": {
+  "about": "Shadow boxing is a way to move your whole upper body without equipment. It helps you get warm and brings up your heart rate.",
+  "steps": [
+   "Stand with feet hip-width apart, knees soft.",
+   "Make gentle fists and hold your hands up.",
+   "Punch forward, across, or upward, keeping arms loose.",
+   "Alternate arms, moving smoothly and staying light on your feet."
+  ],
+  "breathing": "Breathe out as you punch, in as you reset.",
+  "easier": "Move slower and use smaller punches.",
+  "safety": "Never lock your elbows at full reach. Keep knees soft, feet light, and no jumping. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Locking elbows at the end.",
+    "Keep a slight bend."
+   ],
+   [
+    "Standing stiff.",
+    "Stay relaxed and keep knees soft."
+   ],
+   [
+    "Holding your breath.",
+    "Breathe with each punch."
+   ]
+  ]
+ },
+ "brisk-walk": {
+  "about": "Brisk walk means walking faster than usual. It boosts your heart rate in a safe way.",
+  "steps": [
+   "Walk in your outdoor space at a steady, faster pace.",
+   "Keep your arms relaxed and swinging naturally.",
+   "Land softly with each step.",
+   "Walk for the set time or distance."
+  ],
+  "breathing": "Breathe in rhythm with your steps. You should be able to talk in short sentences.",
+  "easier": "Slow your pace.",
+  "safety": "If outdoors in heat, walk early morning or evening. Drink water before and after. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Walking in the heat.",
+    "Go early morning or evening."
+   ],
+   [
+    "Tensing shoulders.",
+    "Keep arms and shoulders relaxed."
+   ],
+   [
+    "Stomping.",
+    "Land softly."
+   ]
+  ]
+ },
+ "walk-jog-intervals": {
+  "about": "Walk-jog intervals mix walking and easy jogging. This lets you challenge your body without running the whole time.",
+  "steps": [
+   "Walk at a brisk pace for a set time.",
+   "Jog lightly for a short time or distance.",
+   "Repeat, switching between walking and jogging.",
+   "Use a backyard loop or jog in place for privacy."
+  ],
+  "breathing": "Breathe so you can talk in short sentences.",
+  "easier": "Do brisk walk only.",
+  "safety": "Jog in a backyard loop or in place for privacy. Wear supportive shoes. Use flat, even ground. For heat, walk or jog early morning or evening, and drink water before and after. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Jogging on uneven ground.",
+    "Use flat, even surfaces."
+   ],
+   [
+    "Wearing unsupportive shoes.",
+    "Use supportive shoes."
+   ],
+   [
+    "Training in high heat.",
+    "Go early or late, drink water."
+   ]
+  ]
+ },
+ "wall-push-up": {
+  "about": "Wall push-ups work your chest and arms using a wall instead of the floor. It's a good way to build strength without equipment.",
+  "steps": [
+   "Stand facing a wall, arms outstretched, hands at chest height.",
+   "Place your palms on the wall, fingers up.",
+   "Step your feet back so you lean into the wall.",
+   "Bend your elbows and bring your chest toward the wall.",
+   "Push back to the start."
+  ],
+  "breathing": "Breathe in as you lower to the wall, out as you push away.",
+  "easier": "Move your feet closer to the wall.",
+  "safety": "Feet far enough back to lean, but not so far they slip. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Feet too close.",
+    "Step back so you lean into the wall."
+   ],
+   [
+    "Hands too high or low.",
+    "Keep hands at chest height."
+   ],
+   [
+    "Elbows flaring out.",
+    "Keep elbows at a slight angle from your sides."
+   ]
+  ]
+ },
+ "incline-push-up": {
+  "about": "Incline push-ups use a sturdy table or counter. You push up from an angle, which is harder than the wall but easier than the floor.",
+  "steps": [
+   "Stand facing a sturdy table or counter.",
+   "Place your hands on the edge, shoulder-width apart.",
+   "Step your feet back until your body is straight.",
+   "Bend your elbows and lower your chest toward the surface.",
+   "Push back up to the start."
+  ],
+  "breathing": "Breathe in as you lower, out as you push up.",
+  "easier": "Try wall push-ups.",
+  "safety": "The surface must be sturdy and must not slide; a chair goes against a wall. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Surface slides or tips.",
+    "Use only sturdy, stable surfaces. If using a chair, it must go against the wall."
+   ],
+   [
+    "Hips sagging.",
+    "Keep your body in a straight line."
+   ],
+   [
+    "Elbows flaring wide.",
+    "Keep elbows at a slight angle."
+   ]
+  ]
+ },
+ "knee-push-up": {
+  "about": "Knee push-ups are a floor push-up with your knees down. They help you build chest and arm strength in a way that's easier than a full push-up.",
+  "steps": [
+   "Start on your hands and knees on the floor.",
+   "Walk your hands forward until your body forms a straight line from head to knees.",
+   "Keep your core tight and lower your chest toward the floor by bending your elbows.",
+   "Push back up to the starting position."
+  ],
+  "breathing": "Breathe in as you lower, out as you push up.",
+  "easier": "Try incline push-ups.",
+  "safety": "Fold a towel under your knees if you need extra padding. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Hips sagging.",
+    "Keep your body straight from head to knees."
+   ],
+   [
+    "Elbows flaring out too wide.",
+    "Keep elbows at a slight angle from your sides."
+   ],
+   [
+    "Rushing the movement.",
+    "Move slowly and with control."
+   ]
+  ]
+ },
+ "push-up": {
+  "about": "Push-ups are a classic strength move for your chest, arms, and shoulders. You use your own body weight for resistance.",
+  "steps": [
+   "Start in a plank position on the floor, hands under your shoulders.",
+   "Keep your body in a straight line from head to heels.",
+   "Lower your chest toward the floor by bending your elbows.",
+   "Push back up to the starting position."
+  ],
+  "breathing": "Breathe in as you lower, out as you push up.",
+  "easier": "Try knee push-ups.",
+  "safety": "If your wrists get sore, make fists or use the incline version. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Hips sagging or piked.",
+    "Keep your body straight."
+   ],
+   [
+    "Elbows flaring out.",
+    "Keep elbows at a slight angle."
+   ],
+   [
+    "Sore wrists.",
+    "Make fists or use the incline version."
+   ]
+  ]
+ },
+ "pike-push-up": {
+  "about": "Pike push-ups are a shoulder-focused push-up with your hips high. This move helps build upper-body strength.",
+  "steps": [
+   "Start in a plank on the floor.",
+   "Lift your hips up, forming an upside-down V shape.",
+   "Bend your elbows to lower your head toward the floor.",
+   "Push back up, keeping your hips high."
+  ],
+  "breathing": "Breathe in as you lower, out as you push up.",
+  "easier": "Try backpack overhead press.",
+  "safety": "Your head goes below your hips; this move is not for pregnancy plans until reviewed. Not for those with high blood pressure. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Lowering straight down, not forward.",
+    "Lower your head toward the floor between your hands."
+   ],
+   [
+    "Letting elbows flare out.",
+    "Keep elbows at a slight angle backward."
+   ],
+   [
+    "Too much pressure on wrists.",
+    "Spread your fingers and grip the floor."
+   ]
+  ]
+ },
+ "chair-dip": {
+  "about": "Chair dips build strength in your arms and shoulders. You use a sturdy chair for support.",
+  "steps": [
+   "Sit on the edge of a sturdy chair against a wall.",
+   "Place your hands next to your hips, fingers forward.",
+   "Slide forward off the chair, supporting your body with your arms.",
+   "Bend your elbows to lower your body.",
+   "Push back up to the start."
+  ],
+  "breathing": "Breathe in as you lower, out as you push up.",
+  "easier": "Lower yourself less.",
+  "safety": "Heavy shoulder load: incline push-ups are the default, dips are the option. Chair must be against a wall so it can't slide. Not for anyone with a shoulder problem. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Using a chair that slides.",
+    "Chair must be against a wall."
+   ],
+   [
+    "Shoulders rising toward ears.",
+    "Keep shoulders down."
+   ],
+   [
+    "Elbows flaring out.",
+    "Point elbows straight back."
+   ]
+  ]
+ },
+ "backpack-overhead-press": {
+  "about": "The backpack overhead press builds shoulder and arm strength using a loaded backpack or bottles. You press the weight overhead while standing or sitting.",
+  "steps": [
+   "Stand or sit tall, holding a light backpack or bottles at shoulder height.",
+   "Keep your ribs down and back straight.",
+   "Press the weight straight up overhead.",
+   "Lower it back to shoulder height with control."
+  ],
+  "breathing": "Breathe out as you press up, in as you lower.",
+  "easier": "Use a lighter backpack.",
+  "safety": "Keep ribs down, do not lean back. Not for anyone with shoulder pain when lifting the arm overhead. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Leaning back.",
+    "Keep your ribs down and back straight."
+   ],
+   [
+    "Using too much weight.",
+    "Start with a light load."
+   ],
+   [
+    "Shrugging shoulders.",
+    "Keep shoulders down as you press."
+   ]
+  ]
+ },
+ "wall-angel": {
+  "about": "Wall angels help improve shoulder and upper back movement. You perform them standing against a wall, moving your arms in a controlled way.",
+  "steps": [
+   "Stand with your back, head, and arms against a wall.",
+   "Keep elbows and wrists touching the wall if you can.",
+   "Slowly slide your arms up as high as you can, keeping them on the wall.",
+   "Lower your arms back down with control."
+  ],
+  "breathing": "Breathe steadily throughout the movement.",
+  "easier": "Move in a smaller range.",
+  "safety": "Only go as high as the arms can stay on the wall. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Arms coming off the wall.",
+    "Only go as high as you can keep arms touching."
+   ],
+   [
+    "Arching your lower back.",
+    "Keep your back flat to the wall."
+   ],
+   [
+    "Moving too fast.",
+    "Move slowly and with control."
+   ]
+  ]
+ },
+ "backpack-row": {
+  "about": "Backpack rows work your upper back and arms by pulling a loaded backpack towards you. This exercise can be done standing, using a chair for support.",
+  "steps": [
+   "Stand, holding a light backpack in one hand.",
+   "Place your other hand on a chair for support.",
+   "Bend forward with a flat back.",
+   "Pull the backpack up toward your hip, keeping your elbow close.",
+   "Lower it back down with control. Switch sides."
+  ],
+  "breathing": "Breathe out as you pull up, in as you lower.",
+  "easier": "Use a lighter backpack.",
+  "safety": "Load with books or bottles and start light. Keep your back flat. One hand on a chair takes load off your lower back. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Using a heavy bag.",
+    "Start with a light load."
+   ],
+   [
+    "Rounded back.",
+    "Keep your back flat."
+   ],
+   [
+    "Pulling with your arms only.",
+    "Squeeze your shoulder blades."
+   ]
+  ]
+ },
+ "reverse-snow-angel": {
+  "about": "Reverse snow angels strengthen your upper and lower back while lying face down. You move your arms in a sweeping arc.",
+  "steps": [
+   "Lie face down on the floor, arms at your sides.",
+   "Keep your head in line with your body, eyes on the floor.",
+   "Lift your arms and move them in a wide arc overhead, then back.",
+   "Lower your arms and repeat."
+  ],
+  "breathing": "Breathe in as you move arms forward, out as you return.",
+  "easier": "Use a smaller range of motion.",
+  "safety": "Head stays in line, eyes on floor. You must be able to get down to and up from the floor. Not offered from age 65 by default, or after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Lifting head up.",
+    "Keep your head in line, eyes down."
+   ],
+   [
+    "Moving too fast.",
+    "Move slowly and with control."
+   ],
+   [
+    "Using only arms.",
+    "Squeeze upper back as you move."
+   ]
+  ]
+ },
+ "reverse-fly": {
+  "about": "The bent-over reverse fly works your upper back and shoulders using bottles or a backpack. You bend forward and raise your arms out to the sides.",
+  "steps": [
+   "Stand or sit, holding bottles or a backpack.",
+   "Lean forward with a flat back.",
+   "With elbows slightly bent, raise arms out to the sides.",
+   "Lower arms back down with control."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use lighter weights or a smaller range.",
+  "safety": "Keep your back flat; seated and leaning forward is easier on the lower back. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Arching or rounding back.",
+    "Keep your back flat."
+   ],
+   [
+    "Swinging weights.",
+    "Move slowly and with control."
+   ],
+   [
+    "Lifting too high.",
+    "Arms should be level with shoulders."
+   ]
+  ]
+ },
+ "standing-ytw-raise": {
+  "about": "Standing Y-T-W raises help your shoulders and upper back. You move your arms in three shapes: a Y, a T, and a W.",
+  "steps": [
+   "Stand or sit with arms at your sides.",
+   "Lean slightly forward with a flat back.",
+   "Raise your arms overhead in a Y shape, then out to the sides for a T.",
+   "Bend elbows and pull back for a W shape.",
+   "Repeat the sequence."
+  ],
+  "breathing": "Breathe normally through the movement.",
+  "easier": "Move in a smaller range.",
+  "safety": "Lean forward with a flat back. Arms trace a Y, then a T, then a W. No weight used. Squeeze shoulder blades, don't shrug. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Rounding your back.",
+    "Keep a flat back."
+   ],
+   [
+    "Using weights.",
+    "This move uses no weight."
+   ],
+   [
+    "Shrugging shoulders.",
+    "Squeeze your shoulder blades instead."
+   ]
+  ]
+ },
+ "backpack-curl": {
+  "about": "Backpack curls build arm strength using a backpack or bottles. You curl the weight up and down, keeping elbows at your sides.",
+  "steps": [
+   "Stand or sit tall, holding a backpack or bottles at your sides.",
+   "Keep elbows close to your body.",
+   "Curl the weight up toward your shoulders.",
+   "Lower it back down with control."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use a lighter backpack or smaller bottles.",
+  "safety": "Elbows stay at the sides with no swinging. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Swinging the weight.",
+    "Move slow and steady, elbows at your sides."
+   ],
+   [
+    "Elbows drifting forward.",
+    "Keep elbows close to your body."
+   ],
+   [
+    "Using heavy weight.",
+    "Start light."
+   ]
+  ]
+ },
+ "close-grip-incline-push-up": {
+  "about": "Close-grip incline push-ups are done on a stable surface with hands close together. They target your arms and chest.",
+  "steps": [
+   "Place your hands close together on a sturdy table or counter.",
+   "Step back so your body forms a straight line.",
+   "Lower your chest toward your hands, keeping elbows close to your body.",
+   "Push back up to the start."
+  ],
+  "breathing": "Breathe in as you lower, out as you push up.",
+  "easier": "Use a higher surface.",
+  "safety": "Elbows close to the body. Use a sturdy surface that won't slide. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Surface slides.",
+    "Use only sturdy, stable surfaces."
+   ],
+   [
+    "Elbows flaring out.",
+    "Keep elbows close to your sides."
+   ],
+   [
+    "Hips sagging.",
+    "Keep your body straight."
+   ]
+  ]
+ },
+ "overhead-triceps-extension": {
+  "about": "The overhead triceps extension strengthens your arms using bottles or a light backpack. You press the weight overhead with both hands.",
+  "steps": [
+   "Stand or sit tall, holding a light backpack or bottle with both hands overhead.",
+   "Keep elbows close to your head, pointing forward.",
+   "Lower the weight behind your head by bending your elbows.",
+   "Press the weight back up overhead."
+  ],
+  "breathing": "Breathe in as you lower, out as you press up.",
+  "easier": "Use lighter weight or a smaller range.",
+  "safety": "Elbows point forward and stay close to the head. Start very light. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Elbows drifting out to the sides.",
+    "Keep elbows close to your head."
+   ],
+   [
+    "Using heavy weight.",
+    "Start very light."
+   ],
+   [
+    "Leaning back.",
+    "Stand or sit tall with your ribs down."
+   ]
+  ]
+ },
+ "close-grip-wall-push-up": {
+  "about": "Close-grip wall push-ups focus on your arms and chest using a wall. Hands are close together to work your triceps.",
+  "steps": [
+   "Stand facing a wall, hands close together at chest height.",
+   "Step back until you lean into the wall.",
+   "Lower your chest toward your hands, elbows brushing your sides.",
+   "Push back to the start."
+  ],
+  "breathing": "Breathe in as you lower, out as you push up.",
+  "easier": "Move closer to the wall.",
+  "safety": "Hands close together at chest height, elbows brushing the sides. This is a no-equipment arm exercise. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Hands too high or low.",
+    "Keep hands at chest height."
+   ],
+   [
+    "Elbows not close.",
+    "Keep elbows brushing your sides."
+   ],
+   [
+    "Using a wide grip.",
+    "Hands stay close together."
+   ]
+  ]
+ },
+ "superman-hold": {
+  "about": "The superman hold strengthens your lower back and glutes. You lift your arms and legs off the floor while lying face down.",
+  "steps": [
+   "Lie face down on the floor, arms stretched out in front.",
+   "Keep your head in line with your body, eyes on the floor.",
+   "Lift your arms, chest, and legs a few centimetres off the floor.",
+   "Hold the position for the set time.",
+   "Lower back down with control."
+  ],
+  "breathing": "Breathe steadily throughout the hold.",
+  "easier": "Lift only arms or only legs.",
+  "safety": "Lift only a few centimetres; don’t crank the neck. You need to be able to get down to the floor and back up. Not offered from age 65 by default, or after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Lifting too high.",
+    "Lift only a few centimetres."
+   ],
+   [
+    "Cranking the neck.",
+    "Keep your head in line, eyes down."
+   ],
+   [
+    "Holding your breath.",
+    "Breathe normally."
+   ]
+  ]
+ },
+ "standing-hip-hinge": {
+  "about": "The standing hip hinge helps your lower back and glutes. You bend at your hips with a flat back, not at your waist.",
+  "steps": [
+   "Stand tall with feet hip-width apart.",
+   "Place your hands on your hips or crossed on your chest.",
+   "Bend forward by pushing your hips back, keeping your back flat.",
+   "Go only as far as comfortable, then return to standing."
+  ],
+  "breathing": "Breathe in as you hinge forward, out as you return.",
+  "easier": "Use a smaller range of motion.",
+  "safety": "Flat back; bend at the hips, not the waist. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Rounding the back.",
+    "Keep your back flat."
+   ],
+   [
+    "Bending at the waist, not hips.",
+    "Push your hips back."
+   ],
+   [
+    "Going too low at first.",
+    "Use a small range until you feel ready."
+   ]
+  ]
+ },
+ "sit-to-stand": {
+  "about": "Sit to stand, also called chair squat, works your thighs and glutes. You stand up from and sit back down on a sturdy chair.",
+  "steps": [
+   "Sit near the front of a sturdy chair placed against a wall.",
+   "Place feet flat and hip-width apart.",
+   "Lean forward slightly and push through your feet to stand up.",
+   "Sit back down with control."
+  ],
+  "breathing": "Breathe out as you stand up, in as you sit down.",
+  "easier": "Use your hands on thighs or chair arms.",
+  "safety": "Chair against a wall. Hands on the thighs or chair arms if needed. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Chair not secure.",
+    "Always use a chair against a wall."
+   ],
+   [
+    "Knees collapsing inward.",
+    "Keep knees in line with your toes."
+   ],
+   [
+    "Dropping into the chair.",
+    "Sit down slowly and with control."
+   ]
+  ]
+ },
+ "squat": {
+  "about": "Bodyweight squats work your thighs and glutes. You lower your body as if sitting in a chair, then stand up again.",
+  "steps": [
+   "Stand with feet shoulder-width apart, toes slightly out.",
+   "Keep your chest up and back straight.",
+   "Bend your knees and hips, lowering as if sitting down.",
+   "Go as low as is comfortable, keeping knees over toes.",
+   "Push through your feet to stand up."
+  ],
+  "breathing": "Breathe in as you lower, out as you stand.",
+  "easier": "Try sit to stand (chair squat).",
+  "safety": "Knees follow the line of the toes. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Knees falling inward.",
+    "Keep knees in line with toes."
+   ],
+   [
+    "Rounding your back.",
+    "Keep your back straight."
+   ],
+   [
+    "Lifting heels.",
+    "Keep feet flat on the floor."
+   ]
+  ]
+ },
+ "reverse-lunge": {
+  "about": "Reverse lunges work your thighs and glutes. You step backward, lowering your knee toward the floor, then return to standing.",
+  "steps": [
+   "Stand tall, holding a chair or wall for support if needed.",
+   "Step one foot back, lowering your knee toward the floor.",
+   "Keep your front knee in line with your toes.",
+   "Push through your front foot to stand up.",
+   "Switch legs after each set."
+  ],
+  "breathing": "Breathe in as you lower, out as you stand.",
+  "easier": "Use support and a small range.",
+  "safety": "Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Wobbly balance.",
+    "Hold a chair or wall for support."
+   ],
+   [
+    "Knees moving inward.",
+    "Keep knees in line with toes."
+   ],
+   [
+    "Bending forward at the waist.",
+    "Keep your chest up."
+   ]
+  ]
+ },
+ "step-up": {
+  "about": "Step-ups work your thighs and glutes using a stable step. You step up with one foot, then step back down.",
+  "steps": [
+   "Stand facing a stable step or bottom stair.",
+   "Hold a chair or wall for support if needed.",
+   "Step one foot up onto the step, then bring the other foot up.",
+   "Step down carefully, one foot at a time.",
+   "Switch legs after each set."
+  ],
+  "breathing": "Breathe out as you step up, in as you step down.",
+  "easier": "Use a lower step or hold support.",
+  "safety": "Use a stable step or bottom stair, never a chair that can tip. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Using a chair as a step.",
+    "Only use a stable step or bottom stair."
+   ],
+   [
+    "Wobbly balance.",
+    "Hold a chair or wall for support."
+   ],
+   [
+    "Rushing.",
+    "Step up and down with control."
+   ]
+  ]
+ },
+ "glute-bridge": {
+  "about": "Glute bridges strengthen your glutes and thighs. You lift your hips while lying on your back.",
+  "steps": [
+   "Lie on your back with knees bent, feet flat on the floor.",
+   "Place arms at your sides, palms down.",
+   "Press through your feet to lift your hips until your body forms a straight line from knees to shoulders.",
+   "Squeeze your glutes at the top, then lower with control."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use a smaller range or pause at the bottom.",
+  "safety": "Squeeze the glutes; don't arch your lower back at the top. You need to be able to get down to the floor and back up. Not offered after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Arching the lower back at the top.",
+    "Squeeze glutes and keep your ribs down."
+   ],
+   [
+    "Feet too far from your body.",
+    "Keep feet under your knees."
+   ],
+   [
+    "Lifting heels.",
+    "Keep feet flat on the floor."
+   ]
+  ]
+ },
+ "standing-hip-extension": {
+  "about": "Standing hip extensions build strength in your glutes and hips. You stand and move one leg straight back.",
+  "steps": [
+   "Stand tall, holding a chair back or wall for support.",
+   "Keep your upper body still and knee straight.",
+   "Lift one leg straight back, squeezing your glute.",
+   "Lower with control. Switch sides after each set."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use a smaller range.",
+  "safety": "Hold a chair back; do not lean forward. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Leaning forward.",
+    "Keep your upper body upright."
+   ],
+   [
+    "Swinging the leg.",
+    "Move slowly and with control."
+   ],
+   [
+    "Toes turning out.",
+    "Keep toes pointing forward."
+   ]
+  ]
+ },
+ "side-lying-leg-lift": {
+  "about": "Side-lying leg lifts strengthen your hips and glutes. You lie on your side and lift your top leg.",
+  "steps": [
+   "Lie on your side, legs straight, head supported.",
+   "Place your hand on the floor for balance.",
+   "Keep your top hip stacked over the bottom.",
+   "Lift your top leg up, then lower with control."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use a smaller range.",
+  "safety": "Top hip stays stacked; don’t roll back. You must be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Rolling back.",
+    "Keep top hip stacked over bottom."
+   ],
+   [
+    "Lifting leg too high.",
+    "Lift only as far as feels good."
+   ],
+   [
+    "Swinging the leg.",
+    "Move slowly and with control."
+   ]
+  ]
+ },
+ "seated-heel-raise": {
+  "about": "Seated heel raises work your calves and feet. You lift your heels while sitting in a sturdy chair.",
+  "steps": [
+   "Sit tall near the front of a sturdy chair, feet flat.",
+   "Keep hands on your thighs or chair arms.",
+   "Lift your heels as high as you can, keeping toes on the floor.",
+   "Lower heels back down with control."
+  ],
+  "breathing": "Breathe out as you lift heels, in as you lower.",
+  "easier": "Use a smaller range or lift heels one at a time.",
+  "safety": "A backpack on the knees adds load. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Leaning back.",
+    "Sit tall."
+   ],
+   [
+    "Lifting heels too fast.",
+    "Move slowly."
+   ],
+   [
+    "Lifting toes.",
+    "Keep toes on the floor."
+   ]
+  ]
+ },
+ "calf-raise": {
+  "about": "Calf raises strengthen your calves and feet. You rise up onto your toes while standing.",
+  "steps": [
+   "Stand tall, holding a chair or wall for support.",
+   "Keep feet hip-width apart and toes forward.",
+   "Raise your heels as high as you can.",
+   "Lower your heels back down with control."
+  ],
+  "breathing": "Breathe out as you rise, in as you lower.",
+  "easier": "Do seated heel raises.",
+  "safety": "Holding a chair or wall makes this common for older adults. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Letting ankles roll out.",
+    "Keep weight even on both feet."
+   ],
+   [
+    "Moving too fast.",
+    "Lift and lower slowly."
+   ],
+   [
+    "Not using support.",
+    "Hold a chair or wall for balance."
+   ]
+  ]
+ },
+ "single-leg-glute-bridge": {
+  "about": "Single-leg glute bridges target your glutes and thighs. You lift your hips with one foot on the floor.",
+  "steps": [
+   "Lie on your back, knees bent, feet flat.",
+   "Lift one leg so your knee points up.",
+   "Press through your other foot to lift your hips until your body is straight from knee to shoulders.",
+   "Lower with control. Switch sides after each set."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Do glute bridges with both feet down.",
+  "safety": "Hips stay level. You must be able to get down to the floor and back up. Not offered after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Hips dropping to one side.",
+    "Keep hips level."
+   ],
+   [
+    "Lifting heels.",
+    "Keep your foot flat."
+   ],
+   [
+    "Arching your back.",
+    "Squeeze your glutes at the top."
+   ]
+  ]
+ },
+ "standing-side-leg-raise": {
+  "about": "Standing side leg raises strengthen your glutes and hips. You stand and lift one leg out to the side.",
+  "steps": [
+   "Stand tall, holding a chair or wall for support.",
+   "Keep toes and hips facing forward.",
+   "Lift one leg out to the side, small and slow.",
+   "Lower with control. Switch sides after each set."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use a smaller range.",
+  "safety": "Hold a chair back; toes point forward. Small, slow lift with no leaning. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Leaning sideways.",
+    "Keep your body upright."
+   ],
+   [
+    "Turning toes out.",
+    "Toes point forward."
+   ],
+   [
+    "Swinging the leg.",
+    "Move slowly and with control."
+   ]
+  ]
+ },
+ "seated-knee-extension": {
+  "about": "Seated knee extensions work your thighs. You straighten your leg while sitting in a sturdy chair.",
+  "steps": [
+   "Sit near the front of a sturdy chair, feet flat on the floor.",
+   "Hold the sides of the chair for support.",
+   "Slowly straighten one knee until your leg is out.",
+   "Pause, then lower your foot back down.",
+   "Switch legs after each set."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use a smaller range or a shorter pause.",
+  "safety": "Slow straightening, short pause, slow lowering. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Kicking the leg up fast.",
+    "Straighten and lower slowly."
+   ],
+   [
+    "Slouching.",
+    "Sit tall."
+   ],
+   [
+    "Locking the knee.",
+    "Stop with a slight bend."
+   ]
+  ]
+ },
+ "toe-raise": {
+  "about": "Toe raises work your shins and feet. You lift your toes while standing.",
+  "steps": [
+   "Stand tall, holding a chair or wall for support.",
+   "Keep your heels on the floor.",
+   "Lift your toes as high as you can.",
+   "Lower toes back to the floor with control."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use a smaller range or do one foot at a time.",
+  "safety": "Works the shins; hold a counter. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Lifting toes too quickly.",
+    "Move slowly and with control."
+   ],
+   [
+    "Not using support.",
+    "Hold a chair or wall for balance."
+   ],
+   [
+    "Leaning back.",
+    "Stand tall."
+   ]
+  ]
+ },
+ "wall-sit": {
+  "about": "Wall sits strengthen your thighs and glutes. You hold a sitting position against a wall.",
+  "steps": [
+   "Stand with your back against a wall.",
+   "Slide down until your knees are bent, as if sitting in a chair.",
+   "Keep your feet flat and knees over your ankles.",
+   "Hold the position for the set time."
+  ],
+  "breathing": "Breathe steadily throughout the hold.",
+  "easier": "Slide down just a little.",
+  "safety": "Only as low as feels comfortable for the knees; knees over the ankles. Stand up if the knees hurt (not just burn). Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Going too low.",
+    "Only go as low as feels comfortable for your knees."
+   ],
+   [
+    "Knees past toes.",
+    "Keep knees over ankles."
+   ],
+   [
+    "Holding your breath.",
+    "Breathe smoothly."
+   ]
+  ]
+ },
+ "single-leg-calf-raise": {
+  "about": "Single-leg calf raises build strength in one calf at a time. You rise up on your toes while standing on one leg.",
+  "steps": [
+   "Stand tall, holding a chair or wall for support.",
+   "Lift one foot off the floor.",
+   "Rise up on the toes of your standing foot.",
+   "Lower back down with control.",
+   "Switch legs after each set."
+  ],
+  "breathing": "Breathe out as you rise, in as you lower.",
+  "easier": "Do calf raises on both feet.",
+  "safety": "Fingertips on a wall for balance. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Not using support.",
+    "Hold fingertips on a wall for balance."
+   ],
+   [
+    "Rolling ankle out.",
+    "Keep weight even on toes."
+   ],
+   [
+    "Moving too fast.",
+    "Lift and lower slowly."
+   ]
+  ]
+ },
+ "incline-plank": {
+  "about": "Incline planks strengthen your core and shoulders. You hold a straight line from head to heels while leaning on a table or counter.",
+  "steps": [
+   "Place your forearms on a sturdy table or counter.",
+   "Step your feet back until your body forms a straight line.",
+   "Hold the position for the set time."
+  ],
+  "breathing": "Breathe steadily throughout the hold.",
+  "easier": "Use a higher surface.",
+  "safety": "Forearms on a sturdy table or counter. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Sagging hips.",
+    "Keep your body straight."
+   ],
+   [
+    "Surface not stable.",
+    "Use a sturdy, stable surface."
+   ],
+   [
+    "Holding your breath.",
+    "Keep breathing."
+   ]
+  ]
+ },
+ "plank": {
+  "about": "Planks build core strength. You hold a straight line from head to heels while on your forearms and toes.",
+  "steps": [
+   "Lie face down, then prop up on your forearms and toes.",
+   "Keep elbows under shoulders.",
+   "Form a straight line from head to heels.",
+   "Hold the position for the set time."
+  ],
+  "breathing": "Breathe steadily throughout the hold.",
+  "easier": "Use an incline plank.",
+  "safety": "Hips level, not sagging or piked. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Hips sagging or piked.",
+    "Keep hips level."
+   ],
+   [
+    "Shoulders hunched.",
+    "Keep shoulders down and away from ears."
+   ],
+   [
+    "Holding your breath.",
+    "Breathe smoothly."
+   ]
+  ]
+ },
+ "dead-bug": {
+  "about": "Dead bugs strengthen your core. You lie on your back and move opposite arm and leg.",
+  "steps": [
+   "Lie on your back, arms straight up, knees bent.",
+   "Lower your right arm and left leg toward the floor.",
+   "Bring them back up, then switch sides.",
+   "Keep your lower back pressed to the floor."
+  ],
+  "breathing": "Breathe out as you lower, in as you return.",
+  "easier": "Use a smaller range or move just the legs.",
+  "safety": "Lower back stays down on the floor. You need to be able to get down to the floor and back up. Not offered after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Lower back coming off the floor.",
+    "Keep it pressed down."
+   ],
+   [
+    "Moving too fast.",
+    "Go slow and controlled."
+   ],
+   [
+    "Lifting head.",
+    "Keep head on the floor."
+   ]
+  ]
+ },
+ "leg-raise": {
+  "about": "Lying leg raises build core and hip strength. You lift your legs while lying on your back.",
+  "steps": [
+   "Lie on your back, legs straight, arms at your sides.",
+   "Press your lower back into the floor.",
+   "Slowly lift both legs up together, keeping them straight.",
+   "Lower legs back down with control."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Bend your knees or use a small range.",
+  "safety": "Bend the knees if the lower back starts to arch. You need to be able to get down to the floor and back up. Not offered after the first trimester of pregnancy. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Lower back arching off the floor.",
+    "Press your back down; bend your knees if needed."
+   ],
+   [
+    "Moving too fast.",
+    "Move slowly and with control."
+   ],
+   [
+    "Using momentum.",
+    "Pause at the top and bottom."
+   ]
+  ]
+ },
+ "bird-dog": {
+  "about": "Bird dog strengthens your core and lower back. You balance on hands and knees and move opposite arm and leg.",
+  "steps": [
+   "Start on all fours, hands under shoulders, knees under hips.",
+   "Place a towel under your knees if needed.",
+   "Extend your right arm and left leg, keeping hips level.",
+   "Return to start and switch sides.",
+   "Move slowly with no twisting."
+  ],
+  "breathing": "Breathe out as you reach, in as you return.",
+  "easier": "Use a smaller range or move just the arm or leg.",
+  "safety": "Towel under the knees. Slow, with no twisting of the hips. You need to be able to get down to the floor and back up. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Twisting hips.",
+    "Keep hips level."
+   ],
+   [
+    "Moving too fast.",
+    "Move slowly and control your balance."
+   ],
+   [
+    "Lifting leg too high.",
+    "Keep leg at hip height."
+   ]
+  ]
+ },
+ "standing-bird-dog": {
+  "about": "Standing bird dog works your core and lower back while standing. You balance on one leg and reach out with the opposite arm and leg.",
+  "steps": [
+   "Stand tall, holding a chair or wall for support if needed.",
+   "Shift weight to one foot.",
+   "Reach one arm forward and the opposite leg back.",
+   "Return to start and switch sides."
+  ],
+  "breathing": "Breathe out as you reach, in as you return.",
+  "easier": "Use support and a small range.",
+  "safety": "One hand on a counter when needed. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Losing balance.",
+    "Hold a chair or wall for support."
+   ],
+   [
+    "Twisting your body.",
+    "Keep hips and shoulders square."
+   ],
+   [
+    "Moving too fast.",
+    "Move slowly and control your balance."
+   ]
+  ]
+ },
+ "seated-knee-lift": {
+  "about": "Seated knee lifts build core and hip strength. You lift one knee while sitting in a sturdy chair.",
+  "steps": [
+   "Sit tall near the front of a sturdy chair, feet flat.",
+   "Hold the chair seat lightly for balance.",
+   "Lift one knee toward your chest.",
+   "Lower with control. Switch legs after each set."
+  ],
+  "breathing": "Breathe out as you lift, in as you lower.",
+  "easier": "Use a smaller lift.",
+  "safety": "Sit tall; hold the chair seat lightly. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Leaning back.",
+    "Sit tall and upright."
+   ],
+   [
+    "Swinging the leg.",
+    "Lift and lower slowly."
+   ],
+   [
+    "Gripping the chair too hard.",
+    "Hold lightly for balance."
+   ]
+  ]
+ },
+ "tandem-stance": {
+  "about": "Heel-to-toe stance improves your balance and ankle strength. You stand with one foot directly in front of the other.",
+  "steps": [
+   "Stand next to a counter or in a corner for support.",
+   "Place one foot in front of the other, heel to toe.",
+   "Hold for the set time.",
+   "Switch feet and repeat."
+  ],
+  "breathing": "Breathe steadily as you hold the stance.",
+  "easier": "Use support the whole time.",
+  "safety": "Stand next to a counter or in a corner. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Not using support.",
+    "Hold a chair or wall if unsteady."
+   ],
+   [
+    "Feet not in line.",
+    "Place heel directly in front of toes."
+   ],
+   [
+    "Wobbling.",
+    "Touch your support as soon as you wobble."
+   ]
+  ]
+ },
+ "one-leg-stand": {
+  "about": "One-leg stands improve balance and strengthen your ankles and feet. You stand on one leg, using support as needed.",
+  "steps": [
+   "Stand tall, holding a chair or counter for support.",
+   "Lift one foot off the floor and balance on the other.",
+   "Hold for the set time.",
+   "Switch legs and repeat."
+  ],
+  "breathing": "Breathe steadily as you balance.",
+  "easier": "Try heel-to-toe walk.",
+  "safety": "Fingertips on a chair or counter until steady. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Not using support.",
+    "Keep fingertips on a chair or counter until steady."
+   ],
+   [
+    "Hips dropping.",
+    "Stand tall and keep hips level."
+   ],
+   [
+    "Wobbling.",
+    "Touch your support as soon as you wobble."
+   ]
+  ]
+ },
+ "heel-to-toe-walk": {
+  "about": "Heel-to-toe walks build balance and foot strength. You walk in a straight line, placing heel to toe each step.",
+  "steps": [
+   "Walk along a counter or wall, hand ready to touch it.",
+   "Place one foot directly in front of the other, heel to toe.",
+   "Take slow, controlled steps.",
+   "Keep your balance as you walk."
+  ],
+  "breathing": "Breathe steadily as you walk.",
+  "easier": "Try heel-to-toe stance.",
+  "safety": "Walk along a counter or wall, hand ready to touch. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Not using support.",
+    "Walk along a counter or wall, hand ready to touch."
+   ],
+   [
+    "Looking down.",
+    "Keep your eyes forward."
+   ],
+   [
+    "Feet not in line.",
+    "Place heel to toe each time."
+   ]
+  ]
+ },
+ "side-step-walk": {
+  "about": "Sideways walks build hip and foot strength. You take steps to the side, keeping your balance.",
+  "steps": [
+   "Stand next to a counter or wall for support.",
+   "Step to the side with one foot, then bring the other to meet it.",
+   "Continue stepping sideways for the set distance or time.",
+   "Repeat in the other direction."
+  ],
+  "breathing": "Breathe steadily as you step.",
+  "easier": "Use support the whole time.",
+  "safety": "Along a counter; feet don't cross. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Feet crossing over.",
+    "Keep feet apart and step side by side."
+   ],
+   [
+    "Not using support.",
+    "Hold a chair or wall if unsteady."
+   ],
+   [
+    "Moving too fast.",
+    "Step slowly and with control."
+   ]
+  ]
+ },
+ "seated-torso-twist": {
+  "about": "Seated torso twists improve core mobility. You gently turn your upper body while sitting in a sturdy chair.",
+  "steps": [
+   "Sit tall near the front of a sturdy chair, feet flat.",
+   "Hold the sides of the chair or cross your arms.",
+   "Gently turn your upper body to one side.",
+   "Return to the center, then twist to the other side.",
+   "Move in a slow, controlled way."
+  ],
+  "breathing": "Breathe out as you twist, in as you return.",
+  "easier": "Use a smaller twist.",
+  "safety": "Gentle range, no bouncing. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Twisting too far.",
+    "Only go as far as feels gentle."
+   ],
+   [
+    "Bouncing in the twist.",
+    "Move smoothly, no bouncing."
+   ],
+   [
+    "Slouching.",
+    "Sit tall with a long back."
+   ]
+  ]
+ },
+ "calf-stretch-wall": {
+  "about": "Wall calf stretches lengthen your calves and ankles. You press your heel down while leaning on a wall.",
+  "steps": [
+   "Stand facing a wall, arms outstretched.",
+   "Place one foot behind you, heel flat.",
+   "Bend your front knee and press your back heel into the floor.",
+   "Hold for the set time, then switch legs."
+  ],
+  "breathing": "Breathe evenly through the stretch.",
+  "easier": "Use a smaller step back.",
+  "safety": "Back heel stays down. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Back heel lifting.",
+    "Keep your heel down."
+   ],
+   [
+    "Overstretching.",
+    "Stop at a mild stretch."
+   ],
+   [
+    "Bouncing.",
+    "Hold the position steady."
+   ]
+  ]
+ },
+ "seated-hamstring-stretch": {
+  "about": "Seated hamstring stretches loosen the back of your thigh. You reach forward while sitting in a sturdy chair.",
+  "steps": [
+   "Sit tall near the front of a sturdy chair.",
+   "Extend one leg forward, heel on the floor, knee straight.",
+   "Lean forward from your hips, keeping your back long.",
+   "Hold for the set time, then switch legs."
+  ],
+  "breathing": "Breathe out as you lean forward.",
+  "easier": "Lean less or keep the knee slightly bent.",
+  "safety": "Lean from the hips with a long back, not a rounded one. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Rounding your back.",
+    "Lean from the hips with a long back."
+   ],
+   [
+    "Forcing the stretch.",
+    "Only go as far as feels gentle."
+   ],
+   [
+    "Locking the knee hard.",
+    "Keep a slight bend."
+   ]
+  ]
+ },
+ "doorway-chest-stretch": {
+  "about": "Doorway chest stretches open your chest and shoulders. You use a doorway to create a gentle stretch.",
+  "steps": [
+   "Stand in a doorway, forearms on the frame at shoulder height.",
+   "Step one foot forward.",
+   "Gently lean your body forward until you feel a stretch.",
+   "Hold for the set time."
+  ],
+  "breathing": "Breathe slowly and deeply as you stretch.",
+  "easier": "Use a smaller step.",
+  "safety": "Mild stretch only; stop if there's tingling down the arm. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Stretching too hard.",
+    "Stop at a mild stretch."
+   ],
+   [
+    "Tingling down the arm.",
+    "Stop if you feel tingling."
+   ],
+   [
+    "Holding your breath.",
+    "Breathe deeply."
+   ]
+  ]
+ },
+ "standing-quad-stretch": {
+  "about": "Standing quad stretches loosen the front of your thigh. You pull your foot toward your hip while standing.",
+  "steps": [
+   "Stand tall, holding a chair or wall for support.",
+   "Bend one knee and bring your heel toward your hip.",
+   "Hold your ankle with your hand.",
+   "Knees stay side by side.",
+   "Hold for the set time, then switch legs."
+  ],
+  "breathing": "Breathe evenly as you hold the stretch.",
+  "easier": "Hold the ankle loosely or keep the stretch short.",
+  "safety": "Hold a wall or chair. Knees side by side. Hold a chair or wall if unsteady; support is required from 65, in pregnancy, and for anyone who can't stand on one leg for 10 seconds. Stop if anything turns into sharp pain.",
+  "mistakes": [
+   [
+    "Knees apart.",
+    "Keep knees side by side."
+   ],
+   [
+    "Leaning forward or back.",
+    "Stand upright."
+   ],
+   [
+    "Not using support.",
+    "Hold a wall or chair if unsteady."
+   ]
+  ]
+ }
+}

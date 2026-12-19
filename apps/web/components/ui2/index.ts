@@ -17,5 +17,5 @@ export { BigNumber, interpolateCount } from './BigNumber';
 export { LiquidButton } from '../auth/LiquidButton';
 export { Field, type FieldRef } from '../auth/Field';
 export { Card, Note, TextLink, Tick, CodeInput, PasswordRule } from '../auth/Bits';
-export { GLOW_LEFT_TOP, GLOW_RIGHT_TOP } from '../auth/AuthForms';
+export { GLOW_LEFT_TOP, GLOW_RIGHT_TOP } from '../auth/glows';
 export { Glow, type GlowSpot } from '../auth/Glow';

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ayo } from '../components/Guide';
 import { Button, OptionCard } from '../components/Guided';
-import { Adire, Card, Eyebrow, Note, Page, Pill } from '../components/ui';
+import { Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
 import { useTokens, type } from '../theme';
 import { useUser } from '../utils/UserContext';
 import { clearPendingHarder, isHarderGateUnlocked, getLessonProgress } from '../utils/lessonProgress';
@@ -104,24 +104,20 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
     const levelUp = result.change === 'up';
     const nextLabel = changeLabel(result);
     return (
-      <Adire style={{ flex: 1 }}>
-        {levelUp ? (
-          <Page bg="transparent" padTop={insets.top + 24} gap={16}>
-            <View style={styles.celebrate}>
-              <Ayo mood="cheer" size={140} />
-            </View>
-            <Pill tone="glass" label="Level up" />
-            <Text style={[type.display, { color: t.onForest }]}>{nextLabel}</Text>
-            <Text style={[type.body, { color: t.onForestMuted }]}>
-              Your next week follows what the plan engine returned, not a guess from today.
-            </Text>
-          </Page>
-        ) : null}
-        <Page bg="transparent" padTop={levelUp ? 0 : insets.top + 24} gap={14}>
+      <Page padTop={insets.top + 24} gap={14}>
+          {levelUp ? (
+            <>
+              <View style={{ alignSelf: 'flex-start' }}><Pill tone="soft" label="Level up" /></View>
+              <Text style={[type.display, { color: t.text }]}>{nextLabel}</Text>
+              <Text style={[type.body, { color: t.text2, marginBottom: 6 }]}>
+                Your next week follows what the plan engine returned, not a guess from today.
+              </Text>
+            </>
+          ) : null}
           {fullWeek && fullWeek.points > 0 ? (
             <Card>
               <View style={styles.fullWeekRow}>
-                <Ayo mood="cheer" size={64} />
+                <View style={[styles.badge, { backgroundColor: t.primary }]}><Icon name="check" color={t.onPrimary} size={22} stroke={3} /></View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Eyebrow>Full week done</Eyebrow>
                   {fullWeek.streak > 0 ? (
@@ -140,7 +136,7 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
               ) : null}
             </Card>
           ) : reviewPoints > 0 ? (
-            <Pill tone="glass" label={`+${reviewPoints} points for your weekly review`} />
+            <Pill tone="soft" label={`+${reviewPoints} points for your weekly review`} />
           ) : null}
           <Card>
             <Eyebrow>Your next week</Eyebrow>
@@ -181,16 +177,15 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
               </Text>
             ) : null}
           </Card>
-          <Button variant="mint" label="Back to Today" onPress={goHome} />
+          <Button label="Back to Today" onPress={goHome} />
           {fullWeek || reviewPoints > 0 ? (
             <Button
-              variant="glass"
+              ghost
               label="See my points"
               onPress={() => navigation.navigate('Home', { screen: 'Progress', params: { tab: 'points' } })}
             />
           ) : null}
-        </Page>
-      </Adire>
+      </Page>
     );
   }
 
@@ -253,7 +248,7 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
                       onPress={() => setRegions((prev) => ({ ...prev, [region]: option }))}
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
-                      style={[styles.chip, { backgroundColor: selected ? t.primarySoft : t.surface, borderColor: selected ? t.primary : t.lineStrong }]}
+                      style={[styles.chip, { backgroundColor: selected ? t.primarySoft : t.surface, borderColor: selected ? t.primary : t.line }]}
                     >
                       <Text style={[type.note, { color: selected ? t.primaryText : t.text, fontWeight: selected ? '700' : '500' }]}>
                         {RATING_COPY[option].title}
@@ -277,6 +272,7 @@ export default function WeeklyReviewScreen({ navigation, route }: any) {
 }
 
 const styles = StyleSheet.create({
+  badge: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   celebrate: { alignItems: 'center', paddingTop: 24 },
   fullWeekRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

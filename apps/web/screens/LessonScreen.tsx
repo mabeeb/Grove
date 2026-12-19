@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../components/Guided';
 import { Card, Eyebrow, Note, Page } from '../components/ui';
 import { Lesson, loadLessons } from '../data/exercisesData';
+import { LessonWords } from '../components/LessonWords';
 import { useTokens, type } from '../theme';
 import { markLessonRead } from '../utils/lessonProgress';
 
@@ -53,7 +54,7 @@ export default function LessonScreen({ navigation, route }: any) {
       {lesson.subtopics.map((subtopic, index) => (
         <Card key={`${lesson.id}-${index}`}>
           <Text style={[type.heading, { color: t.text }]}>{subtopic.title}</Text>
-          <Text style={[type.bodySmall, { color: t.text2 }]}>{subtopic.text}</Text>
+          <LessonWords raw={subtopic.text} />
         </Card>
       ))}
       <Button icon="check" label={`Take the ${lesson.quiz.length}-question quiz`}

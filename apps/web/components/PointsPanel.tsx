@@ -148,8 +148,6 @@ export function PointsPanel({ ledger, streak, planDays, onOpenLibrary, onOpenLea
       {onOpenLeaderboard ? (
         <RowLink
           icon="star"
-          iconBg={t.primarySoft}
-          iconColor={t.primary}
           title="Leaderboard"
           sub="Every week is a fresh start"
           onPress={onOpenLeaderboard}

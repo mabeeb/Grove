@@ -19,9 +19,10 @@ from apps.api import accounts, content_store, leaderboard
 
 points = leaderboard.points
 
-DEFAULTS: Dict[str, Any] = {"signups": True, "rankings": True, "alerts": True, "community": True, "min_version": "", "message": "", "blocked_words": ""}
-PRIVATE = ("blocked_words",)  # for staff only: never sent to phones
+DEFAULTS: Dict[str, Any] = {"signups": True, "rankings": True, "alerts": True, "community": True, "min_version": "", "message": "", "blocked_words": "", "staff_reminder_minutes": 60}
+PRIVATE = ("blocked_words", "staff_reminder_minutes")  # for staff only: never sent to phones
 MESSAGE_MAX, WORDS_MAX = 200, 3000
+REMINDER_MINUTES = (15, 30, 60, 180, 360, 720)
 # The lowest and highest value each one can have.
 LIMITS = {
     "session_week": (10, 300), "checkin": (1, 50), "checkin_limit": (1, 7), "review": (1, 50),
@@ -101,6 +102,11 @@ def save(changes: Dict[str, Any], staff: Dict[str, Any], ip: Optional[str] = Non
         if isinstance(DEFAULTS[key], bool):
             if not isinstance(value, bool):
                 raise SettingsError("invalid_value", "A switch is either on or off.")
+            clean[key] = value
+            continue
+        if key == "staff_reminder_minutes":
+            if isinstance(value, bool) or value not in REMINDER_MINUTES:
+                raise SettingsError("invalid_value", "Choose one of the times in the list.")
             clean[key] = value
             continue
         text = " ".join(str(value).split())

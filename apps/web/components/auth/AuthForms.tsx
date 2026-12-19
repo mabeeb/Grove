@@ -25,6 +25,7 @@ import { useAppConfig } from '../../utils/appConfig';
 import { useUser } from '../../utils/UserContext';
 import { Card, CodeInput, Note, PasswordRule, TextLink, Tick } from './Bits';
 import { Field, type FieldRef } from './Field';
+import { GLOW_LEFT_TOP, GLOW_RIGHT_TOP } from './glows';
 import { Glow, type GlowSpot } from './Glow';
 import { LiquidButton } from './LiquidButton';
 import { AUTH, AUTH_FONT } from './look';
@@ -55,14 +56,6 @@ const SESSION_ENDED = 'Your session has expired. Please sign in again.';
 // The owner's rule (10 Dec 2026); draft wording.
 const RULE_NOTE = 'Use 8 or more characters, with a letter, a number and a symbol (like - . |).';
 
-export const GLOW_LEFT_TOP: GlowSpot[] = [
-  { x: 0, y: 60, r: 260, opacity: 0.42 },
-  { x: 1, y: 640, r: 260, opacity: 0.38 },
-];
-export const GLOW_RIGHT_TOP: GlowSpot[] = [
-  { x: 1, y: 40, r: 260, opacity: 0.42 },
-  { x: 0, y: 700, r: 240, opacity: 0.34 },
-];
 
 function useAlive() {
   const alive = useRef(true);

@@ -4,7 +4,7 @@ import { ReauthModal } from '../components/ReauthModal';
 
 type Rules = Record<RuleKey, number>;
 type RuleKey = 'session_week' | 'checkin' | 'checkin_limit' | 'review' | 'lesson' | 'lesson_limit' | 'quiz' | 'quiz_limit';
-interface AppSettings { signups: boolean; rankings: boolean; alerts: boolean; community: boolean; min_version: string; message: string; blocked_words: string; newest_version: string }
+interface AppSettings { signups: boolean; rankings: boolean; alerts: boolean; community: boolean; min_version: string; message: string; blocked_words: string; staff_reminder_minutes: number; newest_version: string }
 interface Points { current: Rules; next: Rules | null; next_from: string; limits: Record<RuleKey, [number, number]> }
 interface Settings { app: AppSettings | null; points: Points | null }
 
@@ -168,6 +168,15 @@ export function SettingsPage() {
                 </div>
               ))}
               <p className="tile-note">A switch for Google sign-in is added when that is built.</p>
+            </section>
+
+            <section className="card" aria-label="Staff alerts">
+              <h2 className="card-title">Staff alerts</h2>
+              <p className="tile-note">When someone asks for something, staff who may answer get an alert at once, and again until it is answered. Emails repeat at most every 3 hours.</p>
+              <label className="field-label" htmlFor="reminder-time">Remind staff every</label>
+              <select id="reminder-time" className="field-input" style={{ maxWidth: 200 }} disabled={busy} value={app.staff_reminder_minutes} onChange={(e) => void change({ staff_reminder_minutes: Number(e.target.value) }, 'The time between reminders is saved.')}>
+                {([[15, '15 minutes'], [30, '30 minutes'], [60, '1 hour'], [180, '3 hours'], [360, '6 hours'], [720, '12 hours']] as const).map(([m, name]) => <option key={m} value={m}>{name}</option>)}
+              </select>
             </section>
 
             <section className="card" aria-label="Message for everyone">

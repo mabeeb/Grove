@@ -1,9 +1,36 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { canAlert, currentSubscription, readySound, turnOnHere, useWaiting } from '../alerts';
 import { useAdminAuth } from '../authContext';
+
+/** Until it is done once on this computer, or put away for this visit. */
+function TurnOnAlerts() {
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!canAlert() || sessionStorage.getItem('grove_alerts_later')) return;
+    void currentSubscription().then((sub) => setShow(!sub || Notification.permission !== 'granted')).catch(() => undefined);
+  }, []);
+  if (!show) return null;
+  const on = async () => {
+    readySound();
+    setBusy(true); setError(null);
+    try { await turnOnHere(); setShow(false); } catch (err: any) { setError(err?.message || 'That did not work.'); } finally { setBusy(false); }
+  };
+  return (
+    <div className="banner-info" role="region" aria-label="Turn on alerts" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <span style={{ flex: 1, minWidth: 240 }}>{error || 'Get an alert on this computer when a request arrives, also with this window closed.'}</span>
+      <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void on()}>Turn on alerts</button>
+      <button type="button" className="btn btn-glass btn-sm" onClick={() => { sessionStorage.setItem('grove_alerts_later', '1'); setShow(false); }}>Not now</button>
+    </div>
+  );
+}
 
 export function AdminLayout() {
   const { staff, hasPerm, signOut } = useAdminAuth();
+  const waiting = useWaiting();
+  const count = (page: string) => { const n = waiting?.pages[page]; return n ? <span className="nav-count" aria-label={`${n} waiting`}>{n}</span> : null; };
 
   const insights = [
     { to: '/insights/overview', label: 'Overview', show: hasPerm('insights.view') },
@@ -62,12 +89,12 @@ export function AdminLayout() {
             <div className="nav-label">Community</div>
             {canSafety && (
               <NavLink to="/safety" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span>Feedback and safety</span>
+                <span>Feedback and safety</span>{count('/safety')}
               </NavLink>
             )}
             {hasPerm('community.moderate') && (
               <NavLink to="/community" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span>Community posts</span>
+                <span>Community posts</span>{count('/community')}
               </NavLink>
             )}
             {canAnnounce && (
@@ -77,7 +104,7 @@ export function AdminLayout() {
             )}
             {canRequests && (
               <NavLink to="/requests" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span>Requests</span>
+                <span>Requests</span>{count('/requests')}
               </NavLink>
             )}
           </div>
@@ -137,6 +164,7 @@ export function AdminLayout() {
         </header>
 
         <main className="content-wrap">
+          <TurnOnAlerts />
           <Outlet />
         </main>
       </div>

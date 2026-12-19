@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AskModal, type Question } from '../components/AskModal';
 import { adminFetch } from '../api';
 import { useAdminAuth } from '../authContext';
 
@@ -19,6 +20,7 @@ export function LessonsPage() {
   const [lessons, setLessons] = useState<LessonRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
 
   const load = async () => {
     try {
@@ -33,10 +35,14 @@ export function LessonsPage() {
     void load();
   }, []);
 
-  const handleReview = async (id: string, decision: 'approve' | 'reject' | 'pause') => {
+  const handleReview = (id: string, decision: 'approve' | 'reject' | 'pause') => {
+    if (decision !== 'reject') { void review(id, decision, ''); return; }
+    setQuestion({ title: 'Send back to the editor', label: 'Note for the editor (optional)', button: 'Send back', onAnswer: (note) => void review(id, decision, note) });
+  };
+
+  const review = async (id: string, decision: 'approve' | 'reject' | 'pause', note: string) => {
     setError(null);
     setInfo(null);
-    const note = decision === 'reject' ? window.prompt('Note for editor (optional):') || '' : '';
     try {
       await adminFetch(`/v1/admin/content/lessons/${id}/review`, {
         method: 'POST',
@@ -130,6 +136,7 @@ export function LessonsPage() {
           </tbody>
         </table>
       </div>
+      <AskModal question={question} onClose={() => setQuestion(null)} />
     </div>
   );
 }

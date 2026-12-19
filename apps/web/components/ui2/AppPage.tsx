@@ -10,7 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GLOW_LEFT_TOP, GLOW_RIGHT_TOP } from '../auth/AuthForms';
+import { GLOW_LEFT_TOP, GLOW_RIGHT_TOP } from '../auth/glows';
 import { Glow, type GlowSpot } from '../auth/Glow';
 import { UI2, UI2_LAYOUT } from './tokens';
 

@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../components/Guided';
-import { Adire, Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
-import { radius, type, useReduceMotion, useTokens } from '../theme';
+import { Card, Eyebrow, Ground, Icon, Note, Page, Pill } from '../components/ui';
+import { radius, type, useReduceMotion, useTokens , light } from '../theme';
 import { canUseProgressPhotos, getProgressPhotos, type ProgressPhoto } from '../utils/photos';
 import { useUser } from '../utils/UserContext';
 import { albumCover, dateLabel, groupPhotosByDate, missingViews, viewLabel, type PhotoAlbum } from '../utils/photoAlbums';
@@ -89,7 +89,7 @@ function AlbumCard({ album, onOpen, reduce }: { album: PhotoAlbum; onOpen: () =>
             {cover ? <Image source={{ uri: cover.uri }} style={styles.stackImage} /> : null}
           </Animated.View>
           <View style={styles.stackPill}>
-            <Pill tone="glass" label={`${album.photos.length} photos`} />
+            <Pill tone="soft" label={`${album.photos.length} photos`} />
           </View>
         </View>
         <View style={styles.albumText}>
@@ -135,7 +135,7 @@ function Slideshow({ album, onClose, reduce }: { album: PhotoAlbum; onClose: () 
 
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
-      <Adire style={StyleSheet.absoluteFill} />
+      <Ground />
       <Pressable
         style={styles.stage}
         onPress={() => setChrome((value) => !value)}
@@ -167,23 +167,23 @@ function Slideshow({ album, onClose, reduce }: { album: PhotoAlbum; onClose: () 
         <>
           <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close album" style={styles.roundBtn}>
-              <Icon name="back" color={t.onForest} size={20} />
+              <Icon name="back" color={t.text} size={20} />
             </Pressable>
-            <Pill tone="glass" label={dateLabel(album.date)} />
-            <Pill tone="glass" label={`${index + 1} / ${album.photos.length}`} />
+            <Pill tone="soft" label={dateLabel(album.date)} />
+            <Pill tone="soft" label={`${index + 1} / ${album.photos.length}`} />
           </View>
           <View style={[styles.bottom, { paddingBottom: insets.bottom + 20 }]}>
-            <Text style={[type.subheading, { color: t.onForest, textAlign: 'center' }]}>{viewLabel(photo.view)}</Text>
-            <Text style={[type.note, { color: t.onForestMuted, textAlign: 'center' }]}>Tap for full size · Press and hold to bring it forward</Text>
+            <Text style={[type.subheading, { color: t.text, textAlign: 'center' }]}>{viewLabel(photo.view)}</Text>
+            <Text style={[type.note, { color: t.text2, textAlign: 'center' }]}>Tap for full size · Press and hold to bring it forward</Text>
             <View style={styles.slideButtons}>
               <Pressable onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel="Previous photo" style={styles.roundBtn}>
-                <Icon name="back" color={t.onForest} size={20} />
+                <Icon name="back" color={t.text} size={20} />
               </Pressable>
               <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Back to albums" style={styles.roundBtn}>
-                <Icon name="close" color={t.onForest} size={20} />
+                <Icon name="close" color={t.text} size={20} />
               </Pressable>
               <Pressable onPress={() => step(1)} accessibilityRole="button" accessibilityLabel="Next photo" style={styles.roundBtn}>
-                <Icon name="chevron" color={t.onForest} size={20} />
+                <Icon name="chevron" color={t.text} size={20} />
               </Pressable>
             </View>
           </View>
@@ -267,5 +267,5 @@ const styles = StyleSheet.create({
   top: { position: 'absolute', top: 0, left: 20, right: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   bottom: { position: 'absolute', left: 20, right: 20, bottom: 0, gap: 8 },
   slideButtons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: light.surface },
 });

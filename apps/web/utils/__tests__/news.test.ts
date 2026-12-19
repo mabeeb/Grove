@@ -15,7 +15,7 @@ vi.mock('expo-notifications', () => ({
   scheduleNotificationAsync: async (n: any) => { h.scheduled.set(n.identifier, n); },
   cancelScheduledNotificationAsync: async (id: string) => { h.scheduled.delete(id); },
   setNotificationChannelAsync: vi.fn(),
-  SchedulableTriggerInputTypes: { DATE: 'date' }, AndroidImportance: { DEFAULT: 3 },
+  SchedulableTriggerInputTypes: { DATE: 'date' }, AndroidImportance: { DEFAULT: 3, MAX: 5 },
 }));
 vi.mock('../reminders', () => ({ NEWS_ALERT: 'news:', requestReminderPermission: async () => h.allowed }));
 vi.mock('../planEngine', () => ({ API_BASE_URL: '' }));

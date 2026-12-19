@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Adire, Card, Eyebrow, Icon, IconWell, Note, Page, type IconName } from '../components/ui';
+import { cardShadow } from '../components/auth/look';
+import { Card, Eyebrow, Icon, IconWell, Note, Page, type IconName } from '../components/ui';
 import { Button, Chip } from '../components/Guided';
 import { radius, type, useTokens } from '../theme';
 import { loadExerciseLibrary, loadLessons, Exercise, Lesson, LessonsData } from '../data/exercisesData';
@@ -123,15 +124,6 @@ export default function LibraryScreen({ navigation }: any) {
     );
   };
 
-  // Each focus workout gets its own colour; the first sits on forest.
-  const tileLooks = [
-    { bg: '', fg: t.onForest, sub: t.mint },
-    { bg: t.mint, fg: t.onMint, sub: t.onMint },
-    { bg: t.gold, fg: t.onGold, sub: t.onGold },
-    { bg: t.infoSoft, fg: t.info, sub: t.info },
-    { bg: t.flameSoft, fg: t.flameInk, sub: t.flameInk },
-  ];
-
   return (
     <Page padTop={insets.top + 18}>
       <Text style={[type.title, { color: t.text }]}>Library</Text>
@@ -216,7 +208,7 @@ export default function LibraryScreen({ navigation }: any) {
                 </View>
               ))}
             </>
-          ) : null}
+          ) : lessons ? <Note tone="info">Coming soon.</Note> : null}
         </View>
       ) : null}
 
@@ -230,26 +222,20 @@ export default function LibraryScreen({ navigation }: any) {
             focus.available ? (
               <>
                 <View style={styles.tiles}>
-                  {focus.workouts.map((w, i) => {
-                    const look = tileLooks[i % tileLooks.length];
-                    const inner = (
-                      <>
-                        <Text style={[type.heading, { color: look.fg }]}>{w.name}</Text>
-                        <Text style={[type.note, { color: look.sub, fontWeight: '600' }]}>Extra workout</Text>
-                      </>
-                    );
-                    return (
-                      <Pressable key={w.id} style={styles.tileWrap} accessibilityRole="button" accessibilityLabel={`${w.name} focus workout`}
-                        onPress={() => navigation.navigate('FocusWorkout', { workoutId: w.id, name: w.name, blurb: w.blurb })}>
-                        {look.bg ? <View style={[styles.tile, { backgroundColor: look.bg }]}>{inner}</View> : <Adire style={styles.tile}>{inner}</Adire>}
-                      </Pressable>
-                    );
-                  })}
+                  {focus.workouts.map((w) => (
+                    <Pressable key={w.id} style={styles.tileWrap} accessibilityRole="button" accessibilityLabel={`${w.name} focus workout`}
+                      onPress={() => navigation.navigate('FocusWorkout', { workoutId: w.id, name: w.name, blurb: w.blurb })}>
+                      <View style={[styles.tile, cardShadow, { backgroundColor: t.surface }]}>
+                        <Text style={[type.heading, { color: t.text }]}>{w.name}</Text>
+                        <Text style={[type.note, { color: t.primaryText, fontWeight: '600' }]}>Extra workout</Text>
+                      </View>
+                    </Pressable>
+                  ))}
                 </View>
                 <Text style={[type.note, { color: t.text3 }]}>A short extra workout for one area. It doesn't change your weekly plan.</Text>
               </>
             ) : (
-              <Note tone="info">Coming soon: waiting for the trainer's review.</Note>
+              <Note tone="info">Coming soon.</Note>
             )
           ) : null}
         </View>
@@ -306,7 +292,6 @@ export default function LibraryScreen({ navigation }: any) {
       {section === 'Tips' ? (
         <View style={{ gap: 10 }}>
           <Text style={[type.heading, { color: t.text }]}>Tips</Text>
-          <Text style={[type.note, { color: t.text3 }]}>Example tips are for layout testing.</Text>
           {todayTip ? (
             <Card>
               <View style={styles.rowBetween}>

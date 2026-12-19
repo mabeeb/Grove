@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Sheet } from '../components/Sheet';
 import { getData, saveData, STORAGE_KEYS } from '../utils/storage';
 import { queueCheckIn, useOfflineQueue } from '../utils/offlineQueue';
 import {
@@ -433,9 +434,7 @@ export default function CheckinScreen({ navigation }: any) {
     const summary = buildAdjustmentModalSummary(result, prepared);
 
     return (
-      <View style={[styles.overlay, { backgroundColor: 'rgba(14, 59, 44, 0.45)' }]}>
-        <View style={[styles.sheet, { backgroundColor: t.surface }]} accessibilityViewIsModal>
-          <View style={[styles.handle, { backgroundColor: t.line }]} />
+      <Sheet onClose={() => setShowAdjustmentModal(false)}>
           <View style={styles.guideRow}>
             <Ayo mood="nod" size={64} />
             <View style={{ flex: 1 }}>
@@ -476,8 +475,7 @@ export default function CheckinScreen({ navigation }: any) {
             {summary.canContinue && <Button label="Start the adjusted workout" onPress={handleConfirmAdjustments} />}
             <Button ghost label="Back" onPress={() => setShowAdjustmentModal(false)} />
           </View>
-        </View>
-      </View>
+      </Sheet>
     );
   };
 
@@ -505,7 +503,7 @@ export default function CheckinScreen({ navigation }: any) {
 
   const bodyChoices: Array<{ id: BodyChoice; label: string; dot: string }> = [
     { id: 'fine', label: FEELING_FINE, dot: t.primary },
-    { id: 'sore', label: 'Muscle soreness', dot: t.accent },
+    { id: 'sore', label: 'Muscle soreness', dot: t.warning },
     { id: 'pain', label: 'Something hurts or feels wrong', dot: t.flame },
     { id: 'unwell', label: ILL_ANSWER, dot: t.danger }, // approved wording: utils/illnessWording.ts
   ];
@@ -609,8 +607,5 @@ const styles = StyleSheet.create({
   tile: { flex: 1, height: 68, borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 2 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   restCircle: { width: 196, height: 196, borderRadius: 98, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 600, maxHeight: '90%', borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 20, paddingBottom: 28, gap: 12 },
-  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, marginBottom: 4 },
   box: { borderWidth: 1, borderRadius: radius.lg, padding: 14, gap: 10 },
 });

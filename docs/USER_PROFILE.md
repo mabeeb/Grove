@@ -167,6 +167,14 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 19 Dec 2026 | Plans to put the app online, so everyone's phone syncs to one server all the time. Asked what a backup is for. | stated by user |
 | 19 Dec 2026 | Wants to test only when the building is done: it has dragged on too long. Wants all code reviewed for ways to hack it, and then three levels of firewall planned for after everything is secured. | stated by user |
 | 19 Dec 2026 | Wants the Help questions researched, and useful settings chosen for him. Wants no draft labels in the app. | stated by user |
+| 19 Dec 2026 | The 6 community rules are OK. Item 11 (restyle) before item 10. | stated by user |
+| 19 Dec 2026 | Doesn't like the avatar. Wants a full-body one that starts as a mannequin and can be turned, in profile customization, with face, chin, hairstyle, body physique, clothes and accessories, better textures, and the profile picture as a vivid version of it. | stated by user |
+| 19 Dec 2026 | The avatar's face, beard, hair, clothes and textures must all look like the real thing, not a cartoon. | stated by user |
+| 19 Dec 2026 | Wants many more clothes for the avatar. | stated by user |
+| 19 Dec 2026 | Never wants to see "localhost says". Every alert must look like a normal notification. Staff must be alerted when a request comes in, again and again until it's solved, by email and through the app, ringing even with the laptop screen off. | stated by user |
+| 19 Dec 2026 | Couldn't find the progress photos section. | stated by user |
+| 19 Dec 2026 | Progress photos must always be on: no switch or on and off button, that only complicates it. | stated by user |
+| 19 Dec 2026 | Wants more body types for a woman's avatar: slim, shapely, busty and so on. | stated by user |
 
 ## Still to ask
 

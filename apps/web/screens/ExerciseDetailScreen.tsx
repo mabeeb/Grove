@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { OrchidBoard } from '../components/OrchidBoard';
 import { Button } from '../components/Guided';
-import { Card, IconWell, Note, Page, Pill, RowLink } from '../components/ui';
+import { Card, IconWell, Note, Page, Pill, RowLink, Ground } from '../components/ui';
+import { exerciseGuide } from '../utils/exerciseGuide';
 import { radius, type, useTokens } from '../theme';
 import { loadExerciseLibrary, Exercise, formatAreaList } from '../data/exercisesData';
 import { getPendingHarder, hasHarderGate, PendingHarderRequest, requestHarder } from '../utils/lessonProgress';
@@ -46,7 +46,7 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
   if (loading) {
     return (
       <View style={[styles.center, { backgroundColor: t.bg }]}>
-        <OrchidBoard />
+        <Ground />
         <ActivityIndicator size="large" color={t.primary} />
       </View>
     );
@@ -62,6 +62,7 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
     );
   }
 
+  const guide = exerciseGuide(exercise.id);
   const secondaryAreas = Object.keys(exercise.secondary || {});
   const equipmentText =
     exercise.equipment && exercise.equipment.length > 0
@@ -87,15 +88,42 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
 
   return (
     <Page>
-      <View style={[styles.hero, { backgroundColor: t.primarySoft }]}>
-        <IconWell name="person" bg={t.surface} color={t.primary} size={56} />
+      <Card>
         <Text style={[type.title, { color: t.text }]}>{exercise.name}</Text>
         <View style={styles.pills}>
           <Pill tone="plain" label={exercise.primaryArea} />
           <Pill tone="plain" label={exercise.level} />
           {!exercise.equipment || exercise.equipment.length === 0 ? <Pill tone="plain" label="No equipment" /> : null}
         </View>
-      </View>
+        {guide ? <Text style={[type.bodySmall, { color: t.text2 }]}>{guide.about}</Text> : null}
+      </Card>
+
+      {guide ? (
+        <>
+          <Card>
+            <Text style={[type.subheading, { color: t.text }]}>How to do it</Text>
+            {guide.steps.map((step, i) => (
+              <View key={step} style={styles.step}>
+                <View style={[styles.number, { backgroundColor: t.primary }]}><Text style={[type.label, { color: t.onPrimary }]}>{i + 1}</Text></View>
+                <Text style={[type.body, { color: t.text, flex: 1 }]}>{step}</Text>
+              </View>
+            ))}
+            <Text style={[type.bodySmall, { color: t.text2 }]}><Text style={{ fontWeight: '700', color: t.text }}>Breathing: </Text>{guide.breathing}</Text>
+            <Text style={[type.bodySmall, { color: t.text2 }]}><Text style={{ fontWeight: '700', color: t.text }}>To make it easier: </Text>{guide.easier}</Text>
+          </Card>
+          {guide.mistakes.length > 0 ? (
+            <Card>
+              <Text style={[type.subheading, { color: t.text }]}>Watch out for</Text>
+              {guide.mistakes.map(([mistake, fix]) => (
+                <View key={mistake} style={{ gap: 2 }}>
+                  <Text style={[type.bodySmall, { color: t.text, fontWeight: '600' }]}>{mistake}</Text>
+                  <Text style={[type.bodySmall, { color: t.text2 }]}>{fix}</Text>
+                </View>
+              ))}
+            </Card>
+          ) : null}
+        </>
+      ) : null}
 
       <Card style={{ gap: 0, paddingVertical: 6 }}>
         <Text style={[type.label, { color: t.text3, paddingVertical: 8 }]}>Details and setup</Text>
@@ -110,7 +138,7 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
       {exercise.cautions && exercise.cautions.length > 0 && (
         <View style={{ gap: 8 }}>
           <Text style={[type.label, { color: t.text3 }]}>Trainer guidance and cautions</Text>
-          {exercise.cautions.map((note, idx) => (
+          {[...exercise.cautions, ...(guide ? ['Stop if anything turns into sharp pain.'] : [])].map((note, idx) => (
             <Note key={idx} tone="warn" icon="shield">{note}</Note>
           ))}
         </View>
@@ -147,6 +175,8 @@ export default function ExerciseDetailScreen({ route, navigation }: any) {
 }
 
 const styles = StyleSheet.create({
+  step: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  number: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   hero: { borderRadius: radius.xl, padding: 20, gap: 12 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

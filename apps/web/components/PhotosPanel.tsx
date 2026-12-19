@@ -11,7 +11,6 @@ import {
   getProgressPhotos,
   nextPhotoDate,
   PHOTO_INTERVAL_DAYS,
-  setPhotosEnabled,
   type PhotoSettings,
   type ProgressPhoto,
 } from '../utils/photos';
@@ -25,7 +24,6 @@ interface Props {
   bestStreak: number;
   levelName: string;
   currentStep: number;
-  onDismiss: () => void;
 }
 
 function dateLabel(iso: string): string {
@@ -40,7 +38,6 @@ export function PhotosPanel({
   bestStreak,
   levelName,
   currentStep,
-  onDismiss,
 }: Props) {
   const t = useTokens();
   const { accessToken } = useUser();
@@ -48,7 +45,6 @@ export function PhotosPanel({
   const [settings, setSettings] = useState<PhotoSettings | null>(null);
   const [photos, setPhotos] = useState<ProgressPhoto[]>([]);
   const [confirmAll, setConfirmAll] = useState(false);
-  const [confirmOff, setConfirmOff] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const todayIso = localIsoDate();
 
@@ -70,17 +66,6 @@ export function PhotosPanel({
     const unsubscribe = navigation.addListener('focus', load);
     return unsubscribe;
   }, [navigation, load, refreshKey]);
-
-  const turnOn = async () => {
-    const next = await setPhotosEnabled(true, todayIso);
-    setSettings(next);
-  };
-
-  const turnOff = async () => {
-    const next = await setPhotosEnabled(false, todayIso);
-    setSettings(next);
-    setConfirmOff(false);
-  };
 
   const removeAll = async () => {
     try {
@@ -114,58 +99,12 @@ export function PhotosPanel({
     );
   }
 
-  if (!settings?.enabled) {
-    return (
-      <>
-        <Card>
-          <Eyebrow>Adults only</Eyebrow>
-          <Text style={[type.heading, { color: t.text }]}>Progress photos</Text>
-          <Text style={[type.bodySmall, { color: t.text2 }]}>
-            Take a full-body photo every {PHOTO_INTERVAL_DAYS} days to see the journey beside what the app already measures. Off by default.
-          </Text>
-          <View style={{ gap: 10 }}>
-            <View style={styles.promise}>
-              <View style={[styles.promiseIcon, { backgroundColor: t.primarySoft }]}>
-                <Icon name="lock" color={t.primary} size={18} />
-              </View>
-              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>
-                {accessToken ? 'Saved privately to your account' : 'Saved on this phone unless you sign in'}
-              </Text>
-            </View>
-            <View style={styles.promise}>
-              <View style={[styles.promiseIcon, { backgroundColor: t.accentSoft }]}>
-                <Icon name="shield" color={t.accentInk} size={18} />
-              </View>
-              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>Only you can open them</Text>
-            </View>
-            <View style={styles.promise}>
-              <View style={[styles.promiseIcon, { backgroundColor: t.infoSoft }]}>
-                <Icon name="trash" color={t.info} size={18} />
-              </View>
-              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>Delete anytime</Text>
-            </View>
-          </View>
-          <Note tone="info">
-            {accessToken
-              ? 'Signing in on a new phone keeps your private progress photos.'
-              : 'Sign in or create an account so a new phone keeps your photos.'}
-          </Note>
-          {!accessToken ? (
-            <Button ghost label="Sign in or create an account" onPress={() => navigation.navigate('Account')} />
-          ) : null}
-          <Button label="Turn on" onPress={turnOn} />
-          <Button ghost label="Not now" onPress={onDismiss} />
-        </Card>
-      </>
-    );
-  }
-
   const nextDate = nextPhotoDate(photos, todayIso);
   const daysLeft = daysUntilNextPhoto(photos, todayIso);
   const firstPhoto = photos.length > 0 ? photos[photos.length - 1] : null;
   const latestPhoto = photos.length > 0 ? photos[0] : null;
   const canCompare = photos.length >= 2;
-  const due = nextDate <= todayIso && settings.lastSkipped !== todayIso;
+  const due = nextDate <= todayIso && settings?.lastSkipped !== todayIso;
 
   return (
     <>
@@ -182,13 +121,37 @@ export function PhotosPanel({
           ) : null}
         </View>
         <Text style={[type.bodySmall, { color: t.text2 }]}>
-          Front, left side and right side in one album. Same place, same light, similar clothes. The app guides you through all three.
+          Front, left side and right side in one album. Same place, same light, similar clothes. The app guides you through all three, every {PHOTO_INTERVAL_DAYS} days.
         </Text>
+        {photos.length === 0 ? (
+          <View style={{ gap: 10 }}>
+            <View style={styles.promise}>
+              <View style={[styles.promiseIcon, { backgroundColor: t.primarySoft }]}>
+                <Icon name="lock" color={t.primary} size={18} />
+              </View>
+              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>
+                {accessToken ? 'Saved privately to your account' : 'Saved on this phone unless you sign in'}
+              </Text>
+            </View>
+            <View style={styles.promise}>
+              <View style={[styles.promiseIcon, { backgroundColor: t.infoSoft }]}>
+                <Icon name="shield" color={t.primaryText} size={18} />
+              </View>
+              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>Only you can open them</Text>
+            </View>
+            <View style={styles.promise}>
+              <View style={[styles.promiseIcon, { backgroundColor: t.infoSoft }]}>
+                <Icon name="trash" color={t.primary} size={18} />
+              </View>
+              <Text style={[type.bodySmall, { color: t.text, flex: 1 }]}>Delete anytime</Text>
+            </View>
+          </View>
+        ) : null}
         <View style={{ gap: 8 }}>
           <Button icon="camera" label="Take three photos" onPress={() => openCamera()} />
         </View>
         <Text style={[type.note, { color: t.text3 }]}>
-          {accessToken
+          {photos.length === 0 ? 'No points are given for photos.' : accessToken
             ? 'Saved privately to your account. No points are given for photos.'
             : 'Saved on this phone only until you sign in. No points are given for photos.'}
         </Text>
@@ -254,7 +217,7 @@ export function PhotosPanel({
         </Card>
       ) : null}
 
-      <Card>
+      {photos.length > 0 ? <Card>
         <Eyebrow>Manage</Eyebrow>
         {confirmAll ? (
           <View style={{ gap: 8 }}>
@@ -263,22 +226,9 @@ export function PhotosPanel({
             <Button ghost label="Keep my photos" onPress={() => setConfirmAll(false)} />
           </View>
         ) : (
-          <Button ghost label="Delete all photos" onPress={() => setConfirmAll(true)} disabled={photos.length === 0} />
+          <Button ghost label="Delete all photos" onPress={() => setConfirmAll(true)} />
         )}
-        {confirmOff ? (
-          <View style={{ gap: 8 }}>
-            <Note tone="info">
-              {accessToken
-                ? 'Turning off stops reminders. Your photos stay private on your account until you delete them.'
-                : 'Turning off stops reminders. Your photos stay on this phone until you delete them.'}
-            </Note>
-            <Button variant="danger" label="Turn off progress photos" onPress={turnOff} />
-            <Button ghost label="Keep progress photos on" onPress={() => setConfirmOff(false)} />
-          </View>
-        ) : (
-          <Button ghost label="Turn off progress photos" onPress={() => setConfirmOff(true)} />
-        )}
-      </Card>
+      </Card> : null}
     </>
   );
 }

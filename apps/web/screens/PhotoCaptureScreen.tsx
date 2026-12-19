@@ -233,23 +233,23 @@ export default function PhotoCaptureScreen({ navigation }: any) {
 
   if (phase === 'preview' && draft) {
     return (
-      <View style={[styles.preview, { backgroundColor: t.forest }]}>
+      <View style={[styles.preview, { backgroundColor: t.photoGround }]}>
         <WatermarkFrame ref={watermarkRef} style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }]}>
           <Image source={{ uri: draft.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-          <View pointerEvents="none" style={[styles.previewCoin, { shadowColor: t.forest }]}>
+          <View pointerEvents="none" style={[styles.previewCoin, { shadowColor: t.shadow }]}>
             <Image source={COIN_ART} style={styles.previewCoinImage} accessibilityIgnoresInvertColors />
           </View>
         </WatermarkFrame>
         <View style={[styles.previewTop, { paddingTop: insets.top + 12 }]}>
-          <Pill tone="glass" label={`${viewLabel(view)} · ${viewIndex + 1} of ${VIEWS.length}`} />
+          <Pill tone="photo" label={`${viewLabel(view)} · ${viewIndex + 1} of ${VIEWS.length}`} />
         </View>
         <View style={[styles.previewBottom, { paddingBottom: insets.bottom + 20 }]}>
           {error ? <Note tone="warn">{error}</Note> : null}
-          <Text style={[type.heading, { color: t.onForest, textAlign: 'center' }]}>Check the photo</Text>
+          <Text style={[type.heading, { color: t.onPhoto, textAlign: 'center' }]}>Check the photo</Text>
           <View style={{ gap: 8 }}>
-            <Button variant="mint" label={busy ? 'Adding the coin…' : 'Use this photo'} onPress={accept} disabled={busy} />
-            <Button variant="glass" label="Retake" onPress={() => { setDraft(null); setCountdown(10); setPhase('camera'); }} disabled={busy} />
-            <Button variant="glass" label="Cancel" onPress={() => navigation.goBack()} disabled={busy} />
+            <Button label={busy ? 'Adding the coin…' : 'Use this photo'} onPress={accept} disabled={busy} />
+            <Button ghost label="Retake" onPress={() => { setDraft(null); setCountdown(10); setPhase('camera'); }} disabled={busy} />
+            <Button ghost label="Cancel" onPress={() => navigation.goBack()} disabled={busy} />
           </View>
         </View>
       </View>
@@ -293,11 +293,11 @@ export default function PhotoCaptureScreen({ navigation }: any) {
       <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing={facing} />
       <View style={[styles.cameraTop, { paddingTop: insets.top + 12 }]}>
         <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Close camera" style={styles.roundBtn}>
-          <Icon name="close" color={t.onForest} size={22} />
+          <Icon name="close" color={t.onPhoto} size={22} />
         </Pressable>
-        <Pill tone="glass" label={`${viewLabel(view)} · ${viewIndex + 1} of ${VIEWS.length}`} />
+        <Pill tone="photo" label={`${viewLabel(view)} · ${viewIndex + 1} of ${VIEWS.length}`} />
         <Pressable onPress={() => setFacing((value) => (value === 'back' ? 'front' : 'back'))} accessibilityRole="button" accessibilityLabel="Flip camera" style={styles.roundBtn}>
-          <Icon name="redo" color={t.onForest} size={20} />
+          <Icon name="redo" color={t.onPhoto} size={20} />
         </Pressable>
       </View>
 
@@ -311,11 +311,10 @@ export default function PhotoCaptureScreen({ navigation }: any) {
 
       <View style={[styles.cameraBottom, { paddingBottom: insets.bottom + 18 }]}>
         {error ? <Note tone="warn">{error}</Note> : null}
-        <Text style={[type.timer, { color: t.onForest, textAlign: 'center' }]}>{counting ? countdown : '10'}</Text>
-        <Text style={[type.bodySmall, { color: t.onForestMuted, textAlign: 'center' }]}>{GUIDANCE[view]}</Text>
+        <Text style={[type.timer, { color: t.onPhoto, textAlign: 'center' }]}>{counting ? countdown : '10'}</Text>
+        <Text style={[type.bodySmall, { color: t.onPhotoMuted, textAlign: 'center' }]}>{GUIDANCE[view]}</Text>
         <Button
-          variant="mint"
-          label={counting ? 'Cancel timer' : 'Start 10-second timer'}
+                    label={counting ? 'Cancel timer' : 'Start 10-second timer'}
           onPress={() => {
             if (counting) {
               setCounting(false);
@@ -326,7 +325,7 @@ export default function PhotoCaptureScreen({ navigation }: any) {
             }
           }}
         />
-        {!counting ? <Button variant="glass" label="Take photo now" onPress={capture} /> : null}
+        {!counting ? <Button ghost label="Take photo now" onPress={capture} /> : null}
       </View>
     </View>
   );

@@ -238,3 +238,15 @@ def _send_plain(to_email: str, subject: str, text: str) -> dict:
     msg.set_content(text)
     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii")
     return service.users().messages().send(userId="me", body={"raw": raw}).execute()
+
+
+def send_staff_alert(to_email: str, title: str, body: str) -> bool:
+    """How many requests wait, never who asked (staff_alerts.py). Draft wording (19 Dec 2026), waiting for the owner's OK."""
+    try:
+        if not can_send_email():
+            return False
+        _send_plain(to_email, f"Grove: {title}", f"{body}\n\nOpen Grove admin to answer. We'll remind you until it's done.\n\n— Grove")
+        return True
+    except Exception:  # noqa: BLE001 - any mail or network error is non-fatal here
+        logger.exception("Could not send a staff alert by email")
+        return False

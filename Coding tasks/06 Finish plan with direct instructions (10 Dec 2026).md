@@ -201,7 +201,7 @@ As 03 item 10: NDPA checks, security review, backup restore test, content sign-o
 
 ---
 
-### Item 11 (last of the building). Rebuild every screen in the mint and teal look
+### Item 11 (last of the building). Rebuild every screen in the mint and teal look — APP SCREENS BUILT 19 Dec 2026, admin site still to do
 
 **REPLACED (11 Dec 2026): build it from `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md`,** with the reference pictures made from `Coding tasks/12 UI image prompts, mint and teal look (11 Dec 2026).md`. The owner chose a new look (pale mint `#ECF5EF`, teal `#0D9488`, white cards, glass only on buttons and small things) and approved the rebuilt signed-out pages ("yes and let's implement this"). The garden-look files (05, 07, 08, 10) and code were deleted on 11 Dec 2026.
 

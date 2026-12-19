@@ -10,6 +10,7 @@ import { getData, STORAGE_KEYS } from '../utils/storage';
 import { useUser } from '../utils/UserContext';
 import { useCommunityNews, useCommunityOpen } from '../utils/community';
 import { countryName } from '../utils/leaderboard';
+import { canUseProgressPhotos } from '../utils/photos';
 import { useProfile } from '../utils/profile';
 
 const LEVEL_NAME: Record<string, string> = { g: 'Gentle', m: 'Moderate', c: 'Challenging' };
@@ -51,7 +52,7 @@ export default function MeScreen({ navigation }: any) {
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[type.heading, { color: t.text }]}>{nickname}</Text>
               <Text style={[type.note, { color: t.text3 }]}>
-                {profile?.state ? `${profile.state}, Nigeria` : profile?.country ? countryName(profile.country) : 'Your avatar never changes body shape.'}
+                {profile?.state ? `${profile.state}, Nigeria` : profile?.country ? countryName(profile.country) : 'Make your avatar look like you.'}
               </Text>
             </View>
           </View>
@@ -61,8 +62,6 @@ export default function MeScreen({ navigation }: any) {
         {accessToken && accountUser ? (
           <RowLink
             icon="lock"
-            iconBg={t.primarySoft}
-            iconColor={t.primary}
             title={accountUser.email}
             sub="Password, backup email, your data, delete account"
             onPress={() => navigation.navigate('Account')}
@@ -70,8 +69,6 @@ export default function MeScreen({ navigation }: any) {
         ) : (
           <RowLink
             icon="lock"
-            iconBg={t.accentSoft}
-            iconColor={t.accentInk}
             title="Sign in or create an account"
             sub="Save private progress photos and sign in on another phone"
             onPress={() => navigation.navigate('Account')}
@@ -81,8 +78,6 @@ export default function MeScreen({ navigation }: any) {
         {communityOpen ? (
           <RowLink
             icon="star"
-            iconBg={t.primarySoft}
-            iconColor={t.primary}
             title={waiting.notices || waiting.comments ? 'Community ●' : 'Community'}
             label={`Community. ${waiting.notices ? 'A message from our moderators' : waiting.comments ? 'New comments on your posts' : 'Share your workouts and cheer others on'}`}
             sub={waiting.notices ? 'A message from our moderators' : waiting.comments ? (waiting.comments === 1 ? '1 new comment on your posts' : `${waiting.comments} new comments on your posts`) : 'Share your workouts and cheer others on'}
@@ -129,8 +124,6 @@ export default function MeScreen({ navigation }: any) {
         {answers && plan ? (
           <RowLink
             icon="swap"
-            iconBg={t.accentSoft}
-            iconColor={t.accentInk}
             title="Change my days, time or equipment"
             sub="Where you train, equipment, quiet, days and minutes"
             onPress={() => navigation.navigate('WhereAndWhen', { edit: true })}
@@ -139,17 +132,22 @@ export default function MeScreen({ navigation }: any) {
 
         <RowLink
           icon="person"
-          iconBg={t.primarySoft}
-          iconColor={t.primary}
           title="Change my avatar"
-          sub="Pick your skin tone and hairstyle"
+          sub="Face, hair, body, clothes and accessories"
           onPress={() => navigation.navigate('ChangeAvatar')}
         />
 
+        {canUseProgressPhotos(answers) ? (
+          <RowLink
+            icon="camera"
+            title="Progress photos"
+            sub="Private photos only you can open"
+            onPress={() => navigation.navigate('Progress', { tab: 'photos' })}
+          />
+        ) : null}
+
         <RowLink
           icon="redo"
-          iconBg={t.accentSoft}
-          iconColor={t.accentInk}
           title="Retake the questionnaire"
           sub="Update your health check, goals, days or equipment"
           onPress={() => navigation.navigate('Onboarding')}
@@ -157,8 +155,6 @@ export default function MeScreen({ navigation }: any) {
 
         <RowLink
           icon="clock"
-          iconBg={t.primarySoft}
-          iconColor={t.primary}
           title="Settings"
           sub="Reminders, rest time, sound and screen"
           onPress={() => navigation.navigate('Settings')}
@@ -166,8 +162,6 @@ export default function MeScreen({ navigation }: any) {
 
         <RowLink
           icon="info"
-          iconBg={t.accentSoft}
-          iconColor={t.accentInk}
           title="Help"
           sub="Questions and answers, and the emergency line"
           onPress={() => navigation.navigate('Help')}
@@ -176,8 +170,6 @@ export default function MeScreen({ navigation }: any) {
         {accessToken ? (
           <RowLink
             icon="star"
-            iconBg={t.primarySoft}
-            iconColor={t.primary}
             title="Tell us what you think"
             sub="Feedback, an idea, or a problem"
             onPress={() => navigation.navigate('Feedback')}

@@ -5,8 +5,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ayo, Mood, Speech } from './Guide';
-import { Icon, IconName } from './ui';
-import { OrchidBoard } from './OrchidBoard';
+import { LiquidButton } from './auth/LiquidButton';
+import { cardShadow } from './auth/look';
+import { Ground, Icon, IconName } from './ui';
+import { ChoiceChip } from './ui2/ChoiceChip';
 import { radius, Tokens, type, useTokens } from '../theme';
 
 export const SECTIONS = ['About you', 'Health check', 'Your starting point', 'Your goal', 'Where and when', 'Daily habits'];
@@ -58,13 +60,10 @@ export function GuidedScreen({ section, sectionIndex, step, steps, say, sub, moo
 
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>
-      {/* The orchid board behind every question (owner's design, 29 Nov 2026). */}
-      <OrchidBoard />
+      <Ground />
       <View style={s.topbar}>
         {onBack ? (
-          <Pressable onPress={onBack} style={s.back} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8}>
-            <Icon name="back" color={t.text} size={18} stroke={2.4} />
-          </Pressable>
+          <LiquidButton label="Back" variant="glass" round height={44} onPress={onBack} icon={<Icon name="back" color={t.text} size={18} stroke={2.4} />} />
         ) : <View style={s.backSpacer} />}
         <View style={s.prog}>
           <Text style={[type.label, s.progName]}>{section}</Text>
@@ -81,12 +80,12 @@ export function GuidedScreen({ section, sectionIndex, step, steps, say, sub, moo
       <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
         {big ? (
           <View style={s.bigGuide}>
-            <Ayo mood={shownMood} size={150} />
+            <Ayo mood={shownMood} size={120} />
             <Speech text={text} sub={shownSub} onTyping={setTyping} center />
           </View>
         ) : (
           <View style={s.guideRow}>
-            <Ayo mood={shownMood} size={84} />
+            <Ayo mood={shownMood} size={64} />
             <Speech text={text} sub={shownSub} onTyping={setTyping} />
           </View>
         )}
@@ -108,51 +107,35 @@ export function OptionCard({ title, detail, tag, selected, disabled, icon, onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
-      style={({ pressed }) => [s.card, selected && s.cardOn, disabled && s.cardOff, pressed && !disabled && !selected && { borderColor: t.lineStrong }]}>
-      {icon ? <View style={[s.icon, selected && { backgroundColor: t.surface }]}>{icon}</View> : null}
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[type.body, { color: t.text, fontWeight: '600' }]}>{title}</Text>
+      style={({ pressed }) => [s.card, cardShadow, selected && s.cardOn, (disabled || (pressed && !selected)) && { opacity: disabled ? 0.55 : 0.82 }]}>
+      {icon ? <View style={s.icon}>{icon}</View> : null}
+      <View style={{ flex: 1, gap: 3 }}>
+        <Text style={[type.body, { color: t.text, fontWeight: '700', lineHeight: 22 }]}>{title}</Text>
         {detail ? <Text style={[type.note, { color: t.text3 }]}>{detail}</Text> : null}
       </View>
-      {tag ? <Text style={[type.label, { color: selected ? t.primaryText : t.text2, textTransform: 'none', letterSpacing: 0 }]}>{tag}</Text> : null}
+      {tag ? <Text style={[type.label, { color: selected ? t.primaryText : t.text3 }]}>{tag}</Text> : null}
+      {selected ? <View style={s.tick}><Icon name="check" color={t.onPrimary} size={14} stroke={3.2} /></View> : null}
     </Pressable>
   );
 }
 
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
-  const t = useTokens();
-  const s = makeStyles(t);
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!selected }}
-      style={[s.chip, selected && s.chipOn]}>
-      <Text style={[type.bodySmall, { color: t.text, fontWeight: selected ? '600' : '400' }]}>{label}</Text>
-    </Pressable>
-  );
+  return <ChoiceChip label={label} selected={!!selected} onPress={onPress} />;
 }
 
-export type ButtonVariant = 'primary' | 'ghost' | 'mint' | 'glass' | 'danger';
+export type ButtonVariant = 'primary' | 'ghost' | 'danger';
 
-// The main action. Primary at most once per screen; mint and glass only on forest.
+// The main action, at most once per screen; `ghost` is the clear glass one beside it.
 export function Button({ label, onPress, ghost, disabled, variant, icon }: {
   label: string; onPress: () => void; ghost?: boolean; disabled?: boolean; variant?: ButtonVariant; icon?: IconName;
 }) {
   const t = useTokens();
   const v: ButtonVariant = variant ?? (ghost ? 'ghost' : 'primary');
-  const look = {
-    primary: { bg: t.primary, fg: t.onPrimary, border: t.primary },
-    ghost: { bg: 'transparent', fg: t.text, border: t.lineStrong },
-    mint: { bg: t.mint, fg: t.onMint, border: t.mint },
-    glass: { bg: t.forestGlass, fg: t.onForest, border: 'transparent' },
-    danger: { bg: 'transparent', fg: t.danger, border: t.danger },
-  }[v];
-  const fg = disabled ? t.text3 : look.fg;
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [styles.btn, { backgroundColor: disabled ? t.fill : look.bg, borderColor: disabled ? t.fill : look.border },
-        pressed && !disabled && { opacity: 0.85 }]}>
-      {icon ? <Icon name={icon} color={fg} size={18} /> : null}
-      <Text style={[type.subheading, { color: fg, textAlign: 'center' }]}>{label}</Text>
-    </Pressable>
+    <LiquidButton
+      label={label} onPress={onPress} disabled={disabled} danger={v === 'danger'} variant={v === 'primary' ? 'primary' : 'glass'}
+      icon={icon ? <Icon name={icon} color={v === 'primary' ? t.onPrimary : v === 'danger' ? t.danger : t.text} size={18} /> : undefined}
+    />
   );
 }
 
@@ -180,28 +163,20 @@ function makeStyles(t: Tokens) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: t.bg },
     topbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 },
-    back: { width: 40, height: 40, borderRadius: 20, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' },
-    backSpacer: { width: 40, height: 40 },
+    backSpacer: { width: 44, height: 44 },
     prog: { flex: 1, gap: 6 },
     progName: { color: t.text3, textAlign: 'center' },
-    bar: { height: 6, borderRadius: 3, backgroundColor: t.line, overflow: 'hidden' },
+    bar: { height: 6, borderRadius: 3, backgroundColor: t.surface, overflow: 'hidden' },
     barFill: { height: 6, borderRadius: 3, backgroundColor: t.primary },
     body: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 24, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
     guideRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
     bigGuide: { alignItems: 'center', gap: 14, paddingTop: 12 },
-    foot: { paddingHorizontal: 20, paddingTop: 14, gap: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.surface,
+    foot: { paddingHorizontal: 18, paddingTop: 12, gap: 10,
       width: '100%', maxWidth: 560, alignSelf: 'center' },
-    card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderWidth: 2, borderColor: t.line,
-      borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 16, minHeight: 60 },
-    cardOn: { borderColor: t.primary, backgroundColor: t.primarySoft },
-    cardOff: { opacity: 0.55 },
-    icon: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' },
-    chip: { borderWidth: 1.5, borderColor: t.line, backgroundColor: t.surface, borderRadius: radius.pill, minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
-    chipOn: { borderColor: t.primary, backgroundColor: t.primarySoft },
+    card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderWidth: 2, borderColor: t.surface,
+      borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, minHeight: 60 },
+    cardOn: { borderColor: t.primary },
+    icon: { width: 38, height: 38, borderRadius: radius.sm, backgroundColor: t.infoSoft, alignItems: 'center', justifyContent: 'center' },
+    tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' },
   });
 }
-
-const styles = StyleSheet.create({
-  btn: { minHeight: 56, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'center', gap: 8 },
-});

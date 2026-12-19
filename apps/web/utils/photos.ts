@@ -16,9 +16,8 @@ export interface ProgressPhoto {
   createdAt: string;
 }
 
+// No on and off switch (owner, 19 Dec 2026): adults always have photos, and reminders start after the first one.
 export interface PhotoSettings {
-  enabled: boolean;
-  enabledAt: string | null;
   lastSkipped: string | null;
 }
 
@@ -29,8 +28,6 @@ export interface PhotoDraft {
 
 export const PHOTO_INTERVAL_DAYS = 21;
 export const DEFAULT_PHOTO_SETTINGS: PhotoSettings = {
-  enabled: false,
-  enabledAt: null,
   lastSkipped: null,
 };
 
@@ -90,34 +87,14 @@ export async function getPhotoSettings(): Promise<PhotoSettings> {
   const saved = await getData<Partial<PhotoSettings>>(STORAGE_KEYS.PHOTO_SETTINGS).catch(() => null);
   if (!saved || typeof saved !== 'object') return { ...DEFAULT_PHOTO_SETTINGS };
   return {
-    enabled: saved.enabled === true,
-    enabledAt: typeof saved.enabledAt === 'string' ? saved.enabledAt : null,
     lastSkipped: typeof saved.lastSkipped === 'string' ? saved.lastSkipped : null,
   };
 }
 
-export async function savePhotoSettings(settings: PhotoSettings): Promise<PhotoSettings> {
-  const next: PhotoSettings = {
-    enabled: settings.enabled === true,
-    enabledAt: settings.enabled ? settings.enabledAt : null,
-    lastSkipped: settings.lastSkipped || null,
-  };
+export async function skipPhotoToday(today: string = localIsoDate()): Promise<PhotoSettings> {
+  const next: PhotoSettings = { lastSkipped: today };
   await saveData(STORAGE_KEYS.PHOTO_SETTINGS, next);
   return next;
-}
-
-export async function setPhotosEnabled(enabled: boolean, today: string = localIsoDate()): Promise<PhotoSettings> {
-  const current = await getPhotoSettings();
-  return savePhotoSettings({
-    ...current,
-    enabled,
-    enabledAt: enabled ? (current.enabledAt || today) : null,
-  });
-}
-
-export async function skipPhotoToday(today: string = localIsoDate()): Promise<PhotoSettings> {
-  const current = await getPhotoSettings();
-  return savePhotoSettings({ ...current, lastSkipped: today });
 }
 
 function sortPhotos(photos: ProgressPhoto[]): ProgressPhoto[] {
@@ -397,7 +374,7 @@ export function isPhotoDue(
   settings: PhotoSettings,
   today: string = localIsoDate()
 ): boolean {
-  if (!settings.enabled) return false;
+  if (photos.length === 0) return false; // nobody is asked for a first photo
   if (settings.lastSkipped === today) return false;
   return nextPhotoDate(photos, today) <= today;
 }

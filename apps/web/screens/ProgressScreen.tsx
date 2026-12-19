@@ -2,11 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, AvatarLook, DEFAULT_LOOK } from '../components/Avatar';
-import { Button } from '../components/Guided';
+import { Chip, Button } from '../components/Guided';
 import { PhotosPanel } from '../components/PhotosPanel';
 import { PointsPanel } from '../components/PointsPanel';
 import { StreakCard } from '../components/StreakCard';
-import { Adire, Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
+import { Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
 import { radius, type, useTokens } from '../theme';
 import { localIsoDate } from '../utils/planEngine';
 import { canUseProgressPhotos } from '../utils/photos';
@@ -73,7 +73,7 @@ export default function ProgressScreen({ navigation, route }: any) {
   // "See my points" (weekly review) opens this tab on Points.
   const requestedTab = route?.params?.tab;
   useEffect(() => {
-    if (requestedTab === 'points' || requestedTab === 'streak' || requestedTab === 'path' || requestedTab === 'history') {
+    if (requestedTab === 'points' || requestedTab === 'streak' || requestedTab === 'path' || requestedTab === 'history' || (requestedTab === 'photos' && photosAllowed)) {
       setActiveTab(requestedTab);
       navigation.setParams?.({ tab: undefined });
     }
@@ -233,7 +233,7 @@ export default function ProgressScreen({ navigation, route }: any) {
 
             {activeTab === 'streak' && (
               <>
-                <StreakCard trainingDays={trainingDays} refreshKey={refreshKey} />
+                <StreakCard trainingDays={trainingDays} refreshKey={refreshKey} tiles={false} />
 
                 {/* Streak goal picker */}
                 <Card>
@@ -260,32 +260,7 @@ export default function ProgressScreen({ navigation, route }: any) {
                     {GOAL_OPTIONS.map((opt) => {
                       const active = selectedGoalWeeks === opt.weeks;
                       return (
-                        <Pressable
-                          key={opt.label}
-                          onPress={() => handleSelectGoal(opt.weeks)}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: active }}
-                          style={[
-                            styles.goalChip,
-                            {
-                              backgroundColor: active ? t.primarySoft : t.bg,
-                              borderColor: active ? t.primary : t.lineStrong,
-                            },
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              type.bodySmall,
-                              {
-                                color: active ? t.primaryText : t.text,
-                                fontWeight: active ? '700' : '500',
-                                fontSize: 14,
-                              },
-                            ]}
-                          >
-                            {opt.label}
-                          </Text>
-                        </Pressable>
+                        <Chip key={opt.label} label={opt.label} selected={active} onPress={() => handleSelectGoal(opt.weeks)} />
                       );
                     })}
                   </View>
@@ -356,8 +331,8 @@ export default function ProgressScreen({ navigation, route }: any) {
                             textColor = t.onPrimary;
                             stateDesc = 'workout done';
                           } else if (isProtected) {
-                            bg = t.accentSoft;
-                            textColor = t.accentInk;
+                            bg = t.infoSoft;
+                            textColor = t.primaryText;
                             stateDesc = 'protected rest day, streak safe';
                           } else if (isToday) {
                             bg = t.primarySoft;
@@ -392,7 +367,7 @@ export default function ProgressScreen({ navigation, route }: any) {
                               {isDone ? (
                                 <Icon name="check" color={t.onPrimary} size={15} stroke={3} />
                               ) : isProtected ? (
-                                <Icon name="shield" color={t.accent} size={15} stroke={2.2} />
+                                <Icon name="shield" color={t.warning} size={15} stroke={2.2} />
                               ) : (
                                 <Text
                                   style={[
@@ -423,8 +398,8 @@ export default function ProgressScreen({ navigation, route }: any) {
                     </View>
 
                     <View style={styles.legendItem}>
-                      <View style={[styles.legendDot, { backgroundColor: t.accentSoft }]}>
-                        <Icon name="shield" color={t.accent} size={10} stroke={2.4} />
+                      <View style={[styles.legendDot, { backgroundColor: t.infoSoft }]}>
+                        <Icon name="shield" color={t.warning} size={10} stroke={2.4} />
                       </View>
                       <Text style={[type.note, { color: t.text2 }]}>Protected</Text>
                     </View>
@@ -464,20 +439,20 @@ export default function ProgressScreen({ navigation, route }: any) {
 
             {activeTab === 'path' && (
               <>
-                <Adire style={styles.forestHero}>
+                <Card>
                   <View style={styles.rowBetween}>
                     <View style={{ flex: 1, gap: 6 }}>
-                      <Pill tone="glass" label="Current stage" />
-                      <Text style={[type.title, { color: t.onForest }]}>
+                      <Pill tone="soft" label="Current stage" />
+                      <Text style={[type.title, { color: t.text }]}>
                         {levelName} · Step {currentStep}
                       </Text>
-                      <Text style={[type.bodySmall, { color: t.mint }]}>
+                      <Text style={[type.bodySmall, { color: t.primaryText }]}>
                         {plan.days} planned days a week · {sessionMinutes} min per session
                       </Text>
                     </View>
                     <Avatar look={avatarLook} size={64} />
                   </View>
-                </Adire>
+                </Card>
 
                 <Card>
                   <Eyebrow>Level roadmap</Eyebrow>
@@ -582,13 +557,13 @@ export default function ProgressScreen({ navigation, route }: any) {
                               styles.historyIconBox,
                               {
                                 backgroundColor:
-                                  entry.kind === 'done' ? t.primarySoft : t.accentSoft,
+                                  entry.kind === 'done' ? t.primarySoft : t.infoSoft,
                               },
                             ]}
                           >
                             <Icon
                               name={entry.kind === 'done' ? 'check' : 'shield'}
-                              color={entry.kind === 'done' ? t.primaryText : t.accentInk}
+                              color={entry.kind === 'done' ? t.primaryText : t.primaryText}
                               size={16}
                             />
                           </View>
@@ -620,7 +595,6 @@ export default function ProgressScreen({ navigation, route }: any) {
                 bestStreak={bestSessionStreak}
                 levelName={levelName}
                 currentStep={currentStep}
-                onDismiss={() => setActiveTab('streak')}
               />
             )}
 
@@ -651,7 +625,6 @@ export default function ProgressScreen({ navigation, route }: any) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  forestHero: { borderRadius: radius.xl, padding: 20, gap: 12 },
   statsRow: { flexDirection: 'row', gap: 10 },
   statCard: {
     flex: 1,
@@ -672,16 +645,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   goalRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  goalChip: {
-    flex: 1,
-    minWidth: 68,
-    minHeight: 44,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-  },
   monthNav: { flexDirection: 'row', gap: 8 },
   navBtn: {
     width: 38,

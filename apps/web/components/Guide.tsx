@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useReduceMotion, useTokens, type } from '../theme';
+import { cardShadow } from './auth/look';
 
 export type Mood = 'idle' | 'talk' | 'nod' | 'hop' | 'think' | 'care' | 'cheer' | 'serious';
 
@@ -154,7 +155,7 @@ export function Speech({ text, sub, onTyping, center }: {
   const done = shown >= text.length;
   return (
     <View
-      style={[styles.bubble, { backgroundColor: t.surface, shadowColor: t.forest }, center ? styles.bubbleCenter : styles.bubbleRow]}
+      style={[styles.bubble, { backgroundColor: t.surface }, cardShadow, center ? styles.bubbleCenter : styles.bubbleRow]}
       accessible
       accessibilityLiveRegion="polite"
       accessibilityLabel={sub ? `${text} ${sub}` : text}>
@@ -165,10 +166,9 @@ export function Speech({ text, sub, onTyping, center }: {
 }
 
 const styles = StyleSheet.create({
-  // Ayo's bubble: white on paper, the tail corner at the bottom-left, the one soft shadow in the app.
-  bubble: { borderRadius: 20, borderBottomLeftRadius: 6, paddingVertical: 14, paddingHorizontal: 16, minHeight: 52,
-    shadowOpacity: 0.08, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  // A white card, with the tail corner at the bottom-left.
+  bubble: { borderRadius: 22, borderBottomLeftRadius: 6, paddingVertical: 14, paddingHorizontal: 16, minHeight: 52 },
   bubbleRow: { flex: 1 },
   // Centred under a big Ayo: sized by its text (on the web, flex 0 would collapse it to its min height).
-  bubbleCenter: { borderBottomLeftRadius: 20, maxWidth: 320, alignSelf: 'center' },
+  bubbleCenter: { borderBottomLeftRadius: 22, maxWidth: 320, alignSelf: 'center' },
 });

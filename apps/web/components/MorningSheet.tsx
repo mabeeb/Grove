@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ayo, Speech } from './Guide';
 import { Button } from './Guided';
 import { Icon, Pill } from './ui';
+import { Sheet } from './Sheet';
 import { type, useTokens } from '../theme';
 import { MorningSheetDecision } from '../utils/reminders';
 
@@ -19,9 +20,7 @@ export function MorningSheet({ visible, decision, streakCount, onClose, onPrimar
   if (!visible || !decision) return null;
 
   return (
-    <View style={[styles.overlay, { backgroundColor: 'rgba(14, 59, 44, 0.48)' }]}>
-      <View style={[styles.sheet, { backgroundColor: t.surface }]} accessibilityViewIsModal>
-        <View style={[styles.handle, { backgroundColor: t.line }]} />
+    <Sheet onClose={onClose}>
 
         <View style={styles.topRow}>
           <View style={{ width: 40 }} />
@@ -55,39 +54,11 @@ export function MorningSheet({ visible, decision, streakCount, onClose, onPrimar
             <Button ghost label="Later" onPress={onClose} />
           </View>
         </ScrollView>
-      </View>
-    </View>
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    zIndex: 50,
-  },
-  sheet: {
-    width: '100%',
-    maxWidth: 600,
-    maxHeight: '90%',
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingTop: 12,
-    paddingHorizontal: 20,
-    paddingBottom: 24,
-    gap: 12,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 44,
-    height: 5,
-    borderRadius: 3,
-  },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',

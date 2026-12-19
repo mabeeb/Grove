@@ -469,3 +469,5 @@ details summary { margin-top: 10px; cursor: pointer; font-size: 13px; font-weigh
 .announce .two > div > .field-label:first-child { margin-top: 0; }
 .phone-alert { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-radius: 18px; background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow); overflow-wrap: anywhere; }
 .phone-alert span { font-size: 14px; color: var(--ink2); white-space: pre-wrap; }
+
+.nav-count { margin-left: auto; min-width: 22px; padding: 2px 7px; border-radius: 11px; background: #dc2626; color: #fff; font-size: 12px; font-weight: 700; text-align: center; }

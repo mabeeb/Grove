@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, AvatarLook } from '../components/Avatar';
-import { OrchidBoard } from '../components/OrchidBoard';
 import { Ayo, Speech } from '../components/Guide';
 import { Button, Chip, Flame } from '../components/Guided';
-import { Adire, Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
+import { RestRing } from '../components/RestRing';
+import { cardShadow } from '../components/auth/look';
+import { Card, Eyebrow, Icon, Note, Page, Pill, Ground } from '../components/ui';
 import { buildApprovedLibraryMap, Exercise, loadExerciseLibrary } from '../data/exercisesData';
 import { radius, type, useTokens } from '../theme';
 import { resolveWorkoutScreenSession, SoreSeverity } from '../utils/checkinHelpers';
@@ -405,7 +406,7 @@ export default function WorkoutScreen({ navigation }: any) {
   if (loading) {
     return (
       <View style={[styles.center, { backgroundColor: t.bg }]}>
-        <OrchidBoard />
+        <Ground />
         <ActivityIndicator size="large" color={t.primary} />
       </View>
     );
@@ -494,15 +495,12 @@ export default function WorkoutScreen({ navigation }: any) {
 
     if (player.outcome === 'protected_stop') {
       return (
-        <Adire style={{ flex: 1 }}>
-          <Page bg="transparent" style={{ paddingTop: 28 + insets.top }} gap={16}>
-            <View style={styles.celebrate}>
-              <Ayo mood="nod" size={140} />
-              <Avatar look={look} size={88} ring={t.forestGlass} />
-            </View>
-            <Pill tone="glass" label="Streak protected" />
-            <Text style={[type.display, { color: t.onForest }]}>Stopped safely</Text>
-            <Text style={[type.body, { color: t.onForestMuted }]}>
+        <View style={{ flex: 1 }}>
+          <Page style={{ paddingTop: 28 + insets.top }} gap={16}>
+            <View style={[styles.badge, { backgroundColor: t.primary }]}><Icon name="shield" color={t.onPrimary} size={34} stroke={2.4} /></View>
+            <Pill tone="soft" label="Streak protected" />
+            <Text style={[type.display, { color: t.text }]}>Stopped safely</Text>
+            <Text style={[type.body, { color: t.text2 }]}>
               Listening to pain is smart training{nickname ? `, ${nickname}` : ''}. Today counts as a protected rest day, so your streak is safe.
             </Text>
             {player.strongPainTriggered ? (
@@ -510,48 +508,45 @@ export default function WorkoutScreen({ navigation }: any) {
                 Rest the area now. If pain is severe, sudden, or comes with chest pain, dizziness, or trouble breathing, Call emergency services (112 in Nigeria).
               </Note>
             ) : null}
-            <Button variant="mint" label="Back to Today" onPress={navigateBackToToday} />
+            <Button label="Back to Today" onPress={navigateBackToToday} />
           </Page>
-        </Adire>
+        </View>
       );
     }
 
     return (
-      <Adire style={{ flex: 1 }}>
-        <Page bg="transparent" style={{ alignItems: 'center', paddingTop: 32 + insets.top }} gap={16}>
-          <View style={styles.celebrate}>
-            <Ayo mood="cheer" size={160} />
-            <Avatar look={look} size={96} celebrate={1} ring={t.forestGlass} />
-          </View>
-          <Pill tone="glass" label="Session complete" />
-          <Text style={[type.display, { color: t.onForest, textAlign: 'center' }]}>
+      <View style={{ flex: 1 }}>
+        <Page style={{ alignItems: 'center', paddingTop: 32 + insets.top }} gap={16}>
+          <View style={[styles.badge, { backgroundColor: t.primary }]}><Icon name="check" color={t.onPrimary} size={40} stroke={3} /></View>
+          <View><Pill tone="soft" label="Session complete" /></View>
+          <Text style={[type.display, { color: t.text, textAlign: 'center' }]}>
             {splitPart === 1 ? 'Part 1 complete!' : 'Steady work!'}
           </Text>
-          <Text style={[type.body, { color: t.onForestMuted, textAlign: 'center' }]}>
+          <Text style={[type.body, { color: t.text2, textAlign: 'center' }]}>
             {splitPart === 1
               ? `Great start${nickname ? `, ${nickname}` : ''}. Come back before midnight for Part 2.`
               : `Great job showing up today${nickname ? `, ${nickname}` : ''}.`}
           </Text>
           <View style={styles.stats}>
-            <View style={[styles.stat, { backgroundColor: t.forestGlass }]}>
-              <Text style={[type.heading, { color: t.onForest, fontSize: 24 }]}>{sessionMinutes}</Text>
-              <Text style={[type.note, { color: t.onForestMuted }]}>minutes</Text>
+            <View style={[styles.stat, cardShadow, { backgroundColor: t.surface }]}>
+              <Text style={[type.heading, { color: t.text, fontSize: 30, lineHeight: 34 }]}>{Math.round(sessionMinutes)}</Text>
+              <Text style={[type.note, { color: t.text2 }]}>minutes</Text>
             </View>
-            <View style={[styles.stat, { backgroundColor: t.forestGlass }]}>
-              <Text style={[type.heading, { color: t.onForest, fontSize: 24 }]}>{player.moves.length}</Text>
-              <Text style={[type.note, { color: t.onForestMuted }]}>moves</Text>
+            <View style={[styles.stat, cardShadow, { backgroundColor: t.surface }]}>
+              <Text style={[type.heading, { color: t.text, fontSize: 30, lineHeight: 34 }]}>{player.moves.length}</Text>
+              <Text style={[type.note, { color: t.text2 }]}>moves</Text>
             </View>
           </View>
           {typeof count === 'number' ? (
             <View
-              style={[styles.streakRow, { backgroundColor: t.surface }]}
+              style={[styles.streakRow, cardShadow, { backgroundColor: t.surface }]}
               accessible
               accessibilityLabel={`Streak: ${count} ${count === 1 ? 'session' : 'sessions'} in a row`}
             >
               <Flame size={40} />
               <View>
                 <Text style={[type.note, { color: t.text3 }]}>Streak</Text>
-                <Text style={[type.heading, { color: t.text, fontSize: 24 }]}>
+                <Text style={[type.heading, { color: t.text, fontSize: 30, lineHeight: 34 }]}>
                   {count} {count === 1 ? 'session' : 'sessions'} in a row
                 </Text>
               </View>
@@ -559,31 +554,31 @@ export default function WorkoutScreen({ navigation }: any) {
           ) : null}
           {earned && earned.session > 0 ? (
             <Text
-              style={[type.bodySmall, { color: t.mint, textAlign: 'center', fontWeight: '700' }]}
+              style={[type.bodySmall, { color: t.primaryText, textAlign: 'center', fontWeight: '700' }]}
               accessibilityLabel={`Points: ${pointsLine(earned)}`}
             >
               {pointsLine(earned)}
             </Text>
           ) : null}
           {tooShort ? (
-            <Text style={[type.bodySmall, { color: t.onForestMuted, textAlign: 'center' }]}>
+            <Text style={[type.bodySmall, { color: t.text2, textAlign: 'center' }]}>
               A workout earns points when it lasts at least half its planned time.
             </Text>
           ) : null}
           <View style={{ alignSelf: 'stretch', marginTop: 6, gap: 10 }}>
-            <Button variant="mint" label="Back to Today" onPress={navigateBackToToday} />
+            <Button label="Back to Today" onPress={navigateBackToToday} />
             {canShare && splitPart !== 1 ? (
-              <Button variant="glass" label="Share to Community" onPress={() => navigation.navigate('NewPost', { card: 'workout' })} />
+              <Button ghost label="Share to Community" onPress={() => navigation.navigate('NewPost', { card: 'workout' })} />
             ) : null}
             {offerExtra ? (
               <>
-                <Button variant="glass" label="Want more? Do an extra workout" onPress={openExtraWorkout} />
-                <Text style={[type.note, { color: t.onForestMuted, textAlign: 'center' }]}>{extraNote}</Text>
+                <Button ghost label="Want more? Do an extra workout" onPress={openExtraWorkout} />
+                <Text style={[type.note, { color: t.text2, textAlign: 'center' }]}>{extraNote}</Text>
               </>
             ) : null}
           </View>
         </Page>
-      </Adire>
+      </View>
     );
   }
 
@@ -591,20 +586,12 @@ export default function WorkoutScreen({ navigation }: any) {
   if (player.screen === 'E1') {
     const firstCaution = player.moves[0]?.caution || 'Move at an easy, steady pace and breathe normally.';
     return (
-      <Page padTop={insets.top + 14}>
+      <Page calm padTop={insets.top + 14}>
         <View style={styles.topRow}>
-          <Pressable
-            onPress={navigateBackToToday}
-            accessibilityRole="button"
-            accessibilityLabel="Back to Today"
-            style={[styles.roundBtn, { backgroundColor: t.fill }]}
-          >
-            <Icon name="back" color={t.text} size={18} stroke={2.4} />
-          </Pressable>
           <Text style={[type.subheading, { color: t.text, flex: 1 }]} numberOfLines={1}>
             {sessionTitle}
           </Text>
-          <Pill tone="soft" label={`~${sessionMinutes} min`} />
+          <Pill tone="soft" label={`~${Math.round(sessionMinutes)} min`} />
         </View>
 
         {todayNotes.length > 0 ? <Note tone="info" title="Today only:">{leftOutForSafety ? todayNotes.filter((n) => n.startsWith('Our team is checking')).join(' ') : todayNotes[0]}</Note> : null}
@@ -656,7 +643,7 @@ export default function WorkoutScreen({ navigation }: any) {
   if (player.screen === 'E2' && currentMove) {
     const canTrackRun = currentMove.id === 'brisk-walk' || currentMove.id === 'walk-jog-intervals' || /walk[- ]?jog|brisk walk/i.test(currentMove.name);
     return (
-      <Page padTop={insets.top + 14}>
+      <Page calm padTop={insets.top + 14}>
         <View style={styles.rowBetween}>
           <Pill
             tone="soft"
@@ -689,7 +676,7 @@ export default function WorkoutScreen({ navigation }: any) {
           <View
             style={[
               styles.targetBox,
-              { backgroundColor: t.fill, borderColor: t.lineStrong },
+              { backgroundColor: t.fill, borderColor: t.fill },
             ]}
           >
             {currentMove.secondsPerSet !== null ? (
@@ -765,7 +752,7 @@ export default function WorkoutScreen({ navigation }: any) {
   if (player.screen === 'E3') {
     const upcomingMove = player.moves[player.moveIndex];
     return (
-      <Page padTop={insets.top + 14}>
+      <Page calm padTop={insets.top + 14}>
         <Card>
           <View style={styles.rowBetween}>
             <Pill tone="soft" label={`Rest · ${settings.rest} seconds`} />
@@ -778,19 +765,7 @@ export default function WorkoutScreen({ navigation }: any) {
             />
           </View>
 
-          <Text
-            style={[
-              type.display,
-              {
-                color: t.primaryText,
-                textAlign: 'center',
-                paddingVertical: 12,
-                fontVariant: ['tabular-nums'],
-              },
-            ]}
-          >
-            {formatClock(secondsLeft)}
-          </Text>
+          <RestRing left={secondsLeft} total={settings.rest} text={formatClock(secondsLeft)} />
 
           {upcomingMove ? (
             <Text style={[type.bodySmall, { color: t.text2, textAlign: 'center' }]}>
@@ -810,7 +785,7 @@ export default function WorkoutScreen({ navigation }: any) {
   // E4: Workout paused
   if (player.screen === 'E4') {
     return (
-      <Page padTop={insets.top + 14}>
+      <Page calm padTop={insets.top + 14}>
         <Card>
           <Text style={[type.title, { color: t.text }]}>Workout paused</Text>
           <Text style={[type.bodySmall, { color: t.text2 }]}>
@@ -831,7 +806,7 @@ export default function WorkoutScreen({ navigation }: any) {
   if (player.screen === 'E5') {
     const isStrong = hurtSeverity === 'strong';
     return (
-      <Page padTop={insets.top + 14}>
+      <Page calm padTop={insets.top + 14}>
         <Card>
           <View style={styles.rowBetween}>
             <Text style={[type.title, { color: t.text }]}>Something hurts</Text>
@@ -890,7 +865,7 @@ export default function WorkoutScreen({ navigation }: any) {
                 <Pressable
                   onPress={() => handlePainAction('skip')}
                   accessibilityRole="button"
-                  style={[styles.painOption, { backgroundColor: t.surface, borderColor: t.lineStrong }]}
+                  style={[styles.painOption, { backgroundColor: t.surface, borderColor: t.line }]}
                 >
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={[type.subheading, { color: t.text }]}>Skip this move</Text>
@@ -902,7 +877,7 @@ export default function WorkoutScreen({ navigation }: any) {
                 <Pressable
                   onPress={() => handlePainAction('swap')}
                   accessibilityRole="button"
-                  style={[styles.painOption, { backgroundColor: t.surface, borderColor: t.lineStrong }]}
+                  style={[styles.painOption, { backgroundColor: t.surface, borderColor: t.line }]}
                 >
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={[type.subheading, { color: t.text }]}>Swap it</Text>
@@ -916,13 +891,13 @@ export default function WorkoutScreen({ navigation }: any) {
                 <Pressable
                   onPress={() => handlePainAction('end')}
                   accessibilityRole="button"
-                  style={[styles.painOption, { backgroundColor: t.surface, borderColor: t.lineStrong }]}
+                  style={[styles.painOption, { backgroundColor: t.surface, borderColor: t.line }]}
                 >
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={[type.subheading, { color: t.text }]}>End today</Text>
                     <Text style={[type.note, { color: t.text2 }]}>Stop now — your streak is protected</Text>
                   </View>
-                  <Icon name="shield" color={t.accent} size={18} />
+                  <Icon name="shield" color={t.warning} size={18} />
                 </Pressable>
               </View>
             </>
@@ -935,7 +910,7 @@ export default function WorkoutScreen({ navigation }: any) {
   // E7: Cool-down
   if (player.screen === 'E7') {
     return (
-      <Page padTop={insets.top + 14}>
+      <Page calm padTop={insets.top + 14}>
         <Card>
           <Pill tone="soft" label="Cool-down · 2 min" />
           <Text style={[type.title, { color: t.text }]}>Slow breathing & gentle stretch</Text>
@@ -967,7 +942,7 @@ export default function WorkoutScreen({ navigation }: any) {
 
   // E8: Rate each move
   return (
-    <Page padTop={insets.top + 14}>
+    <Page calm padTop={insets.top + 14}>
       <Card>
         <Text style={[type.title, { color: t.text }]}>How did each move feel?</Text>
         <Text style={[type.bodySmall, { color: t.text2 }]}>
@@ -1022,7 +997,7 @@ export default function WorkoutScreen({ navigation }: any) {
                   })}
                 </View>
                 {pick === 'too_hard' ? (
-                  <Text style={[type.note, { color: t.accentInk }]}>
+                  <Text style={[type.note, { color: t.primaryText }]}>
                     Next time: a bit less on this move.
                   </Text>
                 ) : pick === 'too_easy' ? (
@@ -1055,7 +1030,6 @@ const styles = StyleSheet.create({
   twoCol: { flexDirection: 'row', gap: 10 },
   targetBox: {
     borderWidth: 1.5,
-    borderStyle: 'dashed',
     borderRadius: radius.lg,
     paddingVertical: 20,
     paddingHorizontal: 16,
@@ -1122,7 +1096,7 @@ const styles = StyleSheet.create({
     gap: 2,
     maxWidth: 220,
   },
-  celebrate: { flexDirection: 'row', alignItems: 'flex-end' },
+  badge: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },
   stat: { flex: 1, borderRadius: radius.md, padding: 12, gap: 2 },
   streakRow: {

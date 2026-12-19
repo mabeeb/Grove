@@ -91,6 +91,8 @@ async function setLocalAlerts(upcoming: NewsCard[]): Promise<void> {
 async function setUpAlerts(saved: Saved, accessToken: string, upcoming: NewsCard[]): Promise<Saved> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'News from Grove', importance: Notifications.AndroidImportance.DEFAULT });
+    // For people who also work for Grove: a request is waiting (apps/api/staff_alerts.py). Rings like a message.
+    await Notifications.setNotificationChannelAsync('staff', { name: 'Grove staff requests', importance: Notifications.AndroidImportance.MAX, sound: 'default', vibrationPattern: [0, 300, 150, 300, 150, 300] });
   }
   const address = await pushAddress();
   const registered = address

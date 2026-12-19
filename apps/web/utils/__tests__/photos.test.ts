@@ -23,13 +23,12 @@ import {
   isPhotoDue,
   isTeen,
   nextPhotoDate,
-  savePhotoSettings,
   saveProgressAlbum,
   saveProgressPhoto,
-  setPhotosEnabled,
   skipPhotoToday,
   type ProgressPhoto,
 } from '../photos';
+import { saveData, STORAGE_KEYS } from '../storage';
 import type { UserAnswers } from '../planEngine';
 
 const adult = { date_of_birth: '1990-01-01', pregnancy_status: 'no' } as UserAnswers;
@@ -66,17 +65,14 @@ describe('photo audience', () => {
 });
 
 describe('photo settings and due date', () => {
-  it('starts off and turns on with today recorded', async () => {
-    expect(await getPhotoSettings()).toEqual({ enabled: false, enabledAt: null, lastSkipped: null });
-    const settings = await setPhotosEnabled(true, '2026-11-30');
-    expect(settings.enabled).toBe(true);
-    expect(settings.enabledAt).toBe('2026-11-30');
-    expect(await getPhotoSettings()).toEqual(settings);
+  it('needs no switch, and an old one is ignored', async () => {
+    expect(await getPhotoSettings()).toEqual({ lastSkipped: null });
+    await saveData(STORAGE_KEYS.PHOTO_SETTINGS, { enabled: false, enabledAt: null, lastSkipped: null });
+    expect(await getPhotoSettings()).toEqual({ lastSkipped: null });
   });
 
-  it('is due today when turned on with no photos', async () => {
-    const settings = await savePhotoSettings({ enabled: true, enabledAt: '2026-11-30', lastSkipped: null });
-    expect(isPhotoDue([], settings, '2026-11-30')).toBe(true);
+  it('never asks for a first photo', () => {
+    expect(isPhotoDue([], { lastSkipped: null }, '2026-11-30')).toBe(false);
     expect(nextPhotoDate([], '2026-11-30')).toBe('2026-11-30');
   });
 
@@ -87,10 +83,11 @@ describe('photo settings and due date', () => {
   });
 
   it('skips only today', async () => {
-    await savePhotoSettings({ enabled: true, enabledAt: '2026-11-30', lastSkipped: null });
+    const photos = [{ date: '2026-11-01' } as ProgressPhoto];
     const skipped = await skipPhotoToday('2026-11-30');
-    expect(isPhotoDue([], skipped, '2026-11-30')).toBe(false);
-    expect(isPhotoDue([], skipped, '2026-12-01')).toBe(true);
+    expect(isPhotoDue(photos, { lastSkipped: null }, '2026-11-30')).toBe(true);
+    expect(isPhotoDue(photos, skipped, '2026-11-30')).toBe(false);
+    expect(isPhotoDue(photos, skipped, '2026-12-01')).toBe(true);
   });
 });
 

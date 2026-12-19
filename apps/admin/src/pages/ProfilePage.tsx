@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { adminFetch, setAdminToken } from '../api';
 import { useAdminAuth } from '../authContext';
+import { AlertsCard } from '../components/AlertsCard';
 
 export function ProfilePage() {
   const { staff, allPermissions, refreshMe } = useAdminAuth();
@@ -92,6 +93,8 @@ export function ProfilePage() {
           </form>
         </div>
       </div>
+
+      <AlertsCard />
 
       <div className="card card-flush">
         <table className="table">

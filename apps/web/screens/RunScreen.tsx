@@ -4,9 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Location from 'expo-location';
 import * as Speech from 'expo-speech';
-import { Adire, Card, Eyebrow, Icon, Note, Page, Pill } from '../components/ui';
+import { cardShadow } from '../components/auth/look';
+import { Card, Eyebrow, Ground, Icon, Note, Page, Pill } from '../components/ui';
 import { Button, Chip, OptionCard } from '../components/Guided';
-import { radius, type, useTokens } from '../theme';
+import { radius, type, useTokens , light } from '../theme';
 import {
   autoPauseUpdate,
   currentInterval,
@@ -287,15 +288,15 @@ export default function RunScreen({ navigation, route }: any) {
           <Eyebrow>Run summary</Eyebrow>
           <Text style={[type.heading, { color: t.text }]}>{data.endedEarly ? 'Run ended for now' : plan.title + ' done'}</Text>
           <View style={styles.statsRow}>
-            <View style={[styles.stat, { backgroundColor: t.fill }]}>
+            <View style={[styles.stat, cardShadow, { backgroundColor: t.surface }]}>
               <Text style={[type.heading, { color: t.text }]}>{formatDuration(data.seconds)}</Text>
               <Text style={[type.note, { color: t.text3 }]}>Time</Text>
             </View>
-            <View style={[styles.stat, { backgroundColor: t.fill }]}>
+            <View style={[styles.stat, cardShadow, { backgroundColor: t.surface }]}>
               <Text style={[type.heading, { color: t.text }]}>{formatDistance(data.meters)}</Text>
               <Text style={[type.note, { color: t.text3 }]}>Distance</Text>
             </View>
-            <View style={[styles.stat, { backgroundColor: t.fill }]}>
+            <View style={[styles.stat, cardShadow, { backgroundColor: t.surface }]}>
               <Text style={[type.heading, { color: t.text }]}>{data.intervalsDone}</Text>
               <Text style={[type.note, { color: t.text3 }]}>Intervals</Text>
             </View>
@@ -346,38 +347,39 @@ export default function RunScreen({ navigation, route }: any) {
   const remaining = current?.remaining ?? 0;
 
   return (
-    <Adire style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
+      <Ground calm />
       <View style={[styles.runScreen, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.runTop}>
           <Pressable onPress={() => finishRun(true)} accessibilityRole="button" accessibilityLabel="End run" style={styles.glassBtn}>
-            <Icon name="close" color={t.onForest} size={20} />
+            <Icon name="close" color={t.text} size={20} />
           </Pressable>
-          <Pill tone="glass" label={`${formatDuration(elapsed)} total`} />
+          <Pill tone="soft" label={`${formatDuration(elapsed)} total`} />
           <Pressable onPress={() => setPhase('hurt')} accessibilityRole="button" accessibilityLabel="Something hurts" style={styles.glassBtn}>
-            <Icon name="alert" color={t.dangerSoft} size={20} />
+            <Icon name="alert" color={t.danger} size={20} />
           </Pressable>
         </View>
 
         <View style={styles.main}>
-          <Text style={[type.display, { color: t.onForest, fontSize: 46, lineHeight: 52, textAlign: 'center' }]}>{bigWord}</Text>
-          <View style={[styles.ring, { borderColor: paused ? t.gold : t.mint }]}>
-            <Text style={[type.timer, { color: t.onForest, fontSize: 58, lineHeight: 64 }]}>{formatDuration(remaining)}</Text>
-            <Text style={[type.note, { color: t.onForestMuted, textAlign: 'center' }]}>
+          <Text style={[type.display, { color: t.text, fontSize: 46, lineHeight: 52, textAlign: 'center' }]}>{bigWord}</Text>
+          <View style={[styles.ring, { borderColor: paused ? t.warning : t.primary }]}>
+            <Text style={[type.timer, { color: t.text, fontSize: 58, lineHeight: 64 }]}>{formatDuration(remaining)}</Text>
+            <Text style={[type.note, { color: t.text2, textAlign: 'center' }]}>
               {paused ? 'You stopped moving. We’ll carry on when you do.' : nextLine}
             </Text>
           </View>
           <View style={styles.statsRow}>
-            <View style={[styles.stat, { backgroundColor: t.forestGlass }]}>
-              <Text style={[type.heading, { color: t.onForest }]}>{formatDuration(elapsed)}</Text>
-              <Text style={[type.note, { color: t.onForestMuted }]}>Time</Text>
+            <View style={[styles.stat, cardShadow, { backgroundColor: t.surface }]}>
+              <Text style={[type.heading, { color: t.text }]}>{formatDuration(elapsed)}</Text>
+              <Text style={[type.note, { color: t.text2 }]}>Time</Text>
             </View>
-            <View style={[styles.stat, { backgroundColor: t.forestGlass }]}>
-              <Text style={[type.heading, { color: t.onForest }]}>{formatDistance(distance)}</Text>
-              <Text style={[type.note, { color: t.onForestMuted }]}>Distance</Text>
+            <View style={[styles.stat, cardShadow, { backgroundColor: t.surface }]}>
+              <Text style={[type.heading, { color: t.text }]}>{formatDistance(distance)}</Text>
+              <Text style={[type.note, { color: t.text2 }]}>Distance</Text>
             </View>
-            <View style={[styles.stat, { backgroundColor: t.forestGlass }]}>
-              <Text style={[type.heading, { color: t.onForest }]}>{formatPace(elapsed, distance)}</Text>
-              <Text style={[type.note, { color: t.onForestMuted }]}>Pace</Text>
+            <View style={[styles.stat, cardShadow, { backgroundColor: t.surface }]}>
+              <Text style={[type.heading, { color: t.text }]}>{formatPace(elapsed, distance)}</Text>
+              <Text style={[type.note, { color: t.text2 }]}>Pace</Text>
             </View>
           </View>
           {weakGps ? <Note tone="lighter">Distance may be off. Time still counts.</Note> : null}
@@ -386,24 +388,24 @@ export default function RunScreen({ navigation, route }: any) {
 
         <View style={{ gap: 8 }}>
           {phase === 'auto_paused' ? (
-            <Button variant="glass" label="Pause for longer" onPress={pause} />
+            <Button ghost label="Pause for longer" onPress={pause} />
           ) : paused ? (
-            <Button variant="mint" icon="play" label="Resume run" onPress={resume} />
+            <Button icon="play" label="Resume run" onPress={resume} />
           ) : (
-            <Button variant="glass" icon="pause" label="Pause" onPress={pause} />
+            <Button ghost icon="pause" label="Pause" onPress={pause} />
           )}
           <Button variant="danger" label="Something hurts" onPress={() => setPhase('hurt')} />
-          <Text style={[type.note, { color: t.onForestMuted, textAlign: 'center' }]}>Screen stays on during your run.</Text>
+          <Text style={[type.note, { color: t.text2, textAlign: 'center' }]}>Screen stays on during your run.</Text>
         </View>
       </View>
-    </Adire>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   runScreen: { flex: 1, paddingHorizontal: 20, gap: 12 },
   runTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  glassBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' },
+  glassBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: light.surface },
   main: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20 },
   ring: { width: 270, height: 270, borderRadius: 135, borderWidth: 9, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 26 },
   statsRow: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },
