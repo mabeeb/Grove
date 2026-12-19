@@ -1,8 +1,7 @@
 """Makes a separate practice database full of made-up people, to see the staff dashboards and the
 leaderboard with numbers in them. Your real database is never opened.
 
-    .venv314/bin/python -m apps.api.make_demo_data
-    WORKOUT_APP_DB_PATH="$PWD/apps/api/data/demo.sqlite3" ./start-workout-app.sh
+    bash practice.sh new
 
 Stop the app and start it as usual to go back to your real data.
 """

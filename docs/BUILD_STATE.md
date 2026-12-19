@@ -70,6 +70,13 @@
 
 ## Stopped at
 
+**19 Dec 2026, 16:20 (Claude): practice mode has its own command.** Next is still item 13.
+
+- **Asked (owner):** "on the test server i cant login normal acc".
+- **Cause:** practice mode has its own database of made-up people, so a real account isn't in it. A new account couldn't be made there either: the code goes by email, and practice mode sends none.
+- **Now:** `bash practice.sh` (and `bash practice.sh new`). It shows the 6-digit code on the screen, keeps its pictures, photos and backups in `apps/api/data/practice/` (never in git), keeps the practice accounts until `new`, and refuses to start when Grove is already open, because that could be the real one. The codes are never shown in real mode.
+- **Checked:** a real start, sign-up with the code on the screen, sign-in in a new window, and again after a restart. **Not checked:** his laptop.
+
 **19 Dec 2026, 16:00 (Claude): password boxes, and the test list with tick boxes inside the project.** Next is still item 13.
 
 - **Asked (owner):** "in admin when it ask for password it shouldnt load previous interaction or show typed password as well as throught the app asking for passsword should referesh and add that tap to see password func".

@@ -20,11 +20,15 @@ Built so far is below, ready to test (19 December 2026). Still left:
 
 There are two ways to open Grove. Stop one with Ctrl+C before you start the other.
 
-**Practice mode:** 400 made-up people, no emails, and your real data is never opened. Use it for the admin site checks.
+**Practice mode:** 400 made-up people, no emails, and your real accounts are never opened. Use it for the admin site checks.
 
 ```
-cd ~/Documents/workout-app && { echo "=== $(date) practice ==="; .venv314/bin/python -m apps.api.make_demo_data && GROVE_EMAIL_ENABLED=0 WORKOUT_APP_DB_PATH="$PWD/apps/api/data/demo.sqlite3" ./start-workout-app.sh; } 2>&1 | tee -a ~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt
+cd ~/Documents/workout-app && bash practice.sh 2>&1 | tee -a ~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt
 ```
+
+- **Your real account is not in practice mode,** so signing in with it says “Email or password is incorrect.” In the app, tap **Create account** and make a practice one with any email, for example tester@example.com. The 6-digit code shows on the screen (“Local test code”).
+- It keeps your practice accounts. To throw them away and start again, put `new` after `practice.sh`.
+- If it says sign-ups are closed, turn **New sign-ups** back on in the admin site, under Settings.
 
 **Real mode with your iPhone:** your own data and real emails. The phone must be on the same Wi-Fi.
 
@@ -32,11 +36,7 @@ cd ~/Documents/workout-app && { echo "=== $(date) practice ==="; .venv314/bin/py
 cd ~/Documents/workout-app && ./start-workout-app.sh --lan 2>&1 | tee -a ~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt
 ```
 
-The admin site is at http://localhost:8082 and the app is at http://localhost:8081. The practice command above makes a new practice database every time, so it asks you to create a practice admin again: that's normal. To go on with the same practice database and **sign in** with the practice admin you already made, use this one:
-
-```
-cd ~/Documents/workout-app && GROVE_EMAIL_ENABLED=0 WORKOUT_APP_DB_PATH="$PWD/apps/api/data/demo.sqlite3" ./start-workout-app.sh 2>&1 | tee -a ~/Downloads/workout-app-sources/BASH_OUTPUT_NOTE.txt
-```
+The admin site is at http://localhost:8082 and the app is at http://localhost:8081.
 
 ## Admin site (practice mode)
 
@@ -144,6 +144,7 @@ Close a spare account first, on Delete accounts.
 
 ### Passwords
 
+- [ ] Practice mode: in the app, create an account. The code shows on the screen, and you can sign out and sign in with it again
 - [ ] Admin: change a switch after 15 minutes, type half a password and press **Cancel**. Do it again: the box is empty
 - [ ] Admin: type a wrong password. The box is emptied and says “That password is incorrect.”
 - [ ] Press the eye in every password box, in the admin site and the app: you see what you typed, and it hides again
