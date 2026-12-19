@@ -22,7 +22,7 @@ EXTRAS = ("runs", "fit", "moves", "steady", "daily", "strong", "walks", "lifts")
 
 
 def build(path: Path = DEMO_DB, people: int = PEOPLE) -> Path:
-    from apps.api import accounts, content_store, leaderboard, profiles, safety
+    from apps.api import accounts, community, content_store, leaderboard, profiles, safety
 
     for old in (path, Path(f"{path}-wal"), Path(f"{path}-shm"), Path(f"{path}-journal")):
         old.unlink(missing_ok=True)
@@ -119,6 +119,23 @@ def build(path: Path = DEMO_DB, people: int = PEOPLE) -> Path:
         safety.report_hurt(f"demo{n}", "push-up", "wrists", False, int((now - timedelta(days=10 + n)).timestamp()), "demo", path, now)
     for n, (kind, rating, text, reply) in enumerate((("feedback", 5, "The rest timer is perfect", True), ("bug", None, "The video stops after two seconds", False), ("idea", None, "Please add Yoruba", False))):
         safety.send_feedback(members[n], kind, rating, text, reply, "1.0.0", "ios", path, now - timedelta(hours=n))
+    # The community: some posts, one that three people reported, and one rude comment.
+    with closing(accounts.connect(path)) as conn:
+        crowd = [(r["user_id"], r["nickname"]) for r in conn.execute("SELECT user_id, nickname FROM leaderboard_members ORDER BY joined_at LIMIT 12")]
+    for uid, nickname in crowd:
+        community.join(uid, nickname, community.RULES_VERSION, path, now - timedelta(days=3))
+    ids = [community.post(uid, {}, text, db_path=path, now=now - timedelta(hours=hours)) for (uid, _n), hours, text in zip(crowd, (1, 2, 4, 9, 14, 26), (
+        "Did it in my small room with just a chair. My neighbours didn't hear a thing.", "Third week in a row! Mornings before work are working for me.",
+        "Any tips for keeping going when it's very hot in the evenings?", "Week 1 done. Slow and steady!", "Buy my slimming tea and drop 5 kg in a week. Ask me how!",
+        "My first full workout. I didn't think I could do it."))]
+    for n, post_id in enumerate(ids[:4]):
+        for uid, _n in crowd[6: 6 + 2 + n]:
+            community.react(uid, post_id, community.REACTIONS[n % 3], path, now)
+    community.comment(crowd[7][0], ids[0], "Well done! Mornings work for me too.", path, now)
+    rude = community.comment(crowd[8][0], ids[3], "You're too slow. Just quit.", path, now - timedelta(hours=5))
+    community.report(crowd[9][0], "comment", rude, "rude", db_path=path, now=now - timedelta(hours=4))
+    for uid, _n in crowd[9:12]:
+        community.report(uid, "post", ids[4], "spam", db_path=path, now=now - timedelta(hours=10))
     # Two people who lost their email: one old enough to approve, one still in the 24-hour wait.
     with closing(accounts.connect(path)) as conn:
         asked = conn.execute("SELECT email, nickname FROM users WHERE email NOT LIKE 'demo0@%' ORDER BY created_at LIMIT 2").fetchall()

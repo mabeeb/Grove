@@ -2,8 +2,8 @@
 the maintenance message. Phones read them from GET /v1/app/config, which needs no sign-in, so nothing
 private may ever go in it.
 
-Only switches that really do something are here. The community and Google switches are added with the
-features they turn off (project rule: no switch that does nothing).
+Only switches that really do something are here. The Google switch is added with the
+feature it turns off (project rule: no switch that does nothing).
 """
 
 from contextlib import closing
@@ -19,8 +19,9 @@ from apps.api import accounts, content_store, leaderboard
 
 points = leaderboard.points
 
-DEFAULTS: Dict[str, Any] = {"signups": True, "rankings": True, "alerts": True, "min_version": "", "message": ""}
-MESSAGE_MAX = 200
+DEFAULTS: Dict[str, Any] = {"signups": True, "rankings": True, "alerts": True, "community": True, "min_version": "", "message": "", "blocked_words": ""}
+PRIVATE = ("blocked_words",)  # for staff only: never sent to phones
+MESSAGE_MAX, WORDS_MAX = 200, 3000
 # The lowest and highest value each one can have.
 LIMITS = {
     "session_week": (10, 300), "checkin": (1, 50), "checkin_limit": (1, 7), "review": (1, 50),
@@ -76,7 +77,7 @@ def points_now_and_next(db_path: Optional[Path] = None, now: Optional[datetime] 
 
 def config(db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
     """What every phone may know."""
-    settings = read(db_path)
+    settings = {k: v for k, v in read(db_path).items() if k not in PRIVATE}
     rules = points_now_and_next(db_path, now)
     this_week, next_week = _weeks(_now(now))
     versions: List[Dict[str, Any]] = [{"from": this_week, "rules": rules["current"]}]
@@ -105,6 +106,8 @@ def save(changes: Dict[str, Any], staff: Dict[str, Any], ip: Optional[str] = Non
         text = " ".join(str(value).split())
         if key == "message" and len(text) > MESSAGE_MAX:
             raise SettingsError("too_long", f"Keep the message to {MESSAGE_MAX} characters.")
+        if key == "blocked_words" and len(text) > WORDS_MAX:
+            raise SettingsError("too_long", f"Keep the list to {WORDS_MAX} characters.")
         if key == "min_version" and text:
             if not re.fullmatch(r"\d{1,3}\.\d{1,3}\.\d{1,3}", text):
                 raise SettingsError("invalid_version", "Write the version like 1.0.0.")

@@ -32,13 +32,24 @@ Companion files:
 ### 0.2 Security already in place: never undo it
 
 - Passwords: bcrypt over a SHA-256 digest (`$bcrypt-sha256$` prefix; older plain-bcrypt hashes still checked); **rule for new passwords: at least 8 characters, a letter, a number and a symbol; no maximum** (owner, 10 Dec 2026). Same check in `apps/api/accounts.py` (`password_meets_rule`) and `apps/web/utils/auth.ts` (`passwordMeetsRule`). Sign-in never checks the rule.
-- Sign-in tokens: JWT HS256, 7 days, signed with the laptop's own random key `apps/api/secret.key` (git-ignored, owner-only); production refuses to start without a strong `WORKOUT_APP_SECRET_KEY`. Every token carries `tv` (the account's `token_version`); a password reset raises it, which signs out every other phone.
+- Sign-in tokens: JWT HS256 with `PyJWT` (not `python-jose`, which has known holes), 1 day, renewed by itself for 60 days, signed with the laptop's own random key `apps/api/secret.key` (git-ignored, owner-only); production refuses to start without a strong `WORKOUT_APP_SECRET_KEY`. Every token carries `tv` (the account's `token_version`); a password reset raises it, which signs out every other phone.
 - Wrong passwords: 10 within 15 minutes lock that email for 15 minutes (known and unknown emails alike; the counter stores a hash of the email). Per-device limits with slowapi on every auth route.
 - A wrong email and a wrong password look the same (same message and same time). "Forgot password?" answers the same for every email and sends after answering.
 - Codes: 6 digits, stored hashed, 20 minutes, 5 tries, 5 codes an hour, a new code cancels older ones of the same kind.
 - On phones the sign-in lives in the Keychain/Keystore (`expo-secure-store`, `utils/tokenVault.native.ts`); in browsers in browser storage (`utils/tokenVault.ts`). Nothing else reads the storage key directly; use `getStoredAuth()`.
 - Email: Google's **send-only** permission (`gmail.send`). **No Gmail App Password** (owner, 10 Dec 2026: "prone to hacking").
 - No role, not even the super admin, can read health answers or progress photos.
+- **Added by the security review of 19 Dec 2026** (`apps/api/test_security.py` tries each attack; keep every test passing):
+  - A member's token, a staff token and a Google sign-up token never count as one another, and a token for a deleted account is refused.
+  - A renewal token works once. If a used one comes back, that sign-in is ended for both people who hold it.
+  - 5 wrong staff passwords lock staff sign-in for 15 minutes, also when the password is asked again. Signing out, or being switched off, ends every open staff session.
+  - Nobody can give or take away permissions they don't have themselves, through a custom role, an invite or a status change.
+  - The first super admin can only be made on the server's own computer, or with `GROVE_SETUP_CODE` (16 or more characters).
+  - An account made with someone's email but never confirmed is thrown away when its real owner signs in with Google.
+  - `apps/api/shield.py` checks every request first: 256 KB at most, and more only for signed-in people on four addresses; safety headers on every answer.
+  - Every address has a speed limit, and every new one needs a sign-in unless it's added by hand to the open list in `test_security.py`.
+  - Pictures are saved again from their pixels, so where a photo was taken is never kept. Uploads are checked by what they are, not by their name.
+  - The admin site keeps its sign-in only until the tab closes, and its built version can load and talk to nothing but Grove's own server and the two font addresses.
 
 ---
 
@@ -62,16 +73,19 @@ Companion files:
 | --- | --- | --- |
 | 1 | Welcome and sign-in screens | **4e and 5 left** (Google sign-in on the web; calm mode, screen readers, laptop widths) |
 | **1b** | **The new-look pieces** (file 11, step 2: the 13 pieces in `components/ui2/`, with a test page). Owner, 11 Dec 2026: build these first, then finish the queue with them, then restyle the old screens | NOT STARTED |
-| 2 | Backend foundation | NOT STARTED |
-| 3 | Admin site shell: staff sign-in, super admin, roles | NOT STARTED |
-| 4 | Admin: content | NOT STARTED |
-| 5 | Accounts: the rest | PARTIAL (reset and rule done; recovery, token renewal, lasting email sender left) |
-| 6 | Points on the server and the leaderboard | PARTIAL (points on the phone) |
-| 7 | Admin insights | NOT STARTED |
-| 8 | Community, admin settings, system health | NOT STARTED |
+| 2 | Backend foundation | BUILT |
+| 3 | Admin site shell: staff sign-in, super admin, roles | BUILT |
+| 4 | Admin: content | BUILT |
+| 5 | Accounts: the rest | BUILT (a lasting email sender waits for item 10) |
+| 6 | Points on the server and the leaderboard | BUILT |
+| 7 | Admin insights | BUILT |
+| 8 | Community, admin settings, system health | BUILT 19 Dec 2026; the rules wording waits for the owner's OK |
 | 9 | Privacy tools; Me: account, settings, help | PARTIAL (reminders, account page) |
 | 10 | Before launch | NOT STARTED |
 | **11** | **Restyle the existing screens in the mint and teal look** (last; owner 11 Dec 2026) | NOT STARTED: spec in file 11, pictures from files 12 and 13 |
+| **12** | **Three levels of firewall** (owner, 19 Dec 2026: after everything else is built and secured) | NOT STARTED: instructions below. Needs the hosting from item 10 |
+
+**Testing (owner, 19 Dec 2026):** the owner tests when the building is done, not after each step. What to test is collected in the doc "Grove: things to test later".
 
 **From item 2 on, every new screen is built in the new look** (owner, 11 Dec 2026: pieces first, then the remaining tasks, then the rebuild): use the item 1b pieces, the screen's part of file 11 (sections 5.11 and 6) and its picture (file 12, admin A1–A23). No new screen in the old forest look.
 
@@ -169,11 +183,21 @@ As 03 item 9, inside Me: see email, **change password** (old + new, same rule; r
 
 ### Item 10. Before launch
 
-As 03 item 10: NDPA checks, security review, backup restore test, content sign-offs; SQLite → PostgreSQL; production settings; package upgrades (`npx expo-doctor`); real app builds (bundle ids, scheme, `eas.json`, iOS/Android Google client IDs, Apple Developer membership, Google Play account); the lasting email sender (item 5.3) if not done.
+As 03 item 10: NDPA checks, security review, backup restore test, content sign-offs; SQLite → PostgreSQL; production settings; package upgrades (`npx expo-doctor`), then `npm audit` and `pip-audit` again with nothing serious left; real app builds (bundle ids, scheme, `eas.json`, iOS/Android Google client IDs, Apple Developer membership, Google Play account); the lasting email sender (item 5.3) if not done.
 
 ---
 
-### Item 11 (last). Rebuild every screen in the mint and teal look
+**Also for item 10 (security review, 19 Dec 2026):**
+- Set `WORKOUT_APP_ENV=production`, `WORKOUT_APP_SECRET_KEY`, `ALLOWED_ORIGINS` and `GROVE_SETUP_CODE` on the server. Never use `start-workout-app.sh --tunnel` for real people.
+- Tell the server which proxy it's behind (uvicorn `--proxy-headers --forwarded-allow-ips`), or every visitor looks like one address and the speed limits stop working. Never trust that header from anyone else.
+- Keep the speed limits in a shared store such as Redis once more than one copy of the server runs: today they live in the server's memory.
+- Give the web app a content policy in the host's headers, like the one the admin site has.
+- Keep backups in another place, encrypted, with pictures too. Try one real restore.
+- Pay an outside security tester before opening to the public. A review by the one who built it isn't enough.
+
+---
+
+### Item 11 (last of the building). Rebuild every screen in the mint and teal look
 
 **REPLACED (11 Dec 2026): build it from `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md`,** with the reference pictures made from `Coding tasks/12 UI image prompts, mint and teal look (11 Dec 2026).md`. The owner chose a new look (pale mint `#ECF5EF`, teal `#0D9488`, white cards, glass only on buttons and small things) and approved the rebuilt signed-out pages ("yes and let's implement this"). The garden-look files (05, 07, 08, 10) and code were deleted on 11 Dec 2026.
 
@@ -183,3 +207,43 @@ As 03 item 10: NDPA checks, security review, backup restore test, content sign-o
 - **The full instructions are in `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md`**: the design system (colours, fonts, every shared piece, motion, layout), then every screen one by one (what's on it, top to bottom, its states, which file), the order to rebuild them in, and the checks.
 - **Reference pictures:** the owner generates them with `Coding tasks/12 UI image prompts, mint and teal look (11 Dec 2026).md`. A picture is a guide for the look; the written spec in 11 decides the content and wording.
 - **Never change what a screen does** while rebuilding its look: same logic files, same wording, same tests passing.
+
+
+##### Item 1, step 4e: "Sign in with Google" — POSTPONED TO PRE-LAUNCH (Item 10)
+* **Owner decision (16 Dec 2026):** Put on hold until launch because Google Sign-In cannot run in Expo Go (needs native store/dev builds with `@react-native-google-signin/google-signin`) and only works on `localhost` or production `https://` domains.
+* **Already built & tested:** `POST /v1/auth/google`, `POST /v1/auth/google/complete`, `apps/api/test_google_signin.py`, `apps/web/utils/googleSignIn.ts`, and `GoogleDetailsForm` (`"A few details first"`).
+* **Pre-launch checklist (complete in Item 10 before store/web release):**
+  1. Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and `WORKOUT_APP_GOOGLE_CLIENT_ID` in production env, and add the production `https://` domain to Google Cloud Console (`grove-516518`) Authorised JavaScript origins and redirect URIs.
+  2. Install `@react-native-google-signin/google-signin` via `npx expo install` and configure iOS/Android OAuth client IDs for the real store builds.
+  3. Re-test Google Sign-In on production web, iOS, and Android.
+
+---
+
+### Item 12. Three levels of firewall
+
+**Owner, 19 Dec 2026:** "after we are done write in the plan to set up 3 levels of firewall to the app after all securing every possible parts of the app". Do this when items 9, 10 and 11 are done and the server is online, and before the public is let in. Each level works alone, so a hole in one is still covered by the others.
+
+**Level 1: in front of the server (the edge).** Strangers only ever reach this, never the server itself.
+- Put the app, the admin site and the server's address behind a service that filters traffic, for example Cloudflare. Which one, and what it costs, is the owner's choice: look up today's prices first.
+- Only HTTPS. The server's real address is never published.
+- Turn on protection against floods (DDoS) and the ready-made rules against common attacks (a web application firewall, WAF).
+- Stricter speed limits on `/v1/auth/*` and `/v1/admin/*` than on the rest.
+- The admin site opens only for named staff emails (for example Cloudflare Access), before Grove's own staff sign-in and emailed code.
+- **Check:** the server's own address doesn't answer from outside; a burst of sign-ins is stopped here; the admin site asks who you are before it loads.
+
+**Level 2: on the server and its network.** Everything is closed unless it's on this list.
+- The host's firewall and the server's own (`ufw`) both refuse everything that comes in, except HTTPS from level 1's addresses.
+- The server is managed only with SSH keys, never passwords, and only through a private connection (VPN) or one fixed address.
+- The database has no public address. Only the app's server may reach it, with its own account that can't do more than the app needs.
+- The app runs as a user without admin rights. Security updates install by themselves. Repeated failed SSH tries are blocked (`fail2ban`).
+- What goes out is limited too: the email sender, Expo's push service, Google sign-in, and the backup place.
+- **Check:** scan the server from outside (`nmap`): only HTTPS is open. The database can't be reached from anywhere but the server.
+
+**Level 3: inside Grove.** Partly built already.
+- **Built:** `apps/api/shield.py` (size limits, safety headers), speed limits on every address, sign-in locks, permission checks, the community's text checks.
+- **To build:** an address that keeps failing sign-ins across many accounts, or keeps asking for things it may not have, is paused for a while. Choose the numbers from real traffic first: in Nigeria many phones share one address, so a strict limit would lock out ordinary people.
+- **To build:** System health shows how many requests each rule stopped, and tells the Super admin when that jumps. Counts only, no addresses kept longer than 30 days.
+- **Check:** `test_security.py`, plus a new test for each rule here.
+
+**Done when:** all three checks pass, switching off any one level still leaves the other two working, and the outside tester from item 10 has tried it.
+

@@ -11,6 +11,7 @@ import { getData, saveData } from './storage';
 export interface AppConfig {
   signups: boolean;
   rankings: boolean;
+  community: boolean;
   min_version: string;
   message: string;
   points: { from: string; rules: PointsRules }[];
@@ -21,7 +22,7 @@ export interface AppConfig {
 export const APP_VERSION: string = appJson.expo.version;
 const CACHE_KEY = '@workout_app_config'; // this phone only: cloudSync never sends it
 const FRESH_MS = 10 * 60 * 1000;
-export const DEFAULT_CONFIG: AppConfig = { signups: true, rankings: true, min_version: '', message: '', points: [], paused_exercises: [] };
+export const DEFAULT_CONFIG: AppConfig = { signups: true, rankings: true, community: false, min_version: '', message: '', points: [], paused_exercises: [] };
 
 let current: AppConfig = DEFAULT_CONFIG;
 let fetchedAt = 0;
@@ -34,6 +35,7 @@ export function readConfig(raw: any): AppConfig {
   return {
     signups: raw.signups !== false,
     rankings: raw.rankings !== false,
+    community: raw.community === true,
     min_version: text(raw.min_version),
     message: text(raw.message),
     paused_exercises: Array.isArray(raw.paused_exercises) ? raw.paused_exercises.filter((id: unknown) => typeof id === 'string') : [],

@@ -57,12 +57,17 @@ export function AdminLayout() {
           </div>
         )}
 
-        {(canRequests || canAnnounce || canSafety) && (
+        {(canRequests || canAnnounce || canSafety || hasPerm('community.moderate')) && (
           <div className="nav-group">
             <div className="nav-label">Community</div>
             {canSafety && (
               <NavLink to="/safety" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                 <span>Feedback and safety</span>
+              </NavLink>
+            )}
+            {hasPerm('community.moderate') && (
+              <NavLink to="/community" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                <span>Community posts</span>
               </NavLink>
             )}
             {canAnnounce && (

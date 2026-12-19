@@ -95,7 +95,7 @@ def _clean_bio(raw: Optional[str]) -> Optional[str]:
         raise ProfileError("invalid_bio", f"Keep your bio to {BIO_MAX} characters.")
     if _LINK.search(bio) or sum(c.isdigit() for c in bio) >= 7:
         raise ProfileError("bio_has_contact", "Please leave links, email addresses and phone numbers out of your bio.")
-    if any(leaderboard.is_rude(word) for word in bio.split()):
+    if any(leaderboard.is_rude(word, in_text=True) for word in bio.split()):
         raise ProfileError("bio_not_allowed", "Please choose different words for your bio.")
     return bio
 

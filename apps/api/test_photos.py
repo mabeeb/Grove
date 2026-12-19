@@ -1,26 +1,28 @@
 import asyncio
 import base64
+from io import BytesIO
 import os
 from pathlib import Path
 import tempfile
 import unittest
 
+from PIL import Image
 from fastapi import HTTPException
 from starlette.requests import Request
 
 from apps.api import accounts, main as api_main, photos_store
 
 
-TINY_PNG = base64.b64encode(
-    b"\x89PNG\r\n\x1a\n"
-    b"\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde"
-    b"\x00\x00\x00\x0cIDATx\x9cc``\x00\x00\x00\x02\x00\x01H\xaf\xa4q"
-    b"\x00\x00\x00\x00IEND\xaeB`\x82"
-).decode("ascii")
+def _picture(kind: str) -> str:
+    out = BytesIO()
+    exif = Image.Exif()
+    exif[0x010E] = "taken at home"
+    Image.new("RGB", (2, 2), "green").save(out, kind, exif=exif)
+    return base64.b64encode(out.getvalue()).decode("ascii")
 
-TINY_JPEG = base64.b64encode(
-    b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9"
-).decode("ascii")
+
+TINY_PNG = _picture("PNG")
+TINY_JPEG = _picture("JPEG")
 
 
 def _dummy_request() -> Request:
@@ -151,9 +153,10 @@ class PrivatePhotosApiTests(unittest.TestCase):
         self.assertEqual(len(listed_a["photos"]), 3)
 
         file_resp = api_main.download_user_photo_file(left_id, req, user=user_a)
-        self.assertEqual(file_resp.media_type, "image/png")
+        self.assertEqual(file_resp.media_type, "image/jpeg")
         self.assertEqual(file_resp.headers.get("cache-control"), "private, no-store")
-        self.assertEqual(file_resp.body, base64.b64decode(TINY_PNG))
+        self.assertTrue(file_resp.body.startswith(b"\xff\xd8"))
+        self.assertNotIn(b"taken at home", file_resp.body)
 
         # User B sees nothing and gets 404 on User A's file and delete endpoints
         listed_b = api_main.list_user_photos(req, user=user_b)

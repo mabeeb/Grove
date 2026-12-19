@@ -68,13 +68,15 @@ class GoogleSignInTests(unittest.TestCase):
         self.assertEqual(res.json()["detail"]["code"], "invalid_nonce")
 
     def test_existing_account_signs_straight_in(self) -> None:
-        accounts.register_user(
-            email="ada@example.com",
-            password="Password1!",
-            nickname="Ada",
-            date_of_birth=_dob_for_age(28),
-            db_path=self.db_path,
-        )
+        with patch.dict(os.environ, {"WORKOUT_APP_DEV_CODES": "true"}):
+            _user, code = accounts.register_user(
+                email="ada@example.com",
+                password="Password1!",
+                nickname="Ada",
+                date_of_birth=_dob_for_age(28),
+                db_path=self.db_path,
+            )
+        accounts.verify_email("ada@example.com", code, db_path=self.db_path)
         claims = {
             "iss": "https://accounts.google.com",
             "email": "ada@example.com",

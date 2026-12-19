@@ -17,6 +17,7 @@ import {
   rescheduleReminders,
   saveReminderSettings,
 } from '../utils/reminders';
+import { useCommunityNews, useCommunityOpen } from '../utils/community';
 import { countryName } from '../utils/leaderboard';
 import { useProfile } from '../utils/profile';
 import { turnNews, useNews } from '../utils/news';
@@ -38,6 +39,8 @@ export default function MeScreen({ navigation }: any) {
   const [permissionDenied, setPermissionDenied] = useState(false);
 
   const news = useNews();
+  const communityOpen = useCommunityOpen();
+  const waiting = useCommunityNews(refreshKey);
   const toggleNews = async () => {
     if (accessToken) setPermissionDenied(!(await turnNews(!news.on, accessToken)));
   };
@@ -118,6 +121,18 @@ export default function MeScreen({ navigation }: any) {
             onPress={() => navigation.navigate('Account')}
           />
         )}
+
+        {communityOpen ? (
+          <RowLink
+            icon="star"
+            iconBg={t.primarySoft}
+            iconColor={t.primary}
+            title={waiting.notices || waiting.comments ? 'Community ●' : 'Community'}
+            label={`Community. ${waiting.notices ? 'A message from our moderators' : waiting.comments ? 'New comments on your posts' : 'Share your workouts and cheer others on'}`}
+            sub={waiting.notices ? 'A message from our moderators' : waiting.comments ? (waiting.comments === 1 ? '1 new comment on your posts' : `${waiting.comments} new comments on your posts`) : 'Share your workouts and cheer others on'}
+            onPress={() => navigation.navigate('Community')}
+          />
+        ) : null}
 
         {plan && plan.status === 'plan' ? (
           <Card>

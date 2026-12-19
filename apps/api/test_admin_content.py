@@ -1,8 +1,10 @@
+from io import BytesIO
 import os
 import tempfile
 import unittest
 from pathlib import Path
 
+from PIL import Image
 from fastapi.testclient import TestClient
 
 from apps.api import accounts, admin, main as api_main
@@ -157,7 +159,9 @@ class TestAdminContent(unittest.TestCase):
         self.assertTrue(any(t["id"] == "hydrate-lagos" for t in bundle4["tips"]))
 
         # 7. Media upload & public retrieval
-        png_bytes = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + b"fake"
+        out = BytesIO()
+        Image.new("RGB", (2, 2), "green").save(out, "PNG")
+        png_bytes = out.getvalue()
         up = self.client.post(
             "/v1/admin/content/media",
             headers=self._h(self.editor_token),
@@ -168,7 +172,7 @@ class TestAdminContent(unittest.TestCase):
         media_url = up.json()["media"]["url"]
         fetched = self.client.get(media_url)
         self.assertEqual(fetched.status_code, 200)
-        self.assertEqual(fetched.content, png_bytes)
+        self.assertTrue(fetched.content.startswith(b"\x89PNG"))
 
 
 if __name__ == "__main__":

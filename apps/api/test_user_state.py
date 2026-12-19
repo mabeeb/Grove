@@ -89,7 +89,7 @@ class UserStateTests(unittest.TestCase):
             user,
         )
         self.assertEqual(result["saved"], 1)
-        read = read_user_state(user)
+        read = read_user_state(_req(), user)
         self.assertEqual(read["items"]["LESSON_PROGRESS"], {"intro": True})
 
     def test_rejects_an_oversized_payload(self):

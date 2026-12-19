@@ -4,7 +4,7 @@ import { ReauthModal } from '../components/ReauthModal';
 
 type Rules = Record<RuleKey, number>;
 type RuleKey = 'session_week' | 'checkin' | 'checkin_limit' | 'review' | 'lesson' | 'lesson_limit' | 'quiz' | 'quiz_limit';
-interface AppSettings { signups: boolean; rankings: boolean; alerts: boolean; min_version: string; message: string; newest_version: string }
+interface AppSettings { signups: boolean; rankings: boolean; alerts: boolean; community: boolean; min_version: string; message: string; blocked_words: string; newest_version: string }
 interface Points { current: Rules; next: Rules | null; next_from: string; limits: Record<RuleKey, [number, number]> }
 interface Settings { app: AppSettings | null; points: Points | null }
 
@@ -15,10 +15,11 @@ const ROWS: { title: string; value?: RuleKey; limit?: RuleKey; note: string }[] 
   { title: 'Read a new lesson', value: 'lesson', limit: 'lesson_limit', note: 'lessons a week' },
   { title: 'Pass a quiz the first time', value: 'quiz', limit: 'quiz_limit', note: 'quizzes a week' },
 ];
-const SWITCHES: { key: 'signups' | 'rankings' | 'alerts'; title: string; text: string }[] = [
+const SWITCHES: { key: 'signups' | 'rankings' | 'alerts' | 'community'; title: string; text: string }[] = [
   { key: 'signups', title: 'New sign-ups', text: 'Off: nobody can make a new account. People who have one can still sign in and train.' },
   { key: 'rankings', title: 'Country and Everyone boards', text: "Off: the leaderboard shows only a person's own group. Nobody loses points, and the boards come back when you turn it on." },
   { key: 'alerts', title: 'Announcements by notification', text: 'Off: announcements show only inside the app, with no phone alerts. Alerts that were waiting are dropped; scheduled ones still show as a card.' },
+  { key: 'community', title: 'Community', text: 'Off: nobody can open the community, and no one can post. Nothing is deleted, and it all comes back when you turn it on.' },
 ];
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
@@ -27,6 +28,7 @@ export function SettingsPage() {
   const [draft, setDraft] = useState<Record<RuleKey, string> | null>(null);
   const [message, setMessage] = useState('');
   const [version, setVersion] = useState('');
+  const [words, setWords] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,6 +40,7 @@ export function SettingsPage() {
       setData(next);
       setMessage(next.app?.message ?? '');
       setVersion(next.app?.min_version ?? '');
+      setWords(next.app?.blocked_words ?? '');
     } catch (err: any) {
       setError(err?.message || 'Could not load settings.');
     }
@@ -164,7 +167,7 @@ export function SettingsPage() {
                   ><span /></button>
                 </div>
               ))}
-              <p className="tile-note">Switches for Community and Google sign-in are added when those are built.</p>
+              <p className="tile-note">A switch for Google sign-in is added when that is built.</p>
             </section>
 
             <section className="card" aria-label="Message for everyone">
@@ -175,6 +178,15 @@ export function SettingsPage() {
               <div className="actions" style={{ marginTop: 8 }}>
                 <button type="button" className="btn btn-primary" disabled={busy || !message.trim() || message.trim() === app.message} onClick={() => void change({ message }, 'The message is on.')}>Show this message</button>
                 {app.message ? <button type="button" className="btn btn-glass" disabled={busy} onClick={() => void change({ message: '' }, 'The message is off.')}>Take it down</button> : null}
+              </div>
+            </section>
+
+            <section className="card" aria-label="Blocked words">
+              <h2 className="card-title">Blocked words</h2>
+              <p className="tile-note">Posts and comments with one of these words are stopped before they are saved. Grove already has its own list of rude words: add others here, with a comma between them. Only staff see this list.</p>
+              <textarea className="field-input" rows={3} maxLength={3000} aria-label="Blocked words" value={words} onChange={(e) => setWords(e.target.value)} />
+              <div className="actions" style={{ marginTop: 8 }}>
+                <button type="button" className="btn btn-primary" disabled={busy || words.trim() === app.blocked_words} onClick={() => void change({ blocked_words: words }, 'The list is saved.')}>Save the list</button>
               </div>
             </section>
 

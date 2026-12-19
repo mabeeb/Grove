@@ -226,6 +226,9 @@ def decide_nickname(
                 "UPDATE leaderboard_members SET nickname = ?, refused_nickname = ?, nickname_reset_at = ? WHERE user_id = ?",
                 (f"Member {1000 + secrets.randbelow(9000)}", nickname, now_s, uid),
             )
+            # The community uses the same one, also after they leave the leaderboard.
+            conn.execute("UPDATE community_members SET nickname = ?, refused_nickname = ? WHERE user_id = ?",
+                         (f"Member {1000 + secrets.randbelow(9000)}", nickname, uid))
         elif decision in ("hide", "show"):
             conn.execute("UPDATE leaderboard_members SET hidden_at = ? WHERE user_id = ?", (now_s if decision == "hide" else None, uid))
         if decision != "show":

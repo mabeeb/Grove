@@ -53,6 +53,7 @@ import {
   WorkoutPlayerState,
 } from '../utils/workoutPlayer';
 import { pausedExercises } from '../utils/appConfig';
+import { useCommunityOpen } from '../utils/community';
 import { reportHurt } from '../utils/hurtReports';
 import { withoutPaused } from '../utils/pausedMoves';
 
@@ -116,6 +117,7 @@ export default function WorkoutScreen({ navigation }: any) {
   const planIdRef = useRef<string | null>(null);
   const openedAtRef = useRef<number>(Date.now());
   const [tooShort, setTooShort] = useState(false);
+  const canShare = useCommunityOpen();
 
   // E5 "Something hurts" local selection
   const [hurtAreaId, setHurtAreaId] = useState<string>('knees');
@@ -242,6 +244,7 @@ export default function WorkoutScreen({ navigation }: any) {
           planIdRef.current,
           sessionTitle || todayWeekday(),
           player.moves.map((m) => ({ id: String(m.id), dose: String(m.dose || ''), completed: true })),
+          Math.round((Date.now() - openedAtRef.current) / 60000),
         ).catch(() => {});
       }
       // Points: once a day, 60 a week shared by the planned days (works offline; the streak
@@ -551,6 +554,9 @@ export default function WorkoutScreen({ navigation }: any) {
           ) : null}
           <View style={{ alignSelf: 'stretch', marginTop: 6, gap: 10 }}>
             <Button variant="mint" label="Back to Today" onPress={navigateBackToToday} />
+            {canShare && splitPart !== 1 ? (
+              <Button variant="glass" label="Share to Community" onPress={() => navigation.navigate('NewPost', { card: 'workout' })} />
+            ) : null}
             {offerExtra ? (
               <>
                 <Button variant="glass" label="Want more? Do an extra workout" onPress={openExtraWorkout} />

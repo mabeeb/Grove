@@ -70,7 +70,25 @@
 
 ## Stopped at
 
-**19 Dec 2026, 08:10 (Claude): item 8, step 5 built: System health, with a backup of the database every night. Not committed. Step 3 (Feedback and safety) isn't either.**
+**19 Dec 2026 (Claude): security review of the server, the admin site and the packages; then item 8, step 6, Community. Item 8 is built. Not committed. Steps 3 and 5 are (`c9c9f01`, VERIFIED in the git log).**
+- **Owner (19 Dec):** test everything when the building is done; review all code for holes; after that, plan three levels of firewall. The plan is item 12 in `Coding tasks/06 Finish plan...md`.
+- **Holes found and closed** (each has a test that tries it, `apps/api/test_security.py`):
+  - **Staff sign-in never locked.** Wrong passwords were counted and then undone by the database, so anyone could keep guessing. Now 5 wrong ones lock it for 15 minutes, also where the password is asked again.
+  - **An Admin could become Super admin** by giving themselves a custom role, or could switch a Super admin off. Now nobody can hand out or take away more than they have.
+  - **Google sign-in could be prepared by a stranger:** an account made earlier with someone's Gmail, never confirmed, kept the stranger's password after the real owner came in.
+  - **Old packages with published holes:** `python-jose` (replaced by `PyJWT`), `python-multipart`, `vite`, `react-router`, `vitest`, and 6 smaller ones. `pip-audit` and the admin site's `npm audit` now find nothing; the app's has 6 of medium level left inside Expo's and the drawing library's own tools, which never see anything a visitor sends.
+  - Also: staff and Google tokens refused as member tokens; tokens of deleted accounts refused; a stolen renewal token ends the sign-in; sign-in tokens last 1 day (was 7) and renew by themselves; requests over 256 KB refused before they're read; every address has a speed limit; one account can't fill the disk; nobody can block someone else's saved workout by using its id; where a photo was taken is removed from progress photos and staff pictures; uploads checked by content; staff sign-out really ends the session; the first admin can't be made by a stranger; safety headers; emails kept out of the logs; the list of addresses (`/docs`) hidden in production; the database file readable only by its owner.
+- **Read line by line:** `main.py`, `accounts.py`, `admin.py`, `desk.py`, `photos_store.py`, `profiles.py`, `mailer.py`, the media part of `content_store.py`. The rest was searched for unsafe patterns. **Not a replacement for an outside tester** (item 10).
+- **`start-workout-app.sh`** now installs packages again whenever their list changes.
+- **Community (`apps/api/community.py`, `screens/Community*.tsx`, `NewPostScreen.tsx`, admin `CommunityPage.tsx`), from `Community (12 Nov 2026).md`:** adults only, checked on the server for every address; join and agree to the rules; progress cards made by the server; up to 280 characters with phone numbers, links, emails and rude words stopped; three reactions; comments; report, block, delete; three reports hide a post; moderators keep, remove, pause for 7 days, remove a person or reset a nickname; one second look by another moderator; leaving; deletion after 90 days; a dot in Me; a card on Today when a moderator did something. Settings has a Community switch and a list of extra blocked words. "Share to Community" after a workout.
+- **Words about self-harm** aren't refused as rude: the person sees the emergency number. **[OPEN]** the help-line list and the moderators' guide, with legal advice.
+- **Bug fixed on the way:** a bio with "you", "support" or "shop" was refused as rude. The nickname list has words that are only a problem in names.
+- **Database:** `migrations/0017_security.sql`, `0018_community.sql`.
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 230 tests ... OK`; engine 171 and decision model 89; `tsc` 0 errors; `vitest` 356; admin, web and iPhone bundles build; browser checks: Community 25, System health 9, safety 13, people 13, profile 11, leaderboard 17, sign-in 20, settings 11, announcements 12. A real iPhone and the owner's computer: NEEDS CONFIRMATION.
+- **Draft wording, NEEDS CONFIRMATION:** the 6 rules and every new sentence in the community screens.
+- **Next: item 9** (privacy tools, change password, download and delete my data, help). Questions for the owner: the FAQ text, and which settings to add.
+
+**19 Dec 2026, 08:10 (Claude): item 8, step 5 built: System health, with a backup of the database every night.**
 - **Admin > System health (`SystemPage.tsx`, `apps/api/system_health.py`, permission `system.view`: Super admin, or a role given it):** server speed and errors, database size and free disk, sync, email, phone alerts, size of the pictures, app versions, recent errors (7 days). It checks again every minute, and Overview has a card that says what to look at. Every number is real. **Left out of the design because nothing measures it:** bounced emails (Gmail doesn't tell the server) and a storage limit for pictures.
 - **Only counts are kept** (30 days): never a person, an email address, or an id from an address. Refused saves from phones count under Sync.
 - **Email:** when Gmail's permission expires, the page says to run `gmail_authorize.py`.

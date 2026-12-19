@@ -30,7 +30,11 @@ import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import AccountScreen from './screens/AccountScreen';
+import CommunityPostScreen from './screens/CommunityPostScreen';
+import CommunityScreen from './screens/CommunityScreen';
+import CommunitySettingsScreen from './screens/CommunitySettingsScreen';
 import FeedbackScreen from './screens/FeedbackScreen';
+import NewPostScreen from './screens/NewPostScreen';
 import { sendWaitingHurtReports } from './utils/hurtReports';
 import { planHasPaused } from './utils/pausedMoves';
 import ProfileScreen from './screens/ProfileScreen';
@@ -53,6 +57,7 @@ import { getData, STORAGE_KEYS } from './utils/storage';
 import { canUseProgressPhotos, getPhotoSettings, getProgressPhotos, nextPhotoDate } from './utils/photos';
 import { loadWebFonts } from './utils/fonts';
 import { fonts, radius, type, useTokens } from './theme';
+import { CommunityNotice } from './components/CommunityNotice';
 import { NewsCards } from './components/NewsCards';
 import { useNewsUpdates } from './utils/news';
 import { MessageCard, UpdatePage } from './components/AppNotices';
@@ -738,6 +743,7 @@ function HomeScreen({ navigation }: any) {
       <Page padTop={insets.top + 18}>
         {header}
         {systemBanners}
+        {onHold ? null : <CommunityNotice navigation={navigation} />}
         {onHold ? null : <NewsCards accessToken={accessToken} />}
         {body}
         {/* Stopping for a doctor's check comes before any news. */}
@@ -863,6 +869,10 @@ function MainApp() {
         <Stack.Screen name="Run" component={RunScreen} options={{ title: 'Run', headerShown: false }} />
         <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account' }} />
         <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ title: 'Leaderboard', headerShown: false }} />
+        <Stack.Screen name="Community" component={CommunityScreen} options={{ title: 'Community', headerShown: false }} />
+        <Stack.Screen name="CommunityPost" component={CommunityPostScreen} options={{ title: 'A post', headerShown: false }} />
+        <Stack.Screen name="NewPost" component={NewPostScreen} options={{ title: 'New post', headerShown: false }} />
+        <Stack.Screen name="CommunitySettings" component={CommunitySettingsScreen} options={{ title: 'Community settings', headerShown: false }} />
         <Stack.Screen name="Feedback" component={FeedbackScreen} options={{ title: 'Tell us what you think', headerShown: false }} />
         <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Your profile', headerShown: false }} />
         <Stack.Screen name="BackupEmail" component={BackupEmailScreen} options={{ title: 'Backup email', headerShown: false }} />

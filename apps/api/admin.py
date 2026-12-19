@@ -321,6 +321,37 @@ def _record_staff_failure(conn: sqlite3.Connection, lock_key: str, now_ts: int) 
             (lock_key, now_ts + 900),
         )
 
+
+def _count_staff_failure(lock_key: str, now_ts: int, db_path: Optional[Path]) -> None:
+    with closing(accounts.connect(db_path)) as conn, conn:
+        _record_staff_failure(conn, lock_key, now_ts)
+
+
+def token_version(staff_id: str, db_path: Optional[Path] = None) -> int:
+    with closing(accounts.connect(db_path)) as conn:
+        row = conn.execute("SELECT token_version FROM staff WHERE id = ?", (staff_id,)).fetchone()
+    return int(row["token_version"]) if row else -1
+
+
+def end_sessions(staff_id: str, db_path: Optional[Path] = None) -> None:
+    with closing(accounts.connect(db_path)) as conn, conn:
+        conn.execute("UPDATE staff SET token_version = token_version + 1 WHERE id = ?", (staff_id,))
+
+
+def _permissions_of(conn: sqlite3.Connection, role_ids: Iterable[str]) -> set:
+    return {
+        r["permission_key"] for role_id in role_ids
+        for r in conn.execute("SELECT permission_key FROM role_permissions WHERE role_id = ?", (role_id,))
+    }
+
+
+def _refuse_more_than_own(actor: Dict[str, Any], permissions: Iterable[str]) -> None:
+    """Nobody can hand out, or take away, power they don't have themselves. Without this an Admin could
+    give themselves a custom role that holds the Super admin's permissions (19 Dec 2026)."""
+    if set(permissions) - set(actor.get("permissions", [])):
+        raise AdminError("forbidden", "That includes permissions you don't have yourself.", 403)
+
+
 def start_staff_login(
     email: str,
     password: str,
@@ -339,9 +370,15 @@ def start_staff_login(
     with closing(accounts.connect(db_path)) as conn, conn:
         _check_staff_lock(conn, lock_key, now_ts)
         row = conn.execute("SELECT * FROM staff WHERE email = ?", (norm_email,)).fetchone()
-        if not row or row["status"] != "active" or not accounts.check_password(password, row["password_hash"]):
-            _record_staff_failure(conn, lock_key, now_ts)
-            raise AdminError("invalid_credentials", "Email or password is incorrect.", 401)
+    # A wrong email takes as long as a wrong password, so nobody can find out who is on staff.
+    active = row is not None and row["status"] == "active"
+    right = accounts.check_password(password, row["password_hash"] if active else accounts._DUMMY_PASSWORD_HASH) and active
+    if not right:
+        # Saved in its own step: raising inside "with conn" undoes it. Until 19 Dec 2026 it did, so wrong
+        # staff passwords were never counted and the lock never closed.
+        _count_staff_failure(lock_key, now_ts, db_path)
+        raise AdminError("invalid_credentials", "Email or password is incorrect.", 401)
+    with closing(accounts.connect(db_path)) as conn, conn:
         code = _issue_staff_code(conn, norm_email, now_ts, purpose="staff_login")
         staff_info = {"id": row["id"], "email": row["email"], "name": row["name"]}
 
@@ -432,13 +469,20 @@ def verify_staff_login_code(
 
 
 def verify_staff_password(staff_id: str, password: str, db_path: Optional[Path] = None) -> bool:
+    """The password again, before something sensitive. Wrong ones count towards the sign-in lock, so a
+    stolen open session can't be used to guess it."""
     if not password:
         return False
+    now_ts = int(time.time())
     with closing(accounts.connect(db_path)) as conn:
-        row = conn.execute("SELECT password_hash, status FROM staff WHERE id = ?", (staff_id,)).fetchone()
+        row = conn.execute("SELECT email, password_hash, status FROM staff WHERE id = ?", (staff_id,)).fetchone()
         if not row or row["status"] != "active":
             return False
-        return accounts.check_password(password, row["password_hash"])
+        _check_staff_lock(conn, f"staff:{row['email']}", now_ts)
+    if accounts.check_password(password, row["password_hash"]):
+        return True
+    _count_staff_failure(f"staff:{row['email']}", now_ts, db_path)
+    return False
 
 
 def list_roles(db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
@@ -490,9 +534,12 @@ def save_custom_role(
     valid_perms = sorted({p for p in permissions if p in ALL_PERMISSION_KEYS})
     if not valid_perms:
         raise AdminError("no_permissions", "Pick at least one permission.", 400)
+    _refuse_more_than_own(actor, valid_perms)
 
     now = int(time.time())
     with closing(accounts.connect(db_path)) as conn, conn:
+        if role_id:
+            _refuse_more_than_own(actor, _permissions_of(conn, [role_id]))
         if role_id:
             existing = conn.execute("SELECT * FROM roles WHERE id = ?", (role_id,)).fetchone()
             if not existing:
@@ -614,6 +661,7 @@ def invite_staff(
         for rid in clean_roles:
             if rid not in known:
                 raise AdminError("unknown_role", f"Unknown role: {rid}", 400)
+        _refuse_more_than_own(actor, _permissions_of(conn, clean_roles))
         conn.execute(
             """
             INSERT INTO staff_invites (id, email, name, role_ids, invited_by, token_hash, created_at, expires_at, accepted_at)
@@ -669,7 +717,9 @@ def accept_staff_invite(
             "SELECT * FROM staff_invites WHERE token_hash = ? AND accepted_at IS NULL",
             (t_hash,),
         ).fetchone()
-        if not inv or inv["expires_at"] < now:
+        inviter = conn.execute("SELECT status FROM staff WHERE id = ?", (inv["invited_by"],)).fetchone() if inv else None
+        # An invite from someone who has since been removed stops working too.
+        if not inv or inv["expires_at"] < now or not inviter or inviter["status"] != "active":
             raise AdminError("invalid_invite", "Invite link is invalid or expired.", 400)
         if conn.execute("SELECT 1 FROM staff WHERE email = ?", (inv["email"],)).fetchone():
             raise AdminError("already_staff", "A staff account already exists for that email.", 409)
@@ -734,6 +784,7 @@ def set_staff_roles(
             raise AdminError("forbidden", "Only a super admin can grant or remove Super admin.", 403)
         if "admin" in changed and "roles.grant_admin" not in actor_perms:
             raise AdminError("forbidden", "You don't have permission to grant or remove Admin.", 403)
+        _refuse_more_than_own(actor, _permissions_of(conn, changed))
 
         if "super_admin" in old_roles and "super_admin" not in new_roles:
             other_supers = conn.execute(
@@ -784,6 +835,8 @@ def set_staff_status(
         target = conn.execute("SELECT * FROM staff WHERE id = ?", (target_staff_id,)).fetchone()
         if not target:
             raise AdminError("not_found", "Staff member not found.", 404)
+        held = [r["role_id"] for r in conn.execute("SELECT role_id FROM staff_roles WHERE staff_id = ?", (target_staff_id,))]
+        _refuse_more_than_own(actor, _permissions_of(conn, held))
         if status == "disabled":
             is_super = conn.execute(
                 "SELECT 1 FROM staff_roles WHERE staff_id = ? AND role_id = 'super_admin'",
@@ -801,7 +854,7 @@ def set_staff_status(
                 ).fetchone()["cnt"]
                 if int(other_supers) == 0:
                     raise AdminError("last_super_admin", "The last super admin cannot be disabled.", 400)
-        conn.execute("UPDATE staff SET status = ? WHERE id = ?", (status, target_staff_id))
+        conn.execute("UPDATE staff SET status = ?, token_version = token_version + 1 WHERE id = ?", (status, target_staff_id))
         target_email = target["email"]
 
     log_audit(

@@ -36,7 +36,7 @@ class SettingsTest(unittest.TestCase):
 
     def test_config_is_public_and_says_only_this(self):
         config = self.client.get("/v1/app/config").json()
-        self.assertEqual(set(config), {"signups", "rankings", "alerts", "min_version", "message", "points", "paused_exercises"})
+        self.assertEqual(set(config), {"signups", "rankings", "alerts", "community", "min_version", "message", "points", "paused_exercises"})
         self.assertEqual((config["signups"], config["rankings"], config["min_version"], config["message"]), (True, True, "", ""))
         self.assertEqual([v["rules"] for v in config["points"]], [leaderboard.points.RULES])
 

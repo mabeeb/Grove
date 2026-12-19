@@ -20,7 +20,7 @@ class TestAdminShell(unittest.TestCase):
         self.prev_email = os.environ.get("GROVE_EMAIL_ENABLED")
         os.environ["GROVE_EMAIL_ENABLED"] = "0"
         accounts.init_db(self.db_path)
-        self.client = TestClient(api_main.app)
+        self.client = TestClient(api_main.app, client=("127.0.0.1", 50000))
 
     def tearDown(self):
         if self.prev_db is None:

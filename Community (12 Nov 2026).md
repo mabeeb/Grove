@@ -20,6 +20,8 @@ Everything else in this file is a proposal to check: the limits, the report reas
 
 ## The community rules
 
+> **19 Dec 2026:** built with the 6 proposed rules in "Grove: things to test later" (`apps/api/community.py`, `RULES`), which replace the 5 below once the owner says OK. Also built differently: cards say "6 moves" instead of "6 of 6 exercises" (the phone doesn't send how many were planned), and a moderator who is the only one on the team may decide a second look on their own removal.
+
 Shown on the Join screen, in Community settings and on the laptop feed. Removal notices name the rule by its number.
 
 1. Be kind. Cheer effort, never looks or size.

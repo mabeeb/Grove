@@ -22,7 +22,7 @@ import threading
 import time
 from typing import Any, Dict, List, Optional
 
-from apps.api import accounts, leaderboard
+from apps.api import accounts, community, leaderboard
 
 logger = logging.getLogger(__name__)
 
@@ -258,12 +258,15 @@ def overview(db_path: Optional[Path] = None, now: Optional[datetime] = None) -> 
 
 def run_forever(stop: threading.Event, every: int = 60) -> None:
     """Writes the counts down and makes the nightly backup, for as long as the server runs."""
-    failed_at = None
+    failed_at = tidied_at = None
     wait = min(every, 10)  # soon after a start, in case the server was off at 02:00
     while not stop.wait(wait):
         wait = every
         try:
             write_down()
+            if tidied_at is None or time.monotonic() - tidied_at > HOUR:
+                tidied_at = time.monotonic()
+                community.tidy()
             if (failed_at is None or time.monotonic() - failed_at > HOUR) and backup_is_due():
                 try:
                     logger.info("Backup made: %s", back_up().name)

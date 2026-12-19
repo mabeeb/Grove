@@ -69,6 +69,16 @@ def connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
     return conn
 
 
+def make_private(db_path: Optional[Path] = None) -> None:
+    """The database holds health answers: only the account the server runs as may open it."""
+    database = Path(db_path) if db_path else default_db_path()
+    for file in (database, Path(f"{database}-wal"), Path(f"{database}-shm")):
+        try:
+            file.chmod(0o600)
+        except OSError:
+            pass  # not made yet, or a disk without permissions
+
+
 def init_db(db_path: Optional[Path] = None) -> None:
     with closing(connect(db_path)) as conn, conn:
         migrate.run_migrations(conn)
@@ -76,7 +86,7 @@ def init_db(db_path: Optional[Path] = None) -> None:
 
 def normalize_email(email: str) -> str:
     value = (email or "").strip().lower()
-    if not EMAIL_RE.match(value):
+    if len(value) > 254 or not EMAIL_RE.match(value):
         raise AccountError("invalid_email")
     return value
 
@@ -194,7 +204,7 @@ def deliver_code(email: str, code: str, purpose: str = "verify_email") -> bool:
     """
     try:
         if not can_send_email():
-            logger.info("Email sending is off or not set up (apps/api/token.json); no email to %s", email)
+            logger.info("Email sending is off or not set up (apps/api/token.json)")
             return False
         if purpose == "reset_password":
             send_password_reset_email(email, code)
@@ -204,7 +214,7 @@ def deliver_code(email: str, code: str, purpose: str = "verify_email") -> bool:
             send_verification_email(email, code)
         return True
     except Exception:  # noqa: BLE001 - any mail or network error is non-fatal here
-        logger.exception("Could not send the %s email to %s", purpose, email)
+        logger.exception("Could not send the %s email", purpose)
         return False
 
 
@@ -354,7 +364,7 @@ def request_password_reset(
             return _issue_code(conn, email, now_ts, purpose="reset_password")
     except AccountError as err:
         if err.code == "too_many_codes":
-            logger.info("Password reset code not sent to %s: too many codes this hour", email)
+            logger.info("Password reset code not sent: too many codes this hour")
             return None
         raise
 
@@ -514,6 +524,12 @@ def get_user_state(user_id: str, db_path: Optional[Path] = None) -> Dict[str, An
     return state
 
 
+# One account can't fill the server's disk: a busy year of use is far below this.
+MAX_STATE_KEYS = 300
+MAX_STATE_BYTES = 8_000_000
+MAX_STATE_KEY_LENGTH = 120
+
+
 def put_user_state(
     user_id: str,
     items: Dict[str, Any],
@@ -528,7 +544,7 @@ def put_user_state(
     saved = 0
     with closing(connect(db_path)) as conn, conn:
         for key, value in items.items():
-            if not isinstance(key, str) or not key:
+            if not isinstance(key, str) or not key or len(key) > MAX_STATE_KEY_LENGTH:
                 raise AccountError("invalid_state_key")
             payload = json.dumps(value, ensure_ascii=False)
             conn.execute(
@@ -539,6 +555,9 @@ def put_user_state(
                 (user_id, key, payload, now_ts),
             )
             saved += 1
+        keys, size = conn.execute("SELECT COUNT(*), COALESCE(SUM(LENGTH(CAST(value AS BLOB))), 0) FROM user_state WHERE user_id = ?", (user_id,)).fetchone()
+        if keys > MAX_STATE_KEYS or size > MAX_STATE_BYTES:
+            raise AccountError("state_full")  # nothing from this save is kept
     return saved
 
 
@@ -546,15 +565,6 @@ def get_user_by_email(email: str, db_path: Optional[Path] = None) -> Optional[Di
     init_db(db_path)
     norm = normalize_email(email)
     with closing(connect(db_path)) as conn:
-        row = conn.execute("SELECT * FROM users WHERE email = ?", (norm,)).fetchone()
-        return public_user(row) if row else None
-
-
-def mark_email_verified(email: str, db_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
-    init_db(db_path)
-    norm = normalize_email(email)
-    with closing(connect(db_path)) as conn, conn:
-        conn.execute("UPDATE users SET verified = 1 WHERE email = ?", (norm,))
         row = conn.execute("SELECT * FROM users WHERE email = ?", (norm,)).fetchone()
         return public_user(row) if row else None
 
@@ -576,8 +586,14 @@ def create_google_user(
     effective_sync = 1 if (age >= 18 or bool(sync_allowed)) else 0
     now_ts = int(now.timestamp()) if now else int(time.time())
     with closing(connect(db_path)) as conn, conn:
-        if conn.execute("SELECT 1 FROM users WHERE email = ?", (norm,)).fetchone():
+        taken = conn.execute("SELECT id, verified FROM users WHERE email = ?", (norm,)).fetchone()
+        if taken and taken["verified"]:
             raise AccountError("email_taken")
+        if taken:
+            # Made with this address but never confirmed, so nobody has ever been inside it. Whoever made
+            # it knows its password, so it goes, and the owner Google vouched for gets a new one.
+            conn.execute("DELETE FROM email_codes WHERE email = ?", (norm,))
+            conn.execute("DELETE FROM users WHERE id = ?", (taken["id"],))
         user_id = secrets.token_hex(16)
         conn.execute(
             """INSERT INTO users (id, email, password_hash, nickname, date_of_birth, verified, sync_allowed, created_at)
@@ -620,6 +636,14 @@ def record_event(
             """,
             (eid, user_id, kind, local_date, occ, serialized, now),
         )
+        if not cur.rowcount:
+            # The phone picks the id. If someone else used the same one, theirs mustn't hide this one.
+            if conn.execute("SELECT user_id FROM events WHERE id = ?", (eid,)).fetchone()["user_id"] != user_id:
+                eid = f"{user_id}:{eid}"
+                cur = conn.execute(
+                    "INSERT OR IGNORE INTO events (id, user_id, kind, local_date, occurred_at, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (eid, user_id, kind, local_date, occ, serialized, now),
+                )
         return eid, cur.rowcount > 0
 
 
@@ -739,6 +763,10 @@ def put_progression_record(
 REFRESH_TOKEN_EXPIRY_SECONDS = 60 * 24 * 3600  # 60 days ("Stay signed in" on that device)
 
 
+# Two browser tabs can renew at the same moment; that isn't a thief.
+REUSE_GRACE_SECONDS = 60
+
+
 def _hash_refresh_token(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
@@ -756,9 +784,9 @@ def issue_refresh_token(
     clean_device = (device_name or "This device").strip()[:80] or "This device"
     with closing(connect(db_path)) as conn, conn:
         conn.execute(
-            """INSERT INTO refresh_tokens (id, user_id, token_hash, device_name, created_at, expires_at, last_used_at, revoked_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, NULL)""",
-            (secrets.token_hex(12), user_id, token_hash, clean_device, now_ts, now_ts + REFRESH_TOKEN_EXPIRY_SECONDS, now_ts),
+            """INSERT INTO refresh_tokens (id, user_id, token_hash, device_name, created_at, expires_at, last_used_at, revoked_at, family)
+               VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)""",
+            (secrets.token_hex(12), user_id, token_hash, clean_device, now_ts, now_ts + REFRESH_TOKEN_EXPIRY_SECONDS, now_ts, secrets.token_hex(12)),
         )
     return raw_token
 
@@ -776,7 +804,16 @@ def rotate_refresh_token(
     now_ts = int(now.timestamp()) if now else int(time.time())
     token_hash = _hash_refresh_token(raw_token.strip())
     with closing(connect(db_path)) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")  # the same token sent twice at once still works only once
         tok = conn.execute("SELECT * FROM refresh_tokens WHERE token_hash = ?", (token_hash,)).fetchone()
+        if tok and tok["revoked_at"] is not None and now_ts - int(tok["revoked_at"]) > REUSE_GRACE_SECONDS:
+            # Each token works once. Seeing an old one again means two people hold this sign-in, the owner
+            # and a thief, and we can't tell which is which: it ends for both, and the owner signs in again.
+            ended = conn.execute("UPDATE refresh_tokens SET revoked_at = ? WHERE family = ? AND revoked_at IS NULL", (now_ts, tok["family"])).rowcount
+            if ended:
+                conn.execute("UPDATE users SET token_version = token_version + 1 WHERE id = ?", (tok["user_id"],))
+                logger.warning("A used renewal token came back: that sign-in was ended")
+            conn.commit()
         if not tok or tok["revoked_at"] is not None or int(tok["expires_at"]) <= now_ts:
             raise AccountError("invalid_refresh_token")
         user_row = conn.execute("SELECT * FROM users WHERE id = ?", (tok["user_id"],)).fetchone()
@@ -790,9 +827,9 @@ def rotate_refresh_token(
         new_hash = _hash_refresh_token(new_raw)
         dev = (device_name or tok["device_name"] or "This device").strip()[:80]
         conn.execute(
-            """INSERT INTO refresh_tokens (id, user_id, token_hash, device_name, created_at, expires_at, last_used_at, revoked_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, NULL)""",
-            (secrets.token_hex(12), user_row["id"], new_hash, dev, now_ts, now_ts + REFRESH_TOKEN_EXPIRY_SECONDS, now_ts),
+            """INSERT INTO refresh_tokens (id, user_id, token_hash, device_name, created_at, expires_at, last_used_at, revoked_at, family)
+               VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)""",
+            (secrets.token_hex(12), user_row["id"], new_hash, dev, now_ts, now_ts + REFRESH_TOKEN_EXPIRY_SECONDS, now_ts, tok["family"]),
         )
         user_row = _auto_unlock_adult_sync(conn, user_row, now=now)
         return public_user(user_row), new_raw
@@ -931,7 +968,7 @@ def request_backup_email(
             send_backup_verification_email(norm_backup, code)
             sent = True
     except Exception:  # noqa: BLE001
-        logger.exception("Could not send backup email verification to %s", norm_backup)
+        logger.exception("Could not send backup email verification")
     return (code if dev_codes_enabled() else None), sent
 
 
@@ -1081,11 +1118,16 @@ def create_recovery_request(
     now_ts = int(now.timestamp()) if now else int(time.time())
     req_id = f"rec_{secrets.token_hex(8)}"
     with closing(connect(db_path)) as conn, conn:
-        conn.execute(
-            """INSERT INTO recovery_requests (id, old_email, new_email, nickname, details, status, created_at)
-               VALUES (?, ?, ?, ?, ?, 'pending', ?)""",
-            (req_id, clean_old, clean_new, clean_nick, clean_details, now_ts),
-        )
+        # The same request sent again and again doesn't fill the staff's list. Answered the same either way.
+        waiting = conn.execute(
+            "SELECT COUNT(*) FROM recovery_requests WHERE old_email = ? AND new_email = ? AND status = 'pending'", (clean_old, clean_new)
+        ).fetchone()[0]
+        if waiting < 3:
+            conn.execute(
+                """INSERT INTO recovery_requests (id, old_email, new_email, nickname, details, status, created_at)
+                   VALUES (?, ?, ?, ?, ?, 'pending', ?)""",
+                (req_id, clean_old, clean_new, clean_nick, clean_details, now_ts),
+            )
     return {
         "id": req_id,
         "old_email": clean_old,

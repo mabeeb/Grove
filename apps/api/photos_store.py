@@ -1,7 +1,8 @@
 import base64
 import binascii
 from contextlib import closing
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from io import BytesIO
 import os
 from pathlib import Path
 import re
@@ -9,11 +10,15 @@ import secrets
 import sqlite3
 from typing import Any, Dict, List, Optional, Tuple
 
+from PIL import Image, ImageOps
+
 from apps.api import accounts
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 REQUIRED_VIEWS = ("front", "left", "right")
 MAX_PHOTO_BYTES = 8 * 1024 * 1024  # 8 MB per photo
+MOST_PIXELS = 50_000_000
+MAX_PHOTOS_A_DAY = 30  # 10 albums
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{8,80}$")
 
 
@@ -83,11 +88,18 @@ def _decode_image(raw_b64: str) -> Tuple[bytes, str, str]:
         raise PhotoError("invalid_image", "Image file is empty.")
     if len(data) > MAX_PHOTO_BYTES:
         raise PhotoError("image_too_large", "Each progress photo must be 8 MB or smaller.")
-    if data.startswith(b"\xff\xd8\xff"):
-        return data, "image/jpeg", "jpg"
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        return data, "image/png", "png"
-    raise PhotoError("invalid_image", "Progress photos must be JPEG or PNG images.")
+    # Saved again from its pixels, so a phone's hidden details, such as where the photo was taken, are
+    # never kept, and nothing that only pretends to be a picture gets in.
+    try:
+        with Image.open(BytesIO(data), formats=("JPEG", "PNG")) as picture:
+            if picture.width * picture.height > MOST_PIXELS:
+                raise PhotoError("image_too_large", "That picture is too big. Please choose a smaller one.")
+            clean = ImageOps.exif_transpose(picture).convert("RGB")
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        raise PhotoError("invalid_image", "Progress photos must be JPEG or PNG images.")
+    out = BytesIO()
+    clean.save(out, "JPEG", quality=92)
+    return out.getvalue(), "image/jpeg", "jpg"
 
 
 def _validate_iso_date(value: str) -> str:
@@ -125,12 +137,20 @@ def save_album(
     if missing:
         raise PhotoError("incomplete_album", "All three views (front, left, right) are required.")
 
+    since = ((now or datetime.now(timezone.utc)) - timedelta(days=1)).isoformat()
+    with closing(accounts.connect(db_path)) as conn:
+        today = conn.execute("SELECT COUNT(*) FROM progress_photos WHERE user_id = ? AND created_at > ?", (user_id, since)).fetchone()[0]
+    if today >= MAX_PHOTOS_A_DAY:
+        raise PhotoError("too_many_photos", "You've saved a lot of photos today. Please try again tomorrow.")
+
     decoded: Dict[str, Tuple[bytes, str, str]] = {}
     for view in REQUIRED_VIEWS:
         decoded[view] = _decode_image(photos_b64[view])
 
     user_folder = _user_dir(user_id, photos_dir)
     user_folder.mkdir(parents=True, exist_ok=True)
+    user_folder.parent.chmod(0o700)
+    user_folder.chmod(0o700)
     ts = (now or datetime.now(timezone.utc)).isoformat()
     written_files: List[Path] = []
     records: List[Tuple[str, str, str, str, str, str, int, str]] = []
@@ -143,6 +163,7 @@ def save_album(
             if target.parent != user_folder:
                 raise PhotoError("invalid_image", "Invalid photo path.")
             target.write_bytes(raw_bytes)
+            target.chmod(0o600)
             written_files.append(target)
             records.append((photo_id, user_id, clean_date, view, mime_type, ext, len(raw_bytes), ts))
 

@@ -48,6 +48,8 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshMe]);
 
   const signOut = useCallback(() => {
+    // Ends the session on the server too, so a copied token stops working. Offline, it ends by itself in 8 hours.
+    if (getAdminToken()) void adminFetch('/v1/admin/auth/logout', { method: 'POST' }).catch(() => undefined);
     setAdminToken(null);
     setStaff(null);
   }, []);

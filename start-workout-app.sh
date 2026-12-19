@@ -65,19 +65,22 @@ if [ ! -x "$API_PY" ]; then
   echo "Making the Python environment ($PY -> .venv314)..."
   "$PY" -m venv "$VENV"
 fi
-if ! "$API_PY" -c "import fastapi, uvicorn, jose, slowapi, structlog" >/dev/null 2>&1; then
+# Installed again whenever the list changes, so a package with a security fix is never left behind.
+if ! cmp -s "$ROOT/apps/api/requirements.txt" "$VENV/installed-requirements.txt"; then
   echo "Installing API dependencies..."
   "$API_PY" -m pip install -r "$ROOT/apps/api/requirements.txt"
+  cp "$ROOT/apps/api/requirements.txt" "$VENV/installed-requirements.txt"
 fi
 
 # 2. The app's packages
-if [ ! -d "$WEB_DIR/node_modules" ]; then
+# npm notes what it installed in node_modules/.package-lock.json; an older note than the list means "install".
+if [ ! -d "$WEB_DIR/node_modules" ] || [ "$WEB_DIR/package-lock.json" -nt "$WEB_DIR/node_modules/.package-lock.json" ]; then
   echo "Installing web app dependencies (npm ci)..."
   (cd "$WEB_DIR" && npm ci)
 fi
-if [ -d "$ADMIN_DIR" ] && [ ! -d "$ADMIN_DIR/node_modules" ]; then
+if [ -d "$ADMIN_DIR" ] && { [ ! -d "$ADMIN_DIR/node_modules" ] || [ "$ADMIN_DIR/package-lock.json" -nt "$ADMIN_DIR/node_modules/.package-lock.json" ]; }; then
   echo "Installing admin site dependencies..."
-  (cd "$ADMIN_DIR" && npm install)
+  (cd "$ADMIN_DIR" && npm ci)
 fi
 
 # 3. Addresses

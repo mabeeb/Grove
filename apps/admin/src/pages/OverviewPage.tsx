@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminFetch } from '../api';
 import { useAdminAuth } from '../authContext';
+import type { Community } from './CommunityPage';
 import type { Safety } from './SafetyPage';
 import type { Requests } from './RequestsPage';
 import { SystemHealth, toCheck } from './SystemPage';
@@ -70,6 +71,18 @@ function SafetySummary() {
   return <Summary title="Feedback and safety" to="/safety" lines={lines} />;
 }
 
+function CommunitySummary() {
+  const [lines, setLines] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    adminFetch<Community>('/v1/admin/community')
+      .then((c) => { if (live) setLines([`${c.items.length} reported`, ...(c.appeals.length ? [`${c.appeals.length} asked for another look`] : [])]); })
+      .catch(() => { if (live) setLines(['Could not load the community.']); });
+    return () => { live = false; };
+  }, []);
+  return <Summary title="Community posts" to="/community" lines={lines} />;
+}
+
 function SystemSummary() {
   const [line, setLine] = useState('Checking...');
   useEffect(() => {
@@ -136,6 +149,7 @@ export function OverviewPage() {
             />
             {hasPerm('users.recover') || hasPerm('leaderboard.moderate') ? <RequestsSummary /> : null}
             {hasPerm('feedback.handle') || hasPerm('content.pause') ? <SafetySummary /> : null}
+            {hasPerm('community.moderate') ? <CommunitySummary /> : null}
             {hasPerm('system.view') ? <SystemSummary /> : null}
           </div>
         </div>

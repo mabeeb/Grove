@@ -32,6 +32,7 @@ export interface QueuedWorkout {
   planId: string;
   dayName: string;
   completedItems: Array<{ id: string; dose: string; actualReps?: number; actualSeconds?: number; completed: boolean }>;
+  minutes?: number;
   timestamp: number;
   retryCount: number;
   status: 'pending' | 'syncing' | 'synced' | 'failed' | 'local_only';
@@ -239,7 +240,8 @@ export async function updateCheckInQueueItem(id: string, updates: Partial<Queued
 export async function queueWorkout(
   planId: string,
   dayName: string,
-  completedItems: Array<{ id: string; dose: string; actualReps?: number; actualSeconds?: number; completed: boolean }>
+  completedItems: Array<{ id: string; dose: string; actualReps?: number; actualSeconds?: number; completed: boolean }>,
+  minutes?: number,
 ): Promise<string> {
   const queue = await getQueue<QueuedWorkout>(WORKOUT_QUEUE_KEY);
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -249,6 +251,7 @@ export async function queueWorkout(
     planId,
     dayName,
     completedItems,
+    minutes,
     timestamp: Date.now(),
     retryCount: 0,
     status: 'pending',
@@ -391,6 +394,7 @@ async function runWorkoutSync(): Promise<void> {
         plan_id: item.planId,
         day_name: item.dayName,
         completed_items: item.completedItems,
+        ...(item.minutes ? { minutes: item.minutes } : {}), // for the card in the community
         completed_at: new Date(item.timestamp).toISOString(),
         client_event_id: item.id,
         // The person's own day: late in the evening the UTC date is already tomorrow.

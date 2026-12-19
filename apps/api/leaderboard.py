@@ -276,13 +276,22 @@ _LOOKALIKES = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "
                              "к": "k", "ѕ": "s", "α": "a", "ο": "o", "υ": "u", "ν": "v", "ρ": "p"})
 
 
-def _blocked_words() -> tuple[List[str], List[str]]:
-    lines = (Path(__file__).resolve().parent / "blocked_words.txt").read_text(encoding="utf-8").splitlines()
-    words = [line.strip().lower() for line in lines if line.strip() and not line.startswith("#")]
+# Refused in a name, but ordinary in a sentence: "you", "owner", "support", "shop".
+_NAMES_ONLY = ("words that would look official", "adverts and contact details")
+
+
+def _blocked_words(sentences: bool) -> tuple[List[str], List[str]]:
+    words, skip = [], False
+    for line in (Path(__file__).resolve().parent / "blocked_words.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("# ---"):
+            skip = sentences and any(part in line for part in _NAMES_ONLY)
+        elif line.strip() and not line.startswith("#") and not skip:
+            words.append(line.strip().lower())
     return [w for w in words if not w.startswith("=")], [w[1:] for w in words if w.startswith("=")]
 
 
-ANYWHERE, WHOLE_WORD = _blocked_words()
+ANYWHERE, WHOLE_WORD = _blocked_words(False)
+_IN_TEXT = _blocked_words(True)
 
 
 def clean_nickname(raw: str) -> str:
@@ -301,15 +310,17 @@ def clean_nickname(raw: str) -> str:
     return name
 
 
-def is_rude(name: str) -> bool:
-    """Does a short name have a blocked word in it, spaced out, stretched or in look-alike letters?"""
+def is_rude(name: str, in_text: bool = False) -> bool:
+    """Does a short name have a blocked word in it, spaced out, stretched or in look-alike letters?
+    `in_text`: it's one word of a bio, a post or a comment, not a nickname."""
+    anywhere, whole_word = _IN_TEXT if in_text else (ANYWHERE, WHOLE_WORD)
     plain = "".join(c for c in unicodedata.normalize("NFKD", name.lower()) if not unicodedata.combining(c))
     looks = plain.translate(_LOOKALIKES)
     # Stretched letters: "fuuuck" is checked with one u and with two.
     for text in {plain, looks, re.sub(r"(.)\1{2,}", r"\1", looks), re.sub(r"(.)\1{2,}", r"\1\1", looks)}:
         squeezed = re.sub(r"[\W_]+", "", text)
         parts = set(re.split(r"[\W_]+", text)) | {squeezed}
-        if any(w in squeezed for w in ANYWHERE) or any(w in parts for w in WHOLE_WORD):
+        if any(w in squeezed for w in anywhere) or any(w in parts for w in whole_word):
             return True
     return False
 

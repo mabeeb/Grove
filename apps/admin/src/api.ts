@@ -58,15 +58,18 @@ export class AdminApiError extends Error {
   }
 }
 
+// sessionStorage: closing the tab signs staff out, so the admin site isn't left open on a computer.
+localStorage.removeItem(TOKEN_KEY); // where it was kept before 19 Dec 2026
+
 export function getAdminToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function setAdminToken(token: string | null): void {
   if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
+    sessionStorage.setItem(TOKEN_KEY, token);
   } else {
-    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
   }
 }
 

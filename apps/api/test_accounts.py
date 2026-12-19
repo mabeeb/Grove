@@ -128,7 +128,7 @@ class AccountsApiTests(unittest.TestCase):
         claims = asyncio.run(
             get_current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials=token))
         )
-        me = read_current_user(user=claims)
+        me = read_current_user(_req("/v1/auth/me"), user=claims)
         self.assertEqual(me["user"]["nickname"], "Ada")
 
         # Login succeeds after verification

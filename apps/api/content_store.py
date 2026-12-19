@@ -1,5 +1,6 @@
 from contextlib import closing
 import importlib.util
+from io import BytesIO
 import json
 import os
 import re
@@ -8,6 +9,9 @@ import sqlite3
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+
+from PIL import Image, ImageOps
 
 from apps.api import accounts, admin
 
@@ -952,6 +956,36 @@ def review_admin_tip(
 # Media Upload & Library
 # ============================================================
 
+def _really_is(ext: str, content: bytes) -> bool:
+    """The first bytes of the file itself: its name and type are only what the sender says."""
+    start = content[:16]
+    return {
+        ".jpg": start.startswith(b"\xff\xd8\xff"),
+        ".png": start.startswith(b"\x89PNG\r\n\x1a\n"),
+        ".gif": start.startswith((b"GIF87a", b"GIF89a")),
+        ".webp": start.startswith(b"RIFF") and start[8:12] == b"WEBP",
+        ".mp4": start[4:8] == b"ftyp",
+        ".webm": start.startswith(b"\x1a\x45\xdf\xa3"),
+    }.get(ext, False)
+
+
+def _without_hidden_details(content: bytes, ext: str) -> bytes:
+    """These files are public. A photo from a phone can hold where it was taken, so it's saved again
+    from its pixels."""
+    try:
+        with Image.open(BytesIO(content), formats=("JPEG", "PNG", "WEBP")) as picture:
+            if picture.width * picture.height > 50_000_000:
+                raise ContentError("invalid_file_size", "That picture has too many pixels. Use a smaller one.", 400)
+            clean = ImageOps.exif_transpose(picture)
+            clean = clean.convert("RGB" if ext == ".jpg" else "RGBA")
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        raise ContentError("unsupported_media_type", "We can't open that picture. Use a real JPG, PNG or WebP file.", 400)
+    out = BytesIO()
+    clean.info = {}
+    clean.save(out, {".jpg": "JPEG", ".png": "PNG", ".webp": "WEBP"}[ext], **({} if ext == ".png" else {"quality": 92}))
+    return out.getvalue()
+
+
 def save_media_file(
     *,
     filename: str,
@@ -969,7 +1003,11 @@ def save_media_file(
         raise ContentError("unsupported_media_type", "Only JPG, PNG, WebP, GIF, MP4, or WebM files are allowed.", 400)
     if not content or len(content) > MAX_MEDIA_BYTES:
         raise ContentError("invalid_file_size", "File must be between 1 byte and 25 MB.", 400)
+    if not _really_is(ext, content):
+        raise ContentError("unsupported_media_type", "That file isn't what its name says. Use a real JPG, PNG, WebP, GIF, MP4, or WebM file.", 400)
 
+    if ext in (".jpg", ".png", ".webp"):
+        content = _without_hidden_details(content, ext)
     mid = f"med_{secrets.token_hex(10)}"
     stored_name = f"{mid}{ext}"
     dest = media_dir() / stored_name

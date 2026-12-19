@@ -19,14 +19,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, announcements, anon_store, app_settings, content_store, desk, insights, leaderboard, photos_store, profiles, safety, system_health
+from apps.api import accounts, admin, announcements, anon_store, app_settings, community, content_store, desk, insights, leaderboard, photos_store, profiles, safety, shield, system_health
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -104,7 +105,7 @@ def load_secret_key(app_env: str, from_env: Optional[str], key_file: Path) -> st
 
 SECRET_KEY = load_secret_key(APP_ENV, os.environ.get("WORKOUT_APP_SECRET_KEY"), SECRET_KEY_FILE)
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 1 day (19 Dec 2026, was 7): the app renews it by itself for 60 days
 # Passwords are hashed with the bcrypt package directly (accounts.py):
 # passlib 1.7.4 is unmaintained and fails with bcrypt 5 (removed 21 Nov 2026).
 security = HTTPBearer(auto_error=False)
@@ -171,6 +172,8 @@ LESSONS_DATA = (json.loads(LESSONS_PATH.read_text(encoding="utf-8")) if LESSONS_
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     """Sends announcements that are due (announcements.py) and makes the nightly backup (system_health.py)."""
+    os.umask(0o077)  # files the server makes can be read only by the account it runs as
+    accounts.make_private()
     stop = threading.Event()
     threading.Thread(target=announcements.run_forever, args=(stop,), name="announcements", daemon=True).start()
     threading.Thread(target=system_health.run_forever, args=(stop,), name="system-health", daemon=True).start()
@@ -180,6 +183,8 @@ async def _lifespan(_app: FastAPI):
 
 app = FastAPI(
     lifespan=_lifespan,
+    # The list of every address the server answers is for building, not for the public.
+    **({"docs_url": None, "redoc_url": None, "openapi_url": None} if APP_ENV == "production" else {}),
     title="Grove API",
     version="1.0.0",
     description="Backend API for Grove, the home-first Nigerian workout app.",
@@ -189,6 +194,7 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+app.add_middleware(shield.Shield, signed_in=lambda token: _read_token(token) is not None, production=APP_ENV == "production")
 app.add_middleware(system_health.CountRequests)
 
 # Enable CORS - restrict to explicit local/configured origins (never "*")
@@ -239,18 +245,25 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def verify_token(token: str) -> Optional[dict]:
+def _read_token(token: str) -> Optional[dict]:
+    """What a token of ours says, or None when it's made up, changed or too old."""
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except JWTError:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["exp"]})
+    except PyJWTError:
+        return None
+
+
+def verify_token(token: str) -> Optional[dict]:
+    """A member's token. Staff tokens and Google sign-up tokens are signed with the same key, so they
+    are told apart here: they never count as a member's sign-in (19 Dec 2026)."""
+    payload = _read_token(token)
+    if not payload or payload.get("typ") or payload.get("purpose") or not payload.get("sub"):
         return None
     # A password reset raises the account's token_version, so tokens given out before it (on other
     # phones and browsers) stop working. Tokens from before 10 Dec 2026 carry no "tv": they count as 0.
-    sub = payload.get("sub")
-    if sub and sub != "anonymous":
-        current = accounts.token_version(str(sub))
-        if current is not None and int(payload.get("tv", 0)) != current:
-            return None
+    # A token for an account that no longer exists is refused too.
+    if accounts.token_version(str(payload["sub"])) != payload.get("tv", 0):
+        return None
     return payload
 
 
@@ -518,6 +531,7 @@ def _audit_log(event: str, user_id: str, details: dict, request: Request):
 # ============================================================
 
 @app.get("/")
+@limiter.limit("60/minute")
 def read_root(request: Request):
     bundle = content_store.get_content_bundle(include_drafts=SHOW_DRAFTS)
     return {
@@ -901,10 +915,11 @@ def google_sign_in(payload: GoogleAuthRequest, request: Request):
         raise _account_http_error(err)
 
     existing = accounts.get_user_by_email(email)
-    if existing:
-        verified_user = accounts.mark_email_verified(email) or existing
-        _audit_log("user_google_logged_in", verified_user["id"], {}, request)
-        return _auth_token_response(verified_user)
+    # An account whose email was never confirmed may have been made by someone else, with a password they
+    # know. Google has just proved who owns the address, so that person starts fresh (create_google_user).
+    if existing and existing["verified"]:
+        _audit_log("user_google_logged_in", existing["id"], {}, request)
+        return _auth_token_response(existing)
 
     _require_signups_open()
     suggested_nickname = str(claims.get("given_name") or claims.get("name") or "").strip()[:60]
@@ -933,8 +948,8 @@ def google_sign_in_complete(payload: GoogleCompleteRequest, request: Request):
     """Complete first-time Google sign-up after the user confirms their name, DOB, and teen consent."""
     _require_signups_open()
     try:
-        claims = jwt.decode(payload.signup_token, SECRET_KEY, algorithms=[ALGORITHM])
-    except JWTError:
+        claims = jwt.decode(payload.signup_token, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["exp"]})
+    except PyJWTError:
         raise HTTPException(
             status_code=401,
             detail={"code": "invalid_signup_token", "message": "Your Google sign-up session expired. Please try again."},
@@ -963,7 +978,8 @@ def google_sign_in_complete(payload: GoogleCompleteRequest, request: Request):
 
 
 @app.get("/v1/auth/me")
-def read_current_user(user: dict = Depends(get_current_user)):
+@limiter.limit("120/minute")
+def read_current_user(request: Request, user: dict = Depends(get_current_user)):
     """Return the signed-in user's public account profile."""
     record = accounts.get_user(str(user.get("sub", "")))
     if not record:
@@ -1016,7 +1032,7 @@ class AccountRecoveryRequest(BaseModel):
 @app.post("/v1/auth/refresh")
 @limiter.limit("30/minute")
 def refresh_auth_token(payload: RefreshTokenRequest, request: Request):
-    """Renew an expired 7-day access token seamlessly using a valid 60-day refresh token."""
+    """Renew an expired 1-day access token seamlessly using a valid 60-day refresh token."""
     try:
         user, new_rt = accounts.rotate_refresh_token(payload.refresh_token, device_name=payload.device_name)
     except accounts.AccountError:
@@ -1029,6 +1045,7 @@ def refresh_auth_token(payload: RefreshTokenRequest, request: Request):
 
 
 @app.post("/v1/auth/logout")
+@limiter.limit("30/minute")
 def logout_current_device(payload: LogoutRequest, request: Request):
     if payload.refresh_token:
         accounts.revoke_refresh_token(payload.refresh_token)
@@ -1038,6 +1055,7 @@ def logout_current_device(payload: LogoutRequest, request: Request):
 
 
 @app.post("/v1/auth/logout-all")
+@limiter.limit("10/minute")
 def logout_all_devices(request: Request, user: dict = Depends(get_current_user)):
     """Sign out on all devices by rotating token_version and revoking every refresh token."""
     uid = str(user.get("sub", ""))
@@ -1051,7 +1069,8 @@ def logout_all_devices(request: Request, user: dict = Depends(get_current_user))
 
 
 @app.get("/v1/auth/devices")
-def list_user_devices(user: dict = Depends(get_current_user)):
+@limiter.limit("60/minute")
+def list_user_devices(request: Request, user: dict = Depends(get_current_user)):
     uid = str(user.get("sub", ""))
     return {"devices": accounts.list_active_devices(uid)}
 
@@ -1170,7 +1189,8 @@ class UserStatePayload(BaseModel):
 
 
 @app.get("/v1/user/state")
-def read_user_state(user: dict = Depends(get_current_user)):
+@limiter.limit("60/minute")
+def read_user_state(request: Request, user: dict = Depends(get_current_user)):
     """Return everything this account has saved on the server so a new device,
     or a reinstall, can restore it."""
     items = accounts.get_user_state(str(user.get("sub", "")))
@@ -1178,6 +1198,7 @@ def read_user_state(user: dict = Depends(get_current_user)):
 
 
 @app.put("/v1/user/state")
+@limiter.limit("120/minute")
 def write_user_state(
     payload: UserStatePayload,
     request: Request,
@@ -1207,7 +1228,14 @@ def write_user_state(
             status_code=413,
             detail={"code": "state_too_large", "message": "That is too much data to save at once."},
         )
-    saved = accounts.put_user_state(str(user.get("sub", "")), payload.items)
+    try:
+        saved = accounts.put_user_state(str(user.get("sub", "")), payload.items)
+    except accounts.AccountError as err:
+        full = err.code == "state_full"
+        raise HTTPException(
+            status_code=413 if full else 400,
+            detail={"code": err.code, "message": "Your account has no more room." if full else "That can't be saved."},
+        )
     leaderboard.state_saved(str(user.get("sub", "")), payload.items)
     _audit_log("user_state_saved", str(user.get("sub", "")), {"keys": sorted(payload.items)}, request)
     return {"status": "ok", "saved": saved}
@@ -1246,7 +1274,8 @@ def _leaderboard_http_error(err: leaderboard.LeaderboardError) -> HTTPException:
 
 
 @app.get("/v1/leaderboard/membership")
-def read_leaderboard_membership(user: dict = Depends(get_current_user)):
+@limiter.limit("60/minute")
+def read_leaderboard_membership(request: Request, user: dict = Depends(get_current_user)):
     try:
         return leaderboard.membership(str(user.get("sub", "")))
     except leaderboard.LeaderboardError as err:
@@ -1267,6 +1296,7 @@ def join_leaderboard(payload: LeaderboardJoinRequest, request: Request, user: di
 
 
 @app.delete("/v1/leaderboard/membership")
+@limiter.limit("10/minute")
 def leave_leaderboard(request: Request, user: dict = Depends(get_current_user)):
     uid = str(user.get("sub", ""))
     leaderboard.leave(uid)
@@ -1325,7 +1355,8 @@ def show_profile(payload: ShowProfileRequest, request: Request, user: dict = Dep
 
 
 @app.get("/v1/leaderboard/{which}")
-def read_leaderboard(which: str, period: str = "week", user: dict = Depends(get_current_user)):
+@limiter.limit("60/minute")
+def read_leaderboard(which: str, request: Request, period: str = "week", user: dict = Depends(get_current_user)):
     """One board: group, country or everyone; this week or this month."""
     try:
         return leaderboard.board(str(user.get("sub", "")), which, period)
@@ -1342,7 +1373,8 @@ def _announcement_http_error(err: announcements.AnnouncementError) -> HTTPExcept
 
 
 @app.get("/v1/announcements")
-def read_announcements(user: dict = Depends(get_current_user)):
+@limiter.limit("60/minute")
+def read_announcements(request: Request, user: dict = Depends(get_current_user)):
     return announcements.for_person(str(user.get("sub", "")))
 
 
@@ -1380,6 +1412,190 @@ def remove_phone(payload: PhoneRequest, request: Request, user: dict = Depends(g
 
 
 # ============================================================
+# Community (Item 8): adults only. community.py checks everything; these only pass it on.
+# ============================================================
+
+def _community(work, *args, **kwargs):
+    try:
+        return work(*args, **kwargs)
+    except community.CommunityError as err:
+        raise HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
+
+
+def _uid(user: dict) -> str:
+    return str(user.get("sub", ""))
+
+
+class CommunityJoinRequest(BaseModel):
+    nickname: str
+    rules_version: str
+
+
+class CommunityChangeRequest(BaseModel):
+    nickname: Optional[str] = None
+    dot_on: Optional[bool] = None
+
+
+class CommunityPostRequest(BaseModel):
+    text: str = ""
+    card: Optional[str] = None  # workout, week, or none
+    comments_on: bool = True
+
+
+class CommunityTextRequest(BaseModel):
+    text: str = ""
+
+
+class CommunityReactionRequest(BaseModel):
+    kind: Optional[str] = None  # none takes it back
+
+
+class CommunityReportRequest(BaseModel):
+    kind: str
+    id: str
+    reason: str
+    note: str = ""
+    block: bool = False
+
+
+class CommunityBlockRequest(BaseModel):
+    member_id: str
+
+
+@app.get("/v1/community/membership")
+@limiter.limit("60/minute")
+def community_membership(request: Request, user: dict = Depends(get_current_user)):
+    return _community(community.membership, _uid(user))
+
+
+@app.post("/v1/community/membership")
+@limiter.limit("10/minute")
+def community_join(payload: CommunityJoinRequest, request: Request, user: dict = Depends(get_current_user)):
+    result = _community(community.join, _uid(user), payload.nickname, payload.rules_version)
+    _audit_log("community_joined", _uid(user), {"rules_version": payload.rules_version}, request)
+    return result
+
+
+@app.put("/v1/community/membership")
+@limiter.limit("20/minute")
+def community_change(payload: CommunityChangeRequest, request: Request, user: dict = Depends(get_current_user)):
+    return _community(community.change, _uid(user), payload.nickname, payload.dot_on)
+
+
+@app.delete("/v1/community/membership")
+@limiter.limit("10/minute")
+def community_leave(request: Request, user: dict = Depends(get_current_user)):
+    community.leave(_uid(user))
+    _audit_log("community_left", _uid(user), {}, request)
+    return {"status": "left"}
+
+
+@app.post("/v1/community/seen")
+@limiter.limit("60/minute")
+def community_seen(request: Request, user: dict = Depends(get_current_user)):
+    community.seen(_uid(user))
+    return {"status": "ok"}
+
+
+@app.get("/v1/community/feed")
+@limiter.limit("60/minute")
+def community_feed(request: Request, tab: str = "everyone", cursor: str = "", user: dict = Depends(get_current_user)):
+    return _community(community.feed, _uid(user), tab, cursor)
+
+
+@app.get("/v1/community/cards")
+@limiter.limit("60/minute")
+def community_cards(request: Request, user: dict = Depends(get_current_user)):
+    return {"cards": _community(community.cards, _uid(user), PLANS_BY_ID)}
+
+
+@app.post("/v1/community/posts", status_code=201)
+@limiter.limit("10/minute")
+def community_post(payload: CommunityPostRequest, request: Request, user: dict = Depends(get_current_user)):
+    return {"id": _community(community.post, _uid(user), PLANS_BY_ID, payload.text, payload.card, payload.comments_on)}
+
+
+@app.get("/v1/community/posts/{post_id}")
+@limiter.limit("60/minute")
+def community_read(post_id: str, request: Request, user: dict = Depends(get_current_user)):
+    return _community(community.read, _uid(user), post_id)
+
+
+@app.delete("/v1/community/posts/{post_id}")
+@limiter.limit("30/minute")
+def community_delete_post(post_id: str, request: Request, user: dict = Depends(get_current_user)):
+    _community(community.delete, _uid(user), "post", post_id)
+    return {"status": "deleted"}
+
+
+@app.post("/v1/community/posts/{post_id}/comments", status_code=201)
+@limiter.limit("15/minute")
+def community_comment(post_id: str, payload: CommunityTextRequest, request: Request, user: dict = Depends(get_current_user)):
+    return {"id": _community(community.comment, _uid(user), post_id, payload.text)}
+
+
+@app.delete("/v1/community/comments/{comment_id}")
+@limiter.limit("30/minute")
+def community_delete_comment(comment_id: str, request: Request, user: dict = Depends(get_current_user)):
+    _community(community.delete, _uid(user), "comment", comment_id)
+    return {"status": "deleted"}
+
+
+@app.put("/v1/community/posts/{post_id}/reaction")
+@limiter.limit("60/minute")
+def community_react(post_id: str, payload: CommunityReactionRequest, request: Request, user: dict = Depends(get_current_user)):
+    _community(community.react, _uid(user), post_id, payload.kind)
+    return {"status": "ok"}
+
+
+@app.post("/v1/community/reports")
+@limiter.limit("10/minute")
+def community_report(payload: CommunityReportRequest, request: Request, user: dict = Depends(get_current_user)):
+    _community(community.report, _uid(user), payload.kind, payload.id, payload.reason, payload.note, payload.block)
+    return {"status": "received"}
+
+
+@app.get("/v1/community/blocks")
+@limiter.limit("30/minute")
+def community_blocks(request: Request, user: dict = Depends(get_current_user)):
+    return {"people": _community(community.blocked, _uid(user))}
+
+
+@app.post("/v1/community/blocks")
+@limiter.limit("20/minute")
+def community_block(payload: CommunityBlockRequest, request: Request, user: dict = Depends(get_current_user)):
+    _community(community.block, _uid(user), payload.member_id)
+    return {"status": "blocked"}
+
+
+@app.delete("/v1/community/blocks/{member_id}")
+@limiter.limit("20/minute")
+def community_unblock(member_id: str, request: Request, user: dict = Depends(get_current_user)):
+    community.unblock(_uid(user), member_id)
+    return {"status": "unblocked"}
+
+
+@app.get("/v1/community/notices")
+@limiter.limit("30/minute")
+def community_notices(request: Request, user: dict = Depends(get_current_user)):
+    return {"notices": _community(community.notices, _uid(user))}
+
+
+@app.post("/v1/community/notices/{action_id}/close")
+@limiter.limit("30/minute")
+def community_close_notice(action_id: str, request: Request, user: dict = Depends(get_current_user)):
+    community.close_notice(_uid(user), action_id)
+    return {"status": "ok"}
+
+
+@app.post("/v1/community/notices/{action_id}/appeal")
+@limiter.limit("10/minute")
+def community_appeal(action_id: str, payload: CommunityTextRequest, request: Request, user: dict = Depends(get_current_user)):
+    _community(community.appeal, _uid(user), action_id, payload.text)
+    return {"status": "received"}
+
+
+# ============================================================
 # Me > Your profile
 # ============================================================
 
@@ -1388,7 +1604,8 @@ def _profile_http_error(err: profiles.ProfileError) -> HTTPException:
 
 
 @app.get("/v1/profile")
-def read_profile(user: dict = Depends(get_current_user)):
+@limiter.limit("60/minute")
+def read_profile(request: Request, user: dict = Depends(get_current_user)):
     try:
         return profiles.read(str(user.get("sub", "")))
     except profiles.ProfileError as err:
@@ -1903,6 +2120,7 @@ class WorkoutCompleteRequest(BaseModel):
     day_name: str
     completed_items: list[dict]
     completed_at: str
+    minutes: int | None = None  # how long it took, for the card in the community
     client_event_id: str | None = None
     local_date: str | None = None
 
@@ -1932,6 +2150,7 @@ def complete_workout(payload: WorkoutCompleteRequest, request: Request, user: di
             "day_name": payload.day_name,
             "completed_items": payload.completed_items,
             "completed_at": payload.completed_at,
+            **({"minutes": payload.minutes} if payload.minutes else {}),
         },
         event_id=dedupe_id,
         local_date=local_dt,
@@ -1980,7 +2199,7 @@ def _admin_http_error(err: admin.AdminError) -> HTTPException:
 def _create_staff_token(staff_id: str, auth_at: Optional[int] = None) -> str:
     now = int(time.time())
     return create_access_token(
-        {"sub": staff_id, "typ": "staff", "auth_at": auth_at or now},
+        {"sub": staff_id, "typ": "staff", "auth_at": auth_at or now, "tv": admin.token_version(staff_id)},
         expires_delta=timedelta(minutes=ADMIN_TOKEN_EXPIRE_MINUTES),
     )
 
@@ -1992,9 +2211,8 @@ async def get_current_staff(credentials: HTTPAuthorizationCredentials = Depends(
             detail="Staff authentication required",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    try:
-        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
-    except JWTError:
+    payload = _read_token(credentials.credentials)
+    if not payload:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired staff token",
@@ -2005,6 +2223,8 @@ async def get_current_staff(credentials: HTTPAuthorizationCredentials = Depends(
     profile = admin.get_staff_profile(str(payload["sub"]))
     if not profile or profile["status"] != "active":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Staff account inactive")
+    if payload.get("tv", 0) != admin.token_version(profile["id"]):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That staff session has ended")
     profile["_auth_at"] = int(payload.get("auth_at") or 0)
     return profile
 
@@ -2021,12 +2241,19 @@ def require_permission(permission_key: str):
     return _dep
 
 
+def _staff_password_ok(staff: Dict[str, Any], password: str) -> bool:
+    try:
+        return admin.verify_staff_password(staff["id"], password)
+    except admin.AdminError as err:  # too many wrong ones
+        raise _admin_http_error(err)
+
+
 def _require_recent_password(staff: Dict[str, Any], request: Request, confirm_password: Optional[str] = None) -> None:
     now = int(time.time())
     if now - int(staff.get("_auth_at") or 0) <= admin.REAUTH_WINDOW_SECONDS:
         return
     supplied = confirm_password or request.headers.get("x-admin-password") or ""
-    if not admin.verify_staff_password(staff["id"], supplied):
+    if not _staff_password_ok(staff, supplied):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
@@ -2040,6 +2267,7 @@ class AdminBootstrapRequest(BaseModel):
     email: str
     name: str = ""
     password: str
+    setup_code: str = ""
 
 
 class AdminLoginRequest(BaseModel):
@@ -2092,10 +2320,29 @@ def admin_auth_status(request: Request):
     return {"needs_bootstrap": admin.active_super_admin_count() == 0}
 
 
+def _from_this_computer(request: Request) -> bool:
+    """Opened on the same machine the server runs on, and not passed on by a tunnel or a proxy."""
+    if any(name in request.headers for name in ("x-forwarded-for", "forwarded", "cf-connecting-ip", "x-real-ip")):
+        return False
+    client = request.client.host if request.client else ""
+    return client in ("127.0.0.1", "::1") or (bool(request.scope.get("server")) and client == request.scope["server"][0])
+
+
 @app.post("/v1/admin/auth/bootstrap")
 @limiter.limit("5/minute")
 def admin_auth_bootstrap(payload: AdminBootstrapRequest, request: Request):
+    """Makes the first super admin. Whoever does this owns the app, so it only works on the computer the
+    server runs on, or with the secret code set on a hosted server (19 Dec 2026)."""
     ip = get_remote_address(request)
+    setup_code = os.environ.get("GROVE_SETUP_CODE", "")
+    if setup_code:
+        allowed = len(setup_code) >= 16 and secrets.compare_digest(setup_code.encode(), payload.setup_code.encode())
+    else:
+        allowed = APP_ENV != "production" and _from_this_computer(request)
+    if not allowed:
+        raise HTTPException(status_code=403, detail={
+            "code": "setup_code_needed", "message": "The first admin can only be made on the server's own computer, or with its setup code.",
+        })
     try:
         profile = admin.bootstrap_super_admin(payload.email, payload.name, payload.password, ip=ip)
     except admin.AdminError as err:
@@ -2141,12 +2388,21 @@ def admin_auth_verify(payload: AdminVerifyCodeRequest, request: Request):
 @app.post("/v1/admin/auth/reauth")
 @limiter.limit("10/minute")
 def admin_auth_reauth(payload: AdminReauthRequest, request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
-    if not admin.verify_staff_password(staff["id"], payload.password):
+    if not _staff_password_ok(staff, payload.password):
         raise HTTPException(status_code=401, detail={"code": "invalid_password", "message": "Password is incorrect."})
     return {
         "status": "reauthenticated",
         "access_token": _create_staff_token(staff["id"]),
     }
+
+
+@app.post("/v1/admin/auth/logout")
+@limiter.limit("20/minute")
+def admin_auth_logout(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    """Ends every open admin session of this person, not just this browser's."""
+    admin.end_sessions(staff["id"])
+    admin.log_audit("staff_signed_out", actor_id=staff["id"], actor_email=staff["email"], target_type="staff", target_id=staff["id"], ip=get_remote_address(request))
+    return {"status": "signed_out"}
 
 
 @app.get("/v1/admin/me")
@@ -2526,6 +2782,54 @@ def admin_take_down_announcement(
 
 
 # ============================================================
+# Admin Community posts (Item 8)
+# ============================================================
+
+@app.get("/v1/admin/community")
+@limiter.limit("60/minute")
+def admin_community(request: Request, staff: Dict[str, Any] = Depends(require_permission("community.moderate"))):
+    return community.queue(staff)
+
+
+class CommunityDecisionRequest(BaseModel):
+    kind: str
+    id: str
+    action: str
+    rule: Optional[int] = None
+
+
+@app.post("/v1/admin/community/decisions")
+@limiter.limit("60/minute")
+def admin_community_decide(
+    payload: CommunityDecisionRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("community.moderate")),
+):
+    _community(community.act, payload.kind, payload.id, payload.action, payload.rule, staff, ip=get_remote_address(request))
+    return {"status": "saved"}
+
+
+class CommunityAppealRequest(BaseModel):
+    restore: bool
+
+
+@app.post("/v1/admin/community/appeals/{appeal_id}")
+@limiter.limit("60/minute")
+def admin_community_appeal(
+    appeal_id: str, payload: CommunityAppealRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("community.moderate")),
+):
+    _community(community.decide_appeal, appeal_id, payload.restore, staff, ip=get_remote_address(request))
+    return {"status": "saved"}
+
+
+@app.post("/v1/admin/community/people/{member_id}/let-back")
+@limiter.limit("60/minute")
+def admin_community_let_back(
+    member_id: str, request: Request, staff: Dict[str, Any] = Depends(require_permission("community.moderate")),
+):
+    _community(community.let_back, member_id, staff, ip=get_remote_address(request))
+    return {"status": "saved"}
+
+
+# ============================================================
 # Admin System health (Item 8)
 # ============================================================
 
@@ -2673,7 +2977,8 @@ class AdminTipSaveRequest(BaseModel):
 
 
 @app.get("/v1/content/media/{media_id}")
-def get_public_media(media_id: str):
+@limiter.limit("300/minute")
+def get_public_media(media_id: str, request: Request):
     try:
         path, mime_type = content_store.get_media_file_path(media_id)
     except content_store.ContentError as err:
