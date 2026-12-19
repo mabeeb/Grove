@@ -83,11 +83,14 @@ Companion files:
 | 9 | Privacy tools; Me: account, settings, help | BUILT |
 | 11 | The mint and teal look, every screen | BUILT: the app and the admin site |
 | + | Asked for on 19 Dec: live 3D avatar (12 skin tones, 10 women's shapes), many clothes, staff alerts that repeat, photos always on, **Delete accounts** for staff, appeals with a selfie, emails to people about their account | BUILT |
-| **T** | **The owner tests everything** with the doc "Grove: things to test later", and the AI helper fixes what comes up | **NEXT** |
+| **13** | **Turn the lessons and daily tips on** (they say "Coming soon." because all are still drafts) | **NEXT**: file 14 |
+| **14** | **News and tips by email**, only for people who say yes | NOT STARTED: file 14 |
+| **15** | **The new kinds of workouts:** calisthenics, walking, yoga-style, Pilates, barre, then dance | NOT STARTED: file 14. Each needs the trainer's OK |
+| **T** | **The owner tests everything** with the doc "Grove: things to test later" (copy: `docs/THINGS_TO_TEST.md`), and the AI helper fixes what comes up | Any time, next to the building |
 | **10** | **Before launch** | **NOT STARTED** (list below; much of it needs the owner) |
 | **12** | **Three levels of firewall** | NOT STARTED: after item 10, because it protects the online server |
 
-**All building on the list is done. What is left, in order: T, 10, 12.**
+**What is left, in order (owner, 19 Dec 2026): 13, 14, 15, then 10, then 12. What the owner's test finds is fixed first.** The instructions for 13 to 15 are in `Coding tasks/14 Next work with direct instructions (19 Dec 2026).md`.
 
 **Testing (owner, 19 Dec 2026):** the owner tests when the building is done, not after each step. What to test is collected in the doc "Grove: things to test later".
 
@@ -195,7 +198,7 @@ As 03 item 10: NDPA checks, security review, backup restore test, content sign-o
 
 **Android without the Play Store, free (owner, 19 Dec 2026: "a way for me to upload the app online for android users to use it without uploading on playstore ... for free"):**
 1. Put the server online first: the Android app talks to it, not to the owner's laptop. Checked 19 Dec 2026: Oracle "Always Free" and Google Cloud's e2-micro stay free and keep their disk; Render's free service sleeps after 15 idle minutes and has no lasting disk, so Grove's database can't live there. Both free ones ask for a bank card. Look the limits up again on the day.
-2. The owner makes a free Expo account and picks Grove's Android name (for example `ng.grove.app`). **The name can never change later.**
+2. The owner makes a free Expo account and picks Grove's Android name (for example `ng.grove.app`; he decides it when he starts on this, 19 Dec 2026: ask then). **The name can never change later.**
 3. Add `android.package` to `app.json`, and `eas.json` with a profile that makes an `.apk` (`distribution: internal`, `android.buildType: apk`) and has `EXPO_PUBLIC_API_URL` set to the server. Keep Expo's signing key safe: an update signed with another key can't be installed over the old app.
 4. Put the `.apk` on Grove's own web address with a "Download for Android" page that shows the steps (open the file, allow installs from this browser). New wording needs the owner's OK.
 5. The web app on the same address works on any phone as well (Add to Home Screen), also on iPhone.

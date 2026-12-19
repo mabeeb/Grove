@@ -19,3 +19,5 @@
 - The figure is always dressed, also as a mannequin. Skin under clothes is never drawn or written into the files (`maskskin.py` blanks it in the skin pictures too), because teenagers use the app.
 - Body shape is only the person's own choice. Training, weight and progress never change it.
 - The page has no internet access and gets only the look: no name, email or health answer.
+
+**To photograph the avatar** (needs `playwright`, see `Browser checks/README.md`): run `build_page.py`, then `shot.py jobs.json out.png`. A job is `{"look": {"tone": 3, "hair": "braids"}, "view": "full", "w": 300, "h": 600, "yaw": -0.2}`; `view` can also be `"face"`. Always dressed: never make a picture of the figure without clothes.

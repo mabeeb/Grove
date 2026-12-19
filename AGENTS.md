@@ -7,7 +7,7 @@ Before anything else, every session:
 3. Check `git log --oneline -5`, `git status` and the test results (`Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.2). Trust the code over any document.
 4. Reply "Resuming at: <task>" with a 3-line summary, then wait for the owner's task. <task> is the first item of the **build queue** that isn't DONE.
 
-**What to build: the build queue** (`Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 1). One ordered list; build its first unfinished item, ask that item's "Ask the owner first" questions before coding, never skip ahead or reorder it, and never build anything that isn't on it without the owner's OK (rules in section 1.1).
+**What to build: the build queue** (`Coding tasks/06 Finish plan with direct instructions (10 Dec 2026).md`, section 2; the instructions for items 13 to 15 are in `Coding tasks/14 Next work with direct instructions (19 Dec 2026).md`). It replaced the table in file 03, section 1.3; how to work (03, sections 0 and 1.1) still counts. One ordered list; build its first unfinished item, ask that item's "Ask the owner first" questions before coding, never skip ahead or reorder it, and never build anything that isn't on it without the owner's OK (rules in section 1.1).
 
 How to build, run and test: `Coding tasks/03 Build guide for an AI helper (24 Nov 2026).md`, section 6.
 The app's own Expo notes: `apps/web/AGENTS.md`.

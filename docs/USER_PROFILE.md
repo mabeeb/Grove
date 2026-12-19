@@ -180,6 +180,10 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 19 Dec 2026 | Emails for both staff and users, and repeated alerts for staff while a request isn't resolved. | stated by user |
 | 19 Dec 2026 | Someone whose account is restricted can appeal on an appeal page, with a selfie and a short reason. Not once the account is really gone. | stated by user |
 | 19 Dec 2026 | Wants a free way to give Android users the app online, without the Play Store. | stated by user |
+| 19 Dec 2026 | The words of the Delete accounts page, the appeal page and the new emails are OK. | stated by user |
+| 19 Dec 2026 | Wants news and tips by email too, for people who say yes. Put it in the build. | stated by user |
+| 19 Dec 2026 | Now is the time for the new kinds of workouts (yoga, calisthenics and all). Gemini will work on them. | stated by user |
+| 19 Dec 2026 | Will decide Grove's Android name himself when he starts on it. Don't ask before. | stated by user |
 
 ## Still to ask
 

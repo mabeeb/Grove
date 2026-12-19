@@ -211,7 +211,7 @@ NOTICES = {
         "We checked your request to recover a Grove account, and we couldn't confirm that the account is yours, so "
         "nothing has changed.\n\nYou can make a new account with this email address any time.\n\n— Grove",
     ),
-    # Drafts (19 Dec 2026, second set), waiting for the owner's OK. None says what was posted or who reported it.
+    # OK'd by the owner, 19 Dec 2026. None says what was posted or who reported it.
     "new_sign_in": (
         "New sign-in to your Grove account",
         "Someone just signed in to your Grove account with your password or your Google account.\n\nIf this was you, there's nothing to do.\n\nIf it wasn't you, open Grove now, tap \"Forgot password?\" and set a new password. That signs out everyone else.\n\n— Grove",

@@ -70,6 +70,13 @@
 
 ## Stopped at
 
+**19 Dec 2026, late afternoon (Claude): handed over to the next AI helper (Gemini).** The step before this is committed by the owner as `7071c47` (verified in his `.git` log). Nothing is half built.
+
+- **Continue at item 13** (file 06, section 2), with the instructions in `Coding tasks/14 Next work with direct instructions (19 Dec 2026).md`: 13 the lessons and tips, 14 news and tips by email, 15 the new kinds of workouts (yoga, calisthenics and the others).
+- **Why the lessons say "Coming soon."** (VERIFIED in the code): all 25 lessons and 15 tips are drafts, and only published ones are sent to the app. Not a fault.
+- **Words OK'd by the owner, 19 Dec:** the Delete accounts page, the appeal page and the new emails.
+- **New in the project:** `Browser checks/` (the browser tests used in this build, with a README), `docs/THINGS_TO_TEST.md` (copy of the owner's test list), `GEMINI.md`, and `AGENTS.md` and `CLAUDE.md` now point to the right queue.
+
 **19 Dec 2026, evening (Claude): admin site in the new look, Delete accounts, emails to people, 12 skin tones. Nothing left on the building list; next are the owner's test, item 10 and item 12.** Committed before this: `043856a`. This step is not committed yet.
 
 - **Admin site:** same pages and behaviour. Frosted menu with icons (it slides in on phones and narrow windows), water buttons (`src/water.ts`), white cards, glass pop-ups, no page wider than a phone. The fonts are in `src/fonts`, so the site asks nothing from Google and the content policy allows only Grove's own server. Stored names such as `upper_back` are shown as "Upper back" (`src/words.ts`).
@@ -78,7 +85,7 @@
 - **Emails to people (`mailer.NOTICES`):** new sign-in, password changed (now also after a reset), backup email added, recovery request received and answered, nickname, picture or bio taken down, community decisions and second looks, account closed, kept or erased. Never what was written or who reported it. None to an account that is being deleted, apart from the ones about the deletion. **Not news or workout reminders by email:** that needs each person's yes first (question to the owner).
 - **Staff alerts:** already built: at once, then every hour until answered (Settings > Staff alerts), by email at most every 3 hours.
 - **Skin tones:** 12. A tone's number is what is saved, so numbers never change; new ones get the next number.
-- **Owner's OK (19 Dec):** the shape names and the staff alert words. **Waiting for his OK:** the words of the new emails, the Delete accounts page and the appeal page.
+- **Owner's OK (19 Dec):** the shape names and the staff alert words. **Waiting for his OK:** nothing: the words of the new emails, the Delete accounts page and the appeal page were OK'd later that day.
 - **Verified:** all server tests, 379 app tests, browser checks of the admin site (11, at laptop and phone size, every page), deleting, appealing and undoing (19), alerts, safety, community, system, privacy, profiles, announcements and avatar. **Not verified:** real emails.
 
 **19 Dec 2026 (later): more avatar clothes, staff alerts, no browser pop-ups, photos easier to find.** Verified in the build workspace.
@@ -612,7 +619,7 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 
 **Now (19 Dec 2026, evening):**
 1. **Owner:** run the commit command, then test with the doc "Grove: things to test later" and say what is wrong.
-2. **AI helper:** fix what the test finds; then start item 10 (before launch) with everything that doesn't need an account or a choice.
+2. **AI helper:** fix what the test finds; build items 13, 14 and 15 (file 14); then item 10.
 3. **Owner:** choose hosting and a web address. Most of item 10 and all of item 12 wait for that.
 
 Older lists:
