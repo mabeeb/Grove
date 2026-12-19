@@ -207,20 +207,33 @@ def get_all_exercises_for_engine(include_drafts: bool = False, db_path: Optional
 
 
 def get_live_exercises_by_id(include_drafts: bool = True, db_path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
+    """The library for the plan engine. Exercises that aren't published (paused, retired, or being edited
+    or reviewed) stay in it, marked `paused`: the ready-made plans still name them, and the mark makes the
+    engine swap them for a similar move (library_tools.mode_for). Without them, anyone whose plan names
+    one couldn't get a plan at all. `include_drafts`: a test server that shows drafts."""
     ensure_seeded(db_path)
     with closing(accounts.connect(db_path)) as conn:
         rows = conn.execute("SELECT status, data_json FROM content_exercises ORDER BY rowid ASC").fetchall()
     out: Dict[str, Dict[str, Any]] = {}
     for r in rows:
         st = r["status"]
-        if st in ("paused", "retired"):
-            continue
-        if st != "published" and not include_drafts:
-            continue
         ex = json.loads(r["data_json"])
-        ex["review"] = "approved" if st == "published" else "draft"
+        if st == "published":
+            ex["review"] = "approved"
+        elif include_drafts and st in ("draft", "in_review"):
+            ex["review"] = "draft"
+        else:
+            ex.update(paused=True, review="approved")
         out[ex["id"]] = ex
     return out
+
+
+def paused_exercise_ids(db_path: Optional[Path] = None) -> List[str]:
+    """For phones: these must not be in a session, even in a plan that was saved earlier. Paused, retired,
+    and any that were published before and are being edited now: the app's library has none of them."""
+    ensure_seeded(db_path)
+    with closing(accounts.connect(db_path)) as conn:
+        return [r["id"] for r in conn.execute("SELECT id FROM content_exercises WHERE status IN ('paused', 'retired') OR (status != 'published' AND published_at IS NOT NULL) ORDER BY id")]
 
 
 def get_content_bundle(include_drafts: bool = False, db_path: Optional[Path] = None) -> Dict[str, Any]:

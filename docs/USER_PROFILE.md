@@ -162,6 +162,9 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 18 Dec 2026 | Announcements must show outside the app, like a normal notification; build that first. Safety alerts: at 5 "Something hurts" taps in a week and at least 3 times the usual; a person decides whether to pause the exercise. ("1 yes 2 let them decide") | stated by user |
 | 18 Dec 2026 | Add a profile in Me: people can update it and upload a picture, and put their state there. Wants the usual profile details, based on research into other apps. (This replaces "the avatar is never a photo" for the profile.) | stated by user |
 | 18 Dec 2026 | Anyone with an account can upload a picture. Add height, weight and a bio to the profile. People can see other people's profiles. | stated by user |
+| 18 Dec 2026 | Asked for teens' profiles and pictures to be visible to everyone. Not built: Claude refused for child safety and offered a teens-only leaderboard with avatars; no answer yet. | stated by user |
+| 19 Dec 2026 | No teens-only leaderboard. Asked again for teens' profile pictures to be shown to everyone, this time as a line in the plan. Not planned and not built: Claude refused again for child safety. | stated by user |
+| 19 Dec 2026 | Plans to put the app online, so everyone's phone syncs to one server all the time. Asked what a backup is for. | stated by user |
 
 ## Still to ask
 

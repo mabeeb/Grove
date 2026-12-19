@@ -14,12 +14,14 @@ export interface AppConfig {
   min_version: string;
   message: string;
   points: { from: string; rules: PointsRules }[];
+  /** Exercises staff paused for safety: never in a session (utils/pausedMoves.ts). */
+  paused_exercises: string[];
 }
 
 export const APP_VERSION: string = appJson.expo.version;
 const CACHE_KEY = '@workout_app_config'; // this phone only: cloudSync never sends it
 const FRESH_MS = 10 * 60 * 1000;
-export const DEFAULT_CONFIG: AppConfig = { signups: true, rankings: true, min_version: '', message: '', points: [] };
+export const DEFAULT_CONFIG: AppConfig = { signups: true, rankings: true, min_version: '', message: '', points: [], paused_exercises: [] };
 
 let current: AppConfig = DEFAULT_CONFIG;
 let fetchedAt = 0;
@@ -34,6 +36,7 @@ export function readConfig(raw: any): AppConfig {
     rankings: raw.rankings !== false,
     min_version: text(raw.min_version),
     message: text(raw.message),
+    paused_exercises: Array.isArray(raw.paused_exercises) ? raw.paused_exercises.filter((id: unknown) => typeof id === 'string') : [],
     points: Array.isArray(raw.points) ? raw.points.filter((v: any) => typeof v?.from === 'string' && v.rules && typeof v.rules === 'object') : [],
   };
 }
@@ -62,7 +65,7 @@ export async function refreshAppConfig(now: number = Date.now()): Promise<void> 
   }
   if (fetchedAt && now - fetchedAt < FRESH_MS) return;
   try {
-    const res = await fetch(`${API_BASE_URL}/v1/app/config`);
+    const res = await fetch(`${API_BASE_URL}/v1/app/config?v=${APP_VERSION}`);
     if (!res.ok) return;
     const raw = await res.json();
     fetchedAt = now;
@@ -77,6 +80,12 @@ const subscribe = (tell: () => void) => {
   listeners.add(tell);
   return () => { listeners.delete(tell); };
 };
+
+/** For code that isn't a component; waits for what's saved on the phone. */
+export async function pausedExercises(): Promise<string[]> {
+  await refreshAppConfig();
+  return current.paused_exercises;
+}
 
 export function useAppConfig(): AppConfig {
   return useSyncExternalStore(subscribe, () => current, () => current);

@@ -30,6 +30,9 @@ import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import AccountScreen from './screens/AccountScreen';
+import FeedbackScreen from './screens/FeedbackScreen';
+import { sendWaitingHurtReports } from './utils/hurtReports';
+import { planHasPaused } from './utils/pausedMoves';
 import ProfileScreen from './screens/ProfileScreen';
 import BackupEmailScreen from './screens/BackupEmailScreen';
 import LeaderboardScreen from './screens/LeaderboardScreen';
@@ -318,6 +321,17 @@ function HomeScreen({ navigation }: any) {
     if (loading || !planResult) return;
     rescheduleReminders().catch(() => {});
   }, [loading, planResult, refreshKey]);
+
+  // An exercise in this saved plan was paused for safety: get a plan without it. Once for each change;
+  // offline, the workout itself leaves it out (utils/pausedMoves.ts).
+  const { paused_exercises } = useAppConfig();
+  const replacedFor = useRef('');
+  useEffect(() => {
+    const key = paused_exercises.join(',');
+    if (loading || !answers || !online || replacedFor.current === key || !planHasPaused(planResult?.schedule, paused_exercises)) return;
+    replacedFor.current = key;
+    void (async () => regeneratePlan(answers, await getProgressionState().catch(() => null)))();
+  }, [paused_exercises, planResult, loading, online]);
 
   const next = nextSession(schedule);
   const name = answers?.nickname || 'Welcome';
@@ -810,6 +824,7 @@ function MainApp() {
   const t = useTokens();
   const { answers, accessToken } = useUser();
   useNewsUpdates(accessToken);
+  useEffect(() => { if (accessToken) void sendWaitingHurtReports().catch(() => {}); }, [accessToken]);
   // Straight after signing up or signing in: the questionnaire first when this account hasn't
   // answered it yet, otherwise Today (owner, 11 Dec 2026). The answers are already loaded here:
   // loginUser restores them from the account before the app opens.
@@ -848,6 +863,7 @@ function MainApp() {
         <Stack.Screen name="Run" component={RunScreen} options={{ title: 'Run', headerShown: false }} />
         <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account' }} />
         <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ title: 'Leaderboard', headerShown: false }} />
+        <Stack.Screen name="Feedback" component={FeedbackScreen} options={{ title: 'Tell us what you think', headerShown: false }} />
         <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Your profile', headerShown: false }} />
         <Stack.Screen name="BackupEmail" component={BackupEmailScreen} options={{ title: 'Backup email', headerShown: false }} />
       </Stack.Navigator>

@@ -243,7 +243,7 @@ def choose_safe_replacement(candidates, *, excluded_id=None):
             continue
         cid = candidate.get("id")
         if (isinstance(cid, str) and cid != excluded_id
-                and candidate.get("review") == "approved"
+                and candidate.get("review") == "approved" and not candidate.get("paused")
                 and candidate.get("passes_all_filters") is True):
             return {"status": "replacement", "exercise_id": cid}
     return {"status": "no_safe_replacement", "fallback": "shorten_session_or_recommend_rest"}

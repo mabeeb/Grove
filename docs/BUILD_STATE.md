@@ -70,6 +70,28 @@
 
 ## Stopped at
 
+**19 Dec 2026, 08:10 (Claude): item 8, step 5 built: System health, with a backup of the database every night. Not committed. Step 3 (Feedback and safety) isn't either.**
+- **Admin > System health (`SystemPage.tsx`, `apps/api/system_health.py`, permission `system.view`: Super admin, or a role given it):** server speed and errors, database size and free disk, sync, email, phone alerts, size of the pictures, app versions, recent errors (7 days). It checks again every minute, and Overview has a card that says what to look at. Every number is real. **Left out of the design because nothing measures it:** bounced emails (Gmail doesn't tell the server) and a storage limit for pictures.
+- **Only counts are kept** (30 days): never a person, an email address, or an id from an address. Refused saves from phones count under Sync.
+- **Email:** when Gmail's permission expires, the page says to run `gmail_authorize.py`.
+- **Backup:** 02:00 Nigeria time, or about 10 seconds after the server starts if one was missed; "Back up now" does one more. Each copy is opened and checked; the last 14 are kept in `apps/api/data/backups` (git-ignored, readable only by the owner's computer account). `GROVE_BACKUP_DIR` puts them elsewhere.
+- **To go back to a backup:** stop the server, move `workout.sqlite3`, `workout.sqlite3-wal` and `workout.sqlite3-shm` out of `apps/api/data`, copy the chosen backup there as `workout.sqlite3`, start the server.
+- **Before launch (item 10):** keep backups in a different place from the server, encrypted, because they hold health answers; back up pictures too. Privacy text (item 9): a deleted account stays in backups for up to 14 days.
+- **Teens:** the owner said no to a teens-only leaderboard (19 Dec). Teens' pictures and profiles stay private.
+- **Database:** `migrations/0016_system_health.sql`.
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 181 tests ... OK`; engine 171 and decision model 89 tests OK; `tsc` 0 errors; `vitest` 353 tests; admin and web build; 9 browser checks, with the automatic backup and "Back up now". The owner's computer: NEEDS CONFIRMATION.
+- **Next: step 6, Community** (adults only). Waiting for the owner: is the community rules wording OK (in "Grove: things to test later")?
+
+**18 Dec 2026, 16:00 (Claude): item 8, step 3 built: Feedback and safety alerts. Two serious old bugs fixed on the way. Member profiles are (`95a0f21`, VERIFIED in the git log).**
+- **BUG, fixed: pausing or editing one common exercise stopped people getting a plan.** The ready-made plans name their exercises. When one was paused, retired, or sent back to draft by an edit, the server crashed (`KeyError`) for everyone whose plan used it. Now only published exercises go into sessions, and any other is swapped for a similar allowed one or left out (`library_tools.mode_for`, `content_store.get_live_exercises_by_id`). `test_paused_exercises.py` tries every exercise in the plans of four kinds of people.
+- **Paused also means paused on phones:** a plan saved earlier is replaced by itself when Grove opens online; until then the check-in and the workout swap or leave out the move and say "Our team is checking Push-up..." (`utils/pausedMoves.ts`; ids come in `/v1/app/config`).
+- **Safety alerts (`apps/api/safety.py`, admin `SafetyPage.tsx`):** each "Something hurts" is counted for its exercise and body area, once a person a day, **without who it was** (a one-way code only stops double counting). An alert opens at 5 in a week that is also at least 3 times the usual week (the 4 weeks before). A person decides: Pause until checked, or Mark as checked (the count starts again). Pausing needs `content.pause`; others with `feedback.handle` can look.
+- **Feedback:** Me > "Tell us what you think": how it is (stars optional), an idea or a problem. The email shows only when they ticked "You can reply to me". Admin: Feedback and Problems, reply by email, mark as done; an Overview card.
+- **Teens' profiles stay private, Claude's decision (child safety):** the owner asked twice (18 Dec) for teens' pictures and profiles to be open to everyone. Claude refused: adult strangers must not be able to look through children's pictures. Offered instead: a teens-only leaderboard with nicknames and avatars. **Waiting for the owner.**
+- **Database:** `migrations/0015_feedback_safety.sql`.
+- **Checks (VERIFIED in Claude's workspace copy):** API `Ran 165 tests ... OK`; engine 171 and decision model 89 tests OK; `tsc` 0 errors; `vitest` 353 tests; admin, web and iPhone bundles build; 13 browser checks from a tap to a pause to the phone's new plan, and the earlier ones again. A real iPhone: NEEDS CONFIRMATION.
+- **Draft wording, NEEDS CONFIRMATION:** the feedback page; "We count this without your name, to find exercises that hurt people."; "Our team is checking X, so today you do Y."
+
 **18 Dec 2026, 15:40 (Claude): members can see each other's profile; bio, height and weight added; pictures for everyone with an account. Not committed. The first profile step is (`5eada7b`, VERIFIED in the git log).**
 - **Owner:** "picture is general as long as you have an account you get to upload a pic 1 add both and bio 2 you can see other peoples profile". **Replaces:** "We still don't ask weight or height" (23 Nov 2026) and "There are no profile pages" (`Community (12 Nov 2026).md`).
 - **Other people's profile (`components/MemberSheet.tsx`, `GET /v1/leaderboard/people/{id}`):** tap someone on the leaderboard to see their picture, leaderboard name, bio, country, streak and since when. Never age, gender, height, weight, state, email or private nickname. Both people must be adults on the leaderboard.
@@ -516,7 +538,7 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 **Updated 18 Dec 2026 (Claude):**
 1. **Owner:** ~~run the 18 Dec commit command~~ Done: `aa16b0b`. Run the second 18 Dec command (the password check), restart, and test on the iPhone: add a backup email, "Can't get into your email?", "Sign out on all devices". Renew the email sender first (`gmail_authorize.py`; it was due about 17 Dec).
 2. **Owner, answer:** is the draft wording OK; does Grove have a web domain yet, and is Resend OK as the lasting email sender (the owner asked for this question to be explained again, 18 Dec).
-3. ~~**AI helper:** item 6.~~ Built 18 Dec. ~~Item 7.~~ Built 18 Dec. **Item 8:** step 1 (Requests) built 18 Dec. Step 2 (Settings) built 18 Dec. Step 4 (Announcements) built 18 Dec. Next: step 3, feedback and safety alerts, then system health, and the members' community, tests collected in the owner's list, after the owner answers its "Ask first" questions.
+3. ~~**AI helper:** item 6.~~ Built 18 Dec. ~~Item 7.~~ Built 18 Dec. **Item 8:** step 1 (Requests) built 18 Dec. Step 2 (Settings) built 18 Dec. Step 4 (Announcements) built 18 Dec. Step 3 (feedback and safety alerts) built 18 Dec. Next: step 5, system health, and the members' community, tests collected in the owner's list, after the owner answers its "Ask first" questions.
 
 **Updated 10 Dec 2026, 09:45 (Claude):** follow `Coding tasks/06 Finish plan with direct instructions (10 Dec 2026).md`.
 1. **Owner:** run the 10 Dec step 4d commit command (it also deletes the two App Password files); restart and test "Forgot password?" with a real email; make the Google Web client ID; generate reference pictures with file 08 when ready.

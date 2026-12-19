@@ -218,6 +218,17 @@ export default function MeScreen({ navigation }: any) {
           sub="Update your health check, goals, days or equipment"
           onPress={() => navigation.navigate('Onboarding')}
         />
+
+        {accessToken ? (
+          <RowLink
+            icon="star"
+            iconBg={t.primarySoft}
+            iconColor={t.primary}
+            title="Tell us what you think"
+            sub="Feedback, an idea, or a problem"
+            onPress={() => navigation.navigate('Feedback')}
+          />
+        ) : null}
       </Page>
     </View>
   );

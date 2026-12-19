@@ -52,6 +52,9 @@ import {
   WARMUP_SECONDS,
   WorkoutPlayerState,
 } from '../utils/workoutPlayer';
+import { pausedExercises } from '../utils/appConfig';
+import { reportHurt } from '../utils/hurtReports';
+import { withoutPaused } from '../utils/pausedMoves';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -100,6 +103,7 @@ export default function WorkoutScreen({ navigation }: any) {
     Array<{ fromId: string; fromName: string; toId: string; toName: string }>
   >([]);
   const [todayNotes, setTodayNotes] = useState<string[]>([]);
+  const [leftOutForSafety, setLeftOutForSafety] = useState(false);
   const [splitPart, setSplitPart] = useState<1 | 2 | undefined>(undefined);
   const [activeOverride, setActiveOverride] = useState<TodayOverride | null>(null);
   const [wentLighter, setWentLighter] = useState(false);
@@ -135,12 +139,13 @@ export default function WorkoutScreen({ navigation }: any) {
         navigation?.getState?.()?.routes?.find((r: any) => r.name === 'Workout')?.params?.checkinWorkout ||
         (await getData('@workout_app_checkin_session'));
 
-      const [cachedPlan, checkin, library, savedAnswers, override] = await Promise.all([
+      const [cachedPlan, checkin, library, savedAnswers, override, paused] = await Promise.all([
         getData(PLAN_CACHE_KEY),
         getData('@workout_app_last_checkin'),
         loadExerciseLibrary(),
         getData<UserAnswers>(STORAGE_KEYS.USER_ANSWERS),
         getTodayOverride(todayIso),
+        pausedExercises().catch(() => [] as string[]),
       ]);
 
       if (!active) return;
@@ -150,7 +155,8 @@ export default function WorkoutScreen({ navigation }: any) {
       if (cachedPlan?.level) setPlanLevel(cachedPlan.level as Level);
 
       const approved = buildApprovedLibraryMap(library) as unknown as Record<string, LibraryExercise>;
-      setLibraryMap(approved);
+      const allowed = Object.fromEntries(Object.entries(approved).filter(([id]) => !paused.includes(id)));
+      setLibraryMap(allowed);
 
       const baseSchedule: any[] = cachedPlan?.schedule || cachedPlan?.raw?.formatted_schedule || [];
       const effectiveSchedule = applyOverrideToSchedule(baseSchedule, override, weekday).schedule;
@@ -180,10 +186,12 @@ export default function WorkoutScreen({ navigation }: any) {
       setWentLighter(resolved.wentLighter);
       setSkippedNames(resolved.skippedNames);
       setReplacedItems(resolved.replacedItems);
-      setTodayNotes(resolved.todayNotes);
+      const checked = withoutPaused(resolved.exercises, paused, approved, savedAnswers, (cachedPlan?.level as Level) || 'g');
+      setLeftOutForSafety(checked.notes.length > 0);
+      setTodayNotes([...checked.notes, ...resolved.todayNotes]);
       setSplitPart(resolved.splitPart);
 
-      const playerMoves = buildPlayerMoves(resolved.exercises, library as Exercise[]);
+      const playerMoves = buildPlayerMoves(checked.moves, library as Exercise[]);
       setPlayer(createInitialPlayerState(playerMoves));
       setSecondsLeft(WARMUP_SECONDS);
       setTimerRunning(true);
@@ -328,6 +336,8 @@ export default function WorkoutScreen({ navigation }: any) {
   };
 
   const handlePainAction = async (action: 'skip' | 'swap' | 'end') => {
+    const hurting = player.moves[player.moveIndex];
+    if (hurting) void reportHurt(hurting.id, hurtAreaId, hurtSeverity === 'strong').catch(() => {});
     const res = applyPainChoice({
       state: player,
       areaId: hurtAreaId,
@@ -413,7 +423,9 @@ export default function WorkoutScreen({ navigation }: any) {
     return (
       <Page padTop={insets.top + 16}>
         <Note tone="warn">
-          {skippedNames.length > 0
+          {leftOutForSafety
+            ? "Our team is checking today's moves, so there's no session right now. Open Grove online to get an updated plan."
+            : skippedNames.length > 0
             ? "Every move in today's session works an area you said hurts, so none are left for today. If the pain lasts about a week or gets worse, see a doctor or physiotherapist."
             : 'No plan found yet. Finish the questionnaire on the Today screen to get your weekly plan.'}
         </Note>
@@ -571,7 +583,7 @@ export default function WorkoutScreen({ navigation }: any) {
           <Pill tone="soft" label={`~${sessionMinutes} min`} />
         </View>
 
-        {todayNotes.length > 0 ? <Note tone="info" title="Today only:">{todayNotes[0]}</Note> : null}
+        {todayNotes.length > 0 ? <Note tone="info" title="Today only:">{leftOutForSafety ? todayNotes.filter((n) => n.startsWith('Our team is checking')).join(' ') : todayNotes[0]}</Note> : null}
         {replacedItems.length > 0 ? (
           <Note tone="ok" title="Swapped today:">
             {replacedItems.map((r) => `${r.fromName} -> ${r.toName}`).join(', ')}
@@ -823,6 +835,7 @@ export default function WorkoutScreen({ navigation }: any) {
             </Pressable>
           </View>
 
+          <Text style={[type.note, { color: t.text3 }]}>We count this without your name, to find exercises that hurt people.</Text>
           <Eyebrow>1. Where does it hurt?</Eyebrow>
           <View style={styles.chipWrap}>
             {HURT_AREAS.map((area) => (

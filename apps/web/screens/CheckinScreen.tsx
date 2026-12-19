@@ -20,6 +20,8 @@ import { recordProtectedDay } from '../utils/streaks';
 import { awardCheckin } from '../utils/points';
 import { applyOverrideToSchedule, getTodayOverride } from '../utils/todaySession';
 import { rescheduleReminders } from '../utils/reminders';
+import { pausedExercises } from '../utils/appConfig';
+import { dayWithoutPaused } from '../utils/pausedMoves';
 import { Ayo, Speech } from '../components/Guide';
 import { Button, Chip, OptionCard } from '../components/Guided';
 import { Note, Page } from '../components/ui';
@@ -272,7 +274,16 @@ export default function CheckinScreen({ navigation }: any) {
 
     setEvaluating(true);
     try {
-      const exercises = await loadExerciseLibrary();
+      const [exercises, paused] = await Promise.all([loadExerciseLibrary(), pausedExercises().catch(() => [] as string[])]);
+      const safe = dayWithoutPaused(
+        effectiveSession, paused, buildApprovedLibraryMap(exercises) as any,
+        answers || (await getData<UserAnswers>(STORAGE_KEYS.USER_ANSWERS)), (plan?.level as 'g' | 'm' | 'c') || 'g',
+      );
+      effectiveSession = safe.day;
+      if (effectiveSession.items.length === 0) {
+        setStatusMessage("Our team is checking today's moves, so there's no session right now. Open Grove online to get an updated plan.");
+        return;
+      }
       const libCheck = validateSessionLibrary(toEvaluatorPlanItems(effectiveSession), exercises);
       if (!libCheck.ok) {
         setStatusMessage(libCheck.error);
@@ -348,7 +359,7 @@ export default function CheckinScreen({ navigation }: any) {
         answers: effectiveAnswers,
         profile: derivedProfile,
         level: derivedLevel,
-        todayNotes: todayOverride?.result?.notes,
+        todayNotes: safe.notes.length ? [...safe.notes, ...(todayOverride?.result?.notes ?? [])] : todayOverride?.result?.notes,
         splitPart: todayOverride?.split ? (todayOverride.selectedPart || 1) : undefined,
       });
 

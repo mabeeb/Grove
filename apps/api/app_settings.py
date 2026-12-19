@@ -15,7 +15,7 @@ import sqlite3
 import time
 from typing import Any, Dict, List, Optional
 
-from apps.api import accounts, leaderboard
+from apps.api import accounts, content_store, leaderboard
 
 points = leaderboard.points
 
@@ -82,7 +82,7 @@ def config(db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Di
     versions: List[Dict[str, Any]] = [{"from": this_week, "rules": rules["current"]}]
     if rules["next"]:
         versions.append({"from": next_week, "rules": rules["next"]})
-    return {**settings, "points": versions}
+    return {**settings, "points": versions, "paused_exercises": content_store.paused_exercise_ids(db_path)}
 
 
 def _parts(version: str) -> tuple[int, ...]:

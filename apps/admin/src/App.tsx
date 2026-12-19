@@ -16,8 +16,10 @@ import { OverviewPage } from './pages/OverviewPage';
 import { PeoplePage } from './pages/PeoplePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
+import { SafetyPage } from './pages/SafetyPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SystemPage } from './pages/SystemPage';
 import { RoleEditPage } from './pages/RoleEditPage';
 import { RolesPage } from './pages/RolesPage';
 import { SignInPage } from './pages/SignInPage';
@@ -77,8 +79,10 @@ function FirstPage() {
         : hasPerm('users.recover') || hasPerm('leaderboard.moderate') ? '/requests'
           : hasPerm('leaderboard.view') ? '/insights/leaderboard'
           : hasPerm('users.view') ? '/insights/people'
+          : hasPerm('feedback.handle') ? '/safety'
           : hasPerm('announcements.send') ? '/announcements'
-          : hasPerm('settings.points') || hasPerm('settings.switches') ? '/settings' : '/profile';
+          : hasPerm('settings.points') || hasPerm('settings.switches') ? '/settings'
+          : hasPerm('system.view') ? '/system' : '/profile';
   return <Navigate to={to} replace />;
 }
 
@@ -123,7 +127,9 @@ export function App() {
               <Route path="/content/media" element={<MediaPage />} />
               <Route path="/requests" element={<Only perms={['users.recover', 'leaderboard.moderate']}><RequestsPage /></Only>} />
               <Route path="/announcements" element={<Only perms={['announcements.send']}><AnnouncementsPage /></Only>} />
+              <Route path="/safety" element={<Only perms={['feedback.handle', 'content.pause']}><SafetyPage /></Only>} />
               <Route path="/settings" element={<Only perms={['settings.points', 'settings.switches']}><SettingsPage /></Only>} />
+              <Route path="/system" element={<Only perms={['system.view']}><SystemPage /></Only>} />
               <Route path="/team" element={<TeamPage />} />
               <Route path="/roles" element={<RolesPage />} />
               <Route path="/roles/new" element={<RoleEditPage />} />

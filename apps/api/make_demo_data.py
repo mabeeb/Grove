@@ -22,7 +22,7 @@ EXTRAS = ("runs", "fit", "moves", "steady", "daily", "strong", "walks", "lifts")
 
 
 def build(path: Path = DEMO_DB, people: int = PEOPLE) -> Path:
-    from apps.api import accounts, content_store, leaderboard, profiles
+    from apps.api import accounts, content_store, leaderboard, profiles, safety
 
     for old in (path, Path(f"{path}-wal"), Path(f"{path}-shm"), Path(f"{path}-journal")):
         old.unlink(missing_ok=True)
@@ -111,6 +111,14 @@ def build(path: Path = DEMO_DB, people: int = PEOPLE) -> Path:
         uid = conn.execute("SELECT user_id FROM leaderboard_members WHERE member_id = ?", (target["id"],)).fetchone()[0]
     profiles.save(uid, "Demo", bio="I sell cheap slimming tea, ask me", shown=True, db_path=path)
     leaderboard.report(members[0], target["id"], "bio", db_path=path)
+    # An exercise that hurt more people than usual, and three messages.
+    for n in range(11):
+        at = now - timedelta(hours=5 + 11 * n)
+        safety.report_hurt(f"demo{n}", "push-up", "wrists" if n % 4 else "shoulders", n == 3, int(at.timestamp()), "demo", path, now)
+    for n in range(4):
+        safety.report_hurt(f"demo{n}", "push-up", "wrists", False, int((now - timedelta(days=10 + n)).timestamp()), "demo", path, now)
+    for n, (kind, rating, text, reply) in enumerate((("feedback", 5, "The rest timer is perfect", True), ("bug", None, "The video stops after two seconds", False), ("idea", None, "Please add Yoruba", False))):
+        safety.send_feedback(members[n], kind, rating, text, reply, "1.0.0", "ios", path, now - timedelta(hours=n))
     # Two people who lost their email: one old enough to approve, one still in the 24-hour wait.
     with closing(accounts.connect(path)) as conn:
         asked = conn.execute("SELECT email, nickname FROM users WHERE email NOT LIKE 'demo0@%' ORDER BY created_at LIMIT 2").fetchall()

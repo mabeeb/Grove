@@ -1,13 +1,16 @@
 import base64
+import functools
 import logging
 import os
 import sys
 from email.message import EmailMessage
 from pathlib import Path
 
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +30,28 @@ def can_send_email() -> bool:
     return TOKEN_PATH.exists()
 
 
+def _counted(send):
+    """Counts emails for Admin > System health: sent or not, never to whom."""
+    @functools.wraps(send)
+    def counting(*args, **kwargs):
+        from apps.api import system_health
+        try:
+            answer = send(*args, **kwargs)
+        except RefreshError:
+            system_health.count("email", False, what="Gmail's permission has expired: run gmail_authorize.py")
+            raise
+        except HttpError as err:
+            system_health.count("email", False, what=f"Gmail refused an email ({err.resp.status})")
+            raise
+        except Exception as err:
+            system_health.count("email", False, what=f"Could not reach Gmail ({type(err).__name__})")
+            raise
+        if "skipped" not in answer:
+            system_health.count("email")
+        return answer
+    return counting
+
+
 def _load_credentials() -> Credentials:
     creds = Credentials.from_authorized_user_file(str(TOKEN_PATH), SCOPES)
     if creds.expired and creds.refresh_token:
@@ -36,6 +61,7 @@ def _load_credentials() -> Credentials:
     return creds
 
 
+@_counted
 def _send(to_email: str, subject: str, text: str, lead_html: str, footer_html: str, code: str) -> dict:
     creds = _load_credentials()
     service = build("gmail", "v1", credentials=creds, cache_discovery=False)
@@ -183,6 +209,7 @@ def send_notice(kind: str, to_email: str) -> bool:
         return False
 
 
+@_counted
 def _send_plain(to_email: str, subject: str, text: str) -> dict:
     if not can_send_email():
         return {"skipped": True}

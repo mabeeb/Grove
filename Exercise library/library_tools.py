@@ -186,6 +186,8 @@ def cross_check_dataset(exercises):
 
 def mode_for(e, p):
     """Return 'as written', 'supported', or None (not allowed) for profile p."""
+    if e.get("paused"):
+        return None  # taken out of every session by staff (admin, safety alerts) until it's checked
     if p.get("no_floor") and e["floor_work"]:
         return None
     if p.get("age65") and e["position"] == "face_down":

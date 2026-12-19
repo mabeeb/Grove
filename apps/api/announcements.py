@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-from apps.api import accounts, app_settings, insights, leaderboard, profiles
+from apps.api import accounts, app_settings, insights, leaderboard, profiles, system_health
 
 logger = logging.getLogger(__name__)
 
@@ -309,28 +309,32 @@ def send_due(db_path: Optional[Path] = None, now: Optional[datetime] = None) -> 
         except requests.RequestException as err:
             busy = getattr(err.response, "status_code", 503) in (429, 500, 502, 503, 504)
             logger.warning("Phone alerts not sent (%s); %s", type(err).__name__, "trying again later" if busy else "dropped")
+            system_health.count("alerts", False, what=f"Expo did not take a group of alerts ({type(err).__name__})")
             if busy and not isinstance(err, requests.ReadTimeout):  # after a read timeout they may have gone out
                 with conn:
                     conn.executemany("INSERT OR IGNORE INTO push_queue (announcement_id, token) VALUES (?, ?)", [(r["announcement_id"], r["token"]) for r in batch])
             return False
         except ValueError:
             logger.exception("Phone alerts: unexpected answer")
+            system_health.count("alerts", False, what="Unexpected answer from Expo")
             return False
         with conn:
             for row, ticket in zip(batch, tickets):
                 if ticket.get("status") == "ok" and ticket.get("id"):
+                    system_health.count("alerts")
                     conn.execute("INSERT OR IGNORE INTO push_tickets (id, token, created_at) VALUES (?, ?, ?)", (ticket["id"], row["token"], now_s))
                 else:
                     _failed(conn, row["token"], ticket)
     return True
 
 
-def _failed(conn: sqlite3.Connection, token: str, answer: Dict[str, Any]) -> None:
+def _failed(conn: sqlite3.Connection, token: str, answer: Dict[str, Any], again: bool = False) -> None:
     reason = (answer.get("details") or {}).get("error") or "unknown"
     if reason == "DeviceNotRegistered":  # the app was removed, or alerts were turned off for it
         conn.execute("DELETE FROM push_tokens WHERE token = ?", (token,))
     else:
         logger.warning("A phone alert failed: %s", reason)
+        system_health.count("alerts", False, what=f"A phone alert failed: {reason}", again=again)
 
 
 def check_receipts(db_path: Optional[Path] = None, now: Optional[datetime] = None) -> None:
@@ -352,7 +356,7 @@ def check_receipts(db_path: Optional[Path] = None, now: Optional[datetime] = Non
             for ticket_id, receipt in receipts.items():
                 if ticket_id in tickets:
                     if receipt.get("status") != "ok":
-                        _failed(conn, tickets[ticket_id], receipt)
+                        _failed(conn, tickets[ticket_id], receipt, again=True)
                     conn.execute("DELETE FROM push_tickets WHERE id = ?", (ticket_id,))
 
 

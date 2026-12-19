@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminFetch } from '../api';
 import { useAdminAuth } from '../authContext';
+import type { Safety } from './SafetyPage';
 import type { Requests } from './RequestsPage';
+import { SystemHealth, toCheck } from './SystemPage';
 import { countryName, DayValue, FEW, LineChart, LoadState, Num, num, PageTop, Period, PeriodChips, Tile, useInsights } from '../insights/ui';
 
 interface TileData { value: Num; change?: Num }
@@ -50,6 +52,34 @@ function RequestsSummary() {
     return () => { live = false; };
   }, []);
   return <Summary title="Requests" to="/requests" lines={lines} />;
+}
+
+function SafetySummary() {
+  const [lines, setLines] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    adminFetch<Safety>('/v1/admin/safety')
+      .then((s) => {
+        if (!live) return;
+        const open = s.alerts.filter((a) => a.state === 'open').length;
+        setLines([`${open} safety ${open === 1 ? 'alert' : 'alerts'}`, ...(s.feedback ? [`${s.feedback.length} new ${s.feedback.length === 1 ? 'message' : 'messages'}`] : [])]);
+      })
+      .catch(() => { if (live) setLines(['Could not load alerts.']); });
+    return () => { live = false; };
+  }, []);
+  return <Summary title="Feedback and safety" to="/safety" lines={lines} />;
+}
+
+function SystemSummary() {
+  const [line, setLine] = useState('Checking...');
+  useEffect(() => {
+    let live = true;
+    adminFetch<SystemHealth>('/v1/admin/system')
+      .then((s) => { if (live) setLine(toCheck(s).length ? `Check: ${toCheck(s).join(', ')}` : 'Everything is OK'); })
+      .catch(() => { if (live) setLine('Could not check the server.'); });
+    return () => { live = false; };
+  }, []);
+  return <Summary title="System health" to="/system" lines={[line]} />;
 }
 
 export function OverviewPage() {
@@ -105,6 +135,8 @@ export function OverviewPage() {
               ]}
             />
             {hasPerm('users.recover') || hasPerm('leaderboard.moderate') ? <RequestsSummary /> : null}
+            {hasPerm('feedback.handle') || hasPerm('content.pause') ? <SafetySummary /> : null}
+            {hasPerm('system.view') ? <SystemSummary /> : null}
           </div>
         </div>
       )}

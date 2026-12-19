@@ -26,7 +26,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, announcements, anon_store, app_settings, content_store, desk, insights, leaderboard, photos_store, profiles
+from apps.api import accounts, admin, announcements, anon_store, app_settings, content_store, desk, insights, leaderboard, photos_store, profiles, safety, system_health
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -170,9 +170,10 @@ LESSONS_DATA = (json.loads(LESSONS_PATH.read_text(encoding="utf-8")) if LESSONS_
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
-    """Sends announcements that are due while the server runs (announcements.py)."""
+    """Sends announcements that are due (announcements.py) and makes the nightly backup (system_health.py)."""
     stop = threading.Event()
     threading.Thread(target=announcements.run_forever, args=(stop,), name="announcements", daemon=True).start()
+    threading.Thread(target=system_health.run_forever, args=(stop,), name="system-health", daemon=True).start()
     yield
     stop.set()
 
@@ -187,6 +188,8 @@ app = FastAPI(
 # Rate limiting
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+app.add_middleware(system_health.CountRequests)
 
 # Enable CORS - restrict to explicit local/configured origins (never "*")
 DEFAULT_ALLOWED_ORIGINS = [
@@ -429,7 +432,7 @@ class LoginRequest(BaseModel):
 # ============================================================
 
 def _live_lib_by_id() -> dict:
-    return content_store.get_live_exercises_by_id(include_drafts=True)
+    return content_store.get_live_exercises_by_id(include_drafts=SHOW_DRAFTS)
 
 
 def _visible_exercises() -> list:
@@ -710,8 +713,10 @@ def _require_signups_open() -> None:
 
 @app.get("/v1/app/config")
 @limiter.limit("60/minute")
-def app_config(request: Request):
-    """Switches, points values, the minimum version and the message (admin, Settings). Public."""
+def app_config(request: Request, v: str = ""):
+    """Switches, points values, the minimum version and the message (admin, Settings). Public.
+    `v` is the app's own version, counted for System health."""
+    system_health.count_open(v)
     return app_settings.config()
 
 
@@ -1449,6 +1454,57 @@ def delete_profile_photo(request: Request, user: dict = Depends(get_current_user
         raise _profile_http_error(err)
     _audit_log("profile_photo_deleted", uid, {}, request)
     return saved
+
+
+# ============================================================
+# "Something hurts" counts, and feedback (Item 8)
+# ============================================================
+
+def _safety_http_error(err: safety.SafetyError) -> HTTPException:
+    return HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
+
+
+class HurtRequest(BaseModel):
+    exercise_id: str = Field(max_length=80)
+    area: str = Field(max_length=40)
+    strong: bool = False
+    at: int  # seconds since 1970
+
+
+@app.post("/v1/safety/hurt")
+@limiter.limit("30/minute")
+def report_hurt(payload: HurtRequest, request: Request, user: dict = Depends(get_current_user)):
+    """Counted without the person: no name, no account, nothing in the logs about who."""
+    uid = str(user.get("sub", ""))
+    account = accounts.get_user(uid)
+    if not account or not account["sync_allowed"]:
+        return {"status": "not_counted"}
+    try:
+        safety.report_hurt(uid, payload.exercise_id, payload.area, payload.strong, payload.at, SECRET_KEY)
+    except safety.SafetyError as err:
+        raise _safety_http_error(err)
+    return {"status": "counted"}
+
+
+class FeedbackRequest(BaseModel):
+    kind: str
+    text: str
+    rating: Optional[int] = None
+    reply_ok: bool = False
+    app_version: str = ""
+    platform: str = ""
+
+
+@app.post("/v1/feedback", status_code=201)
+@limiter.limit("10/hour")
+def send_feedback(payload: FeedbackRequest, request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        safety.send_feedback(uid, **payload.model_dump())
+    except safety.SafetyError as err:
+        raise _safety_http_error(err)
+    _audit_log("feedback_sent", uid, {"kind": payload.kind}, request)
+    return {"status": "received"}
 
 
 class PhotoAlbumUploadRequest(BaseModel):
@@ -2467,6 +2523,73 @@ def admin_take_down_announcement(
     except announcements.AnnouncementError as err:
         raise _announcement_http_error(err)
     return {"status": "taken_down"}
+
+
+# ============================================================
+# Admin System health (Item 8)
+# ============================================================
+
+@app.get("/v1/admin/system")
+@limiter.limit("60/minute")
+def admin_system(request: Request, staff: Dict[str, Any] = Depends(require_permission("system.view"))):
+    return system_health.overview()
+
+
+@app.post("/v1/admin/system/backup")
+@limiter.limit("3/minute")
+def admin_back_up(request: Request, staff: Dict[str, Any] = Depends(require_permission("system.view"))):
+    """One more copy of the database, next to the nightly ones. It can't be downloaded from here."""
+    try:
+        name = system_health.back_up().name
+    except Exception as err:  # noqa: BLE001 - staff see what went wrong, and the log has the rest
+        system_health.count("backup", False, what=system_health.backup_problem(err))
+        structlog.get_logger().exception("The backup failed")
+        raise HTTPException(status_code=500, detail={"code": "backup_failed", "message": f"{system_health.backup_problem(err)}."})
+    admin.log_audit("system.backup", actor_id=staff["id"], actor_email=staff["email"], target_type="backup", target_id=name, ip=get_remote_address(request))
+    return system_health.overview()
+
+
+# ============================================================
+# Admin Feedback and safety (Item 8)
+# ============================================================
+
+@app.get("/v1/admin/safety")
+@limiter.limit("60/minute")
+def admin_safety(request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    """Alerts for anyone who handles feedback or may pause; messages only for feedback.handle."""
+    perms = set(staff.get("permissions", []))
+    if not perms & {"feedback.handle", "content.pause"}:
+        raise HTTPException(status_code=403, detail={"code": "forbidden", "message": "Missing permission: feedback.handle"})
+    return {"alerts": safety.alerts(), "feedback": safety.inbox() if "feedback.handle" in perms else None}
+
+
+class AlertDecisionRequest(BaseModel):
+    decision: str
+    note: str = ""
+
+
+@app.post("/v1/admin/safety/alerts/{alert_id}")
+@limiter.limit("30/minute")
+def admin_decide_alert(alert_id: str, payload: AlertDecisionRequest, request: Request, staff: Dict[str, Any] = Depends(get_current_staff)):
+    if "content.pause" not in staff.get("permissions", []):
+        raise HTTPException(status_code=403, detail={"code": "forbidden", "message": "Missing permission: content.pause"})
+    try:
+        safety.decide(alert_id, payload.decision, staff, payload.note, ip=get_remote_address(request))
+    except safety.SafetyError as err:
+        raise _safety_http_error(err)
+    except content_store.ContentError as err:
+        raise _content_http_error(err)
+    return {"status": "saved"}
+
+
+@app.post("/v1/admin/safety/feedback/{feedback_id}/done")
+@limiter.limit("60/minute")
+def admin_finish_feedback(feedback_id: str, request: Request, staff: Dict[str, Any] = Depends(require_permission("feedback.handle"))):
+    try:
+        safety.finish(feedback_id, staff, ip=get_remote_address(request))
+    except safety.SafetyError as err:
+        raise _safety_http_error(err)
+    return {"status": "done"}
 
 
 class FindPersonRequest(BaseModel):
