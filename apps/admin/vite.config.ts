@@ -12,7 +12,7 @@ const contentPolicy = (api: string) => ({
     attrs: {
       'http-equiv': 'Content-Security-Policy',
       content: [
-        "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", 'font-src https://fonts.gstatic.com',
+        "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self'",
         `img-src 'self' data: ${api}`, `media-src ${api}`, `connect-src ${api}`, "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'self'",
       ].join('; '),
     },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowedLook, bodiesFor, DEFAULT_LOOK, isAvatarPicture, MAX_PICTURE_LENGTH, readLook, toggleExtra } from '../avatarLook';
+import { allowedLook, bodiesFor, DEFAULT_LOOK, isAvatarPicture, MAX_PICTURE_LENGTH, readLook, SKIN_TONES, toggleExtra } from '../avatarLook';
 import { fromAvatar, toAvatar } from '../avatarTalk';
 
 const PIC = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
@@ -14,7 +14,7 @@ describe('reading a saved avatar', () => {
     expect(readLook({ tone: 1, hair: 'braids' })).toMatchObject({ tone: 1, hair: 'braids', top: 'tee' });
   });
   it('puts unknown choices back to the start', () => {
-    const look = readLook({ tone: 9, body: '<b>', top: 'constructor', extras: ['watch', '__proto__', 'watch'], topColor: 'teal' });
+    const look = readLook({ tone: 99, body: '<b>', top: 'constructor', extras: ['watch', '__proto__', 'watch'], topColor: 'teal' });
     expect(look).toMatchObject({ tone: null, body: 'average', top: 'tee', topColor: 'teal', extras: ['watch'] });
   });
   it('keeps only a small JPEG as the picture', () => {
@@ -64,5 +64,13 @@ describe('talking to the avatar page', () => {
     expect(fromAvatar({ from: 'grove-avatar' })).toBeNull();
     expect(fromAvatar(JSON.stringify({ from: 'grove-avatar', type: 'snap', id: 1, picture: PIC }))).toEqual({ type: 'snap', id: 1, picture: PIC });
     expect(fromAvatar(JSON.stringify({ from: 'grove-avatar', type: 'snap', id: 1, picture: 'javascript:alert(1)' }))).toEqual({ type: 'snap', id: 1, picture: null });
+  });
+});
+
+describe('skin tones', () => {
+  it('each has its own number, with none left out, because the number is what is saved', () => {
+    expect(SKIN_TONES.map((t) => Number(t.id)).sort((a, b) => a - b)).toEqual(SKIN_TONES.map((_, i) => i));
+    expect(new Set(SKIN_TONES.map((t) => t.hex)).size).toBe(12);
+    expect(readLook({ tone: 11 }).tone).toBe(11);
   });
 });

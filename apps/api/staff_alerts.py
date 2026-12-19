@@ -29,6 +29,7 @@ KINDS: Dict[str, Dict[str, Any]] = {
     "profiles": {"needs": {"leaderboard.moderate"}, "one": "reported profile", "many": "reported profiles", "page": "/requests"},
     "posts": {"needs": {"community.moderate"}, "one": "reported post", "many": "reported posts", "page": "/community"},
     "appeals": {"needs": {"community.moderate"}, "one": "appeal", "many": "appeals", "page": "/community"},
+    "accounts": {"needs": {"users.delete"}, "one": "account appeal", "many": "account appeals", "page": "/accounts"},
     "safety": {"needs": {"feedback.handle", "content.pause"}, "one": "safety alert", "many": "safety alerts", "page": "/safety"},
     "feedback": {"needs": {"feedback.handle"}, "one": "message", "many": "messages", "page": "/safety"},
 }
@@ -61,6 +62,7 @@ def waiting(db_path: Optional[Path] = None) -> Dict[str, Set[str]]:
                 if community._target(conn, r["target_type"], r["target_id"])
             },
             "appeals": ids("SELECT a.id FROM community_appeals a JOIN community_actions x ON x.id = a.action_id WHERE a.status = 'open'"),
+            "accounts": ids("SELECT id FROM account_appeals WHERE status = 'open'"),
             "safety": ids("SELECT id FROM safety_alerts WHERE status = 'open'"),
             "feedback": ids("SELECT id FROM feedback WHERE status = 'open'"),
         }

@@ -5,9 +5,11 @@
 export interface Option { id: string; label: string }
 export interface Colour extends Option { hex: string }
 
+/** From light to dark. The number is what is saved, so a tone keeps its number for good: new ones get the next number. */
 export const SKIN_TONES: Colour[] = [
-  { id: '0', label: 'Light', hex: '#F1C9A5' }, { id: '1', label: 'Golden', hex: '#D9A066' }, { id: '2', label: 'Bronze', hex: '#A8693D' },
-  { id: '3', label: 'Brown', hex: '#7A4A2A' }, { id: '4', label: 'Deep brown', hex: '#4E2F1E' },
+  { id: '5', label: 'Fair', hex: '#F8DCC6' }, { id: '0', label: 'Light', hex: '#F1C9A5' }, { id: '6', label: 'Honey', hex: '#E5B585' }, { id: '1', label: 'Golden', hex: '#D9A066' },
+  { id: '7', label: 'Caramel', hex: '#C08650' }, { id: '2', label: 'Bronze', hex: '#A8693D' }, { id: '8', label: 'Copper', hex: '#935738' }, { id: '9', label: 'Chestnut', hex: '#86522F' },
+  { id: '3', label: 'Brown', hex: '#7A4A2A' }, { id: '10', label: 'Cocoa', hex: '#633B23' }, { id: '4', label: 'Deep brown', hex: '#4E2F1E' }, { id: '11', label: 'Ebony', hex: '#392218' },
 ];
 export const HAIR_COLOURS: Colour[] = [
   { id: 'black', label: 'Black', hex: '#0D0A09' }, { id: 'brown', label: 'Brown', hex: '#3B2416' }, { id: 'honey', label: 'Honey', hex: '#A5703A' },

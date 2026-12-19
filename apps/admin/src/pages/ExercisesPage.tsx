@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AskModal, type Question } from '../components/AskModal';
 import { adminFetch } from '../api';
+import { plain } from '../words';
 import { useAdminAuth } from '../authContext';
 
 interface ExerciseItem {
@@ -119,7 +120,7 @@ export function ExercisesPage() {
               className={`chip ${statusFilter === st ? 'active' : ''}`}
               onClick={() => setStatusFilter(st)}
             >
-              {st === 'all' ? 'All' : st.replace('_', ' ')}
+              {st === 'all' ? 'All' : plain(st)}
             </button>
           ))}
         </div>
@@ -134,7 +135,7 @@ export function ExercisesPage() {
       </div>
 
       <div className="card card-flush">
-        <table className="table">
+        <table className="table rows">
           <thead>
             <tr>
               <th>Exercise</th>
@@ -162,12 +163,12 @@ export function ExercisesPage() {
                   )}
                 </td>
                 <td>
-                  <div>{ex.category}</div>
-                  <div style={{ fontSize: 12, color: 'var(--ink2)' }}>{ex.group_name}</div>
+                  <div>{plain(ex.category)}</div>
+                  <div style={{ fontSize: 12, color: 'var(--ink2)' }}>{plain(ex.group_name)}</div>
                 </td>
                 <td style={{ textTransform: 'capitalize' }}>{ex.difficulty}</td>
                 <td>
-                  <span className={statusPillClass(ex.status)}>{ex.status.replace('_', ' ')}</span>
+                  <span className={statusPillClass(ex.status)}>{plain(ex.status)}</span>
                 </td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>

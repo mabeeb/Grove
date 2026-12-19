@@ -56,7 +56,7 @@ export function AuditPage() {
             {visible.map((e) => (
               <tr key={e.id}>
                 <td style={{ whiteSpace: 'nowrap', fontSize: 13, color: 'var(--ink2)' }}>
-                  {new Date(e.created_at * 1000).toLocaleString()}
+                  {new Date(e.created_at * 1000).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                 </td>
                 <td style={{ fontWeight: 500 }}>{e.actor_email || 'system'}</td>
                 <td>

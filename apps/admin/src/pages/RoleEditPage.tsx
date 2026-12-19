@@ -91,7 +91,7 @@ export function RoleEditPage() {
             void save();
           }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <div className="cols-2">
             <div className="field-group">
               <label className="field-label">Role name</label>
               <input
@@ -155,7 +155,7 @@ export function RoleEditPage() {
             ))}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 24 }}>
+          <div className="form-end" style={{ marginTop: 24 }}>
             <Link to="/roles" className="btn btn-glass">
               Cancel
             </Link>

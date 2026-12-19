@@ -44,7 +44,7 @@ export function ProfilePage() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 24 }}>
+      <div className="cols-2" style={{ gap: 20, marginBottom: 24 }}>
         <div className="card">
           <h2 style={{ fontSize: 20, marginBottom: 14 }}>Account details</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

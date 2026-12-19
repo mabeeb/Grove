@@ -69,21 +69,25 @@ Companion files:
 
 ## 2. The queue (do it in this order; only the owner changes the order)
 
-| # | Item | Status (10 Dec 2026) |
+| # | Item | Status (19 Dec 2026, evening) |
 | --- | --- | --- |
-| 1 | Welcome and sign-in screens | **4e and 5 left** (Google sign-in on the web; calm mode, screen readers, laptop widths) |
-| **1b** | **The new-look pieces** (file 11, step 2: the 13 pieces in `components/ui2/`, with a test page). Owner, 11 Dec 2026: build these first, then finish the queue with them, then restyle the old screens | NOT STARTED |
+| 1 | Welcome and sign-in screens | BUILT. Left: Google sign-in on the web (moved to item 10) and the screen reader test on a real iPhone |
+| 1b | The new-look pieces | BUILT |
 | 2 | Backend foundation | BUILT |
 | 3 | Admin site shell: staff sign-in, super admin, roles | BUILT |
 | 4 | Admin: content | BUILT |
 | 5 | Accounts: the rest | BUILT (a lasting email sender waits for item 10) |
 | 6 | Points on the server and the leaderboard | BUILT |
 | 7 | Admin insights | BUILT |
-| 8 | Community, admin settings, system health | BUILT 19 Dec 2026; the rules wording waits for the owner's OK |
-| 9 | Privacy tools; Me: account, settings, help | PARTIAL (reminders, account page) |
-| 10 | Before launch | NOT STARTED |
-| **11** | **Restyle the existing screens in the mint and teal look** (last; owner 11 Dec 2026) | NOT STARTED: spec in file 11, pictures from files 12 and 13 |
-| **12** | **Three levels of firewall** (owner, 19 Dec 2026: after everything else is built and secured) | NOT STARTED: instructions below. Needs the hosting from item 10 |
+| 8 | Community, admin settings, system health | BUILT |
+| 9 | Privacy tools; Me: account, settings, help | BUILT |
+| 11 | The mint and teal look, every screen | BUILT: the app and the admin site |
+| + | Asked for on 19 Dec: live 3D avatar (12 skin tones, 10 women's shapes), many clothes, staff alerts that repeat, photos always on, **Delete accounts** for staff, appeals with a selfie, emails to people about their account | BUILT |
+| **T** | **The owner tests everything** with the doc "Grove: things to test later", and the AI helper fixes what comes up | **NEXT** |
+| **10** | **Before launch** | **NOT STARTED** (list below; much of it needs the owner) |
+| **12** | **Three levels of firewall** | NOT STARTED: after item 10, because it protects the online server |
+
+**All building on the list is done. What is left, in order: T, 10, 12.**
 
 **Testing (owner, 19 Dec 2026):** the owner tests when the building is done, not after each step. What to test is collected in the doc "Grove: things to test later".
 
@@ -183,9 +187,20 @@ As 03 item 9, inside Me: see email, **change password** (old + new, same rule; r
 
 ### Item 10. Before launch
 
+**What only the owner can do:** choose the hosting and a web address; an email sender on that address (Gmail sends about 500 a day at most, and its permission has to be renewed); Apple Developer, Google Play and Expo accounts; the Google sign-in settings; a trainer, a doctor or midwife and a dietitian to check the health words; privacy and terms text checked by a lawyer; an outside security tester.
+
 As 03 item 10: NDPA checks, security review, backup restore test, content sign-offs; SQLite → PostgreSQL; production settings; package upgrades (`npx expo-doctor`), then `npm audit` and `pip-audit` again with nothing serious left; real app builds (bundle ids, scheme, `eas.json`, iOS/Android Google client IDs, Apple Developer membership, Google Play account); the lasting email sender (item 5.3) if not done.
 
 ---
+
+**Android without the Play Store, free (owner, 19 Dec 2026: "a way for me to upload the app online for android users to use it without uploading on playstore ... for free"):**
+1. Put the server online first: the Android app talks to it, not to the owner's laptop. Checked 19 Dec 2026: Oracle "Always Free" and Google Cloud's e2-micro stay free and keep their disk; Render's free service sleeps after 15 idle minutes and has no lasting disk, so Grove's database can't live there. Both free ones ask for a bank card. Look the limits up again on the day.
+2. The owner makes a free Expo account and picks Grove's Android name (for example `ng.grove.app`). **The name can never change later.**
+3. Add `android.package` to `app.json`, and `eas.json` with a profile that makes an `.apk` (`distribution: internal`, `android.buildType: apk`) and has `EXPO_PUBLIC_API_URL` set to the server. Keep Expo's signing key safe: an update signed with another key can't be installed over the old app.
+4. Put the `.apk` on Grove's own web address with a "Download for Android" page that shows the steps (open the file, allow installs from this browser). New wording needs the owner's OK.
+5. The web app on the same address works on any phone as well (Add to Home Screen), also on iPhone.
+6. **Google's new rule:** from 2027, in every country, Android apps from outside the Play Store must come from a developer Google has checked. Free for up to 20 devices; for more, one payment of US$25 and an ID. Already so in 4 countries since 30 Sept 2026, not Nigeria.
+7. Phones don't update such an app by themselves: use the minimum app version in Admin > Settings, and send people to the download page.
 
 **Also for item 10 (security review, 19 Dec 2026):**
 - Set `WORKOUT_APP_ENV=production`, `WORKOUT_APP_SECRET_KEY`, `ALLOWED_ORIGINS` and `GROVE_SETUP_CODE` on the server. Never use `start-workout-app.sh --tunnel` for real people.
@@ -196,12 +211,12 @@ As 03 item 10: NDPA checks, security review, backup restore test, content sign-o
 - **Reviews still open. The app no longer says so on the screen (owner, 19 Dec 2026), so this list is the only reminder:** the 15 daily tips (pregnancy, after birth and 65+ above all), the lessons, the focus workouts, the run safety line, the food guide, how to load a backpack, and the Help answers about pain and pregnancy. Trainer, doctor or midwife, dietitian.
 - Leave `WORKOUT_APP_DRAFTS` unset on the real server, so content that isn't approved is held back.
 - Google Play wants a web address where people can ask for deletion without the app: give it the web app's address and the steps Me, Account, Delete my account. Check with the rules of that day.
-- The privacy text must name: health answers, height and weight, runs with their route, photos, bio, posts, who can see what, food barcodes looked up at Open Food Facts, backups of 14 days, and how to download and delete.
+- The privacy text must name: health answers, height and weight, runs with their route, photos, bio, posts, who can see what, the selfie in an appeal and that it is deleted with the answer, food barcodes looked up at Open Food Facts, backups of 14 days, and how to download and delete.
 - Pay an outside security tester before opening to the public. A review by the one who built it isn't enough.
 
 ---
 
-### Item 11 (last of the building). Rebuild every screen in the mint and teal look — APP SCREENS BUILT 19 Dec 2026, admin site still to do
+### Item 11 (last of the building). Rebuild every screen in the mint and teal look — BUILT 19 Dec 2026, the app and the admin site
 
 **REPLACED (11 Dec 2026): build it from `Coding tasks/11 Screen rebuild in the mint and teal look (11 Dec 2026).md`,** with the reference pictures made from `Coding tasks/12 UI image prompts, mint and teal look (11 Dec 2026).md`. The owner chose a new look (pale mint `#ECF5EF`, teal `#0D9488`, white cards, glass only on buttons and small things) and approved the rebuilt signed-out pages ("yes and let's implement this"). The garden-look files (05, 07, 08, 10) and code were deleted on 11 Dec 2026.
 

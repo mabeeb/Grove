@@ -33,7 +33,7 @@ export function RolesPage() {
       {error && <div className="banner-error">{error}</div>}
 
       <div className="card card-flush">
-        <table className="table">
+        <table className="table rows">
           <thead>
             <tr>
               <th>Role</th>
@@ -69,7 +69,7 @@ export function RolesPage() {
                     )}
                   </div>
                 </td>
-                <td>{role.member_count}</td>
+                <td data-label="staff">{role.member_count}</td>
                 {hasPerm('roles.create') && (
                   <td style={{ textAlign: 'right' }}>
                     {!role.built_in ? (

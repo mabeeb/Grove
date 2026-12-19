@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { adminFetch } from '../api';
+import { plain } from '../words';
 
 const AREAS = [
   'neck', 'shoulders', 'upper_back', 'lower_back', 'chest', 'arms_elbows', 'wrists',
@@ -151,7 +152,7 @@ export function ExerciseEditPage() {
       )}
 
       <div className="card">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <div className="cols-2">
           <div className="field-group">
             <label className="field-label">Exercise name</label>
             <input className="field-input" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -243,7 +244,7 @@ export function ExerciseEditPage() {
             <label className="field-label">Progression family &amp; rank (optional)</label>
             <div style={{ display: 'flex', gap: 8 }}>
               <input className="field-input" placeholder="Family (e.g. push_up)" value={family} onChange={(e) => setFamily(e.target.value)} />
-              <input className="field-input" placeholder="Rank (1, 2...)" style={{ width: 120 }} value={rank} onChange={(e) => setRank(e.target.value)} />
+              <input className="field-input" placeholder="Rank (1, 2...)" style={{ width: 136, flex: 'none' }} value={rank} onChange={(e) => setRank(e.target.value)} />
             </div>
           </div>
         </div>
@@ -258,7 +259,7 @@ export function ExerciseEditPage() {
                 className={`chip ${roles.includes(r) ? 'active' : ''}`}
                 onClick={() => toggleItem(roles, r, setRoles)}
               >
-                {roles.includes(r) ? '✓ ' : '+ '}{r}
+                {roles.includes(r) ? '✓ ' : '+ '}{plain(r)}
               </button>
             ))}
           </div>
@@ -274,7 +275,7 @@ export function ExerciseEditPage() {
                 className={`chip ${primary.includes(a) ? 'active' : ''}`}
                 onClick={() => toggleItem(primary, a, setPrimary)}
               >
-                {primary.includes(a) ? '✓ ' : '+ '}{a}
+                {primary.includes(a) ? '✓ ' : '+ '}{plain(a)}
               </button>
             ))}
           </div>
@@ -290,13 +291,13 @@ export function ExerciseEditPage() {
                 className={`chip ${equipment.includes(eq) ? 'active' : ''}`}
                 onClick={() => toggleItem(equipment, eq, setEquipment)}
               >
-                {equipment.includes(eq) ? '✓ ' : '+ '}{eq}
+                {equipment.includes(eq) ? '✓ ' : '+ '}{plain(eq)}
               </button>
             ))}
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <div className="cols-2">
           <div className="field-group">
             <label className="field-label">Seated option</label>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -333,7 +334,7 @@ export function ExerciseEditPage() {
           />
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
+        <div className="form-end" style={{ marginTop: 18 }}>
           <button type="button" className="btn btn-glass" disabled={busy} onClick={() => void handleSave(false)}>
             Save as draft
           </button>

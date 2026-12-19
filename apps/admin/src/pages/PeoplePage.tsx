@@ -35,8 +35,9 @@ function Totals() {
             <Tile label="Active this week" value={data.active} />
             <Tile label="Teens without a parent's OK yet" value={data.teens_waiting} />
           </div>
-          <LineChart title="New sign-ups" days={data.signups} />
           <div className="two">
+            <LineChart title="New sign-ups" days={data.signups} />
+            <div className="stack">
             <Bars title="Accounts by age" shares={data.ages} />
             <section className="card">
               <h2 className="card-title">Where members are</h2>
@@ -52,6 +53,7 @@ function Totals() {
                 </>
               )}
             </section>
+            </div>
           </div>
         </div>
       )}

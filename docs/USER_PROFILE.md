@@ -175,6 +175,11 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 19 Dec 2026 | Couldn't find the progress photos section. | stated by user |
 | 19 Dec 2026 | Progress photos must always be on: no switch or on and off button, that only complicates it. | stated by user |
 | 19 Dec 2026 | Wants more body types for a woman's avatar: slim, shapely, busty and so on. | stated by user |
+| 19 Dec 2026 | The body shape names and the staff alert words are OK. Wants more than 5 skin tones. Wants the build plan and the to-do list kept up to date. | stated by user |
+| 19 Dec 2026 | Admins must be able to delete a person's account, in a section of its own. | stated by user |
+| 19 Dec 2026 | Emails for both staff and users, and repeated alerts for staff while a request isn't resolved. | stated by user |
+| 19 Dec 2026 | Someone whose account is restricted can appeal on an appeal page, with a selfie and a short reason. Not once the account is really gone. | stated by user |
+| 19 Dec 2026 | Wants a free way to give Android users the app online, without the Play Store. | stated by user |
 
 ## Still to ask
 

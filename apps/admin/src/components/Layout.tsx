@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { canAlert, currentSubscription, readySound, turnOnHere, useWaiting } from '../alerts';
 import { useAdminAuth } from '../authContext';
+import { BrandMark, Icon, type IconName } from './Icon';
 
 /** Until it is done once on this computer, or put away for this visit. */
 function TurnOnAlerts() {
@@ -19,148 +20,119 @@ function TurnOnAlerts() {
     try { await turnOnHere(); setShow(false); } catch (err: any) { setError(err?.message || 'That did not work.'); } finally { setBusy(false); }
   };
   return (
-    <div className="banner-info" role="region" aria-label="Turn on alerts" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-      <span style={{ flex: 1, minWidth: 240 }}>{error || 'Get an alert on this computer when a request arrives, also with this window closed.'}</span>
+    <div className="banner-info banner-row" role="region" aria-label="Turn on alerts">
+      <span>{error || 'Get an alert on this computer when a request arrives, also with this window closed.'}</span>
       <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void on()}>Turn on alerts</button>
       <button type="button" className="btn btn-glass btn-sm" onClick={() => { sessionStorage.setItem('grove_alerts_later', '1'); setShow(false); }}>Not now</button>
     </div>
   );
 }
 
+interface Page { to: string; label: string; icon: IconName; show: boolean }
+
 export function AdminLayout() {
   const { staff, hasPerm, signOut } = useAdminAuth();
   const waiting = useWaiting();
-  const count = (page: string) => { const n = waiting?.pages[page]; return n ? <span className="nav-count" aria-label={`${n} waiting`}>{n}</span> : null; };
+  const { pathname } = useLocation();
+  // On a phone or a narrow window the menu slides in from the side.
+  const [open, setOpen] = useState(false);
+  const content = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
-  const insights = [
-    { to: '/insights/overview', label: 'Overview', show: hasPerm('insights.view') },
-    { to: '/insights/people', label: 'People', show: hasPerm('insights.view') || hasPerm('users.view') },
-    { to: '/insights/training', label: 'Training', show: hasPerm('insights.view') },
-    { to: '/insights/leaderboard', label: 'Leaderboard', show: hasPerm('leaderboard.view') },
-  ].filter((page) => page.show);
-  const canContent = hasPerm('content.edit') || hasPerm('content.publish') || hasPerm('content.pause') || hasPerm('media.upload');
-  const canSafety = hasPerm('feedback.handle') || hasPerm('content.pause');
-  const canAnnounce = hasPerm('announcements.send');
-  const canRequests = hasPerm('users.recover') || hasPerm('leaderboard.moderate');
-  const canTeam = hasPerm('staff.invite') || hasPerm('roles.grant');
-  const canRoles = hasPerm('roles.grant') || hasPerm('roles.create') || hasPerm('staff.invite');
-  const canSettings = hasPerm('settings.points') || hasPerm('settings.switches');
-  const canAudit = hasPerm('audit.view');
+  const any = (...perms: string[]) => perms.some((p) => hasPerm(p));
+  const groups: { title: string; pages: Page[] }[] = [
+    { title: 'Insights', pages: [
+      { to: '/insights/overview', label: 'Overview', icon: 'overview', show: any('insights.view') },
+      { to: '/insights/people', label: 'People', icon: 'people', show: any('insights.view', 'users.view') },
+      { to: '/insights/training', label: 'Training', icon: 'training', show: any('insights.view') },
+      { to: '/insights/leaderboard', label: 'Leaderboard', icon: 'leaderboard', show: any('leaderboard.view') },
+    ] },
+    { title: 'Content', pages: ([
+      ['/content/exercises', 'Exercises', 'exercises'], ['/content/lessons', 'Lessons & quizzes', 'lessons'], ['/content/tips', 'Daily tips', 'tips'], ['/content/media', 'Media', 'media'],
+    ] as const).map(([to, label, icon]) => ({ to, label, icon, show: any('content.edit', 'content.publish', 'content.pause', 'media.upload') })) },
+    { title: 'Community', pages: [
+      { to: '/safety', label: 'Feedback and safety', icon: 'safety', show: any('feedback.handle', 'content.pause') },
+      { to: '/community', label: 'Community posts', icon: 'community', show: any('community.moderate') },
+      { to: '/announcements', label: 'Announcements', icon: 'announcements', show: any('announcements.send') },
+      { to: '/requests', label: 'Requests', icon: 'requests', show: any('users.recover', 'leaderboard.moderate') },
+      { to: '/accounts', label: 'Delete accounts', icon: 'remove', show: any('users.delete') },
+    ] },
+    { title: 'Access & Records', pages: [
+      { to: '/team', label: 'Team', icon: 'team', show: any('staff.invite', 'roles.grant') },
+      { to: '/roles', label: 'Roles', icon: 'roles', show: any('roles.grant', 'roles.create', 'staff.invite') },
+      { to: '/settings', label: 'Settings', icon: 'settings', show: any('settings.points', 'settings.switches') },
+      { to: '/system', label: 'System health', icon: 'system', show: any('system.view') },
+      { to: '/audit', label: 'Audit log', icon: 'audit', show: any('audit.view') },
+      { to: '/profile', label: 'My admin profile', icon: 'profile', show: true },
+    ] },
+  ];
+  const shown = groups.map((g) => ({ ...g, pages: g.pages.filter((p) => p.show) })).filter((g) => g.pages.length);
+  const all = shown.flatMap((g) => g.pages).reduce((sum, p) => sum + (waiting?.pages[p.to] ?? 0), 0);
+
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    setOpen(false);
+    menu.current?.querySelector('.nav-link.active')?.scrollIntoView({ block: 'nearest' });
+  }, [pathname, shown.length]);
+  useEffect(() => {
+    if (content.current) content.current.inert = open;
+    if (!open) return undefined;
+    closeButton.current?.focus();
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const wide = window.matchMedia('(min-width: 1000px)');
+    const grown = () => { if (wide.matches) setOpen(false); };
+    window.addEventListener('keydown', key);
+    wide.addEventListener('change', grown);
+    return () => {
+      window.removeEventListener('keydown', key);
+      wide.removeEventListener('change', grown);
+      if (content.current) content.current.inert = false;
+      menuButton.current?.focus();
+    };
+  }, [open]);
 
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand-logo">
-          <span className="brand-dot" />
-          <span>Grove admin</span>
+      {open ? <div className="menu-shade" onClick={() => setOpen(false)} /> : null}
+      <aside ref={menu} className={`sidebar ${open ? 'open' : ''}`}>
+        <div className="brand-row">
+          <div className="brand-logo"><BrandMark /><span>Grove admin</span></div>
+          <button ref={closeButton} type="button" className="btn btn-glass btn-round menu-close" aria-label="Close menu" onClick={() => setOpen(false)}><Icon name="close" /></button>
         </div>
-
-        {insights.length > 0 && (
-          <div className="nav-group">
-            <div className="nav-label">Insights</div>
-            {insights.map((page) => (
-              <NavLink key={page.to} to={page.to} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span>{page.label}</span>
-              </NavLink>
-            ))}
-          </div>
-        )}
-
-        {canContent && (
-          <div className="nav-group">
-            <div className="nav-label">Content</div>
-            <NavLink to="/content/exercises" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>Exercises</span>
-            </NavLink>
-            <NavLink to="/content/lessons" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>Lessons &amp; quizzes</span>
-            </NavLink>
-            <NavLink to="/content/tips" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>Daily tips</span>
-            </NavLink>
-            <NavLink to="/content/media" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>Media</span>
-            </NavLink>
-          </div>
-        )}
-
-        {(canRequests || canAnnounce || canSafety || hasPerm('community.moderate')) && (
-          <div className="nav-group">
-            <div className="nav-label">Community</div>
-            {canSafety && (
-              <NavLink to="/safety" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span>Feedback and safety</span>{count('/safety')}
-              </NavLink>
-            )}
-            {hasPerm('community.moderate') && (
-              <NavLink to="/community" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span>Community posts</span>{count('/community')}
-              </NavLink>
-            )}
-            {canAnnounce && (
-              <NavLink to="/announcements" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span>Announcements</span>
-              </NavLink>
-            )}
-            {canRequests && (
-              <NavLink to="/requests" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                <span>Requests</span>{count('/requests')}
-              </NavLink>
-            )}
-          </div>
-        )}
-
-        <div className="nav-group">
-          <div className="nav-label">Access &amp; Records</div>
-          {canTeam && (
-            <NavLink to="/team" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>Team</span>
-            </NavLink>
-          )}
-          {canRoles && (
-            <NavLink to="/roles" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>Roles</span>
-            </NavLink>
-          )}
-          {canSettings && (
-            <NavLink to="/settings" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>Settings</span>
-            </NavLink>
-          )}
-          {hasPerm('system.view') && (
-            <NavLink to="/system" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>System health</span>
-            </NavLink>
-          )}
-          {canAudit && (
-            <NavLink to="/audit" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <span>Audit log</span>
-            </NavLink>
-          )}
-          <NavLink to="/profile" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            <span>My admin profile</span>
-          </NavLink>
-        </div>
-
-        <div style={{ marginTop: 'auto', padding: '12px', borderRadius: 16, background: 'rgba(255,255,255,0.55)', fontSize: 12, color: 'var(--ink2)' }}>
-          <div style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: 4 }}>Privacy boundary</div>
+        <nav className="nav" aria-label="Pages">
+          {shown.map((g) => (
+            <div key={g.title} className="nav-group">
+              <div className="nav-label">{g.title}</div>
+              {g.pages.map((p) => {
+                const n = waiting?.pages[p.to];
+                return (
+                  <NavLink key={p.to} to={p.to} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                    <Icon name={p.icon} />
+                    <span>{p.label}</span>
+                    {n ? <span className="nav-count" aria-label={`${n} waiting`}>{n}</span> : null}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+        <div className="privacy-note">
+          <strong>Privacy boundary</strong>
           Health answers and progress photos are never accessible from the admin site.
         </div>
       </aside>
 
-      <div className="main-area">
+      <div className="main-area" ref={content}>
         <header className="topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontWeight: 600 }}>{staff?.name}</span>
-            {staff?.roles?.map((r) => (
-              <span key={r.id} className="pill">
-                {r.name}
-              </span>
-            ))}
-          </div>
-          <button type="button" className="btn btn-glass btn-sm" onClick={signOut}>
-            Sign out
+          <button ref={menuButton} type="button" className="btn btn-glass btn-round menu-open" aria-label={all ? `Menu, ${all} waiting` : 'Menu'} aria-expanded={open} onClick={() => setOpen(true)}>
+            <Icon name="menu" />{all ? <span className="menu-dot" /> : null}
           </button>
+          <div className="who">
+            <span className="who-name">{staff?.name}</span>
+            {staff?.roles?.map((r) => <span key={r.id} className="pill">{r.name}</span>)}
+          </div>
+          <button type="button" className="btn btn-glass btn-sm" onClick={signOut}>Sign out</button>
         </header>
 
         <main className="content-wrap">

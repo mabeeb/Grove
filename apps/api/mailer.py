@@ -3,6 +3,7 @@ import functools
 import logging
 import os
 import sys
+from contextlib import closing
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -210,7 +211,97 @@ NOTICES = {
         "We checked your request to recover a Grove account, and we couldn't confirm that the account is yours, so "
         "nothing has changed.\n\nYou can make a new account with this email address any time.\n\n— Grove",
     ),
+    # Drafts (19 Dec 2026, second set), waiting for the owner's OK. None says what was posted or who reported it.
+    "new_sign_in": (
+        "New sign-in to your Grove account",
+        "Someone just signed in to your Grove account with your password or your Google account.\n\nIf this was you, there's nothing to do.\n\nIf it wasn't you, open Grove now, tap \"Forgot password?\" and set a new password. That signs out everyone else.\n\n— Grove",
+    ),
+    "backup_added": (
+        "A backup email was added to your Grove account",
+        "A backup email address was just added to your Grove account. It can be used to get back in if you lose this one.\n\nIf this wasn't you, open Grove now, tap \"Forgot password?\" and set a new password. Then change the backup email on the Account page.\n\n— Grove",
+    ),
+    "recovery_received": (
+        "We got your Grove account request",
+        "Thanks for writing to us. A person on our team checks your request, usually within 2 working days, and we'll email you the answer here.\n\nIf you didn't ask us for this, you can ignore this email.\n\n— Grove",
+    ),
+    "nickname_reset": (
+        "Your Grove nickname was changed",
+        "Someone reported your nickname in Grove. A person on our team checked it, and it doesn't fit our rules, so we gave you a neutral one.\n\nYou can choose a new nickname in the app any time.\n\n— Grove",
+    ),
+    "picture_removed": (
+        "Your Grove picture was taken down",
+        "Someone reported your picture in Grove. A person on our team checked it, and it doesn't fit our rules, so we took it down.\n\nYou can add another picture in the app any time.\n\n— Grove",
+    ),
+    "bio_removed": (
+        "Your Grove bio was taken down",
+        "Someone reported the words about you in Grove. A person on our team checked them, and they don't fit our rules, so we took them down.\n\nYou can write new ones in the app any time.\n\n— Grove",
+    ),
+    "community_remove": (
+        "Something you wrote in the Grove community was removed",
+        "A person on our team removed something you wrote in the Grove community, because it broke one of our rules.\n\nOpen Community in the app to see which rule. If you think we got it wrong, you can ask for a second look there.\n\n— Grove",
+    ),
+    "community_mute": (
+        "You can't post in the Grove community for 7 days",
+        "A person on our team paused your posting in the Grove community for 7 days, because something you wrote broke one of our rules.\n\nYou can still read posts, and your workouts and plan stay the same. Open Community in the app to see which rule.\n\n— Grove",
+    ),
+    "community_remove_member": (
+        "You've been removed from the Grove community",
+        "A person on our team removed you from the Grove community, because what you wrote broke our rules.\n\nYour workouts, plan and everything else in Grove stay the same. If you think we got it wrong, open Community in the app and ask for a second look.\n\n— Grove",
+    ),
+    "community_let_back": (
+        "You're back in the Grove community",
+        "You can take part in the Grove community again. Open Community in the app any time.\n\n— Grove",
+    ),
+    "community_restored": (
+        "We took a second look, and you were right",
+        "You asked us to look again at something we removed from the Grove community. Someone else on our team checked it and put it back. Sorry about that.\n\n— Grove",
+    ),
+    "community_kept": (
+        "We took a second look at what we removed",
+        "You asked us to look again at something we removed from the Grove community. Someone on our team checked it and it stays removed, because it broke one of our rules. This decision is final.\n\n— Grove",
+    ),
+    "removed_asked": (
+        "Your Grove account will be deleted in 7 days",
+        "As you asked, our team is deleting your Grove account. In 7 days your account, plan, history, points, photos and posts are erased, and we can't bring them back.\n\nChanged your mind, or wasn't this you? Sign in to Grove within 7 days and nothing is deleted.\n\n— Grove",
+    ),
+    "removed_under_13": (
+        "Your Grove account has been closed",
+        "Grove is for people of 13 and over. It looks like this account belongs to someone younger, so we've closed it. In 7 days everything in it is erased.\n\nIf we got this wrong, sign in to Grove within 7 days and tap \"Ask us to look again\". A person will check.\n\n— Grove",
+    ),
+    "removed_rules": (
+        "Your Grove account has been closed",
+        "We've closed your Grove account because it was used in a way that breaks our rules. In 7 days everything in it is erased.\n\nIf you think we got this wrong, sign in to Grove within 7 days and tap \"Ask us to look again\". A person will check.\n\n— Grove",
+    ),
+    "removed_fake": (
+        "Your Grove account has been closed",
+        "We've closed this Grove account because it looks like it isn't used by a real person, or is used for spam. In 7 days everything in it is erased.\n\nIf you think we got this wrong, sign in to Grove within 7 days and tap \"Ask us to look again\". A person will check.\n\n— Grove",
+    ),
+    "appeal_received": (
+        "We got your appeal",
+        "Thanks for writing to us. A person on our team will look at your Grove account again and email you the answer here. Nothing is erased before that.\n\n— Grove",
+    ),
+    "appeal_refused": (
+        "We took a second look at your Grove account",
+        "We looked at your Grove account again, and it stays closed. Everything in it will be erased. This decision is final.\n\n— Grove",
+    ),
+    "removal_stopped": (
+        "Your Grove account is staying",
+        "We've stopped deleting your Grove account. Nothing was lost: sign in and carry on where you were.\n\n— Grove",
+    ),
+    "account_erased": (
+        "Your Grove account has been erased",
+        "As we told you 7 days ago, your Grove account and everything in it has now been erased. The last safety copies that still hold it are gone within 14 days.\n\n— Grove",
+    ),
 }
+
+
+def tell_person(kind: str, user_id: str, db_path=None) -> bool:
+    """The same, to the address of an account. Nobody is written to about an account that is being deleted."""
+    from apps.api import accounts
+
+    with closing(accounts.connect(db_path)) as conn:
+        row = conn.execute("SELECT email FROM users WHERE id = ? AND verified = 1 AND delete_at IS NULL", (user_id,)).fetchone()
+    return bool(row) and send_notice(kind, row["email"])
 
 
 def send_notice(kind: str, to_email: str) -> bool:
@@ -241,7 +332,7 @@ def _send_plain(to_email: str, subject: str, text: str) -> dict:
 
 
 def send_staff_alert(to_email: str, title: str, body: str) -> bool:
-    """How many requests wait, never who asked (staff_alerts.py). Draft wording (19 Dec 2026), waiting for the owner's OK."""
+    """How many requests wait, never who asked (staff_alerts.py). Wording OK'd by the owner, 19 Dec 2026."""
     try:
         if not can_send_email():
             return False

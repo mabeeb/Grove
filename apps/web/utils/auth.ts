@@ -1,5 +1,6 @@
 import { API_BASE_URL } from './planEngine';
 import { deleteAuthRecord, readAuthRecord, writeAuthRecord } from './tokenVault';
+import { tellClosedAccount } from './appeal';
 import { tellPerson } from './noteToPerson';
 
 export interface AccountUser {
@@ -126,6 +127,7 @@ async function parseErrorResponse(response: Response, fallbackMessage: string): 
     if (detail && typeof detail === 'object') {
       const code = typeof detail.code === 'string' ? detail.code : `http_${response.status}`;
       const message = typeof detail.message === 'string' ? detail.message : fallbackMessage;
+      if (detail.appeal) tellClosedAccount(detail.appeal);
       return new AuthApiError(code, message, response.status);
     }
     if (typeof detail === 'string' && detail.trim()) {

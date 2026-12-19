@@ -14,7 +14,9 @@ import {
   type GoogleDetailsStart,
   type ResetStart,
 } from '../components/auth/AuthForms';
+import { AppealForm } from '../components/auth/AppealForm';
 import { Note } from '../components/auth/Bits';
+import { onClosedAccount, type ClosedAccount } from '../utils/appeal';
 import { signInWithGoogle } from '../utils/auth';
 import { readGoogleReturn } from '../utils/googleSignIn';
 import { useUser } from '../utils/UserContext';
@@ -23,7 +25,7 @@ import { Glow } from '../components/auth/Glow';
 import { LiquidButton } from '../components/auth/LiquidButton';
 import { AUTH, AUTH_FONT, NATIVE } from '../components/auth/look';
 
-type Page = 'welcome' | 'signin' | 'signup' | 'code' | 'reset' | 'resetcode' | 'recover' | 'googledetails';
+type Page = 'welcome' | 'signin' | 'signup' | 'code' | 'reset' | 'resetcode' | 'recover' | 'googledetails' | 'appeal';
 
 /**
  * The signed-out pages (owner, 11 Dec 2026: "rebuild the sign in, welcome, sign up, forget password,
@@ -55,6 +57,7 @@ function AuthStack() {
   const [recoverEmail, setRecoverEmail] = useState('');
   const [googleStart, setGoogleStart] = useState<(GoogleDetailsStart & { key: number }) | null>(null);
   const [googleError, setGoogleError] = useState<string | null>(null);
+  const [appeal, setAppeal] = useState<(ClosedAccount & { key: number }) | null>(null);
   const signInEmail = useRef('');
   const webHistory = Platform.OS === 'web' && typeof window !== 'undefined';
 
@@ -84,6 +87,9 @@ function AuthStack() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [goBack, webHistory]);
+
+  // Any way of signing in to an account Grove closed leads to the appeal page.
+  useEffect(() => onClosedAccount((closed) => { setAppeal({ ...closed, key: Date.now() }); push('appeal'); }), [push]);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -180,6 +186,7 @@ function AuthStack() {
       {layer('recover', <RecoverForm initialEmail={recoverEmail} onBack={back} onSent={onResetSent} />)}
       {resetStart ? layer('resetcode', <ResetCodeForm key={resetStart.key} email={resetStart.email} devCode={resetStart.devCode} backupInfo={resetStart.backupInfo} onBack={back} />) : null}
       {googleStart ? layer('googledetails', <GoogleDetailsForm {...googleStart} onBack={back} />) : null}
+      {appeal ? layer('appeal', <AppealForm key={appeal.key} start={appeal} onBack={back} />) : null}
       {googleError ? <View style={{ position: 'absolute', top: 16, left: 18, right: 18 }}><Note text={googleError} /></View> : null}
     </View>
   );

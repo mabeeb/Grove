@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { BrandMark } from '../components/Icon';
 import { adminFetch, StaffProfile } from '../api';
 import { useAdminAuth } from '../authContext';
 
@@ -111,13 +112,13 @@ export function SignInPage() {
     <div className="auth-center">
       <div className="auth-card">
         <div className="brand-logo" style={{ padding: 0, marginBottom: 18 }}>
-          <span className="brand-dot" />
+          <BrandMark />
           <span>Grove admin</span>
         </div>
 
         {inviteToken ? (
           <>
-            <h1 style={{ fontSize: 26, marginBottom: 6 }}>Accept staff invite</h1>
+            <h1 className="auth-title">Accept staff invite</h1>
             <p style={{ color: 'var(--ink2)', margin: '0 0 20px' }}>
               Set your display name and staff password to activate your admin account.
             </p>
@@ -144,7 +145,7 @@ export function SignInPage() {
           </>
         ) : needsBootstrap ? (
           <>
-            <h1 style={{ fontSize: 26, marginBottom: 6 }}>Set up Super admin</h1>
+            <h1 className="auth-title">Set up Super admin</h1>
             <p style={{ color: 'var(--ink2)', margin: '0 0 20px' }}>
               Create the first owner Super admin account. You can add a backup super admin on the Team page anytime.
             </p>
@@ -187,7 +188,7 @@ export function SignInPage() {
           </>
         ) : step === 'credentials' ? (
           <>
-            <h1 style={{ fontSize: 26, marginBottom: 6 }}>Staff sign in</h1>
+            <h1 className="auth-title">Staff sign in</h1>
             <p style={{ color: 'var(--ink2)', margin: '0 0 20px' }}>
               Enter your staff email and password. We will email a 6-digit code for step 2.
             </p>
@@ -220,7 +221,7 @@ export function SignInPage() {
           </>
         ) : (
           <>
-            <h1 style={{ fontSize: 26, marginBottom: 6 }}>Enter 6-digit code</h1>
+            <h1 className="auth-title">Enter 6-digit code</h1>
             {infoMsg && <div className="banner-info">{infoMsg}</div>}
             {devCodeHint && (
               <div className="banner-info">

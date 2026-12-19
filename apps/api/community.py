@@ -18,7 +18,7 @@ import time
 from typing import Any, Dict, List, Optional
 import unicodedata
 
-from apps.api import accounts, app_settings, leaderboard
+from apps.api import accounts, app_settings, leaderboard, mailer
 
 # DRAFT wording (19 Dec 2026), waiting for the owner's OK and a legal review. Changing a rule means a new
 # version, and everyone is asked to agree again.
@@ -686,6 +686,9 @@ def act(
             _record(conn, staff, author, kind, target_id, action, rule, now_s)
     admin.log_audit(f"community_{action}", actor_id=staff["id"], actor_email=staff["email"], target_type=f"community_{kind}", target_id=target_id,
                     details={"member": member_id, **({"rule": rule} if rule else {})}, ip=ip, db_path=db_path)
+    told = {"remove": "community_remove", "mute": "community_mute", "remove_member": "community_remove_member", "nickname": "nickname_reset"}.get(action)
+    if told:  # not for "danger": a person looks into that one
+        mailer.tell_person(told, author, db_path)
 
 
 def let_back(member_id: str, staff: Dict[str, Any], ip: Optional[str] = None, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> None:
@@ -701,6 +704,7 @@ def let_back(member_id: str, staff: Dict[str, Any], ip: Optional[str] = None, db
         conn.execute("UPDATE community_members SET status = 'active', muted_until = NULL WHERE member_id = ?", (member_id,))
         _record(conn, staff, row["user_id"], "member", member_id, "let_back", None, now_s)
     admin.log_audit("community_let_back", actor_id=staff["id"], actor_email=staff["email"], target_type="community_member", target_id=member_id, ip=ip, db_path=db_path)
+    mailer.tell_person("community_let_back", row["user_id"], db_path)
 
 
 def _only_moderator(conn: sqlite3.Connection, staff_id: str) -> bool:
@@ -735,6 +739,7 @@ def decide_appeal(
         _record(conn, staff, row["user_id"], row["target_type"], row["target_id"], "restored" if restore else "kept_removed", None, now_s)
     admin.log_audit("community_appeal_" + ("restored" if restore else "kept"), actor_id=staff["id"], actor_email=staff["email"],
                     target_type="community_appeal", target_id=appeal_id, ip=ip, db_path=db_path)
+    mailer.tell_person("community_restored" if restore else "community_kept", row["user_id"], db_path)
 
 
 # ------------------------------------------------------------------ how long things are kept

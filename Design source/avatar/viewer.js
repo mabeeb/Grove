@@ -22,7 +22,8 @@ export const DEFAULTS = {
   brows: 'natural', eyeColor: 'dark', hair: 'none', hairColor: 'black', beard: 'none',
   outfit: 'none', outfitColor: 'blue', top: 'tee', topColor: 'stone', bottom: 'joggers', bottomColor: 'stone', shoeStyle: 'trainers', shoes: 'stone', extras: [], bg: 'mint',
 };
-const SKIN = [['#D9A27C', '#b5685b'], ['#BE814C', '#99513f'], ['#A8693D', '#96503f'], ['#7A4A2A', '#74392f'], ['#4E2F1E', '#4f2823']];
+const SKIN = [['#D9A27C', '#b5685b'], ['#BE814C', '#99513f'], ['#A8693D', '#96503f'], ['#7A4A2A', '#74392f'], ['#4E2F1E', '#4f2823'],
+  ['#F0C5A3', '#c47c6f'], ['#CC9264', '#a85c4c'], ['#B47646', '#985140'], ['#935738', '#8a4738'], ['#86522F', '#7f3e31'], ['#633B23', '#602f27'], ['#392218', '#40211d']];
 const HAIR = { black: '#0d0a09', brown: '#2c1a10', honey: '#8a5a2b', burgundy: '#4a1220', grey: '#8b8782', copper: '#8c3f16' };
 const CLOTH = { denim: '#3D6690', teal: '#0D9488', orange: '#F97316', yellow: '#F5B301', red: '#DC2F45', blue: '#2563EB', purple: '#7C3AED', pink: '#EC6FA0', green: '#3F8F4F', navy: '#1B2A4A', brown: '#7A4524', wine: '#6D1A2E', black: '#17191C', white: '#F2F1ED', stone: '#BDB8AE' };
 const EYE = { dark: ['#2a1409', '#140904'], brown: ['#6b3c17', '#2b1508'], hazel: ['#8a6a2c', '#3c2a10'], grey: ['#76848a', '#2e383d'] };

@@ -242,6 +242,8 @@ def decide_nickname(
         f"nickname_{decision}", actor_id=staff["id"], actor_email=staff["email"], target_type="leaderboard_member",
         target_id=member_id, details={"nickname": nickname}, ip=ip, db_path=db_path,
     )
+    if decision == "reset":
+        mailer.tell_person("nickname_reset", uid, db_path)
 
 
 # ------------------------------------------------------------------ reported pictures and bios
@@ -307,3 +309,5 @@ def decide_profile(
         profiles.take_away(row["user_id"], kind, db_path)
     admin.log_audit(f"{kind}_{'removed' if decision == 'remove' else 'kept'}", actor_id=staff["id"], actor_email=staff["email"],
                     target_type="leaderboard_member", target_id=member_id, ip=ip, db_path=db_path)
+    if decision == "remove":
+        mailer.tell_person(f"{kind}_removed", row["user_id"], db_path)

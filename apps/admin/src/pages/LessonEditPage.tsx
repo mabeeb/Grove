@@ -99,7 +99,7 @@ export function LessonEditPage() {
       {error && <div className="banner-error">{error}</div>}
 
       <div className="card" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 16 }}>
+        <div className="cols-211">
           <div className="field-group">
             <label className="field-label">Lesson title</label>
             <input className="field-input" value={title} onChange={(e) => setTitle(e.target.value)} required />
@@ -197,7 +197,7 @@ export function LessonEditPage() {
                 Remove
               </button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
+            <div className="cols-2" style={{ gap: 8, marginBottom: 8 }}>
               {q.options.map((opt, oIdx) => (
                 <div key={oIdx} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <input
@@ -252,7 +252,7 @@ export function LessonEditPage() {
         ))}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+      <div className="form-end">
         <button type="button" className="btn btn-glass" disabled={busy} onClick={() => void handleSave(false)}>
           Save as draft
         </button>

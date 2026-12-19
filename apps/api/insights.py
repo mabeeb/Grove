@@ -456,9 +456,9 @@ def _mask(email: str) -> str:
     return f"{name[:1]}***@{domain}"
 
 
-def find_people(text: str, db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
+def find_people(text: str, db_path: Optional[Path] = None, with_id: bool = False) -> List[Dict[str, Any]]:
     """Account details only: a nickname (any part) or a whole email address. The email stays masked, and
-    there's nothing here about health, plans or progress."""
+    there's nothing here about health, plans or progress. `with_id` is for staff who may delete an account."""
     wanted = (text or "").strip().lower()
     if len(wanted) < 2:
         return []
@@ -467,7 +467,7 @@ def find_people(text: str, db_path: Optional[Path] = None) -> List[Dict[str, Any
     like = "%" + wanted.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
     with closing(accounts.connect(db_path)) as conn:
         rows = conn.execute(
-            f"""SELECT u.nickname, u.email, u.verified, u.created_at,
+            f"""SELECT u.id, u.nickname, u.email, u.verified, u.created_at, u.delete_at,
                        (SELECT GROUP_CONCAT(r.name, ', ') FROM staff s JOIN staff_roles sr ON sr.staff_id = s.id
                         JOIN roles r ON r.id = sr.role_id WHERE s.email = u.email AND s.status = 'active') AS staff
                 FROM users u WHERE {"u.email = ?" if by_email else "LOWER(u.nickname) LIKE ? ESCAPE '\\'"}
@@ -475,7 +475,7 @@ def find_people(text: str, db_path: Optional[Path] = None) -> List[Dict[str, Any
             (wanted if by_email else like,),
         ).fetchall()
     return [
-        {"nickname": r["nickname"], "email": _mask(r["email"]), "status": "Active" if r["verified"] else "Email not verified",
-         "joined": r["created_at"], "staff": r["staff"]}
+        {"nickname": r["nickname"], "email": _mask(r["email"]), "status": "Being deleted" if r["delete_at"] is not None else "Active" if r["verified"] else "Email not verified",
+         "joined": r["created_at"], "staff": r["staff"], **({"id": r["id"]} if with_id else {})}
         for r in rows
     ]

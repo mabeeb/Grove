@@ -17,6 +17,7 @@ SMALL = 256 * KB
 BIG: List[Tuple[str, int]] = [
     ("/v1/photos/album", 34 * MB),
     ("/v1/profile/photo", 12 * MB),
+    ("/v1/appeal", 12 * MB),
     ("/v1/user/state", 4 * MB),
     ("/v1/admin/content/media", 26 * MB),
 ]

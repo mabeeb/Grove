@@ -93,7 +93,7 @@ class PasswordResetTests(unittest.TestCase):
         code = accounts.request_password_reset("ada@example.com", db_path=self.db_path)  # real time: the route uses it
         resp = reset_password(
             ResetPasswordRequest(email="ada@example.com", code=code, new_password="New-pass2"),
-            _req("/v1/auth/reset-password", "10.1.0.4"),
+            _req("/v1/auth/reset-password", "10.1.0.4"), BackgroundTasks(),
         )
         self.assertIn("access_token", resp)  # signed in straight away
         self.assertIsNotNone(verify_token(resp["access_token"]))
@@ -112,7 +112,7 @@ class PasswordResetTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as ctx:
             reset_password(
                 ResetPasswordRequest(email="ada@example.com", code=code, new_password="password"),
-                _req("/v1/auth/reset-password", "10.1.0.5"),
+                _req("/v1/auth/reset-password", "10.1.0.5"), BackgroundTasks(),
             )
         self.assertEqual(ctx.exception.detail["code"], "weak_password")
         for _ in range(accounts.MAX_CODE_ATTEMPTS):

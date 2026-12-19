@@ -51,7 +51,7 @@ export function ReauthModal({
               required
             />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+          <div className="form-end">
             <button type="button" className="btn btn-glass" onClick={onCancel} disabled={busy}>
               Cancel
             </button>

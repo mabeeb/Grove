@@ -86,7 +86,7 @@ export function MediaPage() {
       {hasPerm('media.upload') && (
         <div className="card" style={{ marginBottom: 24 }}>
           <h2 style={{ fontSize: 20, marginBottom: 14 }}>Upload media</h2>
-          <form onSubmit={handleUpload} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+          <form onSubmit={handleUpload} className="cols-3">
             <div className="field-group" style={{ marginBottom: 0 }}>
               <label className="field-label">File (max 25 MB)</label>
               <input
@@ -125,7 +125,7 @@ export function MediaPage() {
       )}
 
       <div className="card card-flush">
-        <table className="table">
+        <table className="table rows">
           <thead>
             <tr>
               <th>Preview</th>

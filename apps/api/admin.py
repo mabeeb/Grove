@@ -25,6 +25,7 @@ ALL_PERMISSIONS: List[Dict[str, str]] = [
     {"key": "users.view", "area": "People", "description": "Search member account details (never health answers or photos)"},
     {"key": "users.recover", "area": "People", "description": "Handle account recovery requests"},
     {"key": "users.suspend", "area": "People", "description": "Suspend or restore member accounts"},
+    {"key": "users.delete", "area": "People", "description": "Delete a member's account (erased after 7 days, and the person is told)"},
     {"key": "privacy.handle", "area": "People", "description": "Handle data export and account deletion requests"},
     {"key": "leaderboard.view", "area": "Leaderboard", "description": "View leaderboard standings and reports"},
     {"key": "leaderboard.moderate", "area": "Leaderboard", "description": "Hide or reset reported leaderboard nicknames"},

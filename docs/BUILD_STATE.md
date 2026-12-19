@@ -70,6 +70,17 @@
 
 ## Stopped at
 
+**19 Dec 2026, evening (Claude): admin site in the new look, Delete accounts, emails to people, 12 skin tones. Nothing left on the building list; next are the owner's test, item 10 and item 12.** Committed before this: `043856a`. This step is not committed yet.
+
+- **Admin site:** same pages and behaviour. Frosted menu with icons (it slides in on phones and narrow windows), water buttons (`src/water.ts`), white cards, glass pop-ups, no page wider than a phone. The fonts are in `src/fonts`, so the site asks nothing from Google and the content policy allows only Grove's own server. Stored names such as `upper_back` are shown as "Upper back" (`src/words.ts`).
+- **Delete accounts (`/accounts`, permission `users.delete`: Super admin and Admin):** find the person, choose why, type their nickname, give the password again if the sign-in is older than 15 minutes. They are signed out and out of sight at once and erased after 7 days; staff can undo it until then. Reasons: they asked, under 13, broke the rules, fake or spam. Only "they asked" can be stopped by signing in. Someone on the team can't be deleted until their staff account is switched off. Audit log: who, why and the masked email. Code: `privacy.remove/keep/removals`, migration `0021_staff_deletes`, `test_staff_deletes.py`.
+- **Appeals ("Ask us to look again", `apps/api/appeals.py`, `components/auth/AppealForm.tsx`):** signing in to an account staff closed opens the appeal page: a selfie and a few words, once, in the 7 days before it is erased. Nothing is erased while it waits. Staff answer on Delete accounts, and are alerted until they do; whoever closed the account can't answer it unless nobody else on the team can. The selfie is seen only by staff with `users.delete`, each look is in the audit log, and the file is deleted with the answer. **Under 18, or closed as "under 13": words only, no selfie. Keep it so: Grove doesn't collect pictures of children's faces.** The key from signing in is valid for 30 minutes and opens nothing else. Community removals keep their own "second look" without a selfie.
+- **Emails to people (`mailer.NOTICES`):** new sign-in, password changed (now also after a reset), backup email added, recovery request received and answered, nickname, picture or bio taken down, community decisions and second looks, account closed, kept or erased. Never what was written or who reported it. None to an account that is being deleted, apart from the ones about the deletion. **Not news or workout reminders by email:** that needs each person's yes first (question to the owner).
+- **Staff alerts:** already built: at once, then every hour until answered (Settings > Staff alerts), by email at most every 3 hours.
+- **Skin tones:** 12. A tone's number is what is saved, so numbers never change; new ones get the next number.
+- **Owner's OK (19 Dec):** the shape names and the staff alert words. **Waiting for his OK:** the words of the new emails, the Delete accounts page and the appeal page.
+- **Verified:** all server tests, 379 app tests, browser checks of the admin site (11, at laptop and phone size, every page), deleting, appealing and undoing (19), alerts, safety, community, system, privacy, profiles, announcements and avatar. **Not verified:** real emails.
+
 **19 Dec 2026 (later): more avatar clothes, staff alerts, no browser pop-ups, photos easier to find.** Verified in the build workspace.
 - Avatar: 8 whole outfits (Ankara dress, long dress, boubou, agbada, senator, suit, tracksuit, dungarees), 14 tops, 12 bottoms, 3 kinds of shoes, and two more colours.
 - Body shapes: a woman's figure has 5 more (slim and shapely, curvy, wide hips, round middle, full and curvy) and 4 chest sizes, for people of 18 and over only. Under 18, or when the age isn't known, only the 5 neutral shapes show, and a saved one is put back (`allowedLook` in `utils/avatarLook.ts`). Keep it so: teenagers use Grove.
@@ -598,6 +609,13 @@ The dated decisions from before 27 Nov 2026 are in `Coding tasks/PROGRESS LOG.md
 - **29 Nov 2026, stated by user:** "remove what else isn't needed, no need to save recovery". Done: dropped the backup stash of the removed Me screens; deleted the old launcher logs (`logs/`), the old web build (`apps/web/dist/`) and the Python cache folders (all ignored by git and made again when needed); removed dead code: the retired "You sit most of the day ..." sentence in the workout screen's rest-day note (the "mostly sitting" question was removed from sign-up) and an unused constant in `utils/lessonProgress.ts`. VERIFIED: `npx tsc` 0 errors, no unused code left apart from the standard `React` imports, `npx vitest run` 211 passed, web export builds, the app loads with no console errors. **Not done:** deleting the two old local branches and 23 old GitHub branches (all but `backup-before-merge` are fully inside `dev`; `backup-before-merge` holds 4 old commits whose fix is on `dev`) was blocked by the session's permission check, so it waits for the owner's go-ahead.
 
 ## Next 3 actions
+
+**Now (19 Dec 2026, evening):**
+1. **Owner:** run the commit command, then test with the doc "Grove: things to test later" and say what is wrong.
+2. **AI helper:** fix what the test finds; then start item 10 (before launch) with everything that doesn't need an account or a choice.
+3. **Owner:** choose hosting and a web address. Most of item 10 and all of item 12 wait for that.
+
+Older lists:
 
 **Updated 18 Dec 2026 (Claude):**
 1. **Owner:** ~~run the 18 Dec commit command~~ Done: `aa16b0b`. Run the second 18 Dec command (the password check), restart, and test on the iPhone: add a backup email, "Can't get into your email?", "Sign out on all devices". Renew the email sender first (`gmail_authorize.py`; it was due about 17 Dec).

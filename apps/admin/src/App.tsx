@@ -16,6 +16,7 @@ import { OverviewPage } from './pages/OverviewPage';
 import { PeoplePage } from './pages/PeoplePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
+import { DeleteAccountsPage } from './pages/DeleteAccountsPage';
 import { CommunityPage } from './pages/CommunityPage';
 import { SafetyPage } from './pages/SafetyPage';
 import { RequestsPage } from './pages/RequestsPage';
@@ -80,6 +81,7 @@ function FirstPage() {
         : hasPerm('users.recover') || hasPerm('leaderboard.moderate') ? '/requests'
           : hasPerm('leaderboard.view') ? '/insights/leaderboard'
           : hasPerm('users.view') ? '/insights/people'
+          : hasPerm('users.delete') ? '/accounts'
           : hasPerm('feedback.handle') ? '/safety'
           : hasPerm('community.moderate') ? '/community'
           : hasPerm('announcements.send') ? '/announcements'
@@ -129,6 +131,7 @@ export function App() {
               <Route path="/content/media" element={<MediaPage />} />
               <Route path="/requests" element={<Only perms={['users.recover', 'leaderboard.moderate']}><RequestsPage /></Only>} />
               <Route path="/community" element={<Only perms={['community.moderate']}><CommunityPage /></Only>} />
+              <Route path="/accounts" element={<Only perms={['users.delete']}><DeleteAccountsPage /></Only>} />
               <Route path="/announcements" element={<Only perms={['announcements.send']}><AnnouncementsPage /></Only>} />
               <Route path="/safety" element={<Only perms={['feedback.handle', 'content.pause']}><SafetyPage /></Only>} />
               <Route path="/settings" element={<Only perms={['settings.points', 'settings.switches']}><SettingsPage /></Only>} />

@@ -1,3 +1,4 @@
+import { plain } from '../words';
 import React, { useEffect, useState } from 'react';
 import { AdminApiError, adminFetch, RoleRecord } from '../api';
 import { useAdminAuth } from '../authContext';
@@ -164,7 +165,7 @@ export function TeamPage() {
       {hasPerm('staff.invite') && (
         <div className="card" style={{ marginBottom: 24 }}>
           <h2 style={{ fontSize: 20, marginBottom: 14 }}>Invite staff member</h2>
-          <form onSubmit={handleInvite} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <form onSubmit={handleInvite} className="cols-2">
             <div className="field-group" style={{ marginBottom: 0 }}>
               <label className="field-label">Email address</label>
               <input
@@ -220,7 +221,7 @@ export function TeamPage() {
       )}
 
       <div className="card card-flush" style={{ marginBottom: 24 }}>
-        <table className="table">
+        <table className="table rows">
           <thead>
             <tr>
               <th>Staff member</th>
@@ -247,10 +248,10 @@ export function TeamPage() {
                   </div>
                 </td>
                 <td>
-                  <span className={`pill ${m.status === 'active' ? '' : 'pill-error'}`}>{m.status}</span>
+                  <span className={`pill ${m.status === 'active' ? '' : 'pill-error'}`}>{plain(m.status)}</span>
                 </td>
                 <td style={{ color: 'var(--ink2)', fontSize: 13 }}>
-                  {m.last_login_at ? new Date(m.last_login_at * 1000).toLocaleString() : 'Never'}
+                  {m.last_login_at ? new Date(m.last_login_at * 1000).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Never'}
                 </td>
                 {hasPerm('roles.grant') && (
                   <td style={{ textAlign: 'right' }}>
@@ -283,7 +284,7 @@ export function TeamPage() {
 
       {invites.length > 0 && (
         <div className="card card-flush">
-          <table className="table">
+          <table className="table rows">
             <thead>
               <tr>
                 <th>Pending invite</th>
@@ -308,7 +309,7 @@ export function TeamPage() {
                     </div>
                   </td>
                   <td style={{ color: 'var(--ink2)', fontSize: 13 }}>
-                    {new Date(inv.expires_at * 1000).toLocaleDateString()}
+                    {new Date(inv.expires_at * 1000).toLocaleDateString('en-GB', { dateStyle: 'medium' })}
                   </td>
                 </tr>
               ))}
@@ -342,7 +343,7 @@ export function TeamPage() {
                 );
               })}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div className="form-end">
               <button type="button" className="btn btn-glass" onClick={() => setEditingMember(null)}>
                 Cancel
               </button>

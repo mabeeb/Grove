@@ -22,7 +22,7 @@ export function AskModal({ question, onClose }: { question: Question | null; onC
             <label className="field-label" htmlFor="ask-words">{question.label}</label>
             <textarea id="ask-words" className="field-input" rows={3} maxLength={500} value={words} onChange={(e) => setWords(e.target.value)} autoFocus />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+          <div className="form-end">
             <button type="button" className="btn btn-glass" onClick={onClose}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={words.trim().length < (question.least ?? 0)}>{question.button}</button>
           </div>

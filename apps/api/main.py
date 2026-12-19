@@ -27,7 +27,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, announcements, anon_store, app_settings, community, content_store, desk, insights, leaderboard, mailer, photos_store, privacy, profiles, safety, shield, staff_alerts, system_health
+from apps.api import accounts, admin, announcements, anon_store, app_settings, appeals, community, content_store, desk, insights, leaderboard, mailer, photos_store, privacy, profiles, safety, shield, staff_alerts, system_health
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -689,7 +689,11 @@ def _auth_token_response(user: Dict[str, Any], device_name: str = "This device",
         try:
             came_back = privacy.back_again(user["id"])
         except privacy.PrivacyError as err:
-            raise _privacy_http_error(err)
+            error = _privacy_http_error(err)
+            if err.code == "account_removed":  # they proved it's theirs, so they may ask for another look
+                token = create_access_token({"sub": user["id"], "purpose": "appeal", "tv": accounts.token_version(user["id"]) or 0}, timedelta(minutes=30))
+                error.detail["appeal"] = {"token": token, **appeals.state(user["id"])}
+            raise error
         if came_back:
             audit_logger.info("account_deletion_cancelled", user_id=user["id"])
     age = accounts.age_on_date_of_birth(user["date_of_birth"])
@@ -830,19 +834,21 @@ def forgot_password(payload: ForgotPasswordRequest, request: Request, background
 
 @app.post("/v1/auth/reset-password")
 @limiter.limit("10/minute")
-def reset_password(payload: ResetPasswordRequest, request: Request):
+def reset_password(payload: ResetPasswordRequest, request: Request, background: BackgroundTasks):
     """Set a new password with the reset code, sign out every other phone, and sign in here."""
     try:
         user = accounts.reset_password(email=payload.email, code=payload.code, new_password=payload.new_password)
     except accounts.AccountError as err:
         raise _account_http_error(err)
     _audit_log("password_reset", user["id"], {}, request)
-    return _auth_token_response(user)
+    response = _auth_token_response(user)
+    background.add_task(mailer.send_notice, "password_changed", user["email"])
+    return response
 
 
 @app.post("/v1/auth/login")
 @limiter.limit("15/minute")
-def login_user(payload: LoginRequest, request: Request):
+def login_user(payload: LoginRequest, request: Request, background: BackgroundTasks):
     """Sign in with a verified email and password."""
     try:
         user = accounts.login(email=payload.email, password=payload.password)
@@ -850,7 +856,9 @@ def login_user(payload: LoginRequest, request: Request):
         raise _account_http_error(err)
 
     _audit_log("user_logged_in", user["id"], {}, request)
-    return _auth_token_response(user)
+    response = _auth_token_response(user)
+    background.add_task(mailer.send_notice, "new_sign_in", user["email"])
+    return response
 
 
 
@@ -922,7 +930,7 @@ def _extract_suggested_dob(claims: Dict[str, Any]) -> Optional[str]:
 
 @app.post("/v1/auth/google")
 @limiter.limit("10/minute")
-def google_sign_in(payload: GoogleAuthRequest, request: Request):
+def google_sign_in(payload: GoogleAuthRequest, request: Request, background: BackgroundTasks):
     """Verify a Google ID token and either sign in an existing account or ask for first-time details."""
     claims = _verify_google_id_token(payload.id_token, payload.nonce)
     try:
@@ -935,7 +943,9 @@ def google_sign_in(payload: GoogleAuthRequest, request: Request):
     # know. Google has just proved who owns the address, so that person starts fresh (create_google_user).
     if existing and existing["verified"]:
         _audit_log("user_google_logged_in", existing["id"], {}, request)
-        return _auth_token_response(existing)
+        response = _auth_token_response(existing)
+        background.add_task(mailer.send_notice, "new_sign_in", existing["email"])
+        return response
 
     _require_signups_open()
     suggested_nickname = str(claims.get("given_name") or claims.get("name") or "").strip()[:60]
@@ -1138,6 +1148,34 @@ def my_data_file(token: str, request: Request, background: BackgroundTasks):
     )
 
 
+def _appeal_http_error(err: appeals.AppealError) -> HTTPException:
+    return HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
+
+
+async def get_appealing(credentials: HTTPAuthorizationCredentials = Depends(security)) -> str:
+    """The key a closed account gets at sign-in. It opens the appeal and nothing else."""
+    claims = _read_token(credentials.credentials) if credentials else None
+    if not claims or claims.get("purpose") != "appeal" or accounts.token_version(str(claims.get("sub"))) != claims.get("tv"):
+        raise HTTPException(status_code=401, detail={"code": "appeal_ended", "message": "Please sign in again to send your appeal."})
+    return str(claims["sub"])
+
+
+class AppealRequest(BaseModel):
+    text: str = Field(max_length=2000)
+    selfie: Optional[str] = Field(None, max_length=12_000_000)
+
+
+@app.post("/v1/appeal")
+@limiter.limit("10/hour")
+def send_appeal(payload: AppealRequest, request: Request, uid: str = Depends(get_appealing)):
+    try:
+        done = appeals.send(uid, payload.text, payload.selfie)
+    except appeals.AppealError as err:
+        raise _appeal_http_error(err)
+    _audit_log("account_appeal_sent", uid, {}, request)
+    return done
+
+
 class DeleteAccountRequest(OwnerProof):
     at_once: bool = False
 
@@ -1202,13 +1240,14 @@ def send_backup_confirm_code(request: Request, user: dict = Depends(get_current_
 
 @app.post("/v1/auth/backup-email/verify")
 @limiter.limit("10/minute")
-def confirm_backup_email(payload: VerifyBackupEmailRequest, request: Request, user: dict = Depends(get_current_user)):
+def confirm_backup_email(payload: VerifyBackupEmailRequest, request: Request, background: BackgroundTasks, user: dict = Depends(get_current_user)):
     uid = str(user.get("sub", ""))
     try:
         updated = accounts.verify_backup_email(uid, payload.code)
     except accounts.AccountError as err:
         raise _account_http_error(err)
     _audit_log("backup_email_verified", uid, {}, request)
+    background.add_task(mailer.tell_person, "backup_added", uid)
     return {"status": "verified", "user": updated}
 
 
@@ -1236,7 +1275,7 @@ def request_backup_email_recovery(payload: BackupRecoveryRequest, request: Reque
 
 @app.post("/v1/auth/backup-recovery/complete")
 @limiter.limit("10/minute")
-def complete_backup_email_recovery(payload: BackupRecoveryCompleteRequest, request: Request):
+def complete_backup_email_recovery(payload: BackupRecoveryCompleteRequest, request: Request, background: BackgroundTasks):
     try:
         updated = accounts.complete_backup_recovery(
             payload.account_email,
@@ -1247,7 +1286,9 @@ def complete_backup_email_recovery(payload: BackupRecoveryCompleteRequest, reque
     except accounts.AccountError as err:
         raise _account_http_error(err)
     _audit_log("account_recovered_via_backup", updated["id"], {}, request)
-    return _auth_token_response(updated)
+    response = _auth_token_response(updated)
+    background.add_task(mailer.send_notice, "password_changed", updated["email"])
+    return response
 
 
 @app.post("/v1/auth/recovery-request")
@@ -1264,6 +1305,7 @@ def submit_account_recovery_request(payload: AccountRecoveryRequest, request: Re
     except accounts.AccountError as err:
         raise _account_http_error(err)
     background.add_task(accounts.send_recovery_notice, created["old_email"], created["new_email"])
+    background.add_task(mailer.send_notice, "recovery_received", created["new_email"])
     _audit_log("account_recovery_requested", "unknown", {"request_id": created["id"]}, request)
     return {
         "status": "received",
@@ -2333,6 +2375,15 @@ def require_permission(permission_key: str):
     return _dep
 
 
+def require_any_of(*keys: str):
+    async def _dep(staff: Dict[str, Any] = Depends(get_current_staff)) -> Dict[str, Any]:
+        if not set(keys) & set(staff.get("permissions", [])):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"code": "forbidden", "message": f"Missing permission: {keys[0]}"})
+        return staff
+
+    return _dep
+
+
 def _staff_password_ok(staff: Dict[str, Any], password: str) -> bool:
     try:
         return admin.verify_staff_password(staff["id"], password)
@@ -3042,14 +3093,77 @@ class FindPersonRequest(BaseModel):
 
 @app.post("/v1/admin/people/search")
 @limiter.limit("30/minute")
-def admin_find_person(payload: FindPersonRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("users.view"))):
+def admin_find_person(payload: FindPersonRequest, request: Request, staff: Dict[str, Any] = Depends(require_any_of("users.view", "users.delete"))):
     """Account details only. A POST, so an email address never ends up in a web address or a server log."""
-    found = insights.find_people(payload.text)
+    found = insights.find_people(payload.text, with_id="users.delete" in staff["permissions"])
     admin.log_audit(
         "person_searched", actor_id=staff["id"], actor_email=staff["email"], details={"found": len(found)},
         ip=get_remote_address(request),
     )
     return {"people": found}
+
+
+@app.get("/v1/admin/people/removals")
+@limiter.limit("60/minute")
+def admin_removals(request: Request, staff: Dict[str, Any] = Depends(require_permission("users.delete"))):
+    return {"removals": privacy.removals()}
+
+
+class RemovePersonRequest(BaseModel):
+    id: str = Field(max_length=64)
+    nickname: str = Field(max_length=100)  # typed by staff, so a wrong click can't pick the wrong person
+    reason: str = Field(max_length=20)
+    confirm_password: Optional[str] = Field(None, max_length=1024)
+
+
+@app.post("/v1/admin/people/remove")
+@limiter.limit("20/hour")
+def admin_remove_person(payload: RemovePersonRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("users.delete"))):
+    """Delete someone's account: signed out and out of sight at once, erased after 7 days."""
+    _require_recent_password(staff, request, payload.confirm_password)
+    try:
+        return privacy.remove(payload.id, payload.nickname, payload.reason, staff, ip=get_remote_address(request))
+    except privacy.PrivacyError as err:
+        raise _privacy_http_error(err)
+
+
+@app.get("/v1/admin/people/appeals/{user_id}/selfie")
+@limiter.limit("30/minute")
+def admin_appeal_selfie(user_id: str, request: Request, staff: Dict[str, Any] = Depends(require_permission("users.delete"))):
+    try:
+        picture = appeals.selfie(user_id, staff, ip=get_remote_address(request))
+    except appeals.AppealError as err:
+        raise _appeal_http_error(err)
+    return {"image": "data:image/jpeg;base64," + base64.b64encode(picture).decode()}
+
+
+class DecideAppealRequest(BaseModel):
+    id: str = Field(max_length=64)
+    accept: bool
+
+
+@app.post("/v1/admin/people/appeals/decide")
+@limiter.limit("60/hour")
+def admin_decide_appeal(payload: DecideAppealRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("users.delete"))):
+    try:
+        return appeals.decide(payload.id, payload.accept, staff, ip=get_remote_address(request))
+    except appeals.AppealError as err:
+        raise _appeal_http_error(err)
+    except privacy.PrivacyError as err:
+        raise _privacy_http_error(err)
+
+
+class KeepPersonRequest(BaseModel):
+    id: str = Field(max_length=64)
+
+
+@app.post("/v1/admin/people/keep")
+@limiter.limit("60/hour")
+def admin_keep_person(payload: KeepPersonRequest, request: Request, staff: Dict[str, Any] = Depends(require_permission("users.delete"))):
+    try:
+        return privacy.keep(payload.id, staff, ip=get_remote_address(request))
+    except privacy.PrivacyError as err:
+        raise _privacy_http_error(err)
 
 
 # ============================================================

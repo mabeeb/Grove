@@ -6,6 +6,9 @@ an unlocked phone in someone else's hand must not be enough.
 Download: one link that works for 15 minutes. The file is made while it's fetched and then thrown away.
 Delete: everyone is signed out and the person disappears from the app at once. After 7 days everything is
 erased, unless they sign in before that. Backups made before then are gone 14 days later.
+
+Staff can do the same for someone (Admin > Delete accounts): with a reason, always after 7 days so a
+mistake can be undone, and the person is told by email.
 """
 
 from contextlib import closing
@@ -23,13 +26,17 @@ import time
 from typing import Any, Dict, List, Optional
 import zipfile
 
-from apps.api import accounts, announcements, mailer, photos_store, profiles
+from apps.api import accounts, announcements, insights, mailer, photos_store, profiles
 
 logger = logging.getLogger(__name__)
 
 DAY = 86400
 WAIT_DAYS = 7
 ERASING = 0  # users.delete_at: being erased right now, or tried again in an hour
+# Why staff delete an account. Only "asked" can be stopped by signing in.
+REASONS = ("asked", "under_13", "rules", "fake")
+# Nothing is erased while staff still have to answer an appeal (appeals.py).
+_NO_APPEAL = "NOT EXISTS (SELECT 1 FROM account_appeals a WHERE a.user_id = users.id AND a.status = 'open')"
 LINK_SECONDS = 15 * 60
 LINK_USES = 3  # some phones ask for a file twice before they save it
 
@@ -193,8 +200,9 @@ def build_file(user_id: str, db_path: Optional[Path] = None) -> Path:
 
 # ------------------------------------------------------------------ delete my account
 
-def ask_to_delete(user_id: str, at_once: bool = False, db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
-    """In 7 days, or at once. Everyone is signed out straight away either way."""
+def ask_to_delete(user_id: str, at_once: bool = False, db_path: Optional[Path] = None, now: Optional[datetime] = None,
+                  removal: Optional[str] = None, staff_id: Optional[str] = None) -> Dict[str, Any]:
+    """In 7 days, or at once. Everyone is signed out straight away either way. `removal`: staff did it, and why."""
     accounts.init_db(db_path)
     now_s = _now(now)
     when = now_s if at_once else now_s + WAIT_DAYS * DAY
@@ -202,7 +210,8 @@ def ask_to_delete(user_id: str, at_once: bool = False, db_path: Optional[Path] =
         row = conn.execute("SELECT email FROM users WHERE id = ?", (user_id,)).fetchone()
         if not row:
             raise PrivacyError("not_found", "That account isn't here any more.", 404)
-        conn.execute("UPDATE users SET delete_at = ? WHERE id = ?", (when, user_id))
+        conn.execute("UPDATE users SET delete_at = ?, removal = ?, removed_by = ?, removed_at = ? WHERE id = ?",
+                     (when, removal, staff_id, now_s if removal else None, user_id))
         conn.execute("DELETE FROM download_links WHERE user_id = ?", (user_id,))
         _count(conn, "asked", now_s)
     accounts.revoke_all_sessions(user_id, db_path, now)
@@ -218,14 +227,81 @@ def back_again(user_id: str, db_path: Optional[Path] = None, now: Optional[datet
     now_s = _now(now)
     with closing(accounts.connect(db_path)) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
-        row = conn.execute("SELECT delete_at FROM users WHERE id = ?", (user_id,)).fetchone()
+        row = conn.execute("SELECT delete_at, removal FROM users WHERE id = ?", (user_id,)).fetchone()
         if not row or row["delete_at"] == ERASING:
             raise PrivacyError("account_deleted", "This account is being deleted, so you can't sign in to it any more.", 403)
+        if row["removal"] and row["removal"] != "asked":
+            raise PrivacyError("account_removed", "Grove has closed this account. You can ask us to look again.", 403)
         if row["delete_at"] is None:
             return False
-        conn.execute("UPDATE users SET delete_at = NULL WHERE id = ?", (user_id,))
+        conn.execute("UPDATE users SET delete_at = NULL, removal = NULL, removed_by = NULL, removed_at = NULL WHERE id = ?", (user_id,))
         _count(conn, "cancelled", now_s)
     return True
+
+
+# ------------------------------------------------------------------ deleted by staff (users.delete)
+
+def remove(user_id: str, nickname: str, reason: str, staff: Dict[str, Any], ip: Optional[str] = None,
+           db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
+    """Out of sight and signed out at once, erased after 7 days. `nickname` is typed by staff, so a wrong click
+    can't pick the wrong person."""
+    from apps.api import admin
+
+    if reason not in REASONS:
+        raise PrivacyError("no_reason", "Choose why.")
+    accounts.init_db(db_path)
+    with closing(accounts.connect(db_path)) as conn:
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        team = row and conn.execute("SELECT 1 FROM staff WHERE email = ? AND status = 'active'", (row["email"],)).fetchone()
+    if not row or row["delete_at"] == ERASING:
+        raise PrivacyError("not_found", "That account isn't here any more.", 404)
+    if row["removal"]:
+        raise PrivacyError("already", "Someone has already done that.", 409)
+    if team:
+        raise PrivacyError("on_the_team", "This person is on the Grove team. Switch off their staff account on the Team page first.", 409)
+    if nickname.strip().casefold() != row["nickname"].strip().casefold():
+        raise PrivacyError("wrong_nickname", "The nickname doesn't match. Nothing was deleted.")
+    result = ask_to_delete(user_id, db_path=db_path, now=now, removal=reason, staff_id=staff["id"])
+    admin.log_audit("account_removed", actor_id=staff["id"], actor_email=staff["email"], target_type="account",
+                    details={"email": insights._mask(row["email"]), "reason": reason}, ip=ip, db_path=db_path)
+    return {"delete_at": result["delete_at"], "email_sent": mailer.send_notice(f"removed_{reason}", row["email"])}
+
+
+def keep(user_id: str, staff: Dict[str, Any], ip: Optional[str] = None, db_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Staff change their mind within the 7 days. Nothing was lost; the person signs in again."""
+    from apps.api import admin
+
+    accounts.init_db(db_path)
+    with closing(accounts.connect(db_path)) as conn, conn:
+        row = conn.execute("SELECT email FROM users WHERE id = ? AND removal IS NOT NULL AND delete_at > 0", (user_id,)).fetchone()
+        if not row or not conn.execute(
+            "UPDATE users SET delete_at = NULL, removal = NULL, removed_by = NULL, removed_at = NULL WHERE id = ? AND delete_at > 0", (user_id,)).rowcount:
+            raise PrivacyError("not_found", "That account isn't waiting any more.", 404)
+        conn.execute("UPDATE account_appeals SET status = 'accepted', decided_by = ?, decided_at = ? WHERE user_id = ? AND status = 'open'", (staff["id"], _now(None), user_id))
+    _selfie(user_id).unlink(missing_ok=True)
+    admin.log_audit("account_kept", actor_id=staff["id"], actor_email=staff["email"], target_type="account",
+                    details={"email": insights._mask(row["email"])}, ip=ip, db_path=db_path)
+    return {"status": "kept", "email_sent": mailer.send_notice("removal_stopped", row["email"])}
+
+
+def _selfie(user_id: str) -> Path:
+    from apps.api import appeals
+
+    return appeals.selfie_file(user_id)
+
+
+def removals(db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """Accounts staff are deleting, soonest first. People who asked in the app are only counted (summary)."""
+    accounts.init_db(db_path)
+    with closing(accounts.connect(db_path)) as conn:
+        rows = conn.execute(
+            """SELECT u.id, u.nickname, u.email, u.removal, u.removed_at, u.delete_at, s.name AS by_name, a.text, a.status, a.created_at AS asked_at
+               FROM users u LEFT JOIN staff s ON s.id = u.removed_by LEFT JOIN account_appeals a ON a.user_id = u.id AND a.closed_at = u.removed_at
+               WHERE u.removal IS NOT NULL AND u.delete_at > 0 ORDER BY a.status = 'open' DESC, u.delete_at LIMIT 200""").fetchall()
+    return [{"id": r["id"], "nickname": r["nickname"], "email": insights._mask(r["email"]), "reason": r["removal"],
+             "by": r["by_name"] or "Someone who left the team", "removed_at": r["removed_at"], "delete_at": r["delete_at"],
+             "appeal": {"text": r["text"], "status": r["status"], "at": r["asked_at"], "selfie": r["status"] == "open" and _selfie(r["id"]).is_file()} if r["status"] else None}
+            for r in rows]
 
 
 def _erased_list(db_path: Optional[Path]) -> Path:
@@ -247,6 +323,7 @@ def _erase(user_id: str, email: str, db_path: Optional[Path]) -> None:
             file.unlink()
         left.rmdir()
     profiles._file(user_id).unlink(missing_ok=True)
+    _selfie(user_id).unlink(missing_ok=True)
     # Only the account's random number, so putting back an older backup can't bring the person back (finish).
     noted = _erased_list(db_path)
     with open(noted, "a", encoding="utf-8") as out:
@@ -263,7 +340,7 @@ def _erase(user_id: str, email: str, db_path: Optional[Path]) -> None:
         conn.execute("DELETE FROM users WHERE id = ?", (user_id,))  # and everything that belongs to it
 
 
-def _delete(user_id: str, email: str, db_path: Optional[Path], now_s: int) -> bool:
+def _delete(user_id: str, email: str, db_path: Optional[Path], now_s: int, removal: Optional[str] = None) -> bool:
     from apps.api import admin
 
     with closing(accounts.connect(db_path)) as conn, conn:
@@ -278,7 +355,7 @@ def _delete(user_id: str, email: str, db_path: Optional[Path], now_s: int) -> bo
     with closing(accounts.connect(db_path)) as conn, conn:
         _count(conn, "deleted", now_s)
     admin.log_audit("account_deleted", target_type="account", db_path=db_path)  # no id, no email
-    mailer.send_notice("account_deleted", email)
+    mailer.send_notice("account_erased" if removal and removal != "asked" else "account_deleted", email)
     return True
 
 
@@ -290,8 +367,8 @@ def finish(db_path: Optional[Path] = None, now: Optional[datetime] = None) -> in
     back = [(line,) for line in noted.read_text(encoding="utf-8").split()] if noted.is_file() else []
     with closing(accounts.connect(db_path)) as conn, conn:
         conn.executemany("UPDATE users SET delete_at = 0 WHERE id = ?", back)  # an older backup was put back
-        due = conn.execute("SELECT id, email FROM users WHERE delete_at <= ?", (now_s,)).fetchall()
-    return sum(_delete(row["id"], row["email"], db_path, now_s) for row in due)
+        due = conn.execute(f"SELECT id, email, removal FROM users WHERE delete_at <= ? AND (delete_at = 0 OR {_NO_APPEAL})", (now_s,)).fetchall()
+    return sum(_delete(row["id"], row["email"], db_path, now_s, row["removal"]) for row in due)
 
 
 def summary(db_path: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
@@ -302,5 +379,5 @@ def summary(db_path: Optional[Path] = None, now: Optional[datetime] = None) -> D
     with closing(accounts.connect(db_path)) as conn:
         counts = {r["what"]: r["n"] for r in conn.execute("SELECT what, SUM(times) AS n FROM privacy_counts WHERE day >= ? GROUP BY what", (since,))}
         waiting = conn.execute("SELECT COUNT(*) FROM users WHERE delete_at IS NOT NULL").fetchone()[0]
-        late = conn.execute("SELECT COUNT(*) FROM users WHERE delete_at IS NOT NULL AND delete_at < ?", (now_s - 3 * 3600,)).fetchone()[0]
+        late = conn.execute(f"SELECT COUNT(*) FROM users WHERE delete_at IS NOT NULL AND delete_at < ? AND {_NO_APPEAL}", (now_s - 3 * 3600,)).fetchone()[0]
     return {"waiting": waiting, "late": late, **{k: counts.get(k, 0) for k in ("downloaded", "deleted", "cancelled")}}

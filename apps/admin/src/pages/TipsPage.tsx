@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { adminFetch } from '../api';
+import { plain } from '../words';
 import { useAdminAuth } from '../authContext';
 
 interface TipRow {
@@ -108,7 +109,7 @@ export function TipsPage() {
       {editingId && (
         <div className="card" style={{ marginBottom: 24 }}>
           <h2 style={{ fontSize: 20, marginBottom: 14 }}>{editingId === 'new' ? 'New daily tip' : `Edit ${title}`}</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 16 }}>
+          <div className="cols-211">
             <div className="field-group">
               <label className="field-label">Title</label>
               <input className="field-input" value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -130,7 +131,7 @@ export function TipsPage() {
             <label className="field-label">Tip message</label>
             <textarea className="field-textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+          <div className="form-end">
             <button type="button" className="btn btn-glass" onClick={() => setEditingId(null)}>
               Cancel
             </button>
@@ -145,7 +146,7 @@ export function TipsPage() {
       )}
 
       <div className="card card-flush">
-        <table className="table">
+        <table className="table rows">
           <thead>
             <tr>
               <th>Tip</th>
@@ -164,7 +165,7 @@ export function TipsPage() {
                 <td>{t.topic}</td>
                 <td>
                   <span className={`pill ${t.status === 'published' ? '' : t.status === 'in_review' ? 'pill-warning' : 'pill-neutral'}`}>
-                    {t.status.replace('_', ' ')}
+                    {plain(t.status)}
                   </span>
                 </td>
                 <td style={{ textAlign: 'right' }}>

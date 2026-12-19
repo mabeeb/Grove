@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from starlette.requests import Request
 
@@ -92,7 +92,7 @@ class AccountsApiTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as early_ctx:
             login_user(
                 LoginRequest(email="ada@example.com", password="Password-123"),
-                _req("/v1/auth/login", "10.0.1.2"),
+                _req("/v1/auth/login", "10.0.1.2"), BackgroundTasks(),
             )
         self.assertEqual(early_ctx.exception.status_code, 403)
         self.assertEqual(early_ctx.exception.detail["code"], "email_not_verified")
@@ -101,7 +101,7 @@ class AccountsApiTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as wrong_ctx:
             login_user(
                 LoginRequest(email="ada@example.com", password="WrongPassword1"),
-                _req("/v1/auth/login", "10.0.1.6"),
+                _req("/v1/auth/login", "10.0.1.6"), BackgroundTasks(),
             )
         self.assertEqual(wrong_ctx.exception.status_code, 401)
         self.assertEqual(wrong_ctx.exception.detail["code"], "invalid_credentials")
@@ -134,7 +134,7 @@ class AccountsApiTests(unittest.TestCase):
         # Login succeeds after verification
         logged = login_user(
             LoginRequest(email="ada@example.com", password="Password-123"),
-            _req("/v1/auth/login", "10.0.1.5"),
+            _req("/v1/auth/login", "10.0.1.5"), BackgroundTasks(),
         )
         self.assertIn("access_token", logged)
 
@@ -191,7 +191,7 @@ class AccountsApiTests(unittest.TestCase):
             ("bo@example.com", "NotThePassword", "10.0.2.3"),
         ]:
             with self.assertRaises(HTTPException) as ctx:
-                login_user(LoginRequest(email=email, password=password), _req("/v1/auth/login", ip))
+                login_user(LoginRequest(email=email, password=password), _req("/v1/auth/login", ip), BackgroundTasks())
             answers.append((ctx.exception.status_code, ctx.exception.detail))
         self.assertEqual(answers[0], answers[1])
         self.assertEqual(answers[0][0], 401)
@@ -253,10 +253,10 @@ class AccountsApiTests(unittest.TestCase):
         self._verified_user("http-lock@example.com", datetime.now(timezone.utc))
         for _ in range(9):
             with self.assertRaises(HTTPException) as ctx:
-                login_user(LoginRequest(email="http-lock@example.com", password="Wrong"), _req("/v1/auth/login", "10.0.9.1"))
+                login_user(LoginRequest(email="http-lock@example.com", password="Wrong"), _req("/v1/auth/login", "10.0.9.1"), BackgroundTasks())
             self.assertEqual(ctx.exception.status_code, 401)
         with self.assertRaises(HTTPException) as ctx:
-            login_user(LoginRequest(email="http-lock@example.com", password="Wrong"), _req("/v1/auth/login", "10.0.9.1"))
+            login_user(LoginRequest(email="http-lock@example.com", password="Wrong"), _req("/v1/auth/login", "10.0.9.1"), BackgroundTasks())
         self.assertEqual(ctx.exception.status_code, 429)
         self.assertEqual(ctx.exception.detail["code"], "too_many_attempts")
         self.assertEqual(

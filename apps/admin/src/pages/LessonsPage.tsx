@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AskModal, type Question } from '../components/AskModal';
 import { adminFetch } from '../api';
+import { plain } from '../words';
 import { useAdminAuth } from '../authContext';
 
 interface LessonRow {
@@ -73,7 +74,7 @@ export function LessonsPage() {
       {info && <div className="banner-info">{info}</div>}
 
       <div className="card card-flush">
-        <table className="table">
+        <table className="table rows">
           <thead>
             <tr>
               <th>Lesson</th>
@@ -101,7 +102,7 @@ export function LessonsPage() {
                 </td>
                 <td>
                   <span className={`pill ${les.status === 'published' ? '' : les.status === 'in_review' ? 'pill-warning' : 'pill-neutral'}`}>
-                    {les.status.replace('_', ' ')}
+                    {plain(les.status)}
                   </span>
                 </td>
                 <td style={{ textAlign: 'right' }}>
