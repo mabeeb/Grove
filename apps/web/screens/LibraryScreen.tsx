@@ -206,7 +206,7 @@ export default function LibraryScreen({ navigation }: any) {
                 {courseLessons.map(lessonRow)}
               </Card>
               <Note tone="info">Lessons 1 and 3 unlock “Make it harder” from week 4.</Note>
-              <Text style={[type.note, { color: t.text3 }]}>{lessons.lesson_count} lessons · draft</Text>
+              <Text style={[type.note, { color: t.text3 }]}>{lessons.lesson_count} lessons</Text>
               {modules.map((group) => (
                 <View key={group.module} style={{ gap: 8 }}>
                   <Eyebrow>{group.module}</Eyebrow>
@@ -268,11 +268,7 @@ export default function LibraryScreen({ navigation }: any) {
             <Button ghost label="Type the number instead" onPress={() => navigation.navigate('FoodScanner', { manual: true })} />
             {isTeenForFood(answers) ? (
               <Text style={[type.note, { color: t.text3 }]}>Facts only. The food guide is not shown for under-18s.</Text>
-            ) : (
-              <Note tone="lighter" title="Waiting for review:">
-                The chef and dietitian review of the food guide is still open. Food lessons are waiting too.
-              </Note>
-            )}
+            ) : null}
             <Text style={[type.note, { color: t.text3 }]}>Data: Open Food Facts. Some Nigerian products may be missing.</Text>
           </Card>
 
@@ -281,7 +277,7 @@ export default function LibraryScreen({ navigation }: any) {
             <Text style={[type.note, { color: t.text3 }]}>{foodRecents.length} saved</Text>
           </View>
           {foodRecents.length === 0 ? (
-            <Note tone="info">Your recent scans will appear here. They stay on this phone.</Note>
+            <Note tone="info">Your recent scans will appear here. Only you can see them.</Note>
           ) : (
             <Card style={{ gap: 0, paddingVertical: 4 }}>
               {foodRecents.map((scan, idx) => (

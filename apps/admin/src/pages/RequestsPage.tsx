@@ -12,7 +12,9 @@ interface Recovery {
 interface Nickname { member_id: string; nickname: string; reports: number; first_at: number; hidden: boolean }
 interface Hidden { member_id: string; nickname: string; hidden_at: number }
 interface ProfileReport { member_id: string; nickname: string; kind: 'picture' | 'bio'; bio: string | null; reports: number; first_at: number }
-export interface Requests { recovery: Recovery[] | null; nicknames: Nickname[] | null; profiles: ProfileReport[] | null; hidden: Hidden[] | null }
+/** Only how many, never who (apps/api/privacy.py). The last three are for 30 days. */
+interface Privacy { waiting: number; late: number; downloaded: number; deleted: number; cancelled: number }
+export interface Requests { recovery: Recovery[] | null; nicknames: Nickname[] | null; profiles: ProfileReport[] | null; hidden: Hidden[] | null; privacy: Privacy | null }
 
 const WHY: Record<Exclude<Blocked, null>, string> = {
   no_account: 'No account uses that email, so there is nothing to move.',
@@ -58,7 +60,7 @@ function ReportedPicture({ memberId, nickname }: { memberId: string; nickname: s
 
 export function RequestsPage() {
   const [data, setData] = useState<Requests | null>(null);
-  const [tab, setTab] = useState<'recovery' | 'nicknames' | null>(null);
+  const [tab, setTab] = useState<'recovery' | 'nicknames' | 'data' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -137,14 +139,21 @@ export function RequestsPage() {
           <h1 className="page-title">Requests</h1>
           <p className="page-subtitle">Every decision is in the audit log. No health answers on this page.</p>
         </div>
-        {data && data.recovery && data.nicknames ? (
+        {data?.recovery ? (
           <div className="chip-row" role="group" aria-label="Kind of request">
             <button type="button" className={`chip ${tab === 'recovery' ? 'active' : ''}`} aria-pressed={tab === 'recovery'} onClick={() => setTab('recovery')}>
               Account recovery ({data.recovery.length})
             </button>
-            <button type="button" className={`chip ${tab === 'nicknames' ? 'active' : ''}`} aria-pressed={tab === 'nicknames'} onClick={() => setTab('nicknames')}>
-              Reports ({data.nicknames.length + (data.profiles?.length ?? 0)})
-            </button>
+            {data.nicknames ? (
+              <button type="button" className={`chip ${tab === 'nicknames' ? 'active' : ''}`} aria-pressed={tab === 'nicknames'} onClick={() => setTab('nicknames')}>
+                Reports ({data.nicknames.length + (data.profiles?.length ?? 0)})
+              </button>
+            ) : null}
+            {data.privacy ? (
+              <button type="button" className={`chip ${tab === 'data' ? 'active' : ''}`} aria-pressed={tab === 'data'} onClick={() => setTab('data')}>
+                Data requests{data.privacy.late ? ` (${data.privacy.late} stuck)` : ''}
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -152,6 +161,20 @@ export function RequestsPage() {
       {error ? <div className="banner-error" role="alert">{error}</div> : null}
       {info ? <div className="banner-info" role="status">{info}</div> : null}
       {!data && !error ? <p className="muted">Loading...</p> : null}
+
+      {tab === 'data' && data?.privacy ? (
+        <section className="card" aria-label="Data requests">
+          <h2 className="card-title">People and their data</h2>
+          <p className="muted">This runs by itself. You see how many, never who.</p>
+          <div className="list-line"><span>Accounts waiting out their 7 days</span><strong>{data.privacy.waiting}</strong></div>
+          <div className="list-line"><span>Accounts deleted, last 30 days</span><strong>{data.privacy.deleted}</strong></div>
+          <div className="list-line"><span>Changed their mind, last 30 days</span><strong>{data.privacy.cancelled}</strong></div>
+          <div className="list-line"><span>Copies of data downloaded, last 30 days</span><strong>{data.privacy.downloaded}</strong></div>
+          {data.privacy.late
+            ? <p className="banner-error" style={{ margin: '16px 0 0' }}>{data.privacy.late === 1 ? '1 account is' : `${data.privacy.late} accounts are`} more than 3 hours late. Grove tries again every hour. If this stays, whoever runs the server needs to look at its log.</p>
+            : <p className="tile-note">Nothing here needs a click.</p>}
+        </section>
+      ) : null}
 
       {tab === 'recovery' && data?.recovery ? (
         <div className="stack">

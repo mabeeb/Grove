@@ -133,7 +133,6 @@ export default function FocusWorkoutScreen({ route, navigation }: any) {
 
       {!loading && workout && (
         <View style={{ gap: 12 }}>
-          {workout.draft && <Note tone="warn" title="Draft:">waiting for the trainer's review. For testing only.</Note>}
           <Text style={[type.note, { color: t.text3 }]}>
             {workout.level_name} level · about {Math.round(workout.minutes)} min{workout.circuit ? ' · circuit' : ''}
           </Text>

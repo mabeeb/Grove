@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppConfig } from '../utils/appConfig';
+import { tellPerson, useNoteToPerson } from '../utils/noteToPerson';
 import { AppPage, AUTH_FONT, Card, cardShadow, LiquidButton, PageHeader, TextLink, UI2 } from './ui2';
 
 /** Stays until it's closed; a new message shows again. */
@@ -11,6 +12,15 @@ export function MessageCard() {
   const { message } = useAppConfig();
   const insets = useSafeAreaInsets();
   const [closed, setClosed] = useState('');
+  const note = useNoteToPerson(); // about this person's own account, so it goes first
+  if (note) {
+    return (
+      <View style={[styles.card, cardShadow, { top: insets.top + 10 }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <Text style={styles.body}>{note}</Text>
+        <TextLink label="Close" onPress={() => tellPerson(null)} />
+      </View>
+    );
+  }
   if (!message || closed === message) return null;
   return (
     <View style={[styles.card, cardShadow, { top: insets.top + 10 }]} accessibilityRole="alert" accessibilityLiveRegion="polite">

@@ -18,7 +18,6 @@ export type PlayerStepScreen =
   | 'E3' // Rest timer between sets / moves
   | 'E4' // Paused
   | 'E5' // Something hurts
-  | 'E6' // Find your load (Backpack)
   | 'E7' // Cool-down
   | 'E8' // Rate each move
   | 'E9'; // Workout complete / ended

@@ -21,6 +21,8 @@ import {
   StreakResult,
 } from '../utils/streaks';
 import { queueWorkout } from '../utils/offlineQueue';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { timerEnded, useSettings } from '../utils/settings';
 import {
   applyOverrideToSchedule,
   clearTodayOverride,
@@ -35,7 +37,6 @@ import {
   completeCurrentSet,
   COOLDOWN_SECONDS,
   createInitialPlayerState,
-  DEFAULT_REST_SECONDS,
   canOfferExtraWorkout,
   endWorkoutEarly,
   finishSessionToComplete,
@@ -118,6 +119,7 @@ export default function WorkoutScreen({ navigation }: any) {
   const openedAtRef = useRef<number>(Date.now());
   const [tooShort, setTooShort] = useState(false);
   const canShare = useCommunityOpen();
+  const [settings] = useSettings();
 
   // E5 "Something hurts" local selection
   const [hurtAreaId, setHurtAreaId] = useState<string>('knees');
@@ -223,6 +225,22 @@ export default function WorkoutScreen({ navigation }: any) {
     return () => clearInterval(id);
   }, [loading, restDay, hasActiveCountdown, timerRunning]);
 
+  // A timer just reached zero: tell them the way they chose in Me › Settings. Nothing moves on by itself.
+  const lastSecond = useRef(0);
+  useEffect(() => {
+    const ended = lastSecond.current === 1 && secondsLeft === 0 && timerRunning && hasActiveCountdown;
+    lastSecond.current = secondsLeft;
+    if (!ended) return;
+    const words = { E1: 'Warm-up done.', E3: 'Rest is over.', E7: 'Cool-down done.' } as Record<string, string>;
+    timerEnded(settings, words[player.screen] ?? 'Time.');
+  }, [secondsLeft, timerRunning, hasActiveCountdown, player.screen, settings]);
+
+  useEffect(() => {
+    if (!settings.awake || restDay) return undefined;
+    void activateKeepAwakeAsync('workout').catch(() => {});
+    return () => { void deactivateKeepAwake('workout').catch(() => {}); };
+  }, [settings.awake, restDay]);
+
   const applyStreakOutcome = async (action: StreakAction, outcome: string) => {
     if (streakRecordedRef.current) return;
     streakRecordedRef.current = true;
@@ -306,7 +324,7 @@ export default function WorkoutScreen({ navigation }: any) {
     const next = completeCurrentSet(player);
     setPlayer(next);
     if (next.screen === 'E3') {
-      setSecondsLeft(DEFAULT_REST_SECONDS);
+      setSecondsLeft(settings.rest);
       setTimerRunning(true);
     } else if (next.screen === 'E7') {
       setSecondsLeft(COOLDOWN_SECONDS);
@@ -636,7 +654,6 @@ export default function WorkoutScreen({ navigation }: any) {
 
   // E2: Active move & set player
   if (player.screen === 'E2' && currentMove) {
-    const usesBackpack = currentMove.equipment.includes('backpack');
     const canTrackRun = currentMove.id === 'brisk-walk' || currentMove.id === 'walk-jog-intervals' || /walk[- ]?jog|brisk walk/i.test(currentMove.name);
     return (
       <Page padTop={insets.top + 14}>
@@ -701,19 +718,6 @@ export default function WorkoutScreen({ navigation }: any) {
             )}
           </View>
 
-          {usesBackpack ? (
-            <Pressable
-              onPress={() => setPlayer((p) => ({ ...p, screen: 'E6' }))}
-              accessibilityRole="button"
-              style={[styles.backpackBanner, { backgroundColor: t.accentSoft, borderColor: t.accent }]}
-            >
-              <Icon name="info" color={t.accentInk} size={18} />
-              <Text style={[type.bodySmall, { color: t.accentInk, fontWeight: '600', flex: 1 }]}>
-                Find your load (Backpack)
-              </Text>
-              <Icon name="chevron" color={t.accentInk} size={18} />
-            </Pressable>
-          ) : null}
 
           {canTrackRun ? (
             <Pressable
@@ -764,7 +768,7 @@ export default function WorkoutScreen({ navigation }: any) {
       <Page padTop={insets.top + 14}>
         <Card>
           <View style={styles.rowBetween}>
-            <Pill tone="soft" label={`Rest · ${DEFAULT_REST_SECONDS} seconds`} />
+            <Pill tone="soft" label={`Rest · ${settings.rest} seconds`} />
             <Chip
               label="Something hurts"
               onPress={() => {
@@ -928,37 +932,6 @@ export default function WorkoutScreen({ navigation }: any) {
     );
   }
 
-  // E6: Find your load (Backpack)
-  if (player.screen === 'E6') {
-    return (
-      <Page padTop={insets.top + 14}>
-        <Card>
-          <View style={styles.rowBetween}>
-            <Text style={[type.title, { color: t.text }]}>Find your load (Backpack)</Text>
-            <Pill tone="lighter" label="Draft: trainer review" />
-          </View>
-
-          <View
-            style={[
-              styles.trainerBox,
-              { backgroundColor: t.fill, borderColor: t.lineStrong },
-            ]}
-          >
-            <Icon name="info" color={t.text2} size={26} />
-            <Text style={[type.subheading, { color: t.text, textAlign: 'center' }]}>
-              Trainer's instructions go here
-            </Text>
-            <Text style={[type.note, { color: t.text3, textAlign: 'center' }]}>
-              Placeholder box awaiting verified trainer instructions for safe household backpack loading.
-            </Text>
-          </View>
-
-          <Button label="Back to workout" onPress={handleResume} />
-        </Card>
-      </Page>
-    );
-  }
-
   // E7: Cool-down
   if (player.screen === 'E7') {
     return (
@@ -1114,16 +1087,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1.5,
     minHeight: 60,
-  },
-  trainerBox: {
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderRadius: radius.lg,
-    paddingVertical: 28,
-    paddingHorizontal: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
   },
   ratingCard: {
     borderWidth: 1,

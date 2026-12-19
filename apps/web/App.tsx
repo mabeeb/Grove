@@ -30,6 +30,9 @@ import PhotoAlbumScreen from './screens/PhotoAlbumScreen';
 import FoodScannerScreen from './screens/FoodScannerScreen';
 import RunScreen from './screens/RunScreen';
 import AccountScreen from './screens/AccountScreen';
+import { ChangePasswordScreen, DeleteAccountScreen, DownloadDataScreen, WhatWeKeepScreen } from './screens/PrivacyScreens';
+import SettingsScreen from './screens/SettingsScreen';
+import HelpScreen from './screens/HelpScreen';
 import CommunityPostScreen from './screens/CommunityPostScreen';
 import CommunityScreen from './screens/CommunityScreen';
 import CommunitySettingsScreen from './screens/CommunitySettingsScreen';
@@ -41,7 +44,6 @@ import ProfileScreen from './screens/ProfileScreen';
 import BackupEmailScreen from './screens/BackupEmailScreen';
 import LeaderboardScreen from './screens/LeaderboardScreen';
 import { AuthScreen } from './screens/AuthScreen';
-import { Ui2PreviewScreen } from './screens/Ui2PreviewScreen';
 import { Pressable } from 'react-native';
 import { AppTabBar } from './components/AppTabBar';
 import { StreakCard } from './components/StreakCard';
@@ -87,6 +89,7 @@ import {
   getMorningSheetDecision,
   getMorningSheetShown,
   getSavedReminderSettings,
+  loadReminderSettings,
   markMorningSheetShown,
   MorningSheetDecision,
   ReminderCheckin,
@@ -228,7 +231,7 @@ function HomeScreen({ navigation }: any) {
       setReminderError('Notifications are off in your phone’s settings.');
       return;
     }
-    const next: ReminderSettings = { morning: true, checkin: true };
+    const next: ReminderSettings = { ...(await loadReminderSettings().catch(() => DEFAULT_REMINDER_SETTINGS)), morning: true, checkin: true };
     await saveReminderSettings(next).catch(() => {});
     setReminderChoice(next);
     setReminderError(null);
@@ -352,9 +355,10 @@ function HomeScreen({ navigation }: any) {
     if (loading || !planResult || planResult.status !== 'plan' || doneToday) return;
     (async () => {
       try {
-        const [shown, lastCheckin] = await Promise.all([
+        const [shown, lastCheckin, reminders] = await Promise.all([
           getMorningSheetShown().catch(() => null),
           getData<ReminderCheckin>('@workout_app_last_checkin').catch(() => null),
+          loadReminderSettings().catch(() => null),
         ]);
         const decision = getMorningSheetDecision({
           now: new Date(),
@@ -364,6 +368,7 @@ function HomeScreen({ navigation }: any) {
           onHold: planResult.status !== 'plan',
           session: session || null,
           lastCheckin: lastCheckin || null,
+          hour: reminders?.hour,
         });
         if (!active || !decision) return;
         await markMorningSheetShown(todayIso).catch(() => {});
@@ -867,7 +872,7 @@ function MainApp() {
         <Stack.Screen name="PhotoAlbum" component={PhotoAlbumScreen} options={{ title: 'Photo albums' }} />
         <Stack.Screen name="FoodScanner" component={FoodScannerScreen} options={{ title: 'Food scanner' }} />
         <Stack.Screen name="Run" component={RunScreen} options={{ title: 'Run', headerShown: false }} />
-        <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account' }} />
+        <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Account', headerShown: false }} />
         <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ title: 'Leaderboard', headerShown: false }} />
         <Stack.Screen name="Community" component={CommunityScreen} options={{ title: 'Community', headerShown: false }} />
         <Stack.Screen name="CommunityPost" component={CommunityPostScreen} options={{ title: 'A post', headerShown: false }} />
@@ -876,6 +881,12 @@ function MainApp() {
         <Stack.Screen name="Feedback" component={FeedbackScreen} options={{ title: 'Tell us what you think', headerShown: false }} />
         <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Your profile', headerShown: false }} />
         <Stack.Screen name="BackupEmail" component={BackupEmailScreen} options={{ title: 'Backup email', headerShown: false }} />
+        <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Password', headerShown: false }} />
+        <Stack.Screen name="WhatWeKeep" component={WhatWeKeepScreen} options={{ title: 'What we keep', headerShown: false }} />
+        <Stack.Screen name="DownloadData" component={DownloadDataScreen} options={{ title: 'Download my data', headerShown: false }} />
+        <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Delete my account', headerShown: false }} />
+        <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings', headerShown: false }} />
+        <Stack.Screen name="Help" component={HelpScreen} options={{ title: 'Help', headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -885,21 +896,6 @@ function Root() {
   const { accessToken, loading } = useUser();
   useAppConfigUpdates();
   const { min_version } = useAppConfig();
-  const [previewUi2, setPreviewUi2] = useState(() => {
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      return new URLSearchParams(window.location.search).get('ui2') === '1';
-    }
-    return false;
-  });
-
-  if (previewUi2) {
-    return (
-      <View style={{ flex: 1 }}>
-        <Ui2PreviewScreen onBack={() => setPreviewUi2(false)} />
-        <StatusBar style="dark" />
-      </View>
-    );
-  }
 
   if (isOlder(APP_VERSION, min_version)) {
     return (
@@ -917,28 +913,6 @@ function Root() {
     <View style={{ flex: 1 }}>
       {loading || !accessToken ? <AccountGate /> : <MainApp />}
       <MessageCard />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="DRAFT: Open UI2 components preview"
-        onPress={() => setPreviewUi2(true)}
-        style={{
-          position: 'absolute',
-          right: 14,
-          bottom: 92,
-          minHeight: 44,
-          minWidth: 44,
-          paddingHorizontal: 12,
-          borderRadius: 999,
-          backgroundColor: 'rgba(255,255,255,0.88)',
-          borderWidth: 1,
-          borderColor: 'rgba(13,148,136,0.45)',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 50,
-        }}
-      >
-        <Text style={{ fontSize: 11, fontWeight: '700', color: '#0B7C72' }}>DRAFT · UI2</Text>
-      </Pressable>
     </View>
   );
 }

@@ -88,8 +88,8 @@ describe('reminder settings', () => {
     expect(await getSavedReminderSettings()).toBeNull();
     expect(await loadReminderSettings()).toEqual({ morning: false, checkin: false });
     await saveReminderSettings({ morning: true, checkin: false });
-    expect(await getSavedReminderSettings()).toEqual({ morning: true, checkin: false });
-    expect(await loadReminderSettings()).toEqual({ morning: true, checkin: false });
+    expect(await getSavedReminderSettings()).toEqual({ morning: true, checkin: false, hour: 8 });
+    expect(await loadReminderSettings()).toEqual({ morning: true, checkin: false, hour: 8 });
   });
 });
 
@@ -123,14 +123,20 @@ describe('scheduleWeek', () => {
     const calls = notifications.scheduleNotificationAsync.mock.calls as any[];
     expect(calls.map((call) => call[0].trigger.date.getHours())).toEqual([8, 8, 8, 8, 8, 8, 8]);
     expect(calls.map((call) => call[0].trigger.date.getDate())).toEqual([30, 1, 2, 3, 4, 5, 6]);
-    expect(calls[0][0].content.title).toContain('Example:');
-    expect(calls[0][0].content.body).toContain('Example copy for layout testing:');
     expect(calls[0][0].content.body).toContain('Your 20 min session is ready. Check in first so it fits how you feel.');
-    expect(calls[1][0].content.title).toContain('Example:');
-    expect(calls[1][0].content.body).toContain('Example copy for layout testing:');
     expect(calls[1][0].content.body).toContain('Rest day. A 1-minute check-in keeps your streak on track.');
     expect(new Set(calls.map((call) => call[0].content.title)).size).toBe(7);
     expect(new Set(calls.map((call) => call[0].content.body)).size).toBe(7);
+  });
+
+  it('comes at the hour the person chose', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 29, 5, 30, 0, 0));
+    await scheduleWeek(plan, { morning: true, checkin: true, hour: 6 });
+    const dates = (notifications.scheduleNotificationAsync.mock.calls as any[]).map((call) => call[0].trigger.date as Date);
+    expect([dates[0].getDate(), dates[0].getHours()]).toEqual([29, 6]);
+    expect(getMorningSheetDecision({ ...baseInput(), now: new Date(2026, 10, 29, 6, 30), hour: 7 })).toBeNull();
+    expect(getMorningSheetDecision({ ...baseInput(), now: new Date(2026, 10, 29, 7, 30), hour: 7 })?.mainAction).toBe('checkin');
   });
 
   it('cancels earlier reminders when both settings are off', async () => {

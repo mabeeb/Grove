@@ -1,26 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvatarLook } from '../components/Avatar';
 import { ProfilePicture } from '../components/ProfilePicture';
-import { Button, OptionCard } from '../components/Guided';
-import { Card, Eyebrow, Icon, Note, Page, Pill, RowLink } from '../components/ui';
+import { Button } from '../components/Guided';
+import { Card, Eyebrow, Page, Pill, RowLink } from '../components/ui';
 import { type, useTokens } from '../theme';
 import { getData, STORAGE_KEYS } from '../utils/storage';
 import { useUser } from '../utils/UserContext';
-import {
-  DEFAULT_REMINDER_SETTINGS,
-  loadReminderSettings,
-  notificationPermissionDenied,
-  ReminderSettings,
-  requestReminderPermission,
-  rescheduleReminders,
-  saveReminderSettings,
-} from '../utils/reminders';
 import { useCommunityNews, useCommunityOpen } from '../utils/community';
 import { countryName } from '../utils/leaderboard';
 import { useProfile } from '../utils/profile';
-import { turnNews, useNews } from '../utils/news';
 
 const LEVEL_NAME: Record<string, string> = { g: 'Gentle', m: 'Moderate', c: 'Challenging' };
 
@@ -35,28 +25,8 @@ export default function MeScreen({ navigation }: any) {
   const { profile, picture } = useProfile(userId, accessToken);
   const [look, setLook] = useState<AvatarLook | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [reminderSettings, setReminderSettings] = useState<ReminderSettings>({ ...DEFAULT_REMINDER_SETTINGS });
-  const [permissionDenied, setPermissionDenied] = useState(false);
-
-  const news = useNews();
   const communityOpen = useCommunityOpen();
   const waiting = useCommunityNews(refreshKey);
-  const toggleNews = async () => {
-    if (accessToken) setPermissionDenied(!(await turnNews(!news.on, accessToken)));
-  };
-
-  const toggleReminder = async (key: keyof ReminderSettings) => {
-    const next = { ...reminderSettings, [key]: !reminderSettings[key] };
-    if (next[key] && !(await requestReminderPermission().catch(() => false))) {
-      setPermissionDenied(true);
-      return;
-    }
-    await saveReminderSettings(next).catch(() => {});
-    setReminderSettings(next);
-    setPermissionDenied(await notificationPermissionDenied().catch(() => false));
-    await rescheduleReminders().catch(() => {});
-  };
-
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => setRefreshKey((k) => k + 1));
     return unsubscribe;
@@ -66,20 +36,6 @@ export default function MeScreen({ navigation }: any) {
     getData<AvatarLook>(STORAGE_KEYS.AVATAR)
       .then(setLook)
       .catch(() => setLook(null));
-  }, [refreshKey]);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      loadReminderSettings().catch(() => ({ ...DEFAULT_REMINDER_SETTINGS })),
-      notificationPermissionDenied().catch(() => false),
-    ]).then(([settings, denied]) => {
-      if (active) {
-        setReminderSettings(settings);
-        setPermissionDenied(denied);
-      }
-    });
-    return () => { active = false; };
   }, [refreshKey]);
 
   const nickname = answers?.nickname?.trim() || 'Your profile';
@@ -108,7 +64,7 @@ export default function MeScreen({ navigation }: any) {
             iconBg={t.primarySoft}
             iconColor={t.primary}
             title={accountUser.email}
-            sub="Private progress photos · Synced to your account"
+            sub="Password, backup email, your data, delete account"
             onPress={() => navigation.navigate('Account')}
           />
         ) : (
@@ -170,41 +126,6 @@ export default function MeScreen({ navigation }: any) {
           </Card>
         )}
 
-        <Card>
-          <Text style={[type.subheading, { color: t.text }]}>Reminders</Text>
-          {Platform.OS === 'web' ? (
-            <Text style={[type.bodySmall, { color: t.text2 }]}>Reminders and news alerts work in the phone app.</Text>
-          ) : (
-            <>
-              <OptionCard
-                title="Morning encouragement"
-                tag={reminderSettings.morning ? 'On' : 'Off'}
-                selected={reminderSettings.morning}
-                icon={<Icon name="clock" color={t.primary} size={18} />}
-                onPress={() => toggleReminder('morning')}
-              />
-              <OptionCard
-                title="Check-in and workout reminder"
-                tag={reminderSettings.checkin ? 'On' : 'Off'}
-                selected={reminderSettings.checkin}
-                icon={<Icon name="clock" color={t.primary} size={18} />}
-                onPress={() => toggleReminder('checkin')}
-              />
-              <OptionCard
-                title="News from Grove"
-                tag={news.on ? 'On' : 'Off'}
-                selected={news.on}
-                icon={<Icon name="clock" color={t.primary} size={18} />}
-                onPress={toggleNews}
-              />
-              {permissionDenied ? (
-                <Note tone="warn">Notifications are off in your phone's settings.</Note>
-              ) : null}
-            </>
-          )}
-          <Note tone="info" icon="clock">Reminders come every day at 8:00 am, your time. News comes now and then.</Note>
-        </Card>
-
         {answers && plan ? (
           <RowLink
             icon="swap"
@@ -232,6 +153,24 @@ export default function MeScreen({ navigation }: any) {
           title="Retake the questionnaire"
           sub="Update your health check, goals, days or equipment"
           onPress={() => navigation.navigate('Onboarding')}
+        />
+
+        <RowLink
+          icon="clock"
+          iconBg={t.primarySoft}
+          iconColor={t.primary}
+          title="Settings"
+          sub="Reminders, rest time, sound and screen"
+          onPress={() => navigation.navigate('Settings')}
+        />
+
+        <RowLink
+          icon="info"
+          iconBg={t.accentSoft}
+          iconColor={t.accentInk}
+          title="Help"
+          sub="Questions and answers, and the emergency line"
+          onPress={() => navigation.navigate('Help')}
         />
 
         {accessToken ? (

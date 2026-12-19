@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../components/Guided';
-import { Card, Eyebrow, Note, Page, Pill } from '../components/ui';
+import { Card, Eyebrow, Note, Page } from '../components/ui';
 import { Lesson, loadLessons } from '../data/exercisesData';
 import { useTokens, type } from '../theme';
 import { markLessonRead } from '../utils/lessonProgress';
@@ -50,7 +50,6 @@ export default function LessonScreen({ navigation, route }: any) {
     <Page padTop={insets.top + 18}>
       <Eyebrow>{lesson.module}</Eyebrow>
       <Text style={[type.title, { color: t.text }]}>{lesson.title}</Text>
-      <Pill tone="lighter" label="Draft for content and professional review" />
       {lesson.subtopics.map((subtopic, index) => (
         <Card key={`${lesson.id}-${index}`}>
           <Text style={[type.heading, { color: t.text }]}>{subtopic.title}</Text>

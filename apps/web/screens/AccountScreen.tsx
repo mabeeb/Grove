@@ -1,82 +1,85 @@
-import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-import { Button } from '../components/Guided';
-import { Card, Eyebrow, Note, Page, RowLink } from '../components/ui';
-import { type, useTokens } from '../theme';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { Icon, type IconName } from '../components/ui';
+import { AppPage, AUTH_FONT, Card, LiquidButton, ListRow, Note, PageHeader, UI2 } from '../components/ui2';
+import { countDevices } from '../utils/auth';
 import { useUser } from '../utils/UserContext';
 
+const icon = (name: IconName, color: string = UI2.accent) => <Icon name={name} color={color} size={18} />;
+
 /**
- * Me › Account: the signed-in account, what's saved to it, the backup email, "Sign out" and "Sign out
- * on all devices" (words from Account.dc.html).
- *
- * Signing up, signing in, the 6-digit code step and "Forgot password?" all happen on the signed-out
- * pages (`screens/AuthScreen.tsx`, rebuilt 11 Dec 2026). The app only shows this screen to someone
- * who is signed in; signing out returns to the welcome page.
+ * Me › Account (item 9): the signed-in account, its password and backup email, the person's own data,
+ * and signing out. Signing in and up happen on the signed-out pages (`AuthScreen.tsx`).
+ * New wording is a draft for the owner.
  */
 export default function AccountScreen({ navigation }: any) {
-  const t = useTokens();
-  const { accessToken, accountUser, signOutAccount, signOutEverywhere } = useUser();
+  const { accessToken, accountUser, syncAllowed, signOutAccount, signOutEverywhere } = useUser();
   const [busy, setBusy] = useState<'here' | 'all' | null>(null);
+  const [sure, setSure] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [devices, setDevices] = useState<number | null>(null);
 
-  const handleSignOut = async (where: 'here' | 'all') => {
+  useEffect(() => {
+    if (accessToken) void countDevices(accessToken).then(setDevices);
+  }, [accessToken]);
+
+  const signOut = async (where: 'here' | 'all') => {
+    // Nothing of theirs is online, so signing out would erase it: they choose that knowingly.
+    if (!syncAllowed && !sure) {
+      setSure(true);
+      return;
+    }
     setBusy(where);
     setError(null);
     try {
       await (where === 'all' ? signOutEverywhere() : signOutAccount());
     } catch {
       setError('Could not sign out on all devices. Please try again.');
-    } finally {
       setBusy(null);
     }
   };
 
-  if (!accessToken || !accountUser) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
+  if (!accessToken || !accountUser) return <View style={{ flex: 1, backgroundColor: UI2.bg }} />;
+  const google = accountUser.has_password === false;
+  const go = (screen: string) => () => navigation.navigate(screen);
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Page>
-        <Card>
-          <Eyebrow>Signed-in account</Eyebrow>
-          <Text style={[type.heading, { color: t.text }]}>{accountUser.email}</Text>
-          <View style={{ gap: 4 }}>
-            {accountUser.nickname ? (
-              <Text style={[type.bodySmall, { color: t.text2 }]}>Name: {accountUser.nickname}</Text>
-            ) : null}
-            <Text style={[type.bodySmall, { color: t.text2 }]}>Date of birth: {accountUser.date_of_birth}</Text>
-          </View>
-        </Card>
+    <AppPage hasTabBar={false} header={<PageHeader variant="inner" title="Account" onBack={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Home'))} />}>
+      <Card>
+        <Text style={styles.email}>{accountUser.email}</Text>
+        <Text style={styles.line}>{google ? 'Signed in with Google' : 'Signed in with your email and password'}</Text>
+        {accountUser.nickname ? <Text style={styles.line}>Name: {accountUser.nickname}</Text> : null}
+        <Text style={styles.line}>Date of birth: {accountUser.date_of_birth}</Text>
+      </Card>
+      <Note
+        kind="info"
+        text={syncAllowed
+          ? 'Your answers, plan, settings and progress are saved to this account. Sign in on a new phone and they come back.'
+          : 'Saving online is off for your account. Your answers, plan and progress are on this phone only.'}
+      />
 
-        <Note tone="ok" icon="lock" title="Saved to your account:">
-          Your answers, plan, settings and progress sync to this account. Sign in on a new phone, or install the app again, and they come back. Only you can open your progress photos.
-        </Note>
+      <Card>
+        <ListRow title={google ? 'Set a password' : 'Change password'} line={google ? 'Sign in with your email too' : undefined} icon={icon('lock')} divider onPress={go('ChangePassword')} />
+        <ListRow title="Backup email" line={accountUser.backup_email || 'Not set. Add one so you can always get back in'} icon={icon('shield')} onPress={go('BackupEmail')} />
+      </Card>
 
-        <RowLink
-          icon="shield"
-          iconBg={t.primarySoft}
-          iconColor={t.primary}
-          title="Backup email"
-          sub={accountUser.backup_email || 'Not set. Add one so you can always get back in'}
-          onPress={() => navigation.navigate('BackupEmail')}
-        />
+      <Card>
+        <ListRow title="What we keep" line="And who can see it" icon={icon('info')} divider onPress={go('WhatWeKeep')} />
+        <ListRow title="Download my data" line="A copy of everything, with your photos" icon={icon('down')} divider onPress={go('DownloadData')} />
+        <ListRow title="Delete my account" line="In 7 days, or now" icon={icon('trash', UI2.danger)} danger onPress={go('DeleteAccount')} />
+      </Card>
 
-        {error ? <Note tone="danger">{error}</Note> : null}
-        <Button
-          variant="danger"
-          label={busy === 'here' ? 'Signing out...' : 'Sign out'}
-          onPress={() => handleSignOut('here')}
-          disabled={!!busy}
-        />
-        <Button
-          variant="danger"
-          label={busy === 'all' ? 'Signing out...' : 'Sign out on all devices'}
-          onPress={() => handleSignOut('all')}
-          disabled={!!busy}
-        />
-        <Text style={[type.note, { color: t.text3, textAlign: 'center' }]}>
-          Your plan stays safe in your account when you sign out.
-        </Text>
-      </Page>
-    </View>
+      {sure && !syncAllowed ? <Note text="Signing out erases your answers, plan, progress and photos from this phone, and they are not saved anywhere else. Tap again if you are sure." /> : null}
+      {error ? <Note text={error} /> : null}
+      <LiquidButton label="Sign out" variant="glass" busy={busy === 'here'} disabled={!!busy} onPress={() => signOut('here')} />
+      <LiquidButton label="Sign out on all devices" variant="glass" busy={busy === 'all'} disabled={!!busy} onPress={() => signOut('all')} />
+      {devices ? <Text style={styles.small}>{devices === 1 ? 'You are signed in here only.' : `You are signed in on ${devices >= 10 ? '10 or more' : devices} phones or browsers.`}</Text> : null}
+    </AppPage>
   );
 }
+
+const styles = StyleSheet.create({
+  email: { fontFamily: AUTH_FONT.sans, fontSize: 18, lineHeight: 24, fontWeight: '700', color: UI2.ink },
+  line: { fontFamily: AUTH_FONT.sans, fontSize: 14, lineHeight: 21, color: UI2.ink2 },
+  small: { fontFamily: AUTH_FONT.sans, fontSize: 13, lineHeight: 19, color: UI2.ink2, textAlign: 'center' },
+});

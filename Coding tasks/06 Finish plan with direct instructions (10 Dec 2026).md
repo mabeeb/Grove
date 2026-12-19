@@ -177,7 +177,7 @@ As 03 item 7: nightly `daily_stats` from `events`; pages Overview, People, Train
 
 As 03 item 8: Feedback and safety alerts, Announcements, Requests (recovery, leaderboard reports, data download and deletion), Settings (points values, feature switches, terms and privacy versions, minimum app version, maintenance message), System health; then the members' community (after item 6). **Ask first:** community rules text, who moderates, which switches exist.
 
-### Item 9. Privacy tools; Me: account, settings, help
+### Item 9. Privacy tools; Me: account, settings, help — BUILT 19 Dec 2026, see `docs/BUILD_STATE.md`
 
 As 03 item 9, inside Me: see email, **change password** (old + new, same rule; raises `token_version` like a reset), download my data (ready within 24 hours, kept 7 days), delete my account (7 days to change your mind; signing in cancels it), consent changes; settings the owner lists; Help and FAQs with the owner's text only. **Ask first:** FAQ text, which settings, reuse the removed 29 Nov screens or build fresh.
 
@@ -193,6 +193,10 @@ As 03 item 10: NDPA checks, security review, backup restore test, content sign-o
 - Keep the speed limits in a shared store such as Redis once more than one copy of the server runs: today they live in the server's memory.
 - Give the web app a content policy in the host's headers, like the one the admin site has.
 - Keep backups in another place, encrypted, with pictures too. Try one real restore.
+- **Reviews still open. The app no longer says so on the screen (owner, 19 Dec 2026), so this list is the only reminder:** the 15 daily tips (pregnancy, after birth and 65+ above all), the lessons, the focus workouts, the run safety line, the food guide, how to load a backpack, and the Help answers about pain and pregnancy. Trainer, doctor or midwife, dietitian.
+- Leave `WORKOUT_APP_DRAFTS` unset on the real server, so content that isn't approved is held back.
+- Google Play wants a web address where people can ask for deletion without the app: give it the web app's address and the steps Me, Account, Delete my account. Check with the rules of that day.
+- The privacy text must name: health answers, height and weight, runs with their route, photos, bio, posts, who can see what, food barcodes looked up at Open Food Facts, backups of 14 days, and how to download and delete.
 - Pay an outside security tester before opening to the public. A review by the one who built it isn't enough.
 
 ---

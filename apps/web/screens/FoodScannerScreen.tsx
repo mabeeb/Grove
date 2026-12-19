@@ -224,13 +224,8 @@ export default function FoodScannerScreen({ navigation, route }: any) {
           {teen ? (
             <Text style={[type.bodySmall, { color: t.text2 }]}>Facts only. The food guide is not shown for under-18s.</Text>
           ) : (
-            <Note tone="lighter" title="Waiting for review:">
-              The chef and dietitian review of the food guide is still open. These are facts only for now.
-            </Note>
+            <Text style={[type.bodySmall, { color: t.text2 }]}>These are the facts on the pack.</Text>
           )}
-          <Text style={[type.note, { color: t.text3 }]}>
-            Food lessons are waiting for the chef and dietitian review.
-          </Text>
           <Text style={[type.note, { color: t.text3 }]}>Data: {product.source}. Some Nigerian products may be missing.</Text>
         </Card>
 

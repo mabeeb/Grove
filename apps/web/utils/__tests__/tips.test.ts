@@ -48,9 +48,8 @@ describe('tips example content', () => {
     expect(validateTipLibrary(library)).toEqual([]);
   });
 
-  it('labels every entry as example', () => {
-    expect(library.tips.every((tip) => tip.title.startsWith('Example:'))).toBe(true);
-    expect(library.tips.every((tip) => tip.text.includes('Example copy for layout testing:'))).toBe(true);
+  it('shows no test labels', () => {
+    expect(library.tips.some((tip) => /example/i.test(tip.title + tip.text))).toBe(false); // no test labels in front of people
   });
 
   it('requires trainer review on special audiences', () => {

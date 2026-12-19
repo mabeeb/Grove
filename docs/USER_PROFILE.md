@@ -166,6 +166,7 @@ How the owner wants AI helpers to work (`docs/AI_RULES.md`, rule 2).
 | 19 Dec 2026 | No teens-only leaderboard. Asked again for teens' profile pictures to be shown to everyone, this time as a line in the plan. Not planned and not built: Claude refused again for child safety. | stated by user |
 | 19 Dec 2026 | Plans to put the app online, so everyone's phone syncs to one server all the time. Asked what a backup is for. | stated by user |
 | 19 Dec 2026 | Wants to test only when the building is done: it has dragged on too long. Wants all code reviewed for ways to hack it, and then three levels of firewall planned for after everything is secured. | stated by user |
+| 19 Dec 2026 | Wants the Help questions researched, and useful settings chosen for him. Wants no draft labels in the app. | stated by user |
 
 ## Still to ask
 

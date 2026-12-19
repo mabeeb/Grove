@@ -16,6 +16,7 @@ const STORAGE_KEYS = {
   LESSON_PROGRESS: '@workout_app_lesson_progress',
   PENDING_HARDER: '@workout_app_pending_harder',
   REMINDERS: '@workout_app_reminders',
+  SETTINGS: '@workout_app_settings',        // Me › Settings (utils/settings.ts)
   MORNING_SHEET_SHOWN: '@workout_app_morning_sheet_shown',
   TIPS: '@workout_app_tips',
   PHOTOS: '@workout_app_progress_photos',

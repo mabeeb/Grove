@@ -145,12 +145,12 @@ def send_backup_confirm_email(to_email: str, code: str) -> dict:
     # Draft wording (18 Dec 2026), waiting for the owner's OK.
     return _send(
         to_email,
-        f"{code} is your Grove code to add a backup email",
-        f"Someone signed in to your Grove account wants to add a backup email.\n\n"
+        f"{code} is your Grove code",
+        f"Someone signed in to your Grove account wants to change something important: the backup email, the password, or the account itself.\n\n"
         f"Your 6-digit code is: {code}\n\n"
         f"This code expires in 20 minutes. If this wasn't you, don't share it: without the code nothing changes.\n\n"
         f"— Grove",
-        "Someone signed in to your Grove account wants to add a backup email. Enter this 6-digit code in the app to allow it:",
+        "Someone signed in to your Grove account wants to change something important: the backup email, the password, or the account itself. Enter this 6-digit code in the app to allow it:",
         "This code expires in 20 minutes. If this wasn’t you, don’t share it: without the code nothing changes.",
         code,
     )
@@ -172,6 +172,22 @@ def send_recovery_notice_email(old_email: str, new_email: str) -> dict:
 
 # Draft wording (18 Dec 2026), waiting for the owner's OK.
 NOTICES = {
+    # Drafts (19 Dec 2026), waiting for the owner's OK.
+    "password_changed": (
+        "Your Grove password was changed",
+        "The password of your Grove account was just changed, and every other phone and computer was signed out.\n\n"
+        "If this wasn't you, open Grove now, tap \"Forgot password?\" and set a new one.\n\n— Grove",
+    ),
+    "deletion_asked": (
+        "Your Grove account will be deleted in 7 days",
+        "You asked us to delete your Grove account. In 7 days your account, plan, history, points, photos and posts are erased, "
+        "and we can't bring them back.\n\nChanged your mind, or wasn't this you? Sign in to Grove within 7 days and nothing is deleted.\n\n— Grove",
+    ),
+    "account_deleted": (
+        "Your Grove account is deleted",
+        "Your Grove account and everything in it has been erased. The last safety copies that still hold it are gone within 14 days.\n\n"
+        "Thank you for training with us. You can make a new account any time.\n\n— Grove",
+    ),
     "recovery_approved_new": (
         "Your Grove account is back",
         "Your Grove account now uses this email address.\n\n"

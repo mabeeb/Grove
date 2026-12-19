@@ -1,6 +1,7 @@
 import { Platform } from 'expo';
 import * as Notifications from 'expo-notifications';
 import { FormattedScheduleDay, localIsoDate, PlanResult, UserAnswers } from './planEngine';
+import { whenForgetting } from './signingOut';
 import { getData, saveData, STORAGE_KEYS } from './storage';
 import {
   canGetPhotoReminder,
@@ -20,6 +21,8 @@ import {
 export interface ReminderSettings {
   morning: boolean;
   checkin: boolean;
+  /** The hour they come, 5 to 11 in the morning. 8 until the person chooses (19 Dec 2026). */
+  hour?: number;
 }
 
 export interface ReminderCheckin {
@@ -37,6 +40,11 @@ export interface MorningSheetDecision {
   mainLabel: 'Check in' | 'Start workout' | null;
   mainAction: 'checkin' | 'workout' | null;
 }
+
+export const REMINDER_HOURS = [5, 6, 7, 8, 9, 10, 11];
+const reminderHour = (hour: unknown) => (REMINDER_HOURS.includes(hour as number) ? (hour as number) : 8);
+/** "8:00 am" */
+export const hourText = (hour: unknown) => `${reminderHour(hour)}:00 am`;
 
 export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { morning: false, checkin: false };
 
@@ -65,7 +73,7 @@ function setHandler(): void {
 export async function getSavedReminderSettings(): Promise<ReminderSettings | null> {
   const saved = await getData<Partial<ReminderSettings>>(STORAGE_KEYS.REMINDERS);
   if (!saved || typeof saved !== 'object') return null;
-  return { morning: saved.morning === true, checkin: saved.checkin === true };
+  return { morning: saved.morning === true, checkin: saved.checkin === true, hour: reminderHour(saved.hour) };
 }
 
 export async function loadReminderSettings(): Promise<ReminderSettings> {
@@ -76,6 +84,7 @@ export async function saveReminderSettings(settings: ReminderSettings): Promise<
   await saveData(STORAGE_KEYS.REMINDERS, {
     morning: settings.morning === true,
     checkin: settings.checkin === true,
+    hour: reminderHour(settings.hour),
   });
 }
 
@@ -106,10 +115,10 @@ export function weekdayForDate(date: Date): string {
   return WEEKDAYS[(date.getDay() + 6) % 7];
 }
 
-export function nextMorningDates(now: Date = new Date(), count = 7): Date[] {
+export function nextMorningDates(now: Date = new Date(), count = 7, hour = 8): Date[] {
   const dates: Date[] = [];
   for (let offset = 0; dates.length < count; offset += 1) {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 8, 0, 0, 0);
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hour, 0, 0, 0);
     if (date.getTime() >= now.getTime()) dates.push(date);
   }
   return dates;
@@ -162,7 +171,7 @@ export async function scheduleWeek(
   const tipHistory: TipHistory = history || { shown: {} };
   const usedTipIds = new Set(Object.values(tipHistory.shown));
   const tipLibrary = getTipLibrary();
-  for (const date of nextMorningDates()) {
+  for (const date of nextMorningDates(new Date(), 7, reminderHour(settings.hour))) {
     const weekday = weekdayForDate(date);
     const day = schedule.find((item) => item.weekday === weekday);
     const context = buildTipContext({
@@ -199,7 +208,7 @@ export async function scheduleWeek(
     const dueIso = nextPhotoDate(photos);
     if (photoSettings.lastSkipped !== dueIso) {
       const [year, month, dayNumber] = dueIso.split('-').map(Number);
-      const dueDate = new Date(year, month - 1, dayNumber, 8, 0, 0, 0);
+      const dueDate = new Date(year, month - 1, dayNumber, reminderHour(settings.hour), 0, 0, 0);
       if (dueDate.getTime() > Date.now()) {
         await Notifications.scheduleNotificationAsync({
           content: { title: 'Progress photo day', body: 'Front, left side and right side in one album. Same place and light.' },
@@ -238,9 +247,10 @@ export function getMorningSheetDecision(input: {
   onHold: boolean;
   session: FormattedScheduleDay | null;
   lastCheckin: ReminderCheckin | null;
+  hour?: number;
 }): MorningSheetDecision | null {
   const { now, todayIso, lastShownDate, doneToday, onHold, session, lastCheckin } = input;
-  if (now.getHours() < 8 || lastShownDate === todayIso || doneToday || onHold) return null;
+  if (now.getHours() < reminderHour(input.hour) || lastShownDate === todayIso || doneToday || onHold) return null;
 
   const todayCheckin = lastCheckin?.date === todayIso ? lastCheckin : null;
   const yesterdayCheckin = lastCheckin?.date === previousIsoDate(now) ? lastCheckin : null;
@@ -278,3 +288,6 @@ export function getMorningSheetDecision(input: {
   }
   return { kind: 'session', say: todayLine, mainLabel: 'Check in', mainAction: 'checkin' };
 }
+
+// The next person on this phone must not get reminders for someone else's plan.
+whenForgetting(() => scheduleWeek(null, DEFAULT_REMINDER_SETTINGS));

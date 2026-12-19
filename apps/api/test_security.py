@@ -94,7 +94,7 @@ class SecurityTest(unittest.TestCase):
             "/v1/streaks", "/v1/progression/state", "/v1/progression/start", "/v1/progression/close-week", "/v1/progression/move-feedback",
             "/v1/progression/return", "/v1/auth/register", "/v1/auth/verify-email", "/v1/auth/resend-code", "/v1/auth/forgot-password",
             "/v1/auth/reset-password", "/v1/auth/login", "/v1/auth/google", "/v1/auth/google/complete", "/v1/auth/refresh", "/v1/auth/logout",
-            "/v1/auth/backup-recovery/request", "/v1/auth/backup-recovery/complete", "/v1/auth/recovery-request", "/v1/admin/auth/status",
+            "/v1/privacy/file/{token}", "/v1/auth/backup-recovery/request", "/v1/auth/backup-recovery/complete", "/v1/auth/recovery-request", "/v1/admin/auth/status",
             "/v1/admin/auth/bootstrap", "/v1/admin/auth/login", "/v1/admin/auth/verify", "/v1/admin/team/accept-invite",
         }
         for route in main.app.routes:

@@ -19,8 +19,10 @@ import {
   startAccountSync,
   stopAccountSync,
   syncAccountOnLogin,
+  syncNow,
   unlockSyncForAdult,
 } from './cloudSync';
+import { triggerSync } from './offlineQueue';
 import { ProgressionState } from './weeklyProgression';
 
 // ============================================================
@@ -522,6 +524,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   const signOutAccount = async () => {
     const current = await getStoredAuth();
+    // What's still waiting goes up first, but a missing connection only holds things up for 4 seconds.
+    await Promise.race([Promise.all([syncNow(), triggerSync()]).catch(() => {}), new Promise((done) => setTimeout(done, 4000))]);
     await clearLocalSyncState();
     await clearStoredAuth();
     dispatch({ type: 'CLEAR_AUTH' });

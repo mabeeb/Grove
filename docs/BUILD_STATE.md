@@ -70,7 +70,22 @@
 
 ## Stopped at
 
-**19 Dec 2026 (Claude): security review of the server, the admin site and the packages; then item 8, step 6, Community. Item 8 is built. Not committed. Steps 3 and 5 are (`c9c9f01`, VERIFIED in the git log).**
+**19 Dec 2026, later (Claude): item 9 built: change password, download my data, delete my account, Settings, Help. All "draft" labels taken out of the app. Not committed. The security and Community step below is (`bb2e855`, VERIFIED in the git log).**
+- **Owner (19 Dec):** "lets research on questions to use there", "usefull settings that needs to be there", "removd thoe raft or any draft label".
+- **Server (`apps/api/privacy.py`, migration `0019`, `test_privacy.py`):** each of the three first asks for the password, or for a Google account a code by email; wrong tries count towards the same lock as signing in.
+  - *Change password* signs out every other phone. A Google account can set its first password.
+  - *Download*: a ZIP with a page to read, `data.json`, photos. Made while it's fetched and then thrown away; the link is random, kept scrambled, and ends after 15 minutes or 3 uses. This replaces the plan's "ready within 24 hours, kept 7 days": nothing waits on the server to be stolen.
+  - *Delete*: in 7 days (signing in stops it) or now (Apple asks for that choice). Signed out everywhere and gone from the leaderboard and community at once. Then every table, file and code is erased; a test searches the whole database for the person afterwards. The hourly job does it and tries again if a file is stuck. a small file beside the database (`workout-erased.txt`) keeps only random account numbers, so putting back an older backup can't bring someone back.
+  - The audit log keeps "account_deleted" without id or email. Admin, Requests, has a "Data requests" tab with numbers only.
+- **App:** Account in the new look (`AccountScreen.tsx`), `PrivacyScreens.tsx`, `SettingsScreen.tsx`, `HelpScreen.tsx` with `data/help.ts`, `components/OwnerCheck.tsx`. Reminders moved from Me to Settings.
+- **Settings:** rest between sets (15 to 90 seconds, normally 30), say it when a timer ends, shake when a timer ends (phones), keep the screen on, the three alerts, morning time (5 to 11, normally 8). Saved with the account.
+- **Found and fixed on the way:** after signing out, a shared phone still kept the last check-in, the progress photos, and workouts waiting to be sent, which would have gone to the next person's account. Now all of it is cleared, the reminders too, after sending what was waiting. Three places said runs and food scans "stay on this phone"; they are saved to the account, so now they say only the person can see them.
+- **Draft labels:** removed from the app, with the UI2 preview page and its button. "Example copy for layout testing" is gone from the 15 tips. The "Find your load (Backpack)" page held only a placeholder, so it and its button are gone until the trainer writes it. **The content itself is still not reviewed** (tips, lessons, focus workouts, run safety line, food guide): the list is in item 10. The server still holds back what isn't approved when `WORKOUT_APP_DRAFTS` isn't 1.
+- **Waiting for the owner's OK:** the 6 community rules, the Help answers, the new page texts, 3 new emails (password changed, deletion asked, account deleted).
+- **Checked:** API 241 tests, 362 app tests, engine and decision model unchanged; web, iPhone and admin builds; in a browser 19 checks of item 9 with a real workout, and the earlier checks of Community, profile, announcements, safety and sign-in again. **Not tested:** a real phone (shaking, voice, saving the ZIP), real emails, a Google account in the app (only on the server).
+- **Next:** item 10 (before launch) and item 11 (restyle the old screens).
+
+**19 Dec 2026 (Claude): security review of the server, the admin site and the packages; then item 8, step 6, Community. Item 8 is built. Committed as `bb2e855`. Steps 3 and 5 are (`c9c9f01`, VERIFIED in the git log).**
 - **Owner (19 Dec):** test everything when the building is done; review all code for holes; after that, plan three levels of firewall. The plan is item 12 in `Coding tasks/06 Finish plan...md`.
 - **Holes found and closed** (each has a test that tries it, `apps/api/test_security.py`):
   - **Staff sign-in never locked.** Wrong passwords were counted and then undone by the database, so anyone could keep guessing. Now 5 wrong ones lock it for 15 minutes, also where the password is asked again.

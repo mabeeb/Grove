@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authFetch, getStoredAuth, onSessionEvent, type AccountUser } from './auth';
 import { ageOn, API_BASE_URL } from './planEngine';
+import { forgetPerson } from './signingOut';
 import { getData, onStorageWrite, saveData, STORAGE_KEYS } from './storage';
 
 // Everything personal that should follow the account instead of the device.
@@ -21,11 +22,26 @@ export const SYNC_KEYS: string[] = [
   STORAGE_KEYS.LESSON_PROGRESS,
   STORAGE_KEYS.PENDING_HARDER,
   STORAGE_KEYS.REMINDERS,
+  STORAGE_KEYS.SETTINGS,
   STORAGE_KEYS.TIPS,
   STORAGE_KEYS.PHOTO_SETTINGS,
   STORAGE_KEYS.FOOD_RECENTS,
   STORAGE_KEYS.RUNS,
   STORAGE_KEYS.POINTS,
+];
+
+// Only on this phone, and still the person's: the next person on a shared phone must not find the last
+// check-in, the photos, or have someone else's waiting workouts sent to their account (19 Dec 2026).
+const THIS_PHONE_KEYS: string[] = [
+  STORAGE_KEYS.PHOTOS,
+  STORAGE_KEYS.STREAKS_CACHE,
+  STORAGE_KEYS.MORNING_SHEET_SHOWN,
+  '@workout_app_last_checkin',
+  '@workout_app_last_log',
+  '@workout_app_checkin_session',
+  '@workout_app_checkin_queue',
+  '@workout_app_workout_queue',
+  '@workout_app_quick_log',
 ];
 
 const DIRTY_KEYS_STORAGE_KEY = '@workout_app_dirty_keys';
@@ -407,7 +423,7 @@ export function stopAccountSync(): void {
   setCloudSyncToken(null);
 }
 
-// Clears all synced account data, dirty-key flags, and owner tracking on
+// Clears everything about the person, dirty-key flags, and owner tracking on
 // explicit sign-out so the next user on the device starts from a clean slate.
 export async function clearLocalSyncState(): Promise<void> {
   stopAccountSync();
@@ -415,8 +431,9 @@ export async function clearLocalSyncState(): Promise<void> {
   currentOwnerId = null;
   suspended = true;
   try {
-    await removeStorageKeys([...SYNC_KEYS, DIRTY_KEYS_STORAGE_KEY, SYNC_OWNER_STORAGE_KEY]);
+    await removeStorageKeys([...SYNC_KEYS, ...THIS_PHONE_KEYS, DIRTY_KEYS_STORAGE_KEY, SYNC_OWNER_STORAGE_KEY]);
   } finally {
     suspended = false;
   }
+  await forgetPerson();
 }

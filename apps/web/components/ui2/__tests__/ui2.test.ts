@@ -35,6 +35,9 @@ vi.mock('react-native-svg', () => ({
   Stop: 'Stop',
 }));
 
+// Reached through the sign-in forms: signing out sends what's still waiting first.
+vi.mock('@react-native-community/netinfo', () => ({ default: { addEventListener: () => () => {}, fetch: async () => ({ isConnected: true }) } }));
+
 import { describe, expect, it } from 'vitest';
 import {
   UI2,

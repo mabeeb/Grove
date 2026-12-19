@@ -198,7 +198,7 @@ class RequestsTest(unittest.TestCase):
         self.sign_up()
         request_id = self.ask()
         see = lambda who: {k for k, v in self.client.get("/v1/admin/requests", headers=who).json().items() if v is not None}
-        self.assertEqual((see(support), see(moderator), see(owner)), ({"recovery"}, {"nicknames", "profiles", "hidden"}, {"recovery", "nicknames", "profiles", "hidden"}))
+        self.assertEqual((see(support), see(moderator), see(owner)), ({"recovery", "privacy"}, {"nicknames", "profiles", "hidden"}, {"recovery", "nicknames", "profiles", "hidden", "privacy"}))
         self.assertEqual(self.client.get("/v1/admin/requests", headers=viewer).status_code, 403)
         self.assertEqual(self.client.get("/v1/admin/requests").status_code, 401)
         path = f"/v1/admin/requests/recovery/{request_id}"

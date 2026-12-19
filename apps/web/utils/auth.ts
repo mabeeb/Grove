@@ -1,5 +1,6 @@
 import { API_BASE_URL } from './planEngine';
 import { deleteAuthRecord, readAuthRecord, writeAuthRecord } from './tokenVault';
+import { tellPerson } from './noteToPerson';
 
 export interface AccountUser {
   id: string;
@@ -136,6 +137,13 @@ async function parseErrorResponse(response: Response, fallbackMessage: string): 
   return new AuthApiError(`http_${response.status}`, fallbackMessage, response.status);
 }
 
+/** Signing in stops a deletion that was waiting, so the person is told. */
+async function signedIn(response: Response) {
+  const body = await response.json();
+  if (body?.deletion_cancelled) tellPerson("Welcome back! We've stopped the deletion. Your account and everything in it is still here.");
+  return body;
+}
+
 export async function registerAccount(input: RegisterAccountInput): Promise<RegisterAccountResult> {
   const response = await fetch(`${API_BASE_URL}/v1/auth/register`, {
     method: 'POST',
@@ -166,7 +174,7 @@ export async function verifyAccountEmail(email: string, code: string): Promise<A
   if (!response.ok) {
     throw await parseErrorResponse(response, 'That verification code is invalid or expired.');
   }
-  return response.json();
+  return signedIn(response);
 }
 
 export async function resendVerificationCode(email: string): Promise<ResendCodeResult> {
@@ -213,7 +221,7 @@ export async function resetPassword(email: string, code: string, newPassword: st
   if (!response.ok) {
     throw await parseErrorResponse(response, 'That verification code is invalid or expired.');
   }
-  return response.json();
+  return signedIn(response);
 }
 
 export async function loginAccount(email: string, password: string): Promise<AuthSessionResult> {
@@ -228,7 +236,7 @@ export async function loginAccount(email: string, password: string): Promise<Aut
   if (!response.ok) {
     throw await parseErrorResponse(response, 'Email or password is incorrect.');
   }
-  return response.json();
+  return signedIn(response);
 }
 
 export async function fetchCurrentAccount(accessToken: string): Promise<AccountUser> {
@@ -380,6 +388,32 @@ export async function signOutAllDevices(accessToken: string): Promise<void> {
 /** Being signed in isn't enough to add a backup email: the password, or a Google account's code. */
 export type OwnerProof = { password: string } | { confirm_code: string };
 
+/** A signed-in POST that answers with JSON, or throws the server's own words. */
+export async function accountCall<T>(path: string, accessToken: string, body: object, problem: string): Promise<T> {
+  const response = await authFetch(`${API_BASE_URL}${path}`, accessToken, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw await parseErrorResponse(response, problem);
+  return response.json();
+}
+
+/** How many phones and browsers are signed in. */
+export async function countDevices(accessToken: string): Promise<number | null> {
+  const response = await authFetch(`${API_BASE_URL}/v1/auth/devices`, accessToken).catch(() => null);
+  return response?.ok ? ((await response.json()).devices as unknown[]).length : null;
+}
+
+/** New tokens for the same person (after a changed password). */
+export async function replaceSession(result: AuthSessionResult): Promise<void> {
+  const now = await getStoredAuth();
+  if (!now || now.userId !== result.user.id) return;
+  const session: StoredAuthSession = { ...now, accessToken: result.access_token, refreshToken: result.refresh_token ?? null, user: result.user };
+  await saveStoredAuth(session);
+  tellSession({ type: 'renewed', session });
+}
+
 /** For a Google account, which has no password: sends the code that allows it to the main email. */
 export async function requestBackupConfirmCode(accessToken: string): Promise<ResendCodeResult> {
   const response = await authFetch(`${API_BASE_URL}/v1/auth/backup-email/confirm-code`, accessToken, { method: 'POST' });
@@ -456,7 +490,7 @@ export async function completeBackupRecovery(input: {
   if (!response.ok) {
     throw await parseErrorResponse(response, 'That verification code is invalid or expired.');
   }
-  return response.json();
+  return signedIn(response);
 }
 
 /** "No backup email?": a request that a person on the team checks. Returns the server's confirmation. */
@@ -509,7 +543,7 @@ export async function signInWithGoogle(idToken: string, nonce: string): Promise<
   if (!response.ok) {
     throw await parseErrorResponse(response, 'Google sign-in could not be completed.');
   }
-  return response.json();
+  return signedIn(response);
 }
 
 export async function completeGoogleSignUp(payload: {
@@ -526,5 +560,5 @@ export async function completeGoogleSignUp(payload: {
   if (!response.ok) {
     throw await parseErrorResponse(response, 'Could not complete Google sign-up.');
   }
-  return response.json();
+  return signedIn(response);
 }

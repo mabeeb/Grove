@@ -65,7 +65,8 @@ def _id(kind: str) -> str:
 
 # The nickname is the leaderboard's while the person is on it, so the two are always the same one.
 _NAME = "COALESCE((SELECT l.nickname FROM leaderboard_members l WHERE l.user_id = m.user_id AND l.left_at IS NULL), m.nickname)"
-_IN = "m.left_at IS NULL AND m.status = 'active'"
+_IN = ("m.left_at IS NULL AND m.status = 'active' "
+       "AND " + leaderboard._STAYING)
 
 
 # ------------------------------------------------------------------ who may come in

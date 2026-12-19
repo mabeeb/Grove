@@ -930,6 +930,38 @@ def _confirm_it_is_the_owner(
     raise AccountError("invalid_code")
 
 
+def prove_owner(
+    user_id: str, password: Optional[str], confirm_code: Optional[str], db_path: Optional[Path] = None, now: Optional[datetime] = None,
+) -> None:
+    """Before something that can't be undone or that gives everything away: the password, or the code
+    sent to a Google account's email."""
+    init_db(db_path)
+    with closing(connect(db_path)) as conn:
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    if not row:
+        raise AccountError("unknown_email")
+    _confirm_it_is_the_owner(row, password, confirm_code, db_path, now)
+
+
+def change_password(
+    user_id: str, new_password: str, password: Optional[str] = None, confirm_code: Optional[str] = None,
+    db_path: Optional[Path] = None, now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Me > Account. Like a reset, it signs out every other phone. A Google account gets its first
+    password this way, and can then use either."""
+    init_db(db_path)
+    if not password_meets_rule(new_password):
+        raise AccountError("weak_password")  # first, so a typo here doesn't use up the code
+    prove_owner(user_id, password, confirm_code, db_path, now)
+    with closing(connect(db_path)) as conn, conn:
+        conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(new_password), user_id))
+        # A reset code someone asked for with the old password in mind stops working too.
+        conn.execute(
+            "UPDATE email_codes SET consumed = 1 WHERE purpose = 'reset_password' AND email = (SELECT email FROM users WHERE id = ?)", (user_id,)
+        )
+    return revoke_all_sessions(user_id, db_path, now)
+
+
 def request_backup_email(
     user_id: str,
     backup_email: str,

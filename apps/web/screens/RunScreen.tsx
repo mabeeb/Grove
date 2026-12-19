@@ -256,11 +256,11 @@ export default function RunScreen({ navigation, route }: any) {
             tag={spoken ? 'On' : 'Off'}
             onPress={() => setSpoken((value) => !value)}
           />
-          <Note tone="lighter" title="Draft safety check:">
+          <Note tone="lighter" title="Before you go:">
             Water, traffic, daylight.
           </Note>
           <Note tone="info">
-            Location is used for distance and pace. Your route stays on this phone.
+            Location is used for distance and pace. Only you can see your route.
           </Note>
           {permissionDenied ? (
             <Note tone="info">Location is off. The run works as a timer with spoken cues.</Note>
@@ -301,7 +301,7 @@ export default function RunScreen({ navigation, route }: any) {
             </View>
           </View>
           <Text style={[type.note, { color: t.text3 }]}>
-            {data.route.length > 0 ? 'Only on this phone. No map in this version.' : 'Route was not saved.'}
+            {data.route.length > 0 ? 'Only you can see it. No map in this version.' : 'Route was not saved.'}
           </Text>
           <Text style={[type.note, { color: t.text3 }]}>
             This run does not add points on its own. Finish the workout to update your session and streak.

@@ -27,7 +27,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 import structlog
 
-from apps.api import accounts, admin, announcements, anon_store, app_settings, community, content_store, desk, insights, leaderboard, photos_store, profiles, safety, shield, system_health
+from apps.api import accounts, admin, announcements, anon_store, app_settings, community, content_store, desk, insights, leaderboard, mailer, photos_store, privacy, profiles, safety, shield, system_health
 
 # Resolve project root: apps/api/main.py -> parents[2] is "Workout App Project"
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -681,6 +681,14 @@ def _account_http_error(err: accounts.AccountError) -> HTTPException:
 
 
 def _auth_token_response(user: Dict[str, Any], device_name: str = "This device", refresh_token: Optional[str] = None) -> Dict[str, Any]:
+    came_back = False
+    if refresh_token is None:  # a new sign-in, not a renewal: it stops a deletion that was waiting
+        try:
+            came_back = privacy.back_again(user["id"])
+        except privacy.PrivacyError as err:
+            raise _privacy_http_error(err)
+        if came_back:
+            audit_logger.info("account_deletion_cancelled", user_id=user["id"])
     age = accounts.age_on_date_of_birth(user["date_of_birth"])
     access_token = create_access_token(
         {"sub": user["id"], "age": age, "tv": accounts.token_version(user["id"]) or 0}
@@ -693,7 +701,12 @@ def _auth_token_response(user: Dict[str, Any], device_name: str = "This device",
         "token_type": "bearer",
         "expires_in": ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         "user": user,
+        **({"deletion_cancelled": True} if came_back else {}),
     }
+
+
+def _privacy_http_error(err: privacy.PrivacyError) -> HTTPException:
+    return HTTPException(status_code=err.status, detail={"code": err.code, "message": err.message})
 
 
 def _resolve_registration_sync(date_of_birth: str, consent: Optional[TeenConsent]) -> bool:
@@ -1066,6 +1079,82 @@ def logout_all_devices(request: Request, user: dict = Depends(get_current_user))
     announcements.forget_person(uid)
     _audit_log("user_logout_all", uid, {}, request)
     return {"status": "signed_out_all", "user": updated}
+
+
+class OwnerProof(BaseModel):
+    password: Optional[str] = Field(None, max_length=1024)
+    confirm_code: Optional[str] = Field(None, max_length=20)  # accounts made with Google have no password
+
+
+class ChangePasswordRequest(OwnerProof):
+    new_password: str = Field(max_length=1024)
+    device_name: str = Field("This device", max_length=100)
+
+
+@app.post("/v1/auth/change-password")
+@limiter.limit("5/minute")
+def change_password(payload: ChangePasswordRequest, request: Request, background: BackgroundTasks, user: dict = Depends(get_current_user)):
+    """Signs out every other phone and gives this one a new sign-in."""
+    uid = str(user.get("sub", ""))
+    try:
+        updated = accounts.change_password(uid, payload.new_password, payload.password, payload.confirm_code)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    _audit_log("password_changed", uid, {}, request)
+    background.add_task(mailer.send_notice, "password_changed", updated["email"])
+    return _auth_token_response(updated, device_name=payload.device_name)
+
+
+@app.post("/v1/privacy/download")
+@limiter.limit("5/minute")
+def ask_for_my_data(payload: OwnerProof, request: Request, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        accounts.prove_owner(uid, payload.password, payload.confirm_code)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    _audit_log("data_download_asked", uid, {}, request)
+    return {"path": f"/v1/privacy/file/{privacy.make_link(uid)}", "minutes": privacy.LINK_SECONDS // 60}
+
+
+@app.get("/v1/privacy/file/{token}")
+@limiter.limit("10/minute")
+def my_data_file(token: str, request: Request, background: BackgroundTasks):
+    """Opened by the phone's browser, which can't send a sign-in: the link itself is the key. It's long,
+    random, kept only scrambled, and ends after 15 minutes or 3 uses."""
+    try:
+        uid = privacy.open_link(token)
+        made = privacy.build_file(uid)
+    except privacy.PrivacyError as err:
+        raise _privacy_http_error(err)
+    _audit_log("data_downloaded", uid, {}, request)
+    background.add_task(made.unlink, missing_ok=True)
+    return FileResponse(
+        made, media_type="application/zip", filename=f"Grove data {datetime.now(timezone.utc).date().isoformat()}.zip", background=background,
+        headers={"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"},
+    )
+
+
+class DeleteAccountRequest(OwnerProof):
+    at_once: bool = False
+
+
+@app.post("/v1/privacy/delete")
+@limiter.limit("5/minute")
+def delete_my_account(payload: DeleteAccountRequest, request: Request, background: BackgroundTasks, user: dict = Depends(get_current_user)):
+    uid = str(user.get("sub", ""))
+    try:
+        accounts.prove_owner(uid, payload.password, payload.confirm_code)
+        result = privacy.ask_to_delete(uid, payload.at_once)
+    except accounts.AccountError as err:
+        raise _account_http_error(err)
+    except privacy.PrivacyError as err:
+        raise _privacy_http_error(err)
+    _audit_log("account_deletion_asked", uid, {"at_once": payload.at_once}, request)
+    email = result.pop("email")
+    if result["status"] == "waiting":
+        background.add_task(mailer.send_notice, "deletion_asked", email)
+    return result
 
 
 @app.get("/v1/auth/devices")
@@ -2617,6 +2706,7 @@ def admin_requests(request: Request, staff: Dict[str, Any] = Depends(get_current
         "nicknames": desk.nickname_reports() if moderates else None,
         "profiles": desk.profile_reports() if moderates else None,
         "hidden": desk.hidden_members() if moderates else None,
+        "privacy": privacy.summary() if "users.recover" in perms else None,  # only how many, never who
     }
 
 

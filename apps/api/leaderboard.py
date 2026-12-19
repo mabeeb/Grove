@@ -33,6 +33,8 @@ STREAK_KEYS = (ACTIVITY_KEY, PLAN_KEY)
 
 RATINGS = ("too_easy", "just_right", "too_hard")
 GROUP_SIZE = 30
+# Someone who asked to delete their account disappears at once, not only after the 7 days.
+_STAYING = "NOT EXISTS (SELECT 1 FROM users gone WHERE gone.id = m.user_id AND gone.delete_at IS NOT NULL)"
 TOP = 50
 CONSENT_VERSION = "2026-12-18-profiles-draft"  # says that members can open your profile
 # A phone that was offline can still send what it earned up to two weeks ago.
@@ -492,7 +494,7 @@ def board(
                 JOIN users u ON u.id = m.user_id
                 LEFT JOIN events e ON e.user_id = m.user_id AND e.kind = 'points'
                      AND e.occurred_at >= ? AND e.occurred_at <= ?
-                WHERE m.left_at IS NULL AND (m.hidden_at IS NULL OR m.user_id = ?)
+                WHERE m.left_at IS NULL AND {_STAYING} AND (m.hidden_at IS NULL OR m.user_id = ?)
                       AND u.date_of_birth <= ? {scope}
                 GROUP BY m.user_id
                 ORDER BY points DESC, last_at, m.joined_at, m.member_id""",
@@ -543,9 +545,9 @@ def _other_member(conn: sqlite3.Connection, user_id: str, member_id: str, now: O
     if not _member(conn, user_id):
         raise LeaderboardError("not_a_member")
     row = conn.execute(
-        """SELECT m.*, u.date_of_birth, p.bio, p.photo_version, p.shown FROM leaderboard_members m
+        f"""SELECT m.*, u.date_of_birth, p.bio, p.photo_version, p.shown FROM leaderboard_members m
            JOIN users u ON u.id = m.user_id LEFT JOIN profiles p ON p.user_id = m.user_id
-           WHERE m.member_id = ? AND m.left_at IS NULL""",
+           WHERE m.member_id = ? AND m.left_at IS NULL AND {_STAYING}""",
         (member_id,),
     ).fetchone()
     if not row or (row["hidden_at"] and row["user_id"] != user_id) or not is_adult(row["date_of_birth"], now):
@@ -638,7 +640,7 @@ def staff_top(
             f"""SELECT m.nickname, m.country, SUM(json_extract(e.payload, '$.points')) AS points, MAX(e.occurred_at) AS last_at
                 FROM leaderboard_members m
                 JOIN events e ON e.user_id = m.user_id AND e.kind = 'points' AND e.occurred_at BETWEEN ? AND ?
-                WHERE m.left_at IS NULL AND m.hidden_at IS NULL {"AND m.country = ?" if country else ""}
+                WHERE m.left_at IS NULL AND {_STAYING} AND m.hidden_at IS NULL {"AND m.country = ?" if country else ""}
                 GROUP BY m.user_id ORDER BY points DESC, last_at, m.joined_at, m.member_id LIMIT ?""",
             (start_s, now_s + EARLY_MS // 1000, *([country] if country else []), limit),
         ).fetchall()

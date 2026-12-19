@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { authFetch } from './auth';
 import { ageOn, API_BASE_URL, localIsoDate, type UserAnswers } from './planEngine';
+import { whenForgetting } from './signingOut';
 import { getData, removeData, saveData, STORAGE_KEYS } from './storage';
 
 export type PhotoView = 'front' | 'left' | 'right' | 'side';
@@ -407,3 +408,11 @@ export function daysUntilNextPhoto(photos: ProgressPhoto[], today: string = loca
   const from = parseIsoDate(today);
   return Math.max(0, Math.round((next.getTime() - from.getTime()) / (24 * 60 * 60 * 1000)));
 }
+
+// Signing out removes the picture files from this phone too. Photos saved to the account come back.
+whenForgetting(async () => {
+  if (Platform.OS === 'web') return;
+  const { Directory, Paths } = await import('expo-file-system');
+  const folder = new Directory(Paths.document, 'progress-photos');
+  if (folder.exists) folder.delete();
+});
