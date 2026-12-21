@@ -1,6 +1,6 @@
-# Workout App
+# Grove
 
-A home-first workout app for Nigeria, for phone and laptop. It builds a safe weekly bodyweight plan from a short questionnaire, then adjusts it with a daily check-in and a weekly review.
+A home-first workout app, for phone and laptop. It builds a safe weekly bodyweight plan from a short questionnaire, then adjusts it with a daily check-in and a weekly review.
 
 **Status (14 Nov 2026):**
 - **Done:** the rules, the screens, the backend plan, and the reference Python engine (fixed and tested on 12 Nov).
